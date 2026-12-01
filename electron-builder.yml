@@ -20,8 +20,8 @@ electronFuses:
   grantFileProtocolExtraPrivileges: false
 publish:
   provider: github
-  owner: nightly-labs
-  repo: openbot
+  owner: ServerVpss
+  repo: Centraldark-OS-Bot
 files:
   - out/**/*
   - package.json

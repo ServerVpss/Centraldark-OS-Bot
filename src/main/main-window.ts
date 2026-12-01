@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import {
   type AgentSummary,
@@ -33,6 +34,7 @@ import {
   type WebContents,
   webContents,
 } from "electron";
+import type * as Koffi from "koffi";
 import type { AgentService } from "../backend/agent-service";
 import type { BrowserHost } from "../backend/browser-host";
 import {
@@ -322,10 +324,12 @@ export function createMainWindowController({
     hideMenuBar(window);
     followWindowGlass(window, MAIN_WINDOW_DARK_BACKGROUND);
 
+    bindCentralDarkPresentation(window);
     window.once("ready-to-show", () => {
       performance.mark("openbot:window-ready");
       if (
         !windowsKeptHidden &&
+        !centralDarkManagedWindow &&
         shouldShowDevelopmentWindow({
           remoteRole: developmentRemoteRole,
           testClientEnabled: developmentTestClientEnabled,
@@ -984,6 +988,57 @@ export function sendComputerUseHighlightPlacement(
 }
 
 let windowsKeptHidden = false;
+// A managed CentralDark instance must not present a standalone main window.
+// The existing native host attaches and presents this same BrowserWindow.
+const centralDarkManagedWindow = process.platform === "win32" && process.env.CENTRALDARK_MANAGED_WINDOW === "1";
+
+/** The native host owns geometry; Electron owns presentation of its compositor. */
+function bindCentralDarkPresentation(window: BrowserWindow): void {
+  if (!centralDarkManagedWindow) return;
+  const koffi: typeof Koffi = createRequire(import.meta.url)("koffi");
+  const user32 = koffi.load("user32.dll");
+  const getParent = user32.func("uintptr_t __stdcall GetParent(uintptr_t hwnd)");
+  const getStyle = user32.func("uint32_t __stdcall GetWindowLongW(uintptr_t hwnd, int index)");
+  const matchesHost = (wParam: Buffer): boolean => {
+    if (window.isDestroyed() || wParam.length !== 8) return false;
+    const hwnd = window.getNativeWindowHandle().readBigUInt64LE(0);
+    const parent = wParam.readBigUInt64LE(0);
+    return parent !== 0n && BigInt(getParent(hwnd)) === parent && (getStyle(hwnd, -16) & 0x40000000) !== 0;
+  };
+  const getForegroundWindow = user32.func("uintptr_t __stdcall GetForegroundWindow()");
+  const getFocus = user32.func("uintptr_t __stdcall GetFocus()");
+  const setFocus = user32.func("uintptr_t __stdcall SetFocus(uintptr_t hwnd)");
+  const findWindowEx = user32.func(
+    "uintptr_t __stdcall FindWindowExW(uintptr_t parent, uintptr_t after, str16 className, str16 title)",
+  );
+  // Transfer keyboard focus only on a mouse press inside the foreground dock.
+  const centralDarkInputFocus = () => {
+    if (window.isDestroyed() || !window.isVisible()) return;
+    const hwnd = window.getNativeWindowHandle().readBigUInt64LE(0);
+    const parent = BigInt(getParent(hwnd));
+    if (parent === 0n || BigInt(getForegroundWindow()) !== parent || (getStyle(hwnd, -16) & 0x40000000) === 0) return;
+    window.webContents.focus();
+    const renderer = BigInt(findWindowEx(hwnd, 0n, "Chrome_RenderWidgetHostHWND", null));
+    if (renderer !== 0n && BigInt(getParent(renderer)) === hwnd && BigInt(getFocus()) !== renderer) setFocus(renderer);
+  };
+  window.webContents.on("before-mouse-event", (_event, mouse) => {
+    if (mouse.type !== "mouseDown") return;
+    try {
+      centralDarkInputFocus();
+    } catch (error) {
+      logger.warn("CentralDark dock focus failed", toLogValue(error));
+    }
+  });
+  window.hookWindowMessage(0x83a1, (wParam) => {
+    if (!matchesHost(wParam)) return;
+    if (!window.isVisible()) window.showInactive();
+    window.webContents.invalidate();
+  });
+  window.hookWindowMessage(0x83a2, (wParam) => {
+    if (matchesHost(wParam)) window.hide();
+  });
+}
+
 let backgroundWindows = false;
 
 export function openWindowsInBackground(): void {
@@ -1004,7 +1059,7 @@ export function hideWindowsForQuit(): void {
 }
 
 export function showMainWindow(window: BrowserWindow): void {
-  if (windowsKeptHidden) return;
+  if (windowsKeptHidden || centralDarkManagedWindow) return;
   presentMainWindow(window, process.platform, () => app.show(), process.platform === "linux" && !usesX11Windows());
 }
 
