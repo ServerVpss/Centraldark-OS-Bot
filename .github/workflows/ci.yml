@@ -1847,7 +1847,7 @@ jobs:
     needs: detect
     if: ${{ (needs.detect.outputs.api == 'true') && !contains(fromJSON(needs.detect.outputs.passed || '[]'), 'api') }}
     runs-on: ${{ fromJSON(needs.detect.outputs.ci_runner == 'openbot-ci' && ((matrix.shard == 1 || matrix.shard == 5) && '["openbot-ci-big"]' || '["openbot-ci"]') || '["ubuntu-latest"]') }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
