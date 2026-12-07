@@ -109,7 +109,10 @@ export const messages = {
   "marketplace.app.partialTitle": "{name} nie jest kompletny",
   "marketplace.app.partialDescription":
     "Niektóre aplikacje lub umiejętności nie są zainstalowane. Ponowne połączenie je zainstaluje.",
+  "marketplace.app.pausedTitle": "{name} jest wyłączona",
+  "marketplace.app.pausedDescription": "Agenci nie dostają narzędzi {name}. Ponowne połączenie ją włączy.",
   "marketplace.app.notConnected": "Nie połączono",
+  "marketplace.app.paused": "Wstrzymano",
   "marketplace.app.custom": "Serwer MCP",
   "marketplace.app.githubTagline": "Repozytoria, zgłoszenia i pull requesty",
   "marketplace.app.onePasswordTagline": "Loguj się do witryn danymi logowania, które udostępniasz",
@@ -119,8 +122,51 @@ export const messages = {
   "marketplace.app.whatsappTagline": "Własny czat i dozwolone osoby w WhatsApp",
   "marketplace.app.bitwardenTagline": "Loguj się do witryn danymi logowania z udostępnionego folderu",
   "marketplace.app.protonPassTagline": "Loguj się do witryn danymi logowania z udostępnionego sejfu",
+  "marketplace.xApp.title": "X",
+  "marketplace.xApp.tagline": "Odpowiedz na wpis na X, oznaczając @openbot_, a agent wykona pracę",
+  "marketplace.xApp.description":
+    "X dodaje do tego serwera jednego agenta, który też nazywa się X. Na X odpowiedz na dowolny wpis i oznacz @openbot_, pisząc, czego chcesz: streszczenia, tłumaczenia, szkicu odpowiedzi, zapisania notatki lub ustawienia przypomnienia. Rozszerzenie OpenBot dla Chrome odczytuje wpis i wysyła go do agenta X, a X publikuje Twoją odpowiedź jak zwykle. Odpowiedź czeka na czacie X w OpenBot. Agent X nigdy nie publikuje wpisów, nie daje polubień, nikogo nie obserwuje i nie wysyła wiadomości na X.",
+  "marketplace.xApp.developer": "OpenBot",
+  "marketplace.xApp.notSetUp": "Nieskonfigurowany",
+  "marketplace.xApp.setUp": "Skonfiguruj",
+  "marketplace.xApp.howTitle": "Jak to działa",
+  "marketplace.xApp.howReplyTitle": "Odpowiedz na X.",
+  "marketplace.xApp.howReply":
+    "Odpowiedz na dowolny wpis i oznacz @openbot_, pisząc, czego chcesz, na przykład „@openbot_ streść to”.",
+  "marketplace.xApp.howSendTitle": "Rozszerzenie go wysyła.",
+  "marketplace.xApp.howSend":
+    "OpenBot dla Chrome odczytuje wpis i wpisy nad nim, a potem wysyła je do agenta X. X publikuje Twoją odpowiedź jak zwykle.",
+  "marketplace.xApp.howWorkTitle": "X wykonuje pracę.",
+  "marketplace.xApp.howWork": "Odpowiedź czeka na czacie X w OpenBot. Na X nie pojawia się nic od OpenBot.",
+  "marketplace.xApp.agentTitle": "Agent",
+  "marketplace.xApp.agentDescription": "X odpowiada na każdy wpis wysłany z X na własnym czacie.",
+  "marketplace.xApp.extensionTitle": "W Chrome",
+  "marketplace.xApp.extensionDescription": "X działa tylko przez rozszerzenie OpenBot dla Chrome.",
+  "marketplace.xApp.extensionName": "OpenBot dla Chrome",
+  "marketplace.xApp.extensionNote":
+    "Otwórz jego panel boczny i zaloguj się do tego serwera. Odczytuje wpis tylko wtedy, gdy odpowiadasz z @openbot_.",
+  "marketplace.xApp.getExtension": "Pobierz rozszerzenie",
+  "marketplace.xApp.stepExtension": "Rozszerzenie",
+  "marketplace.xApp.stepAgent": "Agent",
+  "marketplace.xApp.next": "Dalej",
+  "marketplace.xApp.extensionStepTitle": "Dodaj OpenBot do Chrome",
+  "marketplace.xApp.extensionStepDescription":
+    "Rozszerzenie odczytuje wpis na X, gdy odpowiadasz z @openbot_, i wysyła go do tego serwera.",
+  "marketplace.xApp.extensionStepStore": "Otwórz stronę OpenBot w Chrome Web Store",
+  "marketplace.xApp.extensionStepAdd": "Kliknij „Dodaj do Chrome”",
+  "marketplace.xApp.extensionStepSignIn": "Otwórz panel boczny OpenBot i zaloguj się do tego serwera",
+  "marketplace.xApp.agentStepTitle": "Dodaj agenta X",
+  "marketplace.xApp.agentStepDescription": "X otrzymuje wpisy wysłane z X. OpenBot doda go do tego serwera.",
+  "marketplace.xApp.agentDoesReceive": "Otrzymuje każdy wpis, na który odpowiesz na X z @openbot_",
+  "marketplace.xApp.agentDoesWork":
+    "Streszcza, tłumaczy, szkicuje odpowiedzi, zapisuje notatki i ustawia przypomnienia",
+  "marketplace.xApp.agentDoesNoPost": "Nigdy nie publikuje na X: odpowiedź czeka na jego czacie",
+  "marketplace.xApp.addAgent": "Dodaj agenta",
+  "marketplace.xApp.doneTitle": "X jest gotowy",
+  "marketplace.xApp.doneDescription": "Odpowiedz na wpis na X i oznacz @openbot_. Odpowiedź czeka na czacie X.",
   "marketplace.app.onePasswordCategory": "Zarządzanie logowaniem i danymi uwierzytelniającymi",
   "marketplace.app.yourApps": "Twoje aplikacje",
+  "marketplace.app.off": "Wyłączona",
   "marketplace.app.addCustom": "Dodaj własną",
   "marketplace.app.server": "Serwer",
   "marketplace.app.command": "Polecenie",
@@ -156,6 +202,7 @@ export const messages = {
     "{host} ma starszą wersję OpenBot, która nie może łączyć aplikacji. Zaktualizuj OpenBot na {host} albo poproś właściciela o aktualizację.",
   "marketplace.app.blocked.member":
     "Tylko właściciel lub administrator {host} może tam łączyć aplikacje. Poproś jednego z nich o połączenie {name} albo o aktualizację OpenBot na {host}, aby członkowie mogli łączyć aplikacje.",
+  "marketplace.app.blocked.mac": "{name} działa tylko na Macu, na którym działa OpenBot.",
   "marketplace.app.connectAgain": "Połącz ponownie",
   "marketplace.app.automation.askOnInstall": "Poproś macOS o dostęp przy instalacji",
   "marketplace.app.automation.title": "Dostęp do aplikacji Apple",
@@ -406,8 +453,7 @@ export const messages = {
   "marketplace.plugin.obsidian.prompt.recall": "Co moje notatki mówią o decyzjach w tym projekcie?",
   "marketplace.plugin.obsidian.prompt.save": "Zapisz tę decyzję jako nową notatkę w moim sejfie.",
   "marketplace.plugin.obsidian.prompt.log": "Dodaj podsumowanie dzisiejszej pracy do mojej notatki Dziennik pracy.",
-  "marketplace.plugin.obsidian.hint.apiKey":
-    'W Obsidianie otwórz Settings > Local REST API. Skopiuj klucz API i włącz "Enable non-encrypted (HTTP) server".',
+  "marketplace.plugin.obsidian.hint.apiKey": "W Obsidianie otwórz Settings > Local REST API i skopiuj klucz API.",
   "marketplace.plugin.resend.tagline": "E-maile transakcyjne",
   "marketplace.plugin.resend.description":
     "Resend pozwala agentom wysyłać e-maile transakcyjne i sprawdzać ich dostarczenie przez jedno API. Klucz API z panelu Resend jest przekazywany do lokalnego serwera jako jedna zmienna środowiskowa.",
@@ -418,15 +464,16 @@ export const messages = {
   "marketplace.plugin.resend.prompt.template": "Napisz szkic e-maila resetu hasła dla nowego procesu.",
   "marketplace.plugin.omnisend.tagline": "Marketing e-mail i SMS",
   "marketplace.plugin.omnisend.description":
-    "Omnisend pozwala agentom czytać raporty kampanii i formularzy, wyszukiwać kontakty i segmenty oraz tworzyć i edytować kampanie, automatyzacje, szablony e-maili, formularze i produkty. Każdy użytkownik loguje się do własnego konta Omnisend w przeglądarce i wybiera poziom dostępu na ekranie zgody. Z dostępem do zapisu agenci mogą też wysyłać kampanie i usuwać dane. Wybierz dostęp tylko do odczytu, gdy agentom wystarczą raporty.",
+    "Omnisend pozwala agentom czytać raporty kampanii i formularzy, wyszukiwać kontakty i segmenty oraz tworzyć i edytować kampanie, automatyzacje, szablony e-maili, formularze i produkty. Każdy użytkownik łączy się kluczem API z własnego konta Omnisend. Agenci mogą robić to, na co pozwala klucz, w tym wysyłać kampanie i usuwać dane.",
   "marketplace.plugin.omnisend.app":
-    "Kampanie, automatyzacje, kontakty, segmenty, formularze i raporty przez serwer MCP Omnisend z logowaniem w przeglądarce.",
+    "Kampanie, automatyzacje, kontakty, segmenty, formularze i raporty przez serwer MCP Omnisend z kluczem API.",
   "marketplace.plugin.omnisend.prompt.lastCampaign":
     "Jak wypadły kampanie z zeszłego tygodnia w porównaniu z tygodniem wcześniej?",
   "marketplace.plugin.omnisend.prompt.segment": "Ile kontaktów jest w segmencie VIP i jak zmienił się w tym miesiącu?",
   "marketplace.plugin.omnisend.prompt.draftCampaign":
     "Przygotuj szkic kampanii dla nowej kolekcji, ale jej nie wysyłaj.",
   "marketplace.plugin.postiz.tagline": "Planowanie postów w mediach społecznościowych",
+  "marketplace.plugin.omnisend.hint.apiKey": "W Omnisend otwórz Store settings > API keys i utwórz klucz.",
   "marketplace.plugin.postiz.description":
     "Postiz pozwala agentom wyświetlać twoje kanały w mediach społecznościowych oraz tworzyć szkice, planować i publikować posty w ponad 30 serwisach, takich jak X, LinkedIn, Instagram i TikTok. Agenci mogą też przesyłać multimedia i tworzyć obrazy i filmy AI. Zaloguj się do konta Postiz w przeglądarce albo wklej klucz API z Settings › Developers w Postiz. Wszystkie plany chmurowe Postiz zawierają dostęp do API. Agenci mogą opublikować post od razu, więc sprawdź każdy post, zanim go zatwierdzisz.",
   "marketplace.plugin.postiz.app":
@@ -454,7 +501,8 @@ export const messages = {
     "Podsumuj moje nieprzeczytane e-maile i napisz szkice odpowiedzi na pilne.",
   "marketplace.plugin.composio.prompt.handoff": "Opublikuj podsumowanie tego pull requestu na kanale naszego zespołu.",
   "marketplace.plugin.composio.prompt.apps": "Jakich aplikacji i akcji możesz używać przez Composio?",
-  "marketplace.plugin.composio.hint.apiKey": "Znajdziesz go na koncie Composio, w Settings > Sessions & API Key.",
+  "marketplace.plugin.composio.hint.apiKey":
+    "Użyj klucza Composio Connect, który zaczyna się od ck_. Znajdziesz go na koncie Composio, w Settings > Sessions & API Key. Klucz projektu, który zaczyna się od ak_, tu nie działa, bo potrzebuje własnego adresu sesji.",
   "marketplace.plugin.neon.tagline": "Projekty, gałęzie i migracje Postgres",
   "marketplace.plugin.neon.description":
     "Neon pozwala agentom wyświetlać projekty i gałęzie, uruchamiać SQL, czytać schematy tabel, testować zmiany schematu w tymczasowej gałęzi, znajdować wolne zapytania i przeszukiwać dokumentację Neon. Każdy użytkownik loguje się na własne konto Neon przez przeglądarkę i podczas autoryzacji może wybrać dostęp tylko do odczytu. Przy pełnym dostępie agenci mogą uruchamiać SQL, który zmienia lub usuwa dane, oraz tworzyć, resetować i usuwać gałęzie, bazy danych i projekty. Neon zaleca swój serwer MCP do programowania i testów, a nie do produkcyjnych baz danych.",
@@ -672,6 +720,43 @@ export const messages = {
   "marketplace.skills.dialog.full": "Osiągnięto limit umiejętności",
   "marketplace.skills.dialog.unread": "Nie wczytano umiejętności",
   "marketplace.skills.local.gone": "Teraz żaden agent nie ma tej umiejętności.",
+  "marketplace.skills.library.deleteTitle": "Usuń z biblioteki",
+  "marketplace.skills.library.deleteDescription":
+    "Usuwa tę umiejętność z biblioteki umiejętności. Agenci, którzy ją mają, też ją tracą.",
+  "marketplace.skills.library.confirmTitle": "Usunąć „{name}”?",
+  "marketplace.skills.library.confirmDescription":
+    "Umiejętność zostanie usunięta z biblioteki umiejętności. Tego nie można cofnąć.",
+  "marketplace.skills.library.confirm": "Usuń umiejętność",
+  "marketplace.skills.library.removedFrom": {
+    one: "Usunięta z {count} agenta",
+    few: "Usunięta z {count} agentów",
+    many: "Usunięta z {count} agentów",
+    other: "Usunięta z {count} agenta",
+  },
+  "marketplace.skills.library.unused": "Bez agenta",
+  "marketplace.skills.library.selectAll": "Zaznacz wszystko",
+  "marketplace.skills.library.deleteCount": {
+    one: "Usuń {count}",
+    few: "Usuń {count}",
+    many: "Usuń {count}",
+    other: "Usuń {count}",
+  },
+  "marketplace.skills.library.select": "Zaznacz {name}",
+  "marketplace.skills.library.toDelete": "Umiejętności do usunięcia",
+  "marketplace.skills.library.confirmManyTitle": {
+    one: "Usunąć {count} umiejętność?",
+    few: "Usunąć {count} umiejętności?",
+    many: "Usunąć {count} umiejętności?",
+    other: "Usunąć {count} umiejętności?",
+  },
+  "marketplace.skills.library.confirmManyDescription":
+    "Żaden agent nie ma tych umiejętności. Zostaną usunięte z biblioteki umiejętności. Tego nie można cofnąć.",
+  "marketplace.skills.library.confirmMany": {
+    one: "Usuń {count} umiejętność",
+    few: "Usuń {count} umiejętności",
+    many: "Usuń {count} umiejętności",
+    other: "Usuń {count} umiejętności",
+  },
   "marketplace.notice.agentAdded": "Dodano: {name}.",
   "marketplace.notice.agentUpdated": "Zaktualizowano: {name}.",
   "marketplace.notice.appConnected": "Połączono: {name}.",
@@ -700,6 +785,7 @@ export const messages = {
   "marketplace.error.installOnHost":
     "Zainstaluj {name} na komputerze, na którym działają ci agenci: jej aplikacja wymaga logowania w przeglądarce.",
   "marketplace.error.appInvalid": "Nie można dodać aplikacji {name}: {reason}",
+  "marketplace.error.appNotConnected": "Nie można połączyć aplikacji {name}: {reason}",
   "marketplace.error.uninstallNoServer": "Wybierz lokalny serwer, aby odinstalować wtyczkę.",
   "marketplace.error.uninstallPartial": "Nie udało się usunąć części elementów wtyczki {name}. {failures}",
   "marketplace.error.actionFailed": "Nie udało się wykonać akcji w Marketplace. Spróbuj ponownie.",

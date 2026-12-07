@@ -48,7 +48,6 @@ export function AppLockSettingsScreen() {
     };
   }, []);
 
-  /** Every change asks the owner to unlock first, so a person who finds the phone open cannot turn the lock off. */
   async function change(action: () => Promise<string | null | undefined>) {
     setError(null);
     setSaving(true);
@@ -139,7 +138,7 @@ export function AppLockSettingsScreen() {
               checked={config.lockAfterMs === ms}
               disabled={disabled}
               disclosure={false}
-              trailing={config.lockAfterMs === ms ? <Check size={18} color={accent} strokeWidth={2} /> : null}
+              trailing={config.lockAfterMs === ms ? <Check size={18} color={accent} /> : null}
               onPress={() => {
                 if (config.lockAfterMs === ms) return;
                 void change(async () => {

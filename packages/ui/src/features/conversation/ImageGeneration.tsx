@@ -1,7 +1,15 @@
-import type { AttachmentSummary, ImageGenerationAspectRatio } from "@openbot/contracts/ipc";
+import { knownImageSize } from "@openbot/contracts/image-size";
+import {
+  type AttachmentSummary,
+  type ImageGenerationAspectRatio,
+  imageAspectRatioOf,
+  imagePixelSize,
+} from "@openbot/contracts/ipc";
+import { ATTACHMENT_PREVIEW_EDGE } from "@openbot/contracts/team-protocol/attachment-preview-v1";
 import { Button, Download, Maximize2 } from "@openbot/ui";
 import { createEffect, createSignal, Show, untrack } from "solid-js";
 import { useText } from "../../text";
+import { createImageLoadRetry } from "./image-load-retry";
 import {
   FAILED_MEDIA_RATIO,
   MediaGenerationCanvas,
@@ -10,8 +18,12 @@ import {
   type MediaGenerationStatus,
   mediaRatioValue,
 } from "./media-generation-frame";
+import { mediaCrossOrigin } from "./media-origin";
 import { rememberedMediaSize, rememberMediaSize } from "./media-size-memory";
 import { createSteadyImageUrl } from "./steady-image-url";
+
+const TILE_WIDTH = 420;
+const FITTED_TILE_MIN = 88;
 
 export type ImageGenerationStatus = MediaGenerationStatus;
 export interface ImageGenerationProps {
@@ -21,13 +33,9 @@ export interface ImageGenerationProps {
   resolution?: string;
   aspectRatio: ImageGenerationAspectRatio;
   attachment?: AttachmentSummary | undefined;
+  copyUrl?: string | undefined;
   error?: string | undefined;
-  /**
-   * The image file is on its way, such as a file that the web client reads from the host. The stage
-   * shows its dots at the size of the image, so the chat does not grow when the image shows.
-   */
   loading?: boolean | undefined;
-  /** `origin` is the clicked image, for a viewer that zooms out of it. */
   onPreview?: (attachment: AttachmentSummary, origin: HTMLElement) => void;
   onDownload?: ((attachment: AttachmentSummary) => void) | undefined;
 }
@@ -35,27 +43,52 @@ export interface ImageGenerationProps {
 export function ImageGeneration(props: ImageGenerationProps) {
   const { t, errorMessage } = useText();
   const [previewError, setPreviewError] = createSignal(false);
-  // The ratio stays when the URL changes: a sent image gets the URL of its stored copy, and the
-  // image keeps its size and pixels until that copy loads. An image that loaded before in this window
-  // has its shape before it loads again.
-  const [imageSize, setImageSize] = createSignal(untrack(() => rememberedMediaSize(props.attachment?.id)));
-  const imageUrl = createSteadyImageUrl(() => props.attachment?.previewUrl);
+  const [copyFailed, setCopyFailed] = createSignal(false);
+  const [imageSize, setImageSize] = createSignal(
+    untrack(() => {
+      const attachment = props.attachment;
+      if (!attachment) return null;
+      return (
+        rememberedMediaSize(attachment.id) ??
+        rememberedMediaSize(copySizeKey(attachment.id)) ??
+        knownImageSize(attachment)
+      );
+    }),
+  );
+  const fittedTile = () => {
+    const size = imageSize();
+    if (props.presentation !== "attachment" || props.status !== "completed" || !size) return null;
+    return fitTile(size);
+  };
+  const copyIsSharp = () => {
+    const known = props.attachment ? knownImageSize(props.attachment) : null;
+    const tile = known ? fitTile(known) : null;
+    const edge = tile ? Math.max(tile.width, tile.height) : TILE_WIDTH;
+    return edge * (globalThis.devicePixelRatio || 1) <= ATTACHMENT_PREVIEW_EDGE;
+  };
+  const copy = () =>
+    props.presentation === "attachment" && !copyFailed() && copyIsSharp() ? props.copyUrl : undefined;
+  const imageUrl = createSteadyImageUrl(
+    () => copy() ?? props.attachment?.previewUrl,
+    (address) => retry.giveUp(address),
+  );
+  const retry = createImageLoadRetry(imageUrl);
+  const retrying = () => retry.waiting() || (copyFailed() && imageUrl() === props.copyUrl);
+  const pending = () => props.loading === true || retrying();
   let image: HTMLImageElement | undefined;
   const readRatio = (element: HTMLImageElement) => {
     const { naturalHeight, naturalWidth } = element;
     if (naturalWidth <= 0 || naturalHeight <= 0) return;
     const size = { width: naturalWidth, height: naturalHeight };
+    const fromCopy = element.src === untrack(copy);
     setImageSize(size);
-    const id = props.attachment?.id;
-    if (id) rememberMediaSize(id, size);
+    const id = untrack(() => props.attachment?.id);
+    if (id) rememberMediaSize(fromCopy ? copySizeKey(id) : id, size);
   };
-  // Keyed by the drawn URL: a URL that failed is not tried again while the new one loads.
   createEffect(
     () => imageUrl(),
     () => {
       setPreviewError(false);
-      // An image in the memory cache, such as one the composer showed, is complete at once. A lazy
-      // image fires `load` frames later, and the box would be square until then.
       if (image?.complete) readRatio(image);
     },
   );
@@ -63,7 +96,8 @@ export function ImageGeneration(props: ImageGenerationProps) {
   const previewUnavailable = () =>
     props.status === "completed" && !props.attachment?.previewUrl && props.loading !== true;
   const isAttachment = () => props.presentation === "attachment";
-  const hasImage = () => props.status === "completed" && Boolean(props.attachment?.previewUrl) && !previewError();
+  const hasImage = () =>
+    props.status === "completed" && Boolean(props.attachment?.previewUrl) && !previewError() && !retrying();
   const hasFailure = () =>
     props.status === "failed" || props.status === "interrupted" || previewError() || previewUnavailable();
   const failure = () =>
@@ -90,22 +124,34 @@ export function ImageGeneration(props: ImageGenerationProps) {
     isAttachment()
       ? t("chat.image.download", { name: props.attachment?.name ?? t("chat.image.attachedFallback") })
       : t("chat.image.downloadGenerated");
-  /** The real size of the image once it loads. The size that the model was asked for until then. */
+  const knownSize = () => imageSize() ?? imagePixelSize(props.resolution);
   const size = () => {
+    const known = knownSize();
+    return known ? t("chat.media.size", { width: known.width, height: known.height }) : props.resolution;
+  };
+  const frameSize = () => {
     const loaded = imageSize();
-    return loaded ? t("chat.media.size", { width: loaded.width, height: loaded.height }) : props.resolution;
+    if (loaded) return loaded;
+    const host = imagePixelSize(props.resolution);
+    return host && imageAspectRatioOf(host) === props.aspectRatio ? host : null;
   };
   const stageRatio = () => {
-    const loaded = imageSize();
-    if (hasImage() && loaded) return `${loaded.width} / ${loaded.height}`;
+    const tile = fittedTile();
+    if (tile) return `${tile.width} / ${tile.height}`;
+    const known = frameSize();
     if (hasFailure() && !isAttachment()) return FAILED_MEDIA_RATIO;
+    if (props.status === "completed" && known) return `${known.width} / ${known.height}`;
     return mediaRatioValue(props.aspectRatio, "image");
   };
   const preview = (event: MouseEvent & { currentTarget: HTMLElement }) => {
     if (props.attachment) props.onPreview?.(props.attachment, event.currentTarget);
   };
-  /** An attached image shows alone. A generated image says what it is under it. */
-  const showsMeta = () => props.loading !== true && (!hasImage() || !isAttachment());
+  const showsMeta = () => !pending() && (!hasImage() || !isAttachment());
+  const stageStyle = () => {
+    const tile = fittedTile();
+    const ratio = `--image-generation-ratio: ${stageRatio()}`;
+    return tile ? `${ratio}; --image-generation-width: ${tile.width}px` : ratio;
+  };
 
   return (
     <section
@@ -114,19 +160,20 @@ export function ImageGeneration(props: ImageGenerationProps) {
         {
           "image-generation-ready": hasImage(),
           "image-generation-failed": hasFailure(),
+          "image-generation-fitted": fittedTile() !== null,
         },
       ]}
       data-status={props.status}
       aria-label={hasImage() ? label() : isAttachment() ? t("chat.image.attachment") : t("chat.image.generation")}
       aria-live={props.status === "generating" ? "polite" : undefined}
     >
-      <div class="image-generation-stage" style={`--image-generation-ratio: ${stageRatio()}`}>
+      <div class="image-generation-stage" style={stageStyle()}>
         <Show when={!hasImage()}>
           <div
             class="image-generation-state"
             role="img"
             aria-label={label()}
-            aria-busy={props.status === "generating" || props.loading === true ? "true" : undefined}
+            aria-busy={props.status === "generating" || pending() ? "true" : undefined}
           >
             <Show when={hasFailure()} fallback={<MediaGenerationCanvas />}>
               <MediaGenerationFailure />
@@ -145,17 +192,23 @@ export function ImageGeneration(props: ImageGenerationProps) {
             data-attachment-id={props.attachment?.id}
             onClick={preview}
           >
-            <img
-              src={imageUrl() ?? ""}
-              alt={props.prompt ?? t("chat.image.generated")}
-              loading="lazy"
-              decoding="async"
-              ref={(element) => {
-                image = element;
-              }}
-              onLoad={(event) => readRatio(event.currentTarget)}
-              onError={() => setPreviewError(true)}
-            />
+            <Show when={retry.attempt() + 1} keyed>
+              <img
+                crossorigin={mediaCrossOrigin(imageUrl())}
+                src={imageUrl() ?? ""}
+                alt={props.prompt ?? t("chat.image.generated")}
+                loading="lazy"
+                decoding="async"
+                ref={(element) => {
+                  image = element;
+                }}
+                onLoad={(event) => readRatio(event.currentTarget)}
+                onError={(event) => {
+                  if (event.currentTarget.src === untrack(copy)) setCopyFailed(true);
+                  else if (!retry.failed()) setPreviewError(true);
+                }}
+              />
+            </Show>
           </Button>
         </Show>
         <Show when={hasImage() && props.attachment && props.onDownload}>
@@ -208,4 +261,16 @@ export function ImageGeneration(props: ImageGenerationProps) {
       </Show>
     </section>
   );
+}
+
+function fitTile(size: { width: number; height: number }): { width: number; height: number } {
+  const scale = Math.min(1, TILE_WIDTH / size.width, TILE_WIDTH / size.height);
+  return {
+    width: Math.max(FITTED_TILE_MIN, size.width * scale),
+    height: Math.max(FITTED_TILE_MIN, size.height * scale),
+  };
+}
+
+function copySizeKey(attachmentId: string): string {
+  return `${attachmentId}#copy`;
 }

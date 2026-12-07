@@ -2,6 +2,7 @@ import { AAVE_PLUGIN_GUIDE } from "./aave";
 import { AIRTABLE_PLUGIN_GUIDE } from "./airtable";
 import { ATLASSIAN_PLUGIN_GUIDE } from "./atlassian";
 import { BRAVE_SEARCH_PLUGIN_GUIDE } from "./brave-search";
+import { BULKPUBLISH_PLUGIN_GUIDE } from "./bulkpublish";
 import { CANVA_PLUGIN_GUIDE } from "./canva";
 import { CLICKUP_PLUGIN_GUIDE } from "./clickup";
 import { COBRAIN_PLUGIN_GUIDE } from "./cobrain";
@@ -40,9 +41,6 @@ import { TRELLO_PLUGIN_GUIDE } from "./trello";
 import { TRYPOST_PLUGIN_GUIDE } from "./trypost";
 import { VERCEL_PLUGIN_GUIDE } from "./vercel";
 
-// The written part of each plugin page, by catalog slug. A listing with no entry here
-// still has its page, without the uses, the questions and the sources.
-
 const PLUGIN_GUIDES: Readonly<Record<string, PluginGuide>> = {
   aave: AAVE_PLUGIN_GUIDE,
   airtable: AIRTABLE_PLUGIN_GUIDE,
@@ -66,6 +64,7 @@ const PLUGIN_GUIDES: Readonly<Record<string, PluginGuide>> = {
   omnisend: OMNISEND_PLUGIN_GUIDE,
   postiz: POSTIZ_PLUGIN_GUIDE,
   trypost: TRYPOST_PLUGIN_GUIDE,
+  bulkpublish: BULKPUBLISH_PLUGIN_GUIDE,
   sentry: SENTRY_PLUGIN_GUIDE,
   gitlab: GITLAB_PLUGIN_GUIDE,
   stripe: STRIPE_PLUGIN_GUIDE,

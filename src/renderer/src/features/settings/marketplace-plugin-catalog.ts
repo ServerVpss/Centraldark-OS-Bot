@@ -9,18 +9,6 @@
 import type { McpServerConfig } from "@openbot/contracts/ipc";
 import type { MarketplacePluginApp, MarketplacePluginDetail } from "@openbot/ui/features/settings/marketplace-plugins";
 
-/**
- * The configuration an app installs as. The catalog states the name and how the server is reached -
- * an address, or a command and its words; the rest of the record and `enabled` are made here rather
- * than stored as catalog data that could disagree with `normalizeMcpConfig`.
- *
- * A credential is never among them. What a server asks for is declared in `server.auth`, and the
- * value is typed by the user in the connect dialog, which hands back the configuration that
- * connected.
- *
- * The id is empty, which is what the store reads as "new". An id it does not hold is an edit of a
- * row that is gone, and the save is refused.
- */
 export function createPluginAppConfig(app: MarketplacePluginApp): McpServerConfig {
   return {
     id: "",
@@ -29,7 +17,10 @@ export function createPluginAppConfig(app: MarketplacePluginApp): McpServerConfi
     enabled: true,
     command: app.server.transport === "stdio" ? app.server.command : "",
     args: app.server.transport === "stdio" ? [...app.server.args] : [],
-    env: [],
+    env:
+      app.server.transport === "stdio"
+        ? Object.entries(app.server.env ?? {}).map(([key, value]) => ({ key, value }))
+        : [],
     envPassthrough: [],
     workingDirectory: "",
     url: app.server.transport === "http" ? app.server.url : "",
@@ -209,7 +200,7 @@ const OBSIDIAN: MarketplacePluginDetail = {
   category: "productivity",
   creatorName: "Obsidian",
   iconUrl: "https://obsidian.md/apple-touch-icon.png",
-  version: "1.0.0",
+  version: "1.1.0",
   prompts: [
     { id: "prompt-recall", text: "What do my notes say about the decisions on this project?" },
     { id: "prompt-save", text: "Save this decision as a new note in my vault." },
@@ -226,6 +217,7 @@ const OBSIDIAN: MarketplacePluginDetail = {
         transport: "stdio",
         command: "npx",
         args: ["-y", "obsidian-mcp-server@3.7.2"],
+        env: { OBSIDIAN_BASE_URL: "https://127.0.0.1:27124" },
         auth: [
           {
             id: "obsidian-key",
@@ -236,7 +228,7 @@ const OBSIDIAN: MarketplacePluginDetail = {
                 id: "token",
                 label: "API key",
                 env: "OBSIDIAN_API_KEY",
-                hint: 'In Obsidian, open Settings > Local REST API. Copy the API key and turn on "Enable non-encrypted (HTTP) server".',
+                hint: "In Obsidian, open Settings > Local REST API and copy the API key.",
               },
             ],
             docsUrl: "https://github.com/coddingtonbear/obsidian-local-rest-api",
@@ -575,6 +567,50 @@ const HINDSIGHT: MarketplacePluginDetail = {
   featured: false,
   updatedAt: "2026-11-10T00:00:00.000Z",
   shareUrl: "https://openbot.run/plugins/hindsight",
+};
+
+const MEM0: MarketplacePluginDetail = {
+  id: "plugin-mem0",
+  slug: "mem0",
+  name: "Mem0",
+  tagline: "Memory layer for AI agents",
+  description:
+    "Mem0 gives agents a long-term memory in your Mem0 account. Agents add facts and preferences, search them by meaning, and update or delete them. Other AI tools that you connect to Mem0 share the same memories. To make Mem0 the only memory of an agent, turn off OpenBot memory in the agent's settings. What agents save goes to your Mem0 account.",
+  category: "productivity",
+  creatorName: "Mem0",
+  iconUrl: "https://app.mem0.ai/apple-icon.png",
+  version: "1.0.0",
+  prompts: [
+    { id: "prompt-recall", text: "Search Mem0 for what you know about my current projects before we start." },
+    { id: "prompt-save", text: "Add to Mem0 that I prefer short status updates with the open questions first." },
+    {
+      id: "prompt-clean",
+      text: "List my Mem0 memories about the old office and delete the ones that are out of date.",
+    },
+  ],
+  apps: [
+    {
+      id: "app-mem0-mcp",
+      name: "Mem0",
+      description:
+        "Add, search, update and delete memories in your Mem0 account over Mem0's MCP server with browser sign-in.",
+      iconUrl: "https://app.mem0.ai/apple-icon.png",
+      server: {
+        name: "mem0",
+        transport: "http",
+        url: "https://mcp.mem0.ai/mcp/",
+        auth: [{ id: "mem0-oauth", kind: "link", label: "Sign in" }],
+      },
+    },
+  ],
+  websiteUrl: "https://mem0.ai",
+  privacyPolicyUrl: "https://mem0.ai/privacy",
+  termsUrl: "https://mem0.ai/terms",
+  skills: [],
+  installs: 0,
+  featured: false,
+  updatedAt: "2026-11-10T00:00:00.000Z",
+  shareUrl: "https://openbot.run/plugins/mem0",
 };
 
 const FIGMA: MarketplacePluginDetail = {
@@ -1564,6 +1600,67 @@ const POSTHOG: MarketplacePluginDetail = {
   shareUrl: "https://openbot.run/plugins/posthog",
 };
 
+const OPENPANEL: MarketplacePluginDetail = {
+  id: "plugin-openpanel",
+  slug: "openpanel",
+  name: "OpenPanel",
+  tagline: "Open-source web and product analytics",
+  description:
+    "OpenPanel lets agents query events, sessions, profiles, funnels, retention, top pages and referrers, and read dashboards and reports in OpenPanel. A read client can see one project. A root client can see all projects of the organization and can also change dashboards and reports. The MCP token from Settings → API Clients goes into one Authorization header.",
+  category: "data-analytics",
+  creatorName: "OpenPanel",
+  iconUrl: "https://openpanel.dev/apple-touch-icon.png",
+  version: "1.0.0",
+  prompts: [
+    {
+      id: "prompt-overview",
+      text: "How many visitors and sessions did we have in the last 7 days, compared with the week before?",
+    },
+    { id: "prompt-funnel", text: "Show the signup funnel for the last 30 days and the step with the largest drop." },
+    { id: "prompt-retention", text: "What is the weekly retention of users who signed up this month?" },
+  ],
+  apps: [
+    {
+      id: "app-openpanel-mcp",
+      name: "OpenPanel",
+      description:
+        "Events, sessions, profiles, funnels, retention and dashboards, over OpenPanel's MCP server with an MCP token.",
+      iconUrl: "https://openpanel.dev/apple-touch-icon.png",
+      server: {
+        name: "openpanel",
+        transport: "http",
+        url: "https://api.openpanel.dev/mcp",
+        auth: [
+          {
+            id: "openpanel-key",
+            kind: "key",
+            label: "MCP token",
+            fields: [
+              {
+                id: "token",
+                label: "MCP token",
+                header: "Authorization",
+                prefix: "Bearer ",
+                hint: "OpenPanel Settings → API Clients: create a read or root client and copy its MCP token.",
+              },
+            ],
+            docsUrl: "https://openpanel.dev/docs/mcp",
+            docsLabel: "Get a token",
+          },
+        ],
+      },
+    },
+  ],
+  websiteUrl: "https://openpanel.dev",
+  privacyPolicyUrl: "https://openpanel.dev/privacy",
+  termsUrl: "https://openpanel.dev/terms",
+  skills: [],
+  installs: 0,
+  featured: false,
+  updatedAt: "2026-11-10T00:00:00.000Z",
+  shareUrl: "https://openbot.run/plugins/openpanel",
+};
+
 const AIRTABLE: MarketplacePluginDetail = {
   id: "plugin-airtable",
   slug: "airtable",
@@ -1784,11 +1881,11 @@ const OMNISEND: MarketplacePluginDetail = {
   name: "Omnisend",
   tagline: "Email and SMS marketing",
   description:
-    "Omnisend lets agents read campaign and form reports, find contacts and segments, and create and edit campaigns, automations, email templates, forms and products. Each user signs in to their own Omnisend account through the browser and selects the access level on the consent screen. With write access, agents can also send campaigns and delete data. Select read-only access when agents only need reports.",
+    "Omnisend lets agents read campaign and form reports, find contacts and segments, and create and edit campaigns, automations, email templates, forms and products. Each user connects with an API key from their own Omnisend account. Agents can do what the key allows, which can include sending campaigns and deleting data.",
   category: "automation",
   creatorName: "Omnisend",
   iconUrl: "https://www.omnisend.com/wp-content/uploads/2022/07/cropped-favi-192x192.png",
-  version: "1.0.0",
+  version: "1.1.0",
   prompts: [
     { id: "prompt-last-campaign", text: "How did last week's campaigns perform compared to the week before?" },
     { id: "prompt-segment", text: "How many contacts are in the VIP segment, and how did it change this month?" },
@@ -1799,13 +1896,29 @@ const OMNISEND: MarketplacePluginDetail = {
       id: "app-omnisend-mcp",
       name: "Omnisend",
       description:
-        "Campaigns, automations, contacts, segments, forms and reports, over Omnisend's MCP server with browser sign-in.",
+        "Campaigns, automations, contacts, segments, forms and reports, over Omnisend's MCP server with an API key.",
       iconUrl: "https://www.omnisend.com/wp-content/uploads/2022/07/cropped-favi-192x192.png",
       server: {
         name: "omnisend",
         transport: "http",
         url: "https://mcp.omnisend.com/mcp",
-        auth: [{ id: "omnisend-oauth", kind: "link", label: "Sign in" }],
+        auth: [
+          {
+            id: "omnisend-key",
+            kind: "key",
+            label: "API key",
+            fields: [
+              {
+                id: "api-key",
+                label: "API key",
+                header: "X-Api-Key",
+                hint: "In Omnisend, open Store settings > API keys and create a key.",
+              },
+            ],
+            docsUrl: "https://app.omnisend.com/integrations/api-keys",
+            docsLabel: "Create a key",
+          },
+        ],
       },
     },
   ],
@@ -1918,6 +2031,47 @@ const TRYPOST: MarketplacePluginDetail = {
   shareUrl: "https://openbot.run/plugins/trypost",
 };
 
+const BULKPUBLISH: MarketplacePluginDetail = {
+  id: "plugin-bulkpublish",
+  slug: "bulkpublish",
+  name: "BulkPublish",
+  tagline: "Social media scheduling",
+  description:
+    "BulkPublish lets agents list your connected social media channels, upload images and video, and draft, schedule or publish posts on 15 networks, such as Instagram, TikTok, YouTube, LinkedIn, X and Pinterest. Agents can also read post analytics, and read and answer comments, direct messages and reviews in the Inbox. Sign in to your BulkPublish account through the browser. Agents can publish a post immediately, so review each post before you approve it.",
+  category: "automation",
+  creatorName: "BulkPublish",
+  iconUrl: "https://raw.githubusercontent.com/bulkpublish/bulkpublish-ai-toolkit/main/assets/logo.png",
+  version: "1.0.0",
+  prompts: [
+    { id: "prompt-channels", text: "Which social media channels are connected to BulkPublish?" },
+    { id: "prompt-week", text: "Which posts are scheduled for next week?" },
+    { id: "prompt-draft", text: "Draft a LinkedIn post about our new release, but do not schedule it." },
+  ],
+  apps: [
+    {
+      id: "app-bulkpublish-mcp",
+      name: "BulkPublish",
+      description:
+        "Channels, posts, media, analytics and the Inbox, over BulkPublish's MCP server with browser sign-in.",
+      iconUrl: "https://raw.githubusercontent.com/bulkpublish/bulkpublish-ai-toolkit/main/assets/logo.png",
+      server: {
+        name: "bulkpublish",
+        transport: "http",
+        url: "https://mcp.bulkpublish.com/mcp",
+        auth: [{ id: "bulkpublish-oauth", kind: "link", label: "Sign in" }],
+      },
+    },
+  ],
+  websiteUrl: "https://www.bulkpublish.com",
+  privacyPolicyUrl: "https://www.bulkpublish.com/privacy/",
+  termsUrl: "https://www.bulkpublish.com/terms/",
+  skills: [],
+  installs: 0,
+  featured: false,
+  updatedAt: "2026-11-10T00:00:00.000Z",
+  shareUrl: "https://openbot.run/plugins/bulkpublish",
+};
+
 const COMPOSIO: MarketplacePluginDetail = {
   id: "plugin-composio",
   slug: "composio",
@@ -1928,7 +2082,7 @@ const COMPOSIO: MarketplacePluginDetail = {
   category: "automation",
   creatorName: "Composio",
   iconUrl: "https://composio.dev/favicon.ico",
-  version: "1.2.0",
+  version: "1.2.1",
   prompts: [
     { id: "prompt-inbox", text: "Summarize my unread email and draft replies to the urgent ones." },
     { id: "prompt-handoff", text: "Post a summary of this pull request to our team channel." },
@@ -1958,7 +2112,7 @@ const COMPOSIO: MarketplacePluginDetail = {
                 label: "API key",
                 header: "x-consumer-api-key",
                 placeholder: "ck_…",
-                hint: "Find it in your Composio account, in Settings > Sessions & API Key.",
+                hint: "Use the Composio Connect key that starts with ck_. Find it in your Composio account, in Settings > Sessions & API Key. A project key that starts with ak_ does not work here, because it needs its own session address.",
               },
             ],
           },
@@ -2384,7 +2538,8 @@ const AHREFS: MarketplacePluginDetail = {
     "Ahrefs lets agents research keywords, backlinks, organic traffic, and competitor sites with Ahrefs data. Each user signs in to their own Ahrefs account through the browser.",
   category: "research",
   creatorName: "Ahrefs",
-  iconUrl: "https://static.ahrefs.com/apple-touch-icon.png?v=2",
+  iconUrl:
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/48/00/ec/4800ec70-2e8e-24c9-19f6-9a8c4fe0d238/AppIcon-0-0-85-220-0-4-0-2x.png/512x512bb.png",
   version: "1.0.0",
   prompts: [
     { id: "prompt-keywords", text: "Find low-difficulty keywords about home espresso machines." },
@@ -2396,7 +2551,8 @@ const AHREFS: MarketplacePluginDetail = {
       id: "app-ahrefs-mcp",
       name: "Ahrefs",
       description: "Keyword, backlink, and site research, over Ahrefs's MCP server with browser sign-in.",
-      iconUrl: "https://static.ahrefs.com/apple-touch-icon.png?v=2",
+      iconUrl:
+        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/48/00/ec/4800ec70-2e8e-24c9-19f6-9a8c4fe0d238/AppIcon-0-0-85-220-0-4-0-2x.png/512x512bb.png",
       server: {
         name: "ahrefs",
         transport: "http",
@@ -3870,6 +4026,72 @@ const COINGECKO: MarketplacePluginDetail = {
   shareUrl: "https://openbot.run/plugins/coingecko",
 };
 
+const COINMARKETCAP: MarketplacePluginDetail = {
+  id: "plugin-coinmarketcap",
+  slug: "coinmarketcap",
+  name: "CoinMarketCap",
+  tagline: "Crypto market data and news",
+  description:
+    "CoinMarketCap lets agents read crypto prices, market data, technical indicators, on-chain metrics, market sentiment, and crypto news from CoinMarketCap. Each user signs in to their own CoinMarketCap account through the browser, or connects with an API key. A free account includes monthly credits. The tools only read data: they cannot trade or move funds.",
+  category: "data-analytics",
+  creatorName: "CoinMarketCap",
+  iconUrl:
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/90/b1/6a/90b16a54-3a2b-d432-825c-89d4829cb9c2/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+  version: "1.0.0",
+  prompts: [
+    {
+      id: "prompt-price",
+      text: "What are the current prices of Bitcoin and Ethereum, and how did they change in the last 7 days?",
+    },
+    {
+      id: "prompt-market",
+      text: "Give me a market overview: total market cap, Bitcoin dominance, and the Fear and Greed index.",
+    },
+    { id: "prompt-rsi", text: "Show the 14-day RSI and MACD for Solana, and tell me what they suggest." },
+  ],
+  apps: [
+    {
+      id: "app-coinmarketcap-mcp",
+      name: "CoinMarketCap",
+      description:
+        "Crypto prices, market data, indicators and news, over CoinMarketCap's MCP server with browser sign-in or an API key.",
+      iconUrl:
+        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/90/b1/6a/90b16a54-3a2b-d432-825c-89d4829cb9c2/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+      server: {
+        name: "coinmarketcap",
+        transport: "http",
+        url: "https://mcp.coinmarketcap.com/mcp",
+        auth: [
+          { id: "coinmarketcap-oauth", kind: "link", label: "Sign in" },
+          {
+            id: "coinmarketcap-key",
+            kind: "key",
+            label: "API key",
+            fields: [
+              {
+                id: "api-key",
+                label: "API key",
+                header: "X-CMC-MCP-API-KEY",
+                hint: "In CoinMarketCap, open API > Dashboard > API Keys and copy your key.",
+              },
+            ],
+            docsUrl: "https://coinmarketcap.com/api/dashboard/api-keys/",
+            docsLabel: "Get a key",
+          },
+        ],
+      },
+    },
+  ],
+  websiteUrl: "https://coinmarketcap.com",
+  privacyPolicyUrl: "https://coinmarketcap.com/privacy",
+  termsUrl: "https://coinmarketcap.com/terms",
+  skills: [],
+  installs: 0,
+  featured: false,
+  updatedAt: "2026-11-10T00:00:00.000Z",
+  shareUrl: "https://openbot.run/plugins/coinmarketcap",
+};
+
 const CONVEX: MarketplacePluginDetail = {
   id: "plugin-convex",
   slug: "convex",
@@ -4105,6 +4327,46 @@ const DATADOG: MarketplacePluginDetail = {
   featured: false,
   updatedAt: "2026-11-10T00:00:00.000Z",
   shareUrl: "https://openbot.run/plugins/datadog",
+};
+
+const DATADOG_EU: MarketplacePluginDetail = {
+  id: "plugin-datadog-eu",
+  slug: "datadog-eu",
+  name: "Datadog EU",
+  tagline: "Monitoring, logs and traces",
+  description:
+    "Datadog EU lets agents search logs, metrics, traces, monitors, dashboards and incidents in the organization of the signed-in account. Each user signs in to their own Datadog account on the EU site (datadoghq.eu) through the browser.",
+  category: "coding",
+  creatorName: "Datadog",
+  iconUrl: "https://www.datadoghq.com/favicon.ico",
+  version: "1.0.0",
+  prompts: [
+    { id: "prompt-errors", text: "Which services had the most errors in the last hour?" },
+    { id: "prompt-monitor", text: "Why is the checkout latency monitor alerting?" },
+    { id: "prompt-incident", text: "Summarize the open incidents and their status." },
+  ],
+  apps: [
+    {
+      id: "app-datadog-eu-mcp",
+      name: "Datadog EU",
+      description: "Logs, metrics, traces, monitors, and incidents, over Datadog's EU MCP server with browser sign-in.",
+      iconUrl: "https://www.datadoghq.com/favicon.ico",
+      server: {
+        name: "datadog-eu",
+        transport: "http",
+        url: "https://mcp.datadoghq.eu/v1/mcp",
+        auth: [{ id: "datadog-eu-oauth", kind: "link", label: "Sign in" }],
+      },
+    },
+  ],
+  websiteUrl: "https://www.datadoghq.com",
+  privacyPolicyUrl: "https://www.datadoghq.com/legal/privacy/",
+  termsUrl: "https://www.datadoghq.com/legal/terms/",
+  skills: [],
+  installs: 0,
+  featured: false,
+  updatedAt: "2026-11-10T00:00:00.000Z",
+  shareUrl: "https://openbot.run/plugins/datadog-eu",
 };
 
 const DATAFORSEO: MarketplacePluginDetail = {
@@ -5618,11 +5880,11 @@ const HIGHLEVEL: MarketplacePluginDetail = {
   name: "HighLevel",
   tagline: "CRM and marketing workspace",
   description:
-    "HighLevel lets agents read and update contacts, conversations, opportunities, and calendars in the signed-in HighLevel sub-account. Each user signs in to their own HighLevel account through the browser.",
+    "HighLevel lets agents read and update contacts, conversations, opportunities, and calendars in one HighLevel sub-account. Each user connects with a Private Integration token and the location ID of their own sub-account.",
   category: "productivity",
   creatorName: "HighLevel",
   iconUrl: "https://storage.googleapis.com/msgsndr/knES3eSWYIsc5YSZ3YLl/media/62b48689c85eccb36ca941fc.png",
-  version: "1.0.0",
+  version: "1.1.0",
   prompts: [
     { id: "prompt-new-leads", text: "List the contacts that were added this week." },
     { id: "prompt-pipeline", text: "Summarize the opportunities in my sales pipeline by stage." },
@@ -5633,13 +5895,37 @@ const HIGHLEVEL: MarketplacePluginDetail = {
       id: "app-highlevel-mcp",
       name: "HighLevel",
       description:
-        "Contact, conversation, opportunity, and calendar access, over HighLevel's MCP server with browser sign-in.",
+        "Contact, conversation, opportunity, and calendar access, over HighLevel's MCP server with a Private Integration token.",
       iconUrl: "https://storage.googleapis.com/msgsndr/knES3eSWYIsc5YSZ3YLl/media/62b48689c85eccb36ca941fc.png",
       server: {
         name: "highlevel",
         transport: "http",
         url: "https://services.leadconnectorhq.com/mcp",
-        auth: [{ id: "highlevel-oauth", kind: "link", label: "Sign in" }],
+        auth: [
+          {
+            id: "highlevel-key",
+            kind: "key",
+            label: "Private Integration token",
+            fields: [
+              {
+                id: "token",
+                label: "Private Integration token",
+                header: "Authorization",
+                prefix: "Bearer ",
+                placeholder: "pit-…",
+                hint: "In your HighLevel sub-account, open Settings > Private Integrations and create a token.",
+              },
+              {
+                id: "location-id",
+                label: "Location ID",
+                header: "locationId",
+                hint: "In your HighLevel sub-account, open Settings > Business Profile and copy the Location ID.",
+              },
+            ],
+            docsUrl: "https://marketplace.gohighlevel.com/docs/Authorization/PrivateIntegrationsToken/index.html",
+            docsLabel: "Create a token",
+          },
+        ],
       },
     },
   ],
@@ -5732,6 +6018,65 @@ const HOSTINGER: MarketplacePluginDetail = {
   featured: false,
   updatedAt: "2026-11-10T00:00:00.000Z",
   shareUrl: "https://openbot.run/plugins/hostinger",
+};
+
+const HUBSPOT: MarketplacePluginDetail = {
+  id: "plugin-hubspot",
+  slug: "hubspot",
+  name: "HubSpot",
+  tagline: "CRM records, deals and notes",
+  description:
+    "HubSpot lets agents search and read contacts, companies, deals and tickets, and create or update records, associations, notes and tasks. HubSpot's own local server runs with a service key from your HubSpot account. The scopes of the key set what agents can read and change. The server has no delete tools.",
+  category: "productivity",
+  creatorName: "HubSpot",
+  iconUrl: "https://www.hubspot.com/hubfs/HubSpot_Logos/HubSpot-Inversed-Favicon.png",
+  version: "1.0.0",
+  prompts: [
+    { id: "prompt-deals", text: "Summarize my open deals by stage and amount." },
+    { id: "prompt-contact", text: "What do we know about the contacts at this company?" },
+    { id: "prompt-note", text: "Add a note about today's call to this contact in HubSpot." },
+  ],
+  apps: [
+    {
+      id: "app-hubspot-mcp",
+      name: "HubSpot",
+      description:
+        "CRM search, record and association updates, notes and tasks, over HubSpot's local MCP server with a service key.",
+      iconUrl: "https://www.hubspot.com/hubfs/HubSpot_Logos/HubSpot-Inversed-Favicon.png",
+      server: {
+        name: "hubspot",
+        transport: "stdio",
+        command: "npx",
+        args: ["-y", "@hubspot/mcp-server@0.4.0"],
+        auth: [
+          {
+            id: "hubspot-key",
+            kind: "key",
+            label: "Service key",
+            fields: [
+              {
+                id: "token",
+                label: "Service key",
+                env: "PRIVATE_APP_ACCESS_TOKEN",
+                hint: "In HubSpot, open Development > Keys > Service keys, create a key with the CRM scopes you need, and copy it. A private app access token also works.",
+              },
+            ],
+            docsUrl:
+              "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys",
+            docsLabel: "Create a key",
+          },
+        ],
+      },
+    },
+  ],
+  websiteUrl: "https://www.hubspot.com",
+  privacyPolicyUrl: "https://legal.hubspot.com/privacy-policy",
+  termsUrl: "https://legal.hubspot.com/terms-of-service",
+  skills: [],
+  installs: 0,
+  featured: false,
+  updatedAt: "2026-11-10T00:00:00.000Z",
+  shareUrl: "https://openbot.run/plugins/hubspot",
 };
 
 const IBKR: MarketplacePluginDetail = {
@@ -9426,12 +9771,12 @@ const TESSIE: MarketplacePluginDetail = {
   name: "Tessie",
   tagline: "Tesla vehicle data",
   description:
-    "Tessie lets agents read the state of the user's Tesla vehicles, such as battery, charging, location, and drive history, and send vehicle commands that the account allows. Each user signs in to their own Tessie account through the browser.",
+    "Tessie lets agents read the state of the user's Tesla vehicles, such as battery, charging, location, and drive history, and send vehicle commands that the account allows. Each user connects with an access token from their own Tessie account. The token can control the vehicles, so give it only to agents that you trust.",
   category: "other",
   creatorName: "Tessie",
   iconUrl:
     "https://cdn.prod.website-files.com/636438cc25b4915a5b7bc573/6552b78d94db7398c3281d27_square_crop_centered.png",
-  version: "1.0.0",
+  version: "1.1.0",
   prompts: [
     { id: "prompt-battery", text: "What is my car's battery level and range right now?" },
     { id: "prompt-drives", text: "Summarize my drives from last week, with distance and energy used." },
@@ -9441,14 +9786,31 @@ const TESSIE: MarketplacePluginDetail = {
     {
       id: "app-tessie-mcp",
       name: "Tessie",
-      description: "Vehicle state, drive history, and vehicle commands, over Tessie's MCP server with browser sign-in.",
+      description: "Vehicle state, drive history, and vehicle commands, over Tessie's MCP server with an access token.",
       iconUrl:
         "https://cdn.prod.website-files.com/636438cc25b4915a5b7bc573/6552b78d94db7398c3281d27_square_crop_centered.png",
       server: {
         name: "tessie",
         transport: "http",
         url: "https://mcp.tessie.com",
-        auth: [{ id: "tessie-oauth", kind: "link", label: "Sign in" }],
+        auth: [
+          {
+            id: "tessie-key",
+            kind: "key",
+            label: "Access token",
+            fields: [
+              {
+                id: "token",
+                label: "Access token",
+                header: "Authorization",
+                prefix: "Bearer ",
+                hint: "In Tessie, open Settings > Developer and create an access token.",
+              },
+            ],
+            docsUrl: "https://dash.tessie.com/settings/developer",
+            docsLabel: "Create a token",
+          },
+        ],
       },
     },
   ],
@@ -9915,7 +10277,8 @@ const VIDIQ: MarketplacePluginDetail = {
     "vidIQ lets agents read YouTube channel and video statistics, keyword data, and trends. Access is read-only, and each user signs in to their own vidIQ account through the browser.",
   category: "data-analytics",
   creatorName: "vidIQ",
-  iconUrl: "https://vidiq.com/favicons/apple-icon-180x180.png",
+  iconUrl:
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2a/21/63/2a216336-67b4-595d-e4d2-033ca0747d9e/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/512x512bb.jpg",
   version: "1.0.0",
   prompts: [
     { id: "prompt-top-videos", text: "Which of my videos got the most views in the last 90 days?" },
@@ -9927,7 +10290,8 @@ const VIDIQ: MarketplacePluginDetail = {
       id: "app-vidiq-mcp",
       name: "vidIQ",
       description: "YouTube channel analytics and keyword research, over vidIQ's MCP server with browser sign-in.",
-      iconUrl: "https://vidiq.com/favicons/apple-icon-180x180.png",
+      iconUrl:
+        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2a/21/63/2a216336-67b4-595d-e4d2-033ca0747d9e/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/512x512bb.jpg",
       server: {
         name: "vidiq",
         transport: "http",
@@ -10533,6 +10897,7 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
   COBRAIN,
   HONCHO,
   HINDSIGHT,
+  MEM0,
   FIGMA,
   PAPER,
   HIGGSFIELD,
@@ -10556,6 +10921,7 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
   STRIPE,
   REVENUECAT,
   POSTHOG,
+  OPENPANEL,
   AIRTABLE,
   FIRECRAWL,
   BRAVE_SEARCH,
@@ -10563,6 +10929,7 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
   OMNISEND,
   POSTIZ,
   TRYPOST,
+  BULKPUBLISH,
   COMPOSIO,
   CLICKUP,
   COINBASE,
@@ -10611,12 +10978,14 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
   CLOUDINARY,
   CODA,
   COINGECKO,
+  COINMARKETCAP,
   CONVEX,
   CRAFT,
   CRUSTDATA,
   CUSTOMERIO,
   DART,
   DATADOG,
+  DATADOG_EU,
   DATAFORSEO,
   DEALROOM,
   DEEPLEDGER,
@@ -10657,6 +11026,7 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
   HIGHLEVEL,
   HOSPITABLE,
   HOSTINGER,
+  HUBSPOT,
   IBKR,
   IFTTT,
   INCIDENTIO,

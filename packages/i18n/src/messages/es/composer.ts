@@ -4,6 +4,16 @@ import type { messages as source } from "../en/composer";
 export const messages = {
   "composer.queueEdit.body": "Estás editando un mensaje en cola. Guarda o cancela la edición para que se ejecute.",
   "composer.queueEdit.cancel": "Cancelar edición",
+  "composer.feedbackFix.body":
+    "Corrigiendo el informe #{number}. Envía la solicitud o cancela para dejar el informe como está.",
+  "composer.feedbackFix.cancel": "Cancelar",
+  "composer.browserTab.opened": "{name} abrió {title} en el navegador.",
+  "composer.browserTab.openedMany": {
+    one: "{name} abrió {count} página en el navegador.",
+    other: "{name} abrió {count} páginas en el navegador.",
+  },
+  "composer.browserTab.open": "Abrir página",
+  "composer.browserTab.hide": "Ocultar",
   "composer.providerWait.offlineTitle": "Sin conexión a internet",
   "composer.providerWait.offline": "{provider} no puede responder hasta que este equipo vuelva a estar en línea.",
   "composer.providerWait.silent": "{provider} no ha enviado nada en {duration}.",
@@ -19,6 +29,17 @@ export const messages = {
   "composer.update.manual": "Actualiza {provider} en el equipo donde se ejecuta para continuar.",
   "composer.update.pending": "Actualizando…",
   "composer.update.action": "Actualizar",
+  "composer.imageInput.body":
+    "{model} recibe solo texto, así que no ve las imágenes que adjuntas. Si este modelo puede leer imágenes, activa las imágenes para él.",
+  "composer.imageInput.label": "Activar imágenes para {model}",
+  "composer.imageInput.pending": "Activando…",
+  "composer.imageInput.action": "Activar imágenes",
+  "composer.imageModel.body":
+    "{model} solo recibe texto, así que no ve las imágenes que adjuntas. {target} puede leer imágenes.",
+  "composer.imageModel.bodyNoTarget":
+    "{model} solo recibe texto, así que no ve las imágenes que adjuntas. Elige un modelo que pueda leer imágenes.",
+  "composer.imageModel.pending": "Cambiando…",
+  "composer.imageModel.action": "Usar {target}",
   "composer.usageLimit.credits": "Has agotado el límite del plan de {provider}. Tus agentes usan ahora tus créditos.",
   "composer.usageLimit.creditsResets":
     "Has agotado el límite del plan de {provider}. Tus agentes usan tus créditos hasta que se restablezca {reset}.",
@@ -44,6 +65,7 @@ export const messages = {
   "composer.picker.noSkills": "Este agente no tiene habilidades.",
   "composer.picker.noSkillMatch": "Ninguna habilidad coincide con «{query}».",
   "composer.picker.skillsLoadFailed": "No se cargaron las habilidades.",
+  "composer.picker.skillProblem": "{name} no está disponible. {problem} Pide al agente que lo corrija.",
   "composer.token.attachment": "Abrir archivo adjunto {name}",
   "composer.token.agent": "Agente {name}",
   "composer.token.skill": "Habilidad {name}",
@@ -55,6 +77,7 @@ export const messages = {
   "composer.voice.stop": "Detener grabación de voz",
   "composer.voice.cancel": "Cancelar grabación de voz",
   "composer.voice.preparing": "Descargando modelo de voz",
+  "composer.voice.starting": "Iniciando la grabación de voz",
   "composer.voice.requesting": "Solicitando acceso al micrófono",
   "composer.voice.transcribing": "Transcribiendo instrucción de voz",
   "composer.voice.start": "Crear instrucción con la voz",
@@ -62,6 +85,8 @@ export const messages = {
     "El acceso al micrófono está bloqueado. Permite que OpenBot use el micrófono en los ajustes del sistema.",
   "composer.voice.noMicrophone": "No hay ningún micrófono disponible.",
   "composer.voice.startFailed": "OpenBot no pudo iniciar la grabación de voz.",
+  "composer.voice.microphoneUnavailable":
+    "OpenBot no pudo abrir el micrófono. Cierra otras apps que lo usen, comprueba que esté conectado y permitido en los ajustes del sistema, y vuelve a intentarlo.",
   "composer.voice.transcribeFailed": "OpenBot no pudo transcribir esta grabación.",
   "composer.reply.toYou": "Respondiendo a tu mensaje",
   "composer.reply.toAgent": "Respondiendo al agente",
@@ -91,7 +116,11 @@ export const messages = {
   "composer.voice.recording": "Grabación de voz",
   "composer.voice.limitSoon": "La grabación se detiene en {seconds} segundos.",
   "composer.voice.limitReached":
-    "La grabación se detuvo al llegar al límite de 2 minutos. Lo que dijiste está en el mensaje.",
+    "La grabación se detuvo al llegar al límite de 10 minutos. Lo que dijiste está en el mensaje.",
+  "composer.voice.microphoneStopped": "El micrófono se detuvo. Lo que dijiste hasta ese momento está en el mensaje.",
+  "composer.voice.languageNotice":
+    "El dictado conoce 25 idiomas europeos, como el inglés. Otros idiomas necesitan un modelo más grande ({size}), y el texto aparece cuando te detienes.",
+  "composer.voice.languageNotice.action": "Hablo otro idioma",
   "composer.send.saveQueued": "Guardar mensaje en cola",
   "composer.send.voice": "Enviar mensaje de voz",
   "composer.send.message": "Enviar mensaje",
@@ -112,10 +141,18 @@ export const messages = {
   "composer.error.holdQueued": "No se pudo retener el mensaje en cola para editarlo.",
   "composer.error.cancelEdit": "No se pudo cancelar la edición de la cola. Vuelve a intentarlo.",
   "composer.error.updateQueued": "No se pudo actualizar el mensaje en cola. Vuelve a intentarlo.",
+  "composer.queueEdit.received": "El agente ya recibió este mensaje, así que tu edición terminó.",
+  "composer.queueEdit.receivedKept":
+    "El agente ya recibió este mensaje, así que tu edición terminó. Tus cambios siguen en el cuadro de mensaje.",
+  "composer.queueEdit.deletedKept":
+    "Este mensaje se eliminó, así que tu edición terminó. Tus cambios siguen en el cuadro de mensaje.",
+  "composer.queueEdit.endedKept":
+    "Esta edición terminó antes de guardarse. Tus cambios siguen en el cuadro de mensaje.",
   "composer.voice.prepareFailed": "No se pudo preparar el modelo de voz. Vuelve a intentarlo.",
   "composer.voice.noSpeechRecorded": "No se grabó ninguna voz.",
   "composer.voice.noSpeechDetected": "No se detectó ninguna voz.",
   "composer.voice.readFailed": "No se pudo leer la respuesta en voz alta.",
+  "composer.voice.languageUnsupported": "No se pudo leer la respuesta en voz alta. Este idioma aún no está disponible.",
   "composer.error.saveEditTryAgain": "No se pudo guardar esta edición en este equipo. Vuelve a intentarlo.",
   "composer.error.saveUnconfirmed":
     "No se ha confirmado que se haya guardado. Vuelve a pulsar Guardar para comprobar el resultado.",
@@ -126,9 +163,16 @@ export const messages = {
   "composer.fastMode.confirmDescription":
     "Claude responde más rápido, pero cada token cuesta más. Con una suscripción de Claude, el modo rápido siempre usa créditos de uso, aunque a tu plan le quede uso.",
   "composer.fastMode.confirm": "Activar",
+  "composer.unsavedKey.title": "¿Guardar la clave primero?",
+  "composer.unsavedKey.description":
+    "Escribiste una clave en el formulario, pero no la guardaste. Si envías tu mensaje ahora, el formulario se cierra y la clave se pierde.",
+  "composer.unsavedKey.save": "Guardar y enviar",
+  "composer.unsavedKey.send": "Enviar sin clave",
   "composer.context.label": "Contexto lleno al {percent}",
   "composer.context.labelEstimated": "Contexto lleno aproximadamente al {percent}",
   "composer.context.labelCompacting": "Compactando el contexto",
+  "composer.context.labelUnknown": "Tamaño del contexto aún desconocido",
+  "composer.context.unknown": "El tamaño del contexto aparece después de la próxima respuesta.",
   "composer.context.title": "Contexto",
   "composer.context.percent": "Lleno al {percent}",
   "composer.context.tokens": "{used} de {total} tokens",
@@ -157,6 +201,7 @@ export const messages = {
   "composer.picker.section.files": "Archivos",
   "composer.picker.section.tabs": "Pestañas del navegador",
   "composer.picker.section.threads": "Hilos",
+  "composer.picker.section.messages": "En mensajes",
   "composer.token.tab": "Pestaña del navegador {name}",
   "composer.token.thread": "Hilo {name}",
   "composer.token.unavailableTab": "Pestaña del navegador cerrada {name}",

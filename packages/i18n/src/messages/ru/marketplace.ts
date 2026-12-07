@@ -114,7 +114,10 @@ export const messages = {
   "marketplace.app.attention": "Требует внимания",
   "marketplace.app.partialTitle": "{name}: установка не завершена",
   "marketplace.app.partialDescription": "Часть приложений или навыков не установлена. «Переподключить» установит их.",
+  "marketplace.app.pausedTitle": "{name} выключено",
+  "marketplace.app.pausedDescription": "Агенты не получают инструменты {name}. «Переподключить» включит его.",
   "marketplace.app.notConnected": "Не подключено",
+  "marketplace.app.paused": "Приостановлено",
   "marketplace.app.custom": "Сервер MCP",
   "marketplace.app.githubTagline": "Репозитории, задачи и пул-реквесты",
   "marketplace.app.onePasswordTagline": "Вход на сайты с общими учётными данными",
@@ -124,8 +127,52 @@ export const messages = {
   "marketplace.app.whatsappTagline": "Свой чат и разрешённые люди в WhatsApp",
   "marketplace.app.bitwardenTagline": "Вход на сайты с учётными данными из общей папки",
   "marketplace.app.protonPassTagline": "Вход на сайты с учётными данными из общего хранилища",
+  "marketplace.xApp.title": "X",
+  "marketplace.xApp.tagline": "Ответьте на пост в X с @openbot_, и агент сделает всю работу",
+  "marketplace.xApp.description":
+    "X добавляет на этот сервер одного агента, который тоже называется X. В X ответьте на любой пост и упомяните @openbot_ с тем, что нужно: кратко пересказать, перевести, набросать ответ, сохранить заметку или поставить напоминание. Расширение OpenBot для Chrome читает пост и отправляет его агенту X, а X публикует ваш ответ как обычно. Ответ ждёт в чате X в OpenBot. Агент X никогда не публикует посты, не ставит лайки, не подписывается и не отправляет сообщения в X.",
+  "marketplace.xApp.developer": "OpenBot",
+  "marketplace.xApp.notSetUp": "Не настроено",
+  "marketplace.xApp.setUp": "Настроить",
+  "marketplace.xApp.howTitle": "Как это работает",
+  "marketplace.xApp.howReplyTitle": "Ответьте в X.",
+  "marketplace.xApp.howReply":
+    "Ответьте на любой пост и упомяните @openbot_ с тем, что нужно, например «@openbot_ перескажи кратко».",
+  "marketplace.xApp.howSendTitle": "Расширение отправляет его.",
+  "marketplace.xApp.howSend":
+    "OpenBot для Chrome читает пост и посты над ним и отправляет их агенту X. X публикует ваш ответ как обычно.",
+  "marketplace.xApp.howWorkTitle": "X делает работу.",
+  "marketplace.xApp.howWork": "Ответ ждёт в чате X в OpenBot. В X ничего от OpenBot не появляется.",
+  "marketplace.xApp.agentTitle": "Агент",
+  "marketplace.xApp.agentDescription": "X отвечает на каждый пост, отправленный из X, в своём чате.",
+  "marketplace.xApp.extensionTitle": "В Chrome",
+  "marketplace.xApp.extensionDescription": "X работает только через расширение OpenBot для Chrome.",
+  "marketplace.xApp.extensionName": "OpenBot для Chrome",
+  "marketplace.xApp.extensionNote":
+    "Откройте его боковую панель и войдите на этот сервер. Оно читает пост, только когда вы отвечаете с @openbot_.",
+  "marketplace.xApp.getExtension": "Получить расширение",
+  "marketplace.xApp.stepExtension": "Расширение",
+  "marketplace.xApp.stepAgent": "Агент",
+  "marketplace.xApp.next": "Далее",
+  "marketplace.xApp.extensionStepTitle": "Добавьте OpenBot в Chrome",
+  "marketplace.xApp.extensionStepDescription":
+    "Расширение читает пост в X, когда вы отвечаете с @openbot_, и отправляет его на этот сервер.",
+  "marketplace.xApp.extensionStepStore": "Откройте страницу OpenBot в Chrome Web Store",
+  "marketplace.xApp.extensionStepAdd": "Нажмите «Установить»",
+  "marketplace.xApp.extensionStepSignIn": "Откройте боковую панель OpenBot и войдите на этот сервер",
+  "marketplace.xApp.agentStepTitle": "Добавьте агента X",
+  "marketplace.xApp.agentStepDescription":
+    "X получает посты, которые вы отправляете из X. OpenBot добавит его на этот сервер.",
+  "marketplace.xApp.agentDoesReceive": "Получает каждый пост, на который вы отвечаете в X с @openbot_",
+  "marketplace.xApp.agentDoesWork":
+    "Пересказывает, переводит, пишет черновики ответов, сохраняет заметки и ставит напоминания",
+  "marketplace.xApp.agentDoesNoPost": "Никогда не публикует в X: ответ ждёт в его чате",
+  "marketplace.xApp.addAgent": "Добавить агента",
+  "marketplace.xApp.doneTitle": "X готов",
+  "marketplace.xApp.doneDescription": "Ответьте на пост в X и упомяните @openbot_. Ответ ждёт в чате X.",
   "marketplace.app.onePasswordCategory": "Управление логинами и учётными данными",
   "marketplace.app.yourApps": "Ваши приложения",
+  "marketplace.app.off": "Выключено",
   "marketplace.app.addCustom": "Добавить своё",
   "marketplace.app.server": "Сервер",
   "marketplace.app.command": "Команда",
@@ -161,6 +208,7 @@ export const messages = {
     "На {host} работает старая версия OpenBot, которая не может подключать приложения. Обновите OpenBot на {host} или попросите владельца обновить его.",
   "marketplace.app.blocked.member":
     "Подключать приложения на {host} может только владелец или администратор. Попросите одного из них подключить {name} или обновить OpenBot на {host}, чтобы участники могли подключать приложения.",
+  "marketplace.app.blocked.mac": "{name} работает только на Mac, где запущен OpenBot.",
   "marketplace.app.connectAgain": "Подключить снова",
   "marketplace.app.automation.askOnInstall": "Запросить доступ у macOS при установке",
   "marketplace.app.automation.title": "Доступ к приложениям Apple",
@@ -416,8 +464,7 @@ export const messages = {
   "marketplace.plugin.obsidian.prompt.recall": "Что сказано в моих заметках о решениях по этому проекту?",
   "marketplace.plugin.obsidian.prompt.save": "Сохраните это решение как новую заметку в моём хранилище.",
   "marketplace.plugin.obsidian.prompt.log": "Добавьте сводку сегодняшней работы в мою заметку «Журнал работы».",
-  "marketplace.plugin.obsidian.hint.apiKey":
-    'В Obsidian откройте Settings > Local REST API. Скопируйте API-ключ и включите "Enable non-encrypted (HTTP) server".',
+  "marketplace.plugin.obsidian.hint.apiKey": "В Obsidian откройте Settings > Local REST API и скопируйте API-ключ.",
   "marketplace.plugin.resend.tagline": "Транзакционная почта",
   "marketplace.plugin.resend.description":
     "Resend позволяет агентам отправлять транзакционные письма и проверять доставку через один API. Ключ API из панели Resend передаётся локальному серверу в одной переменной окружения.",
@@ -427,14 +474,15 @@ export const messages = {
   "marketplace.plugin.resend.prompt.template": "Составьте письмо для сброса пароля для нового сценария.",
   "marketplace.plugin.omnisend.tagline": "Email- и SMS-маркетинг",
   "marketplace.plugin.omnisend.description":
-    "Omnisend позволяет агентам читать отчёты по кампаниям и формам, находить контакты и сегменты, а также создавать и изменять кампании, автоматизации, шаблоны писем, формы и товары. Каждый пользователь входит в свой аккаунт Omnisend в браузере и выбирает уровень доступа на экране согласия. С доступом на запись агенты также могут отправлять кампании и удалять данные. Выберите доступ только для чтения, если агентам нужны только отчёты.",
+    "Omnisend позволяет агентам читать отчёты по кампаниям и формам, находить контакты и сегменты, а также создавать и изменять кампании, автоматизации, шаблоны писем, формы и товары. Каждый пользователь подключается с API-ключом из своего аккаунта Omnisend. Агенты могут делать то, что разрешает ключ, в том числе отправлять кампании и удалять данные.",
   "marketplace.plugin.omnisend.app":
-    "Кампании, автоматизации, контакты, сегменты, формы и отчёты через MCP-сервер Omnisend со входом в браузере.",
+    "Кампании, автоматизации, контакты, сегменты, формы и отчёты через MCP-сервер Omnisend с API-ключом.",
   "marketplace.plugin.omnisend.prompt.lastCampaign": "Как прошли кампании прошлой недели по сравнению с позапрошлой?",
   "marketplace.plugin.omnisend.prompt.segment": "Сколько контактов в сегменте VIP и как он изменился за этот месяц?",
   "marketplace.plugin.omnisend.prompt.draftCampaign":
     "Подготовь черновик кампании для новой коллекции, но не отправляй его.",
   "marketplace.plugin.postiz.tagline": "Планирование публикаций в соцсетях",
+  "marketplace.plugin.omnisend.hint.apiKey": "В Omnisend откройте Store settings > API keys и создайте ключ.",
   "marketplace.plugin.postiz.description":
     "Postiz позволяет агентам показывать ваши каналы в соцсетях, а также готовить черновики, планировать и публиковать посты в более чем 30 сетях, таких как X, LinkedIn, Instagram и TikTok. Агенты также могут загружать медиафайлы и создавать изображения и видео с помощью ИИ. Войдите в аккаунт Postiz в браузере или вставьте API-ключ из Settings › Developers в Postiz. Доступ к API есть во всех облачных тарифах Postiz. Агенты могут опубликовать пост сразу, поэтому проверяйте каждый пост перед одобрением.",
   "marketplace.plugin.postiz.app":
@@ -464,7 +512,7 @@ export const messages = {
     "Опубликуйте краткое описание этого пул-реквеста в канале нашей команды.",
   "marketplace.plugin.composio.prompt.apps": "Какие приложения и действия доступны вам через Composio?",
   "marketplace.plugin.composio.hint.apiKey":
-    "Он находится в аккаунте Composio, в разделе Settings > Sessions & API Key.",
+    "Используйте ключ Composio Connect, который начинается с ck_. Он находится в аккаунте Composio, в разделе Settings > Sessions & API Key. Ключ проекта, который начинается с ak_, здесь не работает: ему нужен собственный адрес сеанса.",
   "marketplace.plugin.neon.tagline": "Проекты, ветки и миграции Postgres",
   "marketplace.plugin.neon.description":
     "Neon позволяет агентам просматривать проекты и ветки, выполнять SQL, читать схемы таблиц, проверять изменения схемы во временной ветке, находить медленные запросы и искать в документации Neon. Каждый пользователь входит в свой аккаунт Neon через браузер и при авторизации может выбрать доступ только для чтения. С полным доступом агенты могут выполнять SQL, который изменяет или удаляет данные, а также создавать, сбрасывать и удалять ветки, базы данных и проекты. Neon рекомендует свой сервер MCP для разработки и тестирования, а не для продакшен-баз данных.",
@@ -675,6 +723,42 @@ export const messages = {
   "marketplace.skills.dialog.full": "Достигнут лимит навыков",
   "marketplace.skills.dialog.unread": "Навыки не прочитаны",
   "marketplace.skills.local.gone": "Сейчас ни у одного агента нет этого навыка.",
+  "marketplace.skills.library.deleteTitle": "Удалить из библиотеки",
+  "marketplace.skills.library.deleteDescription":
+    "Удаляет этот навык из библиотеки навыков. Агенты, у которых он есть, тоже его теряют.",
+  "marketplace.skills.library.confirmTitle": "Удалить «{name}»?",
+  "marketplace.skills.library.confirmDescription": "Навык будет удалён из библиотеки навыков. Это нельзя отменить.",
+  "marketplace.skills.library.confirm": "Удалить навык",
+  "marketplace.skills.library.removedFrom": {
+    one: "Удаляется у {count} агента",
+    few: "Удаляется у {count} агентов",
+    many: "Удаляется у {count} агентов",
+    other: "Удаляется у {count} агента",
+  },
+  "marketplace.skills.library.unused": "Ни у одного агента",
+  "marketplace.skills.library.selectAll": "Выбрать все",
+  "marketplace.skills.library.deleteCount": {
+    one: "Удалить {count}",
+    few: "Удалить {count}",
+    many: "Удалить {count}",
+    other: "Удалить {count}",
+  },
+  "marketplace.skills.library.select": "Выбрать {name}",
+  "marketplace.skills.library.toDelete": "Навыки для удаления",
+  "marketplace.skills.library.confirmManyTitle": {
+    one: "Удалить {count} навык?",
+    few: "Удалить {count} навыка?",
+    many: "Удалить {count} навыков?",
+    other: "Удалить {count} навыка?",
+  },
+  "marketplace.skills.library.confirmManyDescription":
+    "Ни у одного агента нет этих навыков. Они будут удалены из библиотеки навыков. Это нельзя отменить.",
+  "marketplace.skills.library.confirmMany": {
+    one: "Удалить {count} навык",
+    few: "Удалить {count} навыка",
+    many: "Удалить {count} навыков",
+    other: "Удалить {count} навыка",
+  },
 
   "marketplace.notice.agentAdded": "Агент «{name}» добавлен.",
   "marketplace.notice.agentUpdated": "Агент «{name}» обновлён.",
@@ -705,6 +789,7 @@ export const messages = {
   "marketplace.error.installOnHost":
     "Установите «{name}» на компьютере, где работают эти агенты: приложению нужен вход через браузер.",
   "marketplace.error.appInvalid": "Не удалось добавить «{name}»: {reason}",
+  "marketplace.error.appNotConnected": "Не удалось подключить «{name}»: {reason}",
   "marketplace.error.uninstallNoServer": "Выберите локальный сервер, чтобы удалить плагин.",
   "marketplace.error.uninstallPartial": "Часть «{name}» удалить не удалось. {failures}",
   "marketplace.error.actionFailed": "Не удалось выполнить действие в каталоге. Повторите попытку.",
