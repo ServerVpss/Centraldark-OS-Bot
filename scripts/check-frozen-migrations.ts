@@ -15,7 +15,22 @@ function newestReleaseTag(): string {
     tags = git("tag", "--list", "--sort=-v:refname", "v*");
   }
   const newest = /(?:^|\/)(v\d+\.\d+\.\d+)$/m.exec(tags)?.[1];
-  if (!newest) throw new Error("No v* release tag on origin or in this checkout.");
+  if (!newest) {
+    // Our fork has no published desktop release yet. Freeze against the actual upstream
+    // release already incorporated into main, not against an empty migration history.
+    const origin = git("remote", "get-url", "origin").trim();
+    if (!/github\.com[:\/]ServerVpss\/Centraldark-OS-Bot(?:\.git)?$/i.test(origin)) {
+      throw new Error("No v* release tag on origin or in this checkout.");
+    }
+    const baseline = "v0.85.0";
+    const expected = "26640e5dc5476acc685a9a86000db9f10204c005";
+    git("fetch", "--quiet", "--no-tags", "--depth=1", "https://github.com/nightly-labs/openbot.git",
+      `refs/tags/${baseline}:refs/tags/${baseline}`);
+    if (git("rev-parse", `refs/tags/${baseline}^{commit}`).trim() !== expected) {
+      throw new Error("The upstream migration baseline changed.");
+    }
+    return baseline;
+  }
   return newest;
 }
 
