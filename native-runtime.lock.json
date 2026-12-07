@@ -319,12 +319,12 @@
         {
           "source": "vendor/remote-desktop/overrides/sunshine/package.json",
           "destination": "package.json",
-          "sha256": "b713cc39ac14e52eefc4aff64c173bac011e7431e7c948a2dab1f833738c7cf4"
+          "sha256": "42d508d5755ba451ea31b51f36d446692c0570abec23d521c735dee4fe1b3fe0"
         },
         {
           "source": "vendor/remote-desktop/overrides/sunshine/package-lock.json",
           "destination": "package-lock.json",
-          "sha256": "b0ccbb207bea3d21d59456ec3f12fd2a79f532ebd944e371d669f81b24a2a45b"
+          "sha256": "08da80820174fa7c24b1057d9dc405bfe47681779a7c7267d03d4aca54d39ee6"
         }
       ],
       "submodules": {
