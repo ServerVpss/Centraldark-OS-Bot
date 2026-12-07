@@ -36,6 +36,7 @@ import {
   teamWebRtcClientProtocol,
 } from "@openbot/contracts/team-protocol";
 import { addAttachmentDimensions } from "@openbot/contracts/team-protocol/attachment-dimensions-v1";
+import type { TeamClientKind } from "@openbot/contracts/team-protocol/client-kind-v1";
 import type { LiveVoiceEvent } from "@openbot/contracts/team-protocol/live-voice-v1";
 import { addNearPayments } from "@openbot/contracts/team-protocol/near-payment-v1";
 import { optionalTeamEvent, optionalTeamEventToCurrent } from "@openbot/contracts/team-protocol/optional-events";
@@ -121,7 +122,13 @@ import {
   type ProbeSample,
   unmeasuredProbeMs,
 } from "./remote-path-check";
-import { createPathWatch, PATH_WATCH_INTERVAL_MS, type PathReading, type PathWatch } from "./remote-path-watch";
+import {
+  createPathWatch,
+  PATH_WATCH_INTERVAL_MS,
+  type PathReading,
+  type PathWatch,
+  TRANSPORT_PROGRESS_MIN_BYTES,
+} from "./remote-path-watch";
 import { startRemoteRequestDeadline } from "./remote-recovery";
 import { createTeamRequestId } from "./request-id";
 import { encodeTeamWebRtcPayload, TeamWebRtcPayloadDecoder } from "./webrtc-framing";
@@ -419,8 +426,10 @@ interface PeerState {
   probingPath: boolean;
   pathWatch: PathWatch;
   pathWatchTimer: ReturnType<typeof setTimeout> | null;
+  receivedOnPath: { pairId: string; bytes: number } | null;
   fullSnapshotRequested: boolean;
   lastAnswerAt: number;
+  lastProgressAt: number;
   lastSignalClose: number | null;
   signalOpenedAt: number;
   offerSentAt: number | null;
@@ -509,12 +518,19 @@ export interface RemoteHostProtocols {
   set(hostId: string, protocol: number): void;
 }
 
+export interface RemoteSignalHomes {
+  get(hostId: string): string | undefined;
+  set(hostId: string, signalUrl: string): void;
+}
+
 export function createRemoteTeamPeer(
   actions: ActionsRef,
   options: {
     waitForHost?: boolean;
     hostProtocols?: RemoteHostProtocols;
+    signalHomes?: RemoteSignalHomes;
     clientProtocol?: TeamProtocolSupportV1["protocol"];
+    clientKind?: TeamClientKind;
   } = {},
 ) {
   const runtime = ManagedRuntime.make(RemotePeerIO.layer(actions));
@@ -581,13 +597,15 @@ export function createRemoteTeamPeer(
         peerCall(() => write({ ref, base64, append })).pipe(Effect.mapError(fileTransferError)),
     };
   };
-  const downloads = createRemoteFileReceiver((data) =>
-    Effect.suspend(() => {
-      const state = peer;
-      if (!state || !isPeerOnline(state))
-        return Effect.fail(new RemotePeerError({ message: sourceText("error.remote.selectedServerOffline") }));
-      return sendPayload(state, "files", data);
-    }),
+  const downloads = createRemoteFileReceiver(
+    (data) =>
+      Effect.suspend(() => {
+        const state = peer;
+        if (!state || !isPeerOnline(state))
+          return Effect.fail(new RemotePeerError({ message: sourceText("error.remote.selectedServerOffline") }));
+        return sendPayload(state, "files", data);
+      }),
+    (requestId) => pendingRequests.has(requestId),
   );
   const closingSessions = new Map<string, Deferred.Deferred<void>>();
   let retainedSession: { hostId: string; sessionId: string } | null = null;
@@ -1077,7 +1095,9 @@ export function createRemoteTeamPeer(
         uninterruptible: true,
       });
       const known = lastSignal?.hostId === hostId ? lastSignal : null;
-      const preparedSocket = known && Date.now() >= signalRetryAt ? prepareSignalSocket(known.signalUrl) : null;
+      const expectedSignalUrl = known?.signalUrl ?? options.signalHomes?.get(hostId);
+      const preparedSocket =
+        expectedSignalUrl && Date.now() >= signalRetryAt ? prepareSignalSocket(expectedSignalUrl) : null;
       const bootstrap = yield* RemotePeerIO.use((io) => io.bootstrap(hostId, clientPublicKey, existingSessionId)).pipe(
         Effect.tapError(() => Effect.sync(() => preparedSocket?.close())),
       );
@@ -1087,7 +1107,7 @@ export function createRemoteTeamPeer(
         yield* peerCall(() => actions.current.endSession(bootstrap.sessionId)).pipe(Effect.catch(() => Effect.void));
         return yield* new RemotePeerError({ message: sourceText("error.remote.connectionReplaced") });
       }
-      const usableSocket = preparedSocket && known?.signalUrl === bootstrap.signalUrl ? preparedSocket : null;
+      const usableSocket = preparedSocket && expectedSignalUrl === bootstrap.signalUrl ? preparedSocket : null;
       if (preparedSocket && !usableSocket) preparedSocket.close();
       const state: PeerState = {
         generation: currentGeneration,
@@ -1140,8 +1160,10 @@ export function createRemoteTeamPeer(
         probingPath: false,
         pathWatch: createPathWatch(),
         pathWatchTimer: null,
+        receivedOnPath: null,
         fullSnapshotRequested: false,
         lastAnswerAt: 0,
+        lastProgressAt: 0,
         lastSignalClose: null,
         signalOpenedAt: 0,
         offerSentAt: null,
@@ -1320,7 +1342,8 @@ export function createRemoteTeamPeer(
         message.type === "webhook-delivery" ||
         message.type === "github-ready" ||
         message.type === "github-delivery" ||
-        message.type === "ingress-routes-result"
+        message.type === "ingress-routes-result" ||
+        message.type === "ingress-resume"
       )
         return;
       if (message.type === "account-profile-changed") {
@@ -1436,6 +1459,7 @@ export function createRemoteTeamPeer(
         if (state.iceServers.length === 0)
           return yield* referenced(sourceText("error.remote.relayUnavailable"), "signal/no_ice_servers");
         lastSignal = { hostId: state.hostId, signalUrl: state.signalUrl, iceServers: state.iceServers, at: Date.now() };
+        options.signalHomes?.set(state.hostId, state.signalUrl);
         const connectionId = state.connectionId;
         state.signalReady = true;
         const preparedConnection = state.offerPending ? state.connection : null;
@@ -1571,7 +1595,7 @@ export function createRemoteTeamPeer(
         connectionId: state.connectionId,
         channel: "team",
         candidate: event.candidate.candidate,
-        sdpMid: event.candidate.sdpMid,
+        sdpMid: event.candidate.sdpMid || null,
         sdpMLineIndex: event.candidate.sdpMLineIndex,
       });
     };
@@ -1798,16 +1822,19 @@ export function createRemoteTeamPeer(
             status: frame.result.status,
             body: sideRoute
               ? yield* peerDecode(() =>
-                  withWireAttachmentDimensions(
+                  withWireSideRouteExtensions(
+                    state,
                     sideRoute.response(pending.path, status, body, {
                       historyExtent: true,
                       channelAttention: true,
                       agentTaskUiBlocks: true,
+                      promptMultiSelect: true,
                       channelIsolation: true,
                       channelPicture: true,
                       channelBrowser: true,
                       channelSeenSubtasks: true,
                       channelTaskWaits: true,
+                      channelTaskWaitsV2: true,
                       mcpManyServers: true,
                       providerManyAccounts: true,
                       providerManyAccountsV2: true,
@@ -1863,7 +1890,9 @@ export function createRemoteTeamPeer(
         scheduleEventAck(state);
         return;
       }
-      const channel = yield* peerDecode(() => optionalTeamEvent(frame.payload, { agentTaskUiBlocks: true }));
+      const channel = yield* peerDecode(() =>
+        optionalTeamEvent(frame.payload, { agentTaskUiBlocks: true, promptMultiSelect: true }),
+      );
       const decoded = channel
         ? { status: "known" as const, event: optionalTeamEventToCurrent(channel) }
         : yield* peerDecode(() => decodeTeamProtocolV8CurrentEvent(frame));
@@ -1971,6 +2000,7 @@ export function createRemoteTeamPeer(
       else if (state.hostProtocol === undefined && state.hostProtocolRead)
         yield* Deferred.await(state.hostProtocolRead);
       const delivery = upload && onUploadProgress ? trackUploadDelivery(state, onUploadProgress) : null;
+      const requestId = createTeamRequestId((size) => crypto.getRandomValues(new Uint8Array(size)));
       const releaseDownload =
         largeDownload === undefined
           ? null
@@ -1978,8 +2008,9 @@ export function createRemoteTeamPeer(
               Math.min(largeDownload.maxBytes, TEAM_PROTOCOL_V2_MAX_FILE_BYTES),
               largeDownload.mimeType,
               downloadTarget(largeDownload.file),
+              requestId,
             );
-      const stopDownloadWatch = download ? downloads.watch(download.size, download.onProgress) : null;
+      const stopDownloadWatch = download ? downloads.watch(download.size, download.onProgress, requestId) : null;
       return yield* Effect.gen(function* () {
         const bodyTransferId = upload ? yield* files.upload(upload, delivery?.queued) : null;
         if (peer !== state || !isPeerOnline(state))
@@ -2004,7 +2035,6 @@ export function createRemoteTeamPeer(
                   agentCreateModel: true,
                 }),
               );
-        const requestId = createTeamRequestId((size) => crypto.getRandomValues(new Uint8Array(size)));
         const capabilityProtocol =
           !checksConnection || (state.hostProtocol !== undefined && state.hostProtocol >= TEAM_PROTOCOL_V10)
             ? state.hostProtocol
@@ -2022,6 +2052,7 @@ export function createRemoteTeamPeer(
               body: payloadBody,
               ...(bodyTransferId && upload ? { bodyTransferId, contentType: upload.mimeType } : {}),
               ...teamCapabilityLists(capabilityProtocol, sentCapabilities),
+              ...(options.clientKind ? { client: options.clientKind } : {}),
             },
           }),
         );
@@ -2087,6 +2118,7 @@ export function createRemoteTeamPeer(
                 : startRemoteRequestDeadline(
                     timeoutMs,
                     () => state.lastAnswerAt,
+                    () => state.lastProgressAt,
                     expire,
                     (timer) => {
                       pending.timer = timer;
@@ -2155,9 +2187,11 @@ export function createRemoteTeamPeer(
         if (!pair) return null;
         const local = stats.get(pair.localCandidateId);
         const remote = stats.get(pair.remoteCandidateId);
+        const bytesReceived = Number(pair.bytesReceived) || 0;
         return {
           pairId: String(pair.id),
-          received: (Number(pair.bytesReceived) || 0) + (Number(pair.responsesReceived) || 0),
+          received: bytesReceived + (Number(pair.responsesReceived) || 0),
+          bytesReceived,
           relayed: local?.candidateType === "relay" || remote?.candidateType === "relay",
         };
       }),
@@ -2187,6 +2221,7 @@ export function createRemoteTeamPeer(
         .then(
           (reading) => {
             if (!active || state.closed || peer !== state || state.connection !== connection) return;
+            noteHostData(state, reading);
             const now = Date.now();
             const step = state.pathWatch.observe(reading, now);
             if (step.routeChanged) void runPeerEffect(reportRoute(state, connection)).catch(() => undefined);
@@ -2204,9 +2239,21 @@ export function createRemoteTeamPeer(
     }, PATH_WATCH_INTERVAL_MS);
   }
 
+  function noteHostData(state: PeerState, reading: PathReading | null): void {
+    const before = state.receivedOnPath;
+    if (
+      reading &&
+      before?.pairId === reading.pairId &&
+      reading.bytesReceived - before.bytes >= TRANSPORT_PROGRESS_MIN_BYTES
+    )
+      state.lastProgressAt = performance.now();
+    state.receivedOnPath = reading && { pairId: reading.pairId, bytes: reading.bytesReceived };
+  }
+
   function stopPathWatch(state: PeerState): void {
     if (state.pathWatchTimer !== null) clearTimeout(state.pathWatchTimer);
     state.pathWatchTimer = null;
+    state.receivedOnPath = null;
     state.pathWatch.reset();
   }
 
@@ -2719,5 +2766,10 @@ function withWireBlockExtensions<T>(state: PeerState, decoded: T, wire: unknown)
     addSkillSuggestionNames(decoded, wire);
     addPromptQuestionDetails(decoded, wire);
   }
+  return withWireAttachmentDimensions(decoded, wire);
+}
+
+function withWireSideRouteExtensions<T>(state: PeerState, decoded: T, wire: unknown): T {
+  if (sendsBlockExtensions(state)) addPromptQuestionDetails(decoded, wire);
   return withWireAttachmentDimensions(decoded, wire);
 }
