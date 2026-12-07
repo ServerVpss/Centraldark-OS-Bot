@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/remote-desktop-runtime.yml"
       - "native-runtime.lock.json"
+      - "scripts/hosting/packages.txt"
       - "scripts/build-remote-desktop-runtime.ts"
       - "scripts/create-remote-desktop-release-manifest.ts"
       - "scripts/install-remote-desktop-runtime.ts"
@@ -22,6 +23,7 @@ on:
     paths:
       - ".github/workflows/remote-desktop-runtime.yml"
       - "native-runtime.lock.json"
+      - "scripts/hosting/packages.txt"
       - "scripts/build-remote-desktop-runtime.ts"
       - "scripts/create-remote-desktop-release-manifest.ts"
       - "scripts/install-remote-desktop-runtime.ts"
@@ -310,9 +312,17 @@ jobs:
 
       - name: Run Linux smoke test
         if: runner.os == 'Linux'
+        shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb libxtst6
+          runtime_packages="$(sed -n '/^# The remote desktop runtime\./,$p' scripts/hosting/packages.txt | grep -Ev '^[[:space:]]*(#|$)')"
+          test -n "$runtime_packages"
+          printf '%s\n' "$runtime_packages" | xargs sudo apt-get install -y --no-install-recommends xvfb xauth
+          ldd build/remote-desktop-runtime/linux/x64/{sunshine,web-server,streamer} | tee "$RUNNER_TEMP/linux-runtime-ldd.txt"
+          if grep -q 'not found' "$RUNNER_TEMP/linux-runtime-ldd.txt"; then
+            echo 'A Linux remote desktop runtime library is missing.' >&2
+            exit 1
+          fi
           xvfb-run -a bun run test:remote-desktop-runtime
 
       # The runner is Ubuntu 24.04. On Ubuntu 26.04 with only the runtime libraries of
@@ -559,11 +569,17 @@ jobs:
       # scripts/hosting/provision.sh installs, so a library missing from the template stops here.
       - name: Run published Linux smoke test
         if: runner.os == 'Linux'
+        shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb \
-            libcap2 libcurl4t64 libevdev2 libglib2.0-0t64 libnuma1 libpulse0 libssl3t64 libva2 \
-            libx11-6 libxcb-shm0 libxcb-xfixes0 libxcb1 libxfixes3 libxrandr2 libxtst6
+          runtime_packages="$(sed -n '/^# The remote desktop runtime\./,$p' scripts/hosting/packages.txt | grep -Ev '^[[:space:]]*(#|$)')"
+          test -n "$runtime_packages"
+          printf '%s\n' "$runtime_packages" | xargs sudo apt-get install -y --no-install-recommends xvfb xauth
+          ldd build/remote-desktop-runtime/linux/x64/{sunshine,web-server,streamer} | tee "$RUNNER_TEMP/linux-runtime-ldd.txt"
+          if grep -q 'not found' "$RUNNER_TEMP/linux-runtime-ldd.txt"; then
+            echo 'A Linux remote desktop runtime library is missing.' >&2
+            exit 1
+          fi
           xvfb-run -a bun run test:remote-desktop-runtime
 
       - name: Package OpenBot from the downloaded runtime

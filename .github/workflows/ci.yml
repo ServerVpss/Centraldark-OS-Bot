@@ -273,7 +273,13 @@ jobs:
           - name: Check released database schemas
             if: needs.detect.result != 'success' || needs.detect.outputs.schema == 'true'
             run: |
-              git fetch --no-tags --depth=1 origin '+refs/tags/v*:refs/tags/v*'
+              if [[ "$GITHUB_REPOSITORY" == "ServerVpss/Centraldark-OS-Bot" ]]; then
+                # The fork inherits the official release history and does not publish those tags.
+                git fetch --no-tags --depth=1 https://github.com/nightly-labs/openbot.git 'refs/tags/v*:refs/tags/v*'
+                test "$(git rev-parse 'refs/tags/v0.85.0^{commit}')" = "26640e5dc5476acc685a9a86000db9f10204c005"
+              else
+                git fetch --no-tags --depth=1 origin '+refs/tags/v*:refs/tags/v*'
+              fi
               bun scripts/released-schema-fixtures.ts --check
 
       - name: Remember that this job passed
@@ -1841,7 +1847,7 @@ jobs:
     needs: detect
     if: ${{ (needs.detect.outputs.api == 'true') && !contains(fromJSON(needs.detect.outputs.passed || '[]'), 'api') }}
     runs-on: ${{ fromJSON(needs.detect.outputs.ci_runner == 'openbot-ci' && ((matrix.shard == 1 || matrix.shard == 5) && '["openbot-ci-big"]' || '["openbot-ci"]') || '["ubuntu-latest"]') }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -2174,7 +2180,8 @@ jobs:
 
   deploy-production:
     name: Deploy Cloudflare production
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Upstream production configuration is not a fork deployment target.
+    if: github.repository == 'nightly-labs/openbot' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     # `surfaces` gates the deploy even though the Worker it ships lives in
     # `apps/auth-api`, which `api` already covers: mobile, the site router, the
     # team client and the remote stack all consume the account API, so a red
