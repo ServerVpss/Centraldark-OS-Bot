@@ -1,6 +1,7 @@
 services:
   openbot:
-    image: ghcr.io/openbot-hub/openbot:latest
+    image: ghcr.io/servervpss/centraldark-os-bot:producao
+    pull_policy: always
     restart: unless-stopped
     security_opt:
       - seccomp=./seccomp.json
