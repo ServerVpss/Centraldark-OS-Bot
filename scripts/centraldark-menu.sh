@@ -487,7 +487,7 @@ deploy() {
 }
 tudo() {
   echo "Fluxo: preparar -> salvar MAIN -> imagem -> publicar -> EasyPanel."
-  confirmar "O design foi aprovado e nao ha outro agente editando?" || return 1
+  confirmar "Design aprovado, outro agente parou de editar e autoriza atualizar TUDO?" || return 1
   integracao_pronta || configurar_integracao || return 1
   # deploy chama publicar_imagem, que reutiliza ou cria e testa a imagem uma vez.
   preparar && salvar_main && deploy && inventariar && empacotar
@@ -780,8 +780,15 @@ mode,base,dev,repo,registry,prod=sys.argv[1:]
 base,dev=pathlib.Path(base),pathlib.Path(dev)
 E="\x1b["; R=E+"0m"
 NAMES={"host":"VPS / ferramentas","story":"Storybook","build":"Build / AppImage","git":"GitHub MAIN","ci":"CI da revisao","osv":"Seguranca OSV","docker":"Docker / Compose","image":"Imagem local","ghcr":"Publicacao GHCR","compose":"Compose local","panel":"EasyPanel / container","account":"Conta / servidor","inventory":"Inventario"}
-LABELS=["Sair","Abrir Storybook","Preparar aplicativo (Storybook + Linux)","Salvar no GitHub MAIN","Criar imagem Docker","Publicar imagem no GHCR","Atualizar EasyPanel","Atualizar tudo de uma vez","Estado atual + Inventario completo","Configurar GitHub + EasyPanel","Instalar ou recuperar sistema completo","Status geral - Sinais e riscos"]
-LINKS={1:["story"],2:["build"],3:["git"],4:["docker","image"],5:["ci","osv","ghcr"],6:["compose","panel","account"],7:["build","git","ci","osv","docker","image","ghcr","compose","panel","account"],8:["inventory"],9:["git","ghcr","compose"],10:["host","docker"],11:list(NAMES)}
+LABELS=["Sair","Ver telas do sistema (Storybook)","Gerar aplicativo (Storybook + Linux)","Salvar alteracoes no GitHub (MAIN)","Empacotar aplicativo (Docker local)","Publicar imagem na nuvem (GHCR)","Atualizar servidor (EasyPanel)","Atualizar TUDO de uma vez","Ver resumo do sistema e arquivos","Configurar acessos (GitHub + EasyPanel)","Instalar ou recuperar o sistema do zero","Diagnostico de riscos e bloqueios"]
+SHORT=["Sair","Ver telas (Storybook)","Gerar aplicativo","Salvar no GitHub MAIN","Empacotar (Docker)","Publicar no GHCR","Atualizar EasyPanel","Atualizar TUDO","Ver inventario","Configurar acessos","Instalar ou recuperar","Diagnostico de riscos"]
+TINY=["Sair","Storybook","Gerar app","Salvar MAIN","Docker","Publicar","EasyPanel","Atualizar TUDO","Inventario","Configurar","Instalar","Diagnostico"]
+GROUPS=[("DIA A DIA",(1,2,3,8)),("BUILD E SERVIDOR",(4,6,9,10)),("ACOES CRITICAS E DIAGNOSTICO",(5,7,11))]
+ORDER=[i for _,ids in GROUPS for i in ids]+[0]
+LINKS={1:["story"],2:["build"],3:["git"],4:["docker","image"],5:["ci","osv","ghcr"],6:["ci","osv","compose","panel","account"],7:["build","git","ci","osv","docker","image","ghcr","compose","panel","account"],8:["inventory"],9:["git","ghcr","compose"],10:["host","docker"],11:list(NAMES)}
+REASON={"host":"VPS","story":"Storybook","build":"build","git":"MAIN","ci":"CI","osv":"OSV","docker":"Docker","image":"imagem","ghcr":"GHCR","compose":"Compose","panel":"servidor","account":"conta","inventory":"inventario"}
+READY={1:"telas online",2:"build comprovado",3:"MAIN igual",4:"imagem local",5:"imagem publicada",6:"servidor confirmado",7:"fluxo comprovado",8:"inventario atual",9:"acessos comprovados",10:"instalacao",11:"sem alertas"}
+
 ACTIONS={"host":"Opcao 10: verificar perfil e dependencias.","story":"Opcao 1: abrir Storybook.","build":"Opcao 2: preparar aplicativo.","git":"Opcao 3: reconciliar e salvar os arquivos aprovados.","ci":"Conferir Actions do SHA atual.","osv":"Corrigir a vulnerabilidade antes de publicar.","docker":"Verificar daemon e Compose.","image":"Opcao 4: vincular imagem ao artefato atual.","ghcr":"Opcao 5: publicar e comprovar digest.","compose":"Opcao 9: conferir imagem e volume.","panel":"Opcao 6 somente depois dos gates.","account":"Conferir login e prontidao da API.","inventory":"Opcao 8: atualizar inventario."}
 def run(*a,cwd=None,timeout=7):
  try:
@@ -968,29 +975,73 @@ def help_rows(w,t,snap,choice="",col=True,stale=False,budget=10):
  if len(rows)>budget:
   rows=rows[:max(1,budget-1)]+["  "+muted+("... opcao 11: diagnostico completo" if w>=36 else "... 11: detalhes")+Z]
  return rows
-def frame(w,t,snap,choice="",col=True,stale=False,panel_budget=10):
- W=E+"1;37m" if col else ""; Z=R if col else ""; red=E+"41m"+W if col else ""
+# Same snapshot for status labels, indicators and the selected option.
+def inline_reason(i,snap,stale=False):
+ st=states(snap,stale)[i]
+ if i==0:return ""
+ d={} if stale else snap.get("nodes",{})
+ if not d:return "PEND: leitura"
+ keys=LINKS[i]
+ bad=[k for k in keys if d.get(k,{}).get("state")=="FALHOU"]
+ waiting=[k for k in keys if d.get(k,{}).get("state","PENDENTE")=="PENDENTE"]
+ if i==11:
+  return ("VER AGORA: "+REASON[bad[0]]) if bad else ("VER: "+REASON[waiting[0]]) if waiting else "OK: sem alertas"
+ if st=="FALHOU":
+  k=bad[0]
+  return ("BLOQ: " if i in (5,6,7) and k in ("ci","osv") else "FALHA: ")+REASON[k]
+ if st=="PENDENTE":
+  if i==10 and not waiting:return "PEND: VPS nova"
+  return "PEND: "+(REASON[waiting[0]] if waiting else "prova")
+ return "OK: "+READY[i]
+def frame(w,t,snap,choice="",col=True,stale=False,panel_budget=10,animate=True):
+ W=E+"1;37m" if col else "";Z=R if col else "";red=E+"41m"+W if col else ""
+ muted=E+"90m" if col else ""
  bar=lambda x:red+("◉ "+x+" ◉").center(w)+Z
- rows=[bar("Centraldark-OS-Bot"),rail(w,t,col),"  "+W+"CENTRAL DE ATUALIZACAO"+Z,rail(w,t,col)]
+ def separator():
+  return rail(w,t,col) if animate else (E+"1;36m" if col else "")+"━"*w+Z
+ def wrap(text,indent="  "):
+  return [indent+v for v in textwrap.wrap(text,max(8,w-len(indent)),break_long_words=True,break_on_hyphens=False)]
+ stamp=snap.get("at","")
+ read="aguardando" if not stamp else "vencida" if stale else stamp[11:19]+" UTC"
+ rows=[bar("Centraldark-OS-Bot"),separator()]
+ rows.extend(W+v+Z for v in wrap("PAINEL DE CONTROLE"))
+ rows.extend(muted+v+Z for v in wrap("Leitura: "+read+" | Ambiente: dev"))
+ rows.append(separator())
  st=states(snap,stale)
- selected=int(choice) if choice.isdigit() and int(choice) in range(12) else None
- for i in list(range(1,12))+[0]:
-  x=textwrap.wrap(LABELS[i],max(7,w-11)) or [""]
+ selected=int(choice) if choice.isdigit() and int(choice) in ORDER else None
+ def row(i):
   lead="› " if i==selected else "  "
-  selected_style=(E+"48;2;45;45;50m"+W if col and i==selected else W)
-  rows.append(lead+selected_style+f"[{i:2d} ]"+Z+" "+dot(st[i],t,col)+" "+selected_style+x[0]+Z)
-  rows.extend("          "+W+v+Z for v in x[1:])
- rows.extend([rail(w,t,col),bar("Feito por CentralDark"),"", ("  Setas: detalhes | Enter: executar" if w>=36 else "  Setas / Enter"), "  Escolha: "+choice])
- if panel_budget>=3:
-  rows.extend(["", (E+"90m" if col else "")+"─"*w+Z])
+  style=(E+"48;2;45;45;50m"+W if col and i==selected else W)
+  prefix=lead+style+f"[{i:2d} ]"+Z+" "+dot(st[i],t if animate else 0,col)+" "
+  reason=inline_reason(i,snap,stale)
+  tag="["+reason+"]" if reason else ""
+  color=(E+{"OK":"92","PENDENTE":"93","FALHOU":"91","NEUTRO":"90"}[st[i]]+"m") if col else ""
+  # Keep the reason on the row wherever space permits, with a shorter but unambiguous label.
+  available=w-10
+  label=next((x for x in (LABELS[i],SHORT[i],TINY[i]) if len(x)+len(tag)+(1 if tag else 0)<=available),TINY[i])
+  if len(label)+len(tag)+(1 if tag else 0)<=available:
+   gap=" "*max(1,available-len(label)-len(tag)) if tag else ""
+   return [prefix+style+label+Z+gap+color+tag+Z]
+  chunks=textwrap.wrap(label,max(7,available)) or [""]
+  out=[prefix+style+chunks[0]+Z]+["          "+style+x+Z for x in chunks[1:]]
+  out.extend(color+x+Z for x in wrap(tag,"          ")) if tag else None
+  return out
+ for title,ids in GROUPS:
+  rows.extend(W+v+Z for v in wrap(title))
+  for i in ids:rows.extend(row(i))
+ rows.extend(row(0))
+ rows.extend([separator(),bar("Feito por CentralDark")])
+ rows.extend(wrap("Setas: detalhes | Enter: executar | Ctrl+C: sair"))
+ rows.extend(wrap("Escolha: "+choice))
+ # Full explanation only when a number is selected; no repeated list of status IDs.
+ if choice and panel_budget>=3:
+  rows.extend(["",muted+"─"*w+Z])
   rows.extend(help_rows(w,t,snap,choice,col,stale,panel_budget-2))
- elif panel_budget>0:
-  rows.append("  11: motivos das cores")
  return rows
 def navigate(choice,step):
- order=list(range(1,12))+[0]
- i=int(choice) if choice.isdigit() and int(choice) in order else None
- return str(order[(order.index(i)+step)%len(order)]) if i is not None else str(order[0 if step>0 else -1])
+ i=int(choice) if choice.isdigit() and int(choice) in ORDER else None
+ return str(ORDER[(ORDER.index(i)+step)%len(ORDER)]) if i is not None else str(ORDER[0 if step>0 else -1])
+
 def report(snap):
  print("◉ STATUS GERAL - SINAIS E RISCOS ◉")
  print("Medicao: "+snap["at"]+" | "+str(snap["seconds"])+" s")
@@ -1059,7 +1110,12 @@ def live():
   if entered:write(R+E+"?25h"+E+"?1049l")
   if old is not None:termios.tcsetattr(fd,termios.TCSADRAIN,old)
   os.close(fd)
-if mode=="json":print(json.dumps(collect(),ensure_ascii=False))
+if mode in ("static","snapshot"):
+ col=bool(not os.environ.get("NO_COLOR") and (sys.stdout.isatty() or os.environ.get("CD_FORCE_COLOR")=="1") and os.environ.get("TERM")!="dumb")
+ w=max(24,min(78,shutil.get_terminal_size((64,24)).columns-4))
+ snap=collect() if mode=="snapshot" else {}
+ print("\n".join(frame(w,0,snap,col=col,stale=not snap,panel_budget=0,animate=False)))
+elif mode=="json":print(json.dumps(collect(),ensure_ascii=False))
 elif mode=="status":report(collect())
 elif mode=="live":sys.exit(live())
 elif mode=="test":
@@ -1077,10 +1133,11 @@ elif mode=="test":
  overview="\n".join(help_rows(64,0,snap,col=False,budget=12))
  assert all(x in overview for x in ("VERMELHO","AMARELO","VERDE","Seguranca OSV"))
  selected="\n".join(help_rows(64,0,snap,"5",False,budget=12))
- assert "OSV-Scanner: failure" in selected and "Publicar imagem no GHCR" in selected
+ assert "OSV-Scanner: failure" in selected and "Publicar imagem na nuvem" in selected
  assert "Prova vencida" in "\n".join(help_rows(64,0,snap,col=False,stale=True))
  assert navigate("",1)=="1" and navigate("1",1)=="2" and navigate("0",1)=="1" and navigate("1",-1)=="0"
- assert len(frame(60,0,snap,panel_budget=0))<len(frame(60,0,snap,panel_budget=10))
+ assert navigate("3",1)=="8" and navigate("8",1)=="4" and navigate("10",1)=="5" and navigate("7",1)=="11"
+ assert len(frame(60,0,snap,"5",panel_budget=0))<len(frame(60,0,snap,"5",panel_budget=10))
  for width in (30,35,45,60,78):
   for budget in (0,3,4,6,10,12):
    for choice in ("","5","10","11","0"):
@@ -1088,30 +1145,46 @@ elif mode=="test":
     assert all(len(x)<=width for x in rows),(width,budget,choice,rows)
  assert all(x in "\\n".join(help_rows(60,0,snap,col=False,stale=True,budget=12)) for x in ("Verde:","Amarelo:","Vermelho:"))
 
- print("PASS: RGB seletivo, cores por prova, painel contextual, setas, largura, expiração e NO_COLOR.")
+ assert inline_reason(5,snap)=="BLOQ: OSV" and inline_reason(6,snap)=="BLOQ: OSV" and inline_reason(7,snap)=="BLOQ: OSV"
+ assert inline_reason(11,snap)=="VER AGORA: OSV"
+ assert inline_reason(5,snap,True)=="PEND: leitura"
+ assert inline_reason(1,snap).startswith("OK:")
+ flat=frame(76,0,snap,col=False)
+ assert [int(m.group(1)) for line in flat if (m:=re.match(r"^..\[\s*(\d+) \]",line))]==ORDER
+ assert all(any(f"[{i:2d} ]" in l and "["+inline_reason(i,snap)+"]" in l for l in flat) for i in ORDER if i)
+ assert not any("VERMELHO [" in l for l in flat)
+ print("PASS: grupos, 12 IDs, motivos na linha, OSV bloqueia 5/6/7, diagnostico 11 acessivel, RGB, largura, expiração e NO_COLOR.")
+
 
 else:sys.exit(2)
 PYSINAIS
 }
 
 menu() {
+  if command -v python3 >/dev/null; then
+    sinais "${1:-static}"
+    return $?
+  fi
   aio_detect_width
   printf '\n'
   aio_bar_red "Centraldark-OS-Bot"
   aio_sep
   printf '  %sCENTRAL DE ATUALIZACAO%s\n' "$AIO_WHITE" "$C_RST"
   aio_sep
-  aio_menu_row 1 "Abrir Storybook"
-  aio_menu_row 2 "Preparar aplicativo (Storybook + Linux)"
-  aio_menu_row 3 "Salvar no GitHub MAIN"
-  aio_menu_row 4 "Criar imagem Docker"
-  aio_menu_row 5 "Publicar imagem no GHCR"
-  aio_menu_row 6 "Atualizar EasyPanel"
-  aio_menu_row 7 "Atualizar tudo de uma vez"
-  aio_menu_row 8 "Estado atual + Inventario completo"
-  aio_menu_row 9 "Configurar GitHub + EasyPanel"
-  aio_menu_row 10 "Instalar ou recuperar sistema completo"
-  aio_menu_row 11 "Status geral - Sinais e riscos"
+  printf '  DIA A DIA\n'
+  aio_menu_row 1 "Ver telas do sistema (Storybook)"
+  aio_menu_row 2 "Gerar aplicativo (Storybook + Linux)"
+  aio_menu_row 3 "Salvar alteracoes no GitHub MAIN"
+  aio_menu_row 8 "Ver resumo do sistema e arquivos"
+  printf '  BUILD E SERVIDOR\n'
+  aio_menu_row 4 "Empacotar aplicativo (Docker local)"
+  aio_menu_row 6 "Atualizar servidor (EasyPanel)"
+  aio_menu_row 9 "Configurar acessos (GitHub + EasyPanel)"
+  aio_menu_row 10 "Instalar ou recuperar o sistema do zero"
+  printf '  ACOES CRITICAS E DIAGNOSTICO\n'
+  aio_menu_row 5 "Publicar imagem na nuvem (GHCR)"
+  aio_menu_row 7 "Atualizar TUDO de uma vez"
+  aio_menu_row 11 "Diagnostico de riscos e bloqueios"
   aio_menu_row 0 "Sair"
   aio_sep
   aio_bar_red "Feito por CentralDark"
@@ -1138,7 +1211,7 @@ while true; do
   if [[ -t 0 && -t 1 ]] && command -v python3 >/dev/null; then
     escolha=$(sinais live); live_rc=$?
     if (( live_rc == 75 )); then
-      menu
+      menu snapshot
       printf '%sEscolha:%s ' "$AIO_GREEN" "$C_RST"
       read -r escolha || break
     elif (( live_rc != 0 )); then break
@@ -1154,7 +1227,7 @@ while true; do
     2) preparar ;;
     3) salvar_main ;;
     4) criar_imagem ;;
-    5) publicar_imagem ;;
+    5) confirmar "Publicar imagem no GHCR apos validar CI e OSV?" && publicar_imagem ;;
     6) deploy ;;
     7) tudo ;;
     8) status ;;

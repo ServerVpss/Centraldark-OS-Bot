@@ -15,6 +15,8 @@ s=pathlib.Path(sys.argv[1]).read_text()
 assert "\x1b[" not in s
 assert all(len(line)<=45 for line in s.splitlines())
 assert all(re.search(r"\[\s*"+str(i)+r"\s*\]",s) for i in range(12))
+assert [int(v) for v in re.findall(r"\[\s*(\d+)\s*\]",s)]==[1,2,3,8,4,6,9,10,5,7,11,0]
+assert all(x in s for x in ("DIA A DIA","BUILD E SERVIDOR","ACOES CRITICAS E DIAGNOSTICO","PEND: leitura"))
 PYTEST
 bash "$script" --package
 pack="$CENTRALDARK_BOT_ROOT/centraldark-os-bot-install.tar.gz"
