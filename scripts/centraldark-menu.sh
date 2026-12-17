@@ -748,48 +748,36 @@ instalar_recuperar() {
 }
 
 status() {
-  aio_detect_width
-  aio_bar_red "INVENTARIO VIVO"
-  if tem_dev; then
-    painel_linha OK "Checkout DEV" "$(head_atual)"
-    local estado resposta rc
-    estado=$(git status --porcelain)
-    if [[ -z "$estado" ]]; then painel_linha OK "Arquivos locais" "Sem alteracoes pendentes."; else painel_linha ATENCAO "Arquivos locais" "$estado"; fi
-    if [[ -f "$(appimage)" ]]; then painel_linha OK "AppImage encontrado" "$(appimage)"; else painel_linha PENDENTE "AppImage" "Nao gerado."; fi
-    if preparo_valido; then painel_linha OK "Build" "Recibo e hash correspondem a arvore atual."; else painel_linha PENDENTE "Build" "Prova da arvore atual ausente."; fi
-    if gh auth status >/dev/null 2>&1; then painel_linha OK "GitHub CLI" "Autenticado."; resposta=$(gates_snapshot "$(head_atual)"); rc=$?; mostrar_gates "$resposta"; [[ $rc != 3 ]] || painel_linha PENDENTE "GitHub" "Consulta sem prova."; else painel_linha PENDENTE "GitHub CLI" "Login."; fi
-  else painel_linha PENDENTE "Checkout DEV" "Opcao 10 prepara o ambiente."; fi
-  if ghcr_configurado; then painel_linha ATENCAO "GHCR" "Credencial configurada; publicar comprova a escrita."; else painel_linha PENDENTE "GHCR" "Login."; fi
-  if ler_url_deploy >/dev/null; then painel_linha OK "Webhook guardado" "Segredo protegido; entrega ainda precisa ser comprovada."; else painel_linha PENDENTE "Webhook" "Opcao 9."; fi
-  if tem_dev && compose_pronto >/dev/null 2>&1; then painel_linha OK "Compose local" "Imagem propria; mesmo volume."; else painel_linha PENDENTE "Compose" "Configuracao da imagem propria."; fi
-  local prodinfo
-  prodinfo=$(docker inspect --format '{{.Config.Image}} | {{.State.Status}}' "$PROD" 2>/dev/null) || prodinfo=
-  if [[ -n "$prodinfo" ]]; then painel_linha ATENCAO "EasyPanel atual" "$prodinfo"; else painel_linha PENDENTE "EasyPanel" "Servico centraldarkbot ainda nao confirmado."; fi
-  aio_sep
-  inventariar || return 1
-  painel_linha OK "Inventario gravado" "$BASE/inventario.json"
+  local rc=0
+  command -v python3 >/dev/null || { falha "Python 3 necessário para visualizar o inventário."; return 1; }
+  inventariar >/dev/null 2>&1 || rc=$?
+  if [[ "${1:-}" == view ]]; then sinais inventory-view "$rc"
+  else sinais inventory "$rc"; fi
+  local visual_rc=$?
+  (( visual_rc == 0 )) || return "$visual_rc"
+  return "$rc"
 }
-
 
 # Visual herdado: Experimento-Aranha/mini-tui.py, HSV e pulse_rgb (1.8 s).
 # Um compositor no terminal; sondas de leitura separadas do relogio visual.
 sinais() {
-  python3 - "$1" "$BASE" "$DEV" "$REPO" "$REGISTRO" "$PROD" <<'PYSINAIS'
+  python3 - "$1" "$BASE" "$DEV" "$REPO" "$REGISTRO" "$PROD" "${2:-0}" <<'PYSINAIS'
 import colorsys,concurrent.futures,datetime,hashlib,json,math,os,pathlib,re,select,shutil,subprocess,sys,termios,textwrap,time,tty
-mode,base,dev,repo,registry,prod=sys.argv[1:]
+mode,base,dev,repo,registry,prod=sys.argv[1:7]
+inventory_rc=int(sys.argv[7])
 base,dev=pathlib.Path(base),pathlib.Path(dev)
 E="\x1b["; R=E+"0m"
-NAMES={"host":"VPS / ferramentas","story":"Storybook","build":"Build / AppImage","git":"GitHub MAIN","ci":"CI da revisao","osv":"Seguranca OSV","docker":"Docker / Compose","image":"Imagem local","ghcr":"Publicacao GHCR","compose":"Compose local","panel":"EasyPanel / container","account":"Conta / servidor","inventory":"Inventario"}
-LABELS=["Sair","Ver telas do sistema (Storybook)","Gerar aplicativo (Storybook + Linux)","Salvar alteracoes no GitHub (MAIN)","Empacotar aplicativo (Docker local)","Publicar imagem na nuvem (GHCR)","Atualizar servidor (EasyPanel)","Atualizar TUDO de uma vez","Ver resumo do sistema e arquivos","Configurar acessos (GitHub + EasyPanel)","Instalar ou recuperar o sistema do zero","Diagnostico de riscos e bloqueios"]
-SHORT=["Sair","Ver telas (Storybook)","Gerar aplicativo","Salvar no GitHub MAIN","Empacotar (Docker)","Publicar no GHCR","Atualizar EasyPanel","Atualizar TUDO","Ver inventario","Configurar acessos","Instalar ou recuperar","Diagnostico de riscos"]
-TINY=["Sair","Storybook","Gerar app","Salvar MAIN","Docker","Publicar","EasyPanel","Atualizar TUDO","Inventario","Configurar","Instalar","Diagnostico"]
-GROUPS=[("DIA A DIA",(1,2,3,8)),("BUILD E SERVIDOR",(4,6,9,10)),("ACOES CRITICAS E DIAGNOSTICO",(5,7,11))]
+NAMES={"host":"VPS / ferramentas","story":"Storybook","build":"Compilação / AppImage","git":"GitHub MAIN","ci":"Verificação CI","osv":"Segurança OSV (OSV-Scanner)","docker":"Docker / Compose","image":"Imagem local","ghcr":"Publicação GHCR","compose":"Compose local","panel":"EasyPanel / contêiner","account":"Conta / servidor","inventory":"Inventário"}
+LABELS=["Sair","Ver telas do sistema (Storybook)","Gerar aplicativo (Storybook + Linux)","Salvar alterações no GitHub (MAIN)","Empacotar aplicativo (Docker local)","Publicar imagem na nuvem (GHCR)","Atualizar servidor (EasyPanel)","Atualizar TUDO de uma vez","Ver resumo do sistema e arquivos","Configurar acessos (GitHub + EasyPanel)","Instalar ou recuperar o sistema do zero","Diagnóstico de riscos e bloqueios"]
+SHORT=["Sair","Ver telas (Storybook)","Gerar aplicativo","Salvar no GitHub MAIN","Empacotar (Docker)","Publicar no GHCR","Atualizar EasyPanel","Atualizar TUDO","Ver inventário","Configurar acessos","Instalar ou recuperar","Diagnóstico de riscos"]
+TINY=["Sair","Storybook","Gerar app","Salvar MAIN","Docker","Publicar","EasyPanel","Atualizar TUDO","Inventário","Configurar","Instalar","Diagnóstico"]
+GROUPS=[("DIA A DIA",(1,2,3,8)),("COMPILAÇÃO E SERVIDOR",(4,6,9,10)),("AÇÕES CRÍTICAS E DIAGNÓSTICO",(5,7,11))]
 ORDER=[i for _,ids in GROUPS for i in ids]+[0]
 LINKS={1:["story"],2:["build"],3:["git"],4:["docker","image"],5:["ci","osv","ghcr"],6:["ci","osv","compose","panel","account"],7:["build","git","ci","osv","docker","image","ghcr","compose","panel","account"],8:["inventory"],9:["git","ghcr","compose"],10:["host","docker"],11:list(NAMES)}
-REASON={"host":"VPS","story":"Storybook","build":"build","git":"MAIN","ci":"CI","osv":"OSV","docker":"Docker","image":"imagem","ghcr":"GHCR","compose":"Compose","panel":"servidor","account":"conta","inventory":"inventario"}
-READY={1:"telas online",2:"build comprovado",3:"MAIN igual",4:"imagem local",5:"imagem publicada",6:"servidor confirmado",7:"fluxo comprovado",8:"inventario atual",9:"acessos comprovados",10:"instalacao",11:"sem alertas"}
+REASON={"host":"VPS","story":"Storybook","build":"build","git":"MAIN","ci":"CI","osv":"OSV","docker":"Docker","image":"imagem","ghcr":"GHCR","compose":"Compose","panel":"servidor","account":"conta","inventory":"inventário"}
+READY={1:"telas online",2:"compilação comprovada",3:"MAIN igual",4:"imagem local",5:"imagem publicada",6:"servidor confirmado",7:"fluxo comprovado",8:"inventário atual",9:"acessos comprovados",10:"instalação",11:"sem alertas"}
 
-ACTIONS={"host":"Opcao 10: verificar perfil e dependencias.","story":"Opcao 1: abrir Storybook.","build":"Opcao 2: preparar aplicativo.","git":"Opcao 3: reconciliar e salvar os arquivos aprovados.","ci":"Conferir Actions do SHA atual.","osv":"Corrigir a vulnerabilidade antes de publicar.","docker":"Verificar daemon e Compose.","image":"Opcao 4: vincular imagem ao artefato atual.","ghcr":"Opcao 5: publicar e comprovar digest.","compose":"Opcao 9: conferir imagem e volume.","panel":"Opcao 6 somente depois dos gates.","account":"Conferir login e prontidao da API.","inventory":"Opcao 8: atualizar inventario."}
+ACTIONS={"host":"Opção 10: verificar perfil e dependências.","story":"Opção 1: abrir Storybook.","build":"Opção 2: preparar aplicativo.","git":"Opção 3: reconciliar e salvar os arquivos aprovados.","ci":"Conferir GitHub Actions do commit atual.","osv":"Corrigir a vulnerabilidade antes de publicar.","docker":"Verificar o serviço Docker e Compose.","image":"Opção 4: vincular imagem ao artefato atual.","ghcr":"Opção 5: publicar e comprovar o digest.","compose":"Opção 9: conferir imagem e volume.","panel":"Opção 6 somente após as verificações.","account":"Conferir login e prontidão da API.","inventory":"Opção 8: atualizar inventário."}
 def run(*a,cwd=None,timeout=7):
  try:
   r=subprocess.run(a,cwd=cwd,capture_output=True,text=True,timeout=timeout,env={**os.environ,"GH_PROMPT_DISABLED":"1","GIT_OPTIONAL_LOCKS":"0"})
@@ -812,11 +800,11 @@ def collect():
   missing=[c for c in ("git","gh","docker","node","bun","python3","curl","flock") if not shutil.which(c)]
   rel=pathlib.Path("/etc/os-release").read_text()
   ok=not missing and os.uname().machine=="x86_64" and re.search(r'^ID="?ubuntu"?$',rel,re.M) and re.search(r'^VERSION_ID="?24\.04"?$',rel,re.M)
-  set_("host","OK" if ok else "PENDENTE","Ferramentas basicas e perfil detectados." if ok else "Perfil/ferramentas a conferir: "+", ".join(missing))
+  set_("host","OK" if ok else "PENDENTE","Ferramentas básicas e perfil detectados." if ok else "Perfil/ferramentas a conferir: "+", ".join(missing))
  def story():
   rc,x=run("curl","-fsS","--max-time","3","http://127.0.0.1:6006/index.json")
   ok=rc==0 and isinstance(obj(x),dict) and isinstance(obj(x).get("entries"),dict)
-  set_("story","OK" if ok else "PENDENTE","Indice Storybook respondeu." if ok else "Storybook nao confirmado na porta 6006; pode estar fechado.")
+  set_("story","OK" if ok else "PENDENTE","Índice Storybook respondeu." if ok else "Storybook não confirmado na porta 6006; pode estar fechado.")
  def build():
   try:
    receipt=(dev/"dist/.centraldark-preparo").read_text().split()
@@ -825,13 +813,13 @@ def collect():
    rc,dirty=run("git","status","--porcelain",cwd=dev)
    if rc!=0 or dirty or len(receipt)!=2 or receipt[0]!=run("git","rev-parse","HEAD^{tree}",cwd=dev)[1]:raise ValueError()
    ok=digest(f)==receipt[1]
-   set_("build","OK" if ok else "FALHOU","Recibo, arvore e hash AppImage correspondem." if ok else "Hash do AppImage diverge.")
-  except (OSError,ValueError,KeyError):set_("build","PENDENTE","Recibo da arvore atual nao confirmado.")
+   set_("build","OK" if ok else "FALHOU","Recibo, árvore e hash AppImage correspondem." if ok else "Hash do AppImage diverge.")
+  except (OSError,ValueError,KeyError):set_("build","PENDENTE","Recibo da árvore atual não confirmado.")
  def github():
   rc,remote=run("gh","api","repos/"+repo+"/branches/main","--jq",".commit.sha",timeout=10)
   c,dirty=run("git","status","--porcelain",cwd=dev)
   ok=bool(head and rc==0 and remote==head and c==0 and not dirty)
-  set_("git","OK" if ok else "PENDENTE","MAIN e checkout limpo: "+head[:12] if ok else "MAIN/checkout ou consulta GitHub ainda nao confirmados.")
+  set_("git","OK" if ok else "PENDENTE","MAIN e cópia local sem alterações: "+head[:12] if ok else "MAIN, cópia local ou consulta ao GitHub ainda não confirmadas.")
   rc,x=run("gh","api",f"repos/{repo}/commits/{head}/check-runs?per_page=100",timeout=10) if head else (1,"")
   j=obj(x)
   checks=j.get("check_runs",[])
@@ -845,14 +833,14 @@ def collect():
  def docker():
   rc,v=run("docker","version","--format","{{.Server.Version}}")
   c,cv=run("docker","compose","version")
-  set_("docker","OK" if rc==0 and c==0 and v else "PENDENTE",v+" | "+cv if rc==0 and c==0 else "Daemon/Compose sem prova.")
+  set_("docker","OK" if rc==0 and c==0 and v else "PENDENTE",v+" | "+cv if rc==0 and c==0 else "Serviço Docker e Compose sem comprovação.")
   tag=registry+":sha-"+head
   c,x=run("docker","image","inspect","--format",'{{.Id}}|{{index .Config.Labels "org.opencontainers.image.revision"}}|{{index .Config.Labels "io.centraldark.appimage.sha256"}}|{{json .RepoDigests}}',tag)
   parts=x.split("|")
   try:receipt=(dev/"dist/.centraldark-preparo").read_text().split()
   except OSError:receipt=[]
   ok=c==0 and len(parts)==4 and parts[1]==head and len(receipt)==2 and parts[2]==receipt[1]
-  set_("image","OK" if ok else "PENDENTE","Imagem vinculada ao SHA e recibo." if ok else "Falta imagem vinculada a revisao atual.")
+  set_("image","OK" if ok else "PENDENTE","Imagem vinculada ao SHA e recibo." if ok else "Falta imagem vinculada a revisão atual.")
   published=False
   if ok:
    try:published=(dev/"dist/.centraldark-imagem-publicada").read_text().strip()==parts[0]
@@ -861,35 +849,35 @@ def collect():
    rc,m=run("docker","buildx","imagetools","inspect","--format","{{json .Manifest}}",tag,timeout=8)
    j=obj(m);ds=obj(parts[3])
    published=rc==0 and isinstance(ds,list) and bool(j.get("digest")) and registry+"@"+j["digest"] in ds
-  set_("ghcr","OK" if published else "PENDENTE","Digest remoto e recibo correspondem." if published else "Publicacao/digest da revisao ainda nao comprovados.")
+  set_("ghcr","OK" if published else "PENDENTE","Digest remoto e recibo correspondem." if published else "Publicação e digest da revisão ainda não comprovados.")
  def compose():
   rc,x=run("docker","compose","-f",str(dev/"docker/compose.yaml"),"config","--format","json",cwd=dev)
   j=obj(x).get("services",{}).get("openbot",{})
   ok=rc==0 and j.get("image")==registry+":producao" and j.get("pull_policy")=="always" and any(isinstance(v,dict) and v.get("source")=="openbot-data" and v.get("target")=="/data" for v in j.get("volumes",[]))
-  set_("compose","OK" if ok else "PENDENTE","Imagem propria e volume declarados." if ok else "Compose esperado nao confirmado.")
+  set_("compose","OK" if ok else "PENDENTE","Imagem própria e volume declarados." if ok else "Compose esperado não confirmado.")
  def panel():
   rc,x=run("docker","inspect","--format",'{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}no-healthcheck{{end}}|{{.Config.Image}}|{{index .Config.Labels "org.opencontainers.image.revision"}}|{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}',prod)
   a=x.split("|")
-  if rc!=0 or len(a)!=5:set_("panel","PENDENTE","Container esperado nao identificado.")
+  if rc!=0 or len(a)!=5:set_("panel","PENDENTE","Contêiner esperado não identificado.")
   elif a[0]!="running" or a[1]=="unhealthy":set_("panel","FALHOU","Container "+a[0]+" | "+a[1])
-  elif a[2]==registry+":producao" and a[3]==head and a[4]=="centraldarkbot_centraldarkbot_openbot-data" and a[1]=="healthy":set_("panel","OK","Imagem, revisao, volume e healthcheck correspondem.")
-  else:set_("panel","PENDENTE","Rodando, mas alvo/saude ainda nao comprovados: "+a[2]+" | "+a[3][:12])
+  elif a[2]==registry+":producao" and a[3]==head and a[4]=="centraldarkbot_centraldarkbot_openbot-data" and a[1]=="healthy":set_("panel","OK","Imagem, revisão, volume e teste de saúde correspondem.")
+  else:set_("panel","PENDENTE","Em execução, mas versão e saúde ainda não comprovadas: "+a[2]+" | "+a[3][:12])
   rc,x=run("docker","exec",prod,"openbot","status")
   signed=rc==0 and ("Account: signed out" in x or "Server: unconfigured" in x)
-  set_("account","PENDENTE","CLI responde; conta desconectada ou servidor nao configurado." if signed else "Prontidao da API de conta ainda nao comprovada.")
+  set_("account","PENDENTE","CLI responde; conta desconectada ou servidor não configurado." if signed else "Prontidão da API de conta ainda não comprovada.")
  def inventory():
   try:
    j=json.loads((base/"inventario.json").read_text())["encontrado"]
    ok=bool(head and j["head"]==head and j["menu_sha256"]==digest(base/"menu.sh"))
   except (OSError,ValueError,KeyError):ok=False
-  set_("inventory","OK" if ok else "PENDENTE","Snapshot corresponde ao SHA e menu." if ok else "Atualizar snapshot pela opcao 8.")
+  set_("inventory","OK" if ok else "PENDENTE","Inventário corresponde ao commit e ao menu." if ok else "Atualizar inventário pela opção 8.")
  with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
   for f in [pool.submit(f) for f in (host,story,build,github,docker,compose,panel,inventory)]:
    try:f.result()
    except Exception:pass
  for k in NAMES:d.setdefault(k,{"state":"PENDENTE","detail":"Sonda sem prova."})
- if d["build"]["state"]!="OK" and d["image"]["state"]=="OK":set_("image","PENDENTE","Build atual sem prova.")
- if d["image"]["state"]!="OK" and d["ghcr"]["state"]=="OK":set_("ghcr","PENDENTE","Vinculo local sem prova.")
+ if d["build"]["state"]!="OK" and d["image"]["state"]=="OK":set_("image","PENDENTE","Compilação atual sem comprovação.")
+ if d["image"]["state"]!="OK" and d["ghcr"]["state"]=="OK":set_("ghcr","PENDENTE","Vínculo local sem comprovação.")
  return {"head":head,"at":datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),"seconds":round(time.monotonic()-start,2),"nodes":d}
 def states(snap,stale=False):
  d={} if stale else snap.get("nodes",{})
@@ -915,6 +903,19 @@ def rail(w,t,col=True):
  return "".join(rgb(tuple(round(x*255) for x in colorsys.hsv_to_rgb((i/max(w,1)*.85+t*.15)%1,.72,1)))+"━" for i in range(w))+R
 # Ajuda contextual: cada cor usa o mesmo snapshot das bolinhas.
 # Inspiracao: Telegram menu descriptions e Gum choose. Nenhuma consulta por quadro.
+def pt_detail(key,detail):
+ detail=re.sub(r"[\x00-\x1f\x7f-\x9f]"," ",str(detail))
+ if key in ("ci","osv"):
+  m=re.fullmatch(r"(?:All required checks pass|OSV-Scanner): ([^|]+?)(?: \| check (\d+))?",detail)
+  if m:
+   labels={"success":"aprovada","failure":"falhou","queued":"na fila","in_progress":"em execução","requested":"solicitada","waiting":"aguardando","pending":"pendente","cancelled":"cancelada","timed_out":"tempo esgotado","skipped":"ignorada","neutral":"neutra","action_required":"requer ação","stale":"desatualizada","startup_failure":"falha ao iniciar","ausente":"ausente","consulta incompleta":"consulta incompleta"}
+   return labels.get(m[1].strip(),"estado técnico: "+m[1].strip())+(" | verificação "+m[2] if m[2] else "")
+ if key=="panel":
+  for old,new in (("Container","Contêiner"),("running","em execução"),("unhealthy","não saudável"),("no-healthcheck","sem teste de saúde"),("exited","encerrado"),("healthy","saudável")):
+   detail=re.sub(r"\b"+re.escape(old)+r"\b",new,detail)
+ return detail
+def brand_bar(w,title,col):
+ return (E+"41m"+E+"1;37m" if col else "")+("◉ "+title+" ◉").center(w)+(R if col else "")
 def help_rows(w,t,snap,choice="",col=True,stale=False,budget=10):
  W=E+"1;37m" if col else "";Z=R if col else ""
  muted=E+"90m" if col else ""
@@ -930,7 +931,7 @@ def help_rows(w,t,snap,choice="",col=True,stale=False,budget=10):
   chunks=textwrap.wrap(label+": "+detail,max(10,w-4),break_long_words=True,break_on_hyphens=False) or [""]
   rows.append(prefix+color+chunks[0]+Z)
   rows.extend("    "+line for line in chunks[1:])
- add("STATUS E EXPLICACAO",color=W)
+ add("STATUS E EXPLICAÇÃO",color=W)
  if budget<=4:
   entry("OK","VERDE","Comprovado.")
   entry("PENDENTE","AMARELO","Pendente.")
@@ -938,7 +939,7 @@ def help_rows(w,t,snap,choice="",col=True,stale=False,budget=10):
   return rows[:budget]
  if stale or not d:
   add("Verde: comprovado | Amarelo: pendente | Vermelho: falha.")
-  entry("PENDENTE","Medicao","Consultando os sinais; nenhuma cor confirma funcionamento ainda." if not snap.get("nodes") else "Prova vencida; aguardando nova leitura.")
+  entry("PENDENTE","Medição","Consultando os sinais; nenhuma cor confirma funcionamento ainda." if not snap.get("nodes") else "Prova vencida; aguardando nova leitura.")
  elif choice and choice.isdigit() and int(choice) in range(12):
   i=int(choice)
   add(f"[{i:2d}] {LABELS[i]}",color=W)
@@ -949,31 +950,31 @@ def help_rows(w,t,snap,choice="",col=True,stale=False,budget=10):
    ordered=sorted(keys,key=lambda k:priority.get(d.get(k,{}).get("state"),3))
    for k in ordered:
     node=d.get(k,{"state":"PENDENTE","detail":"Sonda sem prova."})
-    entry(node["state"],NAMES[k],node.get("detail","Sem detalhe."))
-   if i==10:add("Instalacao em VPS nova ainda nao homologada.",color=E+"93m" if col else "")
+    entry(node["state"],NAMES[k],pt_detail(k,node.get("detail","Sem detalhe.")))
+   if i==10:add("Instalação em VPS nova ainda não homologada.",color=E+"93m" if col else "")
  else:
   good=[str(i) for i in range(1,12) if st[i]=="OK"]
   waiting=[str(i) for i in range(1,12) if st[i]=="PENDENTE"]
   failed=[str(i) for i in range(1,12) if st[i]=="FALHOU"]
   if failed:
    causes=[NAMES[k] for k,x in d.items() if x.get("state")=="FALHOU"]
-   entry("FALHOU","VERMELHO ["+", ".join(failed)+"]",(", ".join(causes) or "Falha medida")+". Publicacao bloqueada se gate falhou.")
+   entry("FALHOU","VERMELHO ["+", ".join(failed)+"]",(", ".join(causes) or "Falha medida")+". Publicação bloqueada se a verificação falhou.")
   else:entry("FALHOU","VERMELHO","Nenhuma falha medida.")
   if waiting:
    names=[NAMES[k] for k in LINKS[7] if d.get(k,{}).get("state")=="PENDENTE"]
-   entry("PENDENTE","AMARELO ["+", ".join(waiting)+"]",(" / ".join(names[:3]) if names else "Configuracao ou homologacao pendente")+". Falta prova.")
-  else:entry("PENDENTE","AMARELO","Nenhuma pendencia nas opcoes medidas.")
+   entry("PENDENTE","AMARELO ["+", ".join(waiting)+"]",(" / ".join(names[:3]) if names else "Configuração ou homologação pendente")+". Falta prova.")
+  else:entry("PENDENTE","AMARELO","Nenhuma pendência nas opcoes medidas.")
   if good:
    names=[NAMES[k] for k in ("story","build","git","inventory","docker") if d.get(k,{}).get("state")=="OK"]
    entry("OK","VERDE ["+", ".join(good)+"]",(" / ".join(names) or "Sondas aprovadas")+". Funcionamento comprovado.")
   else:entry("OK","VERDE","Nenhuma prova positiva nesta leitura.")
- if choice and (not choice.isdigit() or int(choice) not in range(12)):add("Escolha um numero de 0 a 11.")
+ if choice and (not choice.isdigit() or int(choice) not in range(12)):add("Escolha um número de 0 a 11.")
  if not stale and d:
   stamp=snap.get("at","")
-  add("Leitura UTC: "+(stamp[11:19] if len(stamp)>=19 else stamp or "sem horario")+" | 11: detalhes completos",color=muted)
+  add("Leitura UTC: "+(stamp[11:19] if len(stamp)>=19 else stamp or "sem horário")+" | 11: detalhes completos",color=muted)
  # Nunca ampliar o painel a ponto de expulsar o menu aprovado da tela.
  if len(rows)>budget:
-  rows=rows[:max(1,budget-1)]+["  "+muted+("... opcao 11: diagnostico completo" if w>=36 else "... 11: detalhes")+Z]
+  rows=rows[:max(1,budget-1)]+["  "+muted+("... opção 11: diagnóstico completo" if w>=36 else "... 11: detalhes")+Z]
  return rows
 # Same snapshot for status labels, indicators and the selected option.
 def inline_reason(i,snap,stale=False):
@@ -996,7 +997,7 @@ def inline_reason(i,snap,stale=False):
 def frame(w,t,snap,choice="",col=True,stale=False,panel_budget=10,animate=True):
  W=E+"1;37m" if col else "";Z=R if col else "";red=E+"41m"+W if col else ""
  muted=E+"90m" if col else ""
- bar=lambda x:red+("◉ "+x+" ◉").center(w)+Z
+ bar=lambda x:brand_bar(w,x,col)
  def separator():
   return rail(w,t,col) if animate else (E+"1;36m" if col else "")+"━"*w+Z
  def wrap(text,indent="  "):
@@ -1042,24 +1043,141 @@ def navigate(choice,step):
  i=int(choice) if choice.isdigit() and int(choice) in ORDER else None
  return str(ORDER[(ORDER.index(i)+step)%len(ORDER)]) if i is not None else str(ORDER[0 if step>0 else -1])
 
-def report(snap):
- print("◉ STATUS GERAL - SINAIS E RISCOS ◉")
- print("Medicao: "+snap["at"]+" | "+str(snap["seconds"])+" s")
- print("SHA: "+(snap["head"] or "ausente"))
- chain=LINKS[7];d=snap["nodes"]
- fail=[k for k in chain if d[k]["state"]=="FALHOU"]
- pending=[k for k in chain if d[k]["state"]=="PENDENTE"]
- print("Falha comprovada: "+(", ".join(NAMES[k] for k in fail) or "nenhuma medida"))
- print("Primeiro ponto pendente: "+(NAMES[pending[0]] if pending else "nenhum"))
- if fail:print("RISCO: publicacao bloqueada. Nao ignorar gates.")
- col=sys.stdout.isatty() and not os.environ.get("NO_COLOR") and os.environ.get("TERM")!="dumb"
- w=max(30,min(78,shutil.get_terminal_size((64,24)).columns-4))
- for k,name in NAMES.items():
-  x=d[k];print(" "+dot(x["state"],0,col)+" "+x["state"]+" | "+name)
-  for l in textwrap.wrap(x["detail"],w-5):print("    "+l)
-  if x["state"]!="OK":
-   for l in textwrap.wrap("Acao: "+ACTIONS[k],w-5):print("    "+l)
- print("Somente leitura; nao testa o gatilho por POST.")
+def report_sections(w,snap,kind="status",inv=None,inv_rc=0,col=True):
+ Z=R if col else ""
+ bold=E+"1;37m" if col else ""
+ color=lambda state:(E+{"OK":"92","PENDENTE":"93","FALHOU":"91"}[state]+"m" if col else "")
+ rows=[]
+ def add(message,indent="  ",style=""):
+  message=re.sub(r"[\x00-\x1f\x7f-\x9f]"," ",str(message))
+  rows.extend(indent+style+line+Z for line in textwrap.wrap(message,max(8,w-len(indent)),break_long_words=True,break_on_hyphens=False))
+ d={k:dict(snap.get("nodes",{}).get(k,{"state":"PENDENTE","detail":"Sonda sem comprovação."})) for k in NAMES}
+ if kind=="inventory" and inv_rc:
+  d["inventory"]={"state":"PENDENTE","detail":"Inventário não atualizado nesta consulta (código "+str(inv_rc)+")."}
+ failed=[k for k in NAMES if d[k]["state"]=="FALHOU"]
+ pending=[k for k in NAMES if d[k]["state"]=="PENDENTE"]
+ good=[k for k in NAMES if d[k]["state"]=="OK"]
+ blocked=any(k in failed for k in ("ci","osv"))
+ groups=(
+  ("FALHOU","BLOQUEIO ATIVO" if blocked else "FALHAS MEDIDAS",failed,"Nenhuma falha medida."),
+  ("PENDENTE","PENDÊNCIAS",pending,"Nenhuma pendência nas sondas."),
+  ("OK","FUNCIONAMENTO COMPROVADO",good,"Nenhuma prova positiva nesta leitura."))
+ for state,title,keys,empty in (tuple(reversed(groups)) if kind=="inventory" else groups):
+  if state=="FALHOU" and not failed:title="BLOQUEIOS"
+  add(title,style=(color(state) if keys else bold))
+  if not keys:add(empty,"    ")
+  for k in keys:
+   add(NAMES[k]+": "+pt_detail(k,d[k]["detail"]),"    • ")
+  if state=="FALHOU" and blocked:add("Publicação bloqueada até corrigir a verificação.","    ",color(state))
+  rows.append("")
+ if kind=="inventory":
+  add("INVENTÁRIO REGISTRADO",style=bold)
+  if inv_rc or not isinstance(inv,dict) or inv.get("schema")!="centraldarkbot.inventory.v1":
+   add("Dados desta consulta não confirmados. O inventário anterior não representa esta leitura.","    ")
+  else:
+   data=inv.get("encontrado",{})
+   packages=data.get("packages",{})
+   add(f"Pacotes encontrados: {sum(bool(v) for v in packages.values())}/{len(packages)} | Arquivos versionados: {len(data.get('tracked_files',[]))}","    ")
+   add(f"Artefatos: {len(data.get('artifacts',[]))} | Verificações registradas: {len(data.get('checks',[]))}","    ")
+   add("GitHub CLI: "+("autenticado" if data.get("github_authenticated") else "não confirmado"),"    ")
+   add("Acesso GHCR: "+("credencial configurada; publicação exige comprovação" if data.get("registry_credential_configured") else "pendente"),"    ")
+   add("Webhook: "+("guardado; entrega não comprovada nesta consulta" if data.get("webhook_saved") else "pendente"),"    ")
+   add("Arquivo: "+str(base/"inventario.json"),"    ")
+  rows.append("")
+ add("Consulta sem publicação ou alteração dos serviços.",style=bold)
+ return rows
+def recommended_action(snap,kind,inv_rc):
+ d=snap.get("nodes",{})
+ failed=[k for k in NAMES if d.get(k,{}).get("state")=="FALHOU"]
+ pending=[k for k in NAMES if d.get(k,{}).get("state","PENDENTE")=="PENDENTE"]
+ key=next((k for k in ("osv","ci") if k in failed),None)
+ if key is None and kind=="inventory" and inv_rc:return "Opção 8: tentar gerar o inventário novamente."
+ if key is None:key=next(iter(failed or [k for k in LINKS[7] if k in pending] or pending),None)
+ return ACTIONS[key] if key else "Nenhuma ação pendente nas sondas medidas."
+def report_frame(w,t,snap,kind,body,offset=0,limit=None,col=True,animate=True,interactive=False,inv_rc=0):
+ Z=R if col else "";bold=E+"1;37m" if col else ""
+ title="INVENTÁRIO DO SISTEMA" if kind=="inventory" else "DIAGNÓSTICO DE RISCOS"
+ separator=lambda:rail(w,t if animate else 0,col)
+ stamp=snap.get("at","")
+ meta="Leitura: "+(stamp[11:19]+" UTC" if len(stamp)>=19 else "não confirmada")+" | Commit: "+(snap.get("head","")[:12] or "ausente")
+ wrap=lambda value:["  "+line for line in textwrap.wrap(value,max(8,w-2),break_long_words=True,break_on_hyphens=False)]
+ head=[brand_bar(w,"Centraldark-OS-Bot",col),separator()]+[bold+x+Z for x in wrap(title)]+wrap(meta)+[separator()]
+ tail=[separator()]+[bold+x+Z for x in wrap("AÇÃO RECOMENDADA")]+wrap(recommended_action(snap,kind,inv_rc))
+ if inv_rc:tail+=wrap("[!] Inventário não atualizado.")
+ else:tail+=wrap("[OK] Consulta encerrada.")
+ if interactive:
+  if limit is not None and len(body)>limit:tail+=wrap("↑ ↓: outras linhas | "+str(offset+1)+"–"+str(min(len(body),offset+limit))+"/"+str(len(body)))
+  tail+=wrap("[Enter] Voltar ao painel")
+ tail+=[brand_bar(w,"Feito por CentralDark",col)]
+ return head+body[offset:None if limit is None else offset+limit]+tail
+def report(snap,kind="status",interactive=False,inv_rc=0):
+ inv=None
+ if kind=="inventory" and not inv_rc:
+  try:
+   inv=json.loads((base/"inventario.json").read_text())
+   if inv.get("schema")!="centraldarkbot.inventory.v1":inv_rc=1
+  except (OSError,ValueError,AttributeError):inv_rc=1
+ col=bool(not os.environ.get("NO_COLOR") and sys.stdout.isatty() and os.environ.get("TERM") not in ("dumb",""))
+ animate=os.environ.get("CD_NO_ANIMATION")!="1"
+ fd=None;old=None;entered=False
+ def dim():
+  z=shutil.get_terminal_size((64,24))
+  return max(24,min(78,z.columns-4)),z.lines
+ def write(value):os.write(fd,value.encode("utf-8"))
+ try:
+  if interactive and sys.stdout.isatty():
+   try:fd=os.open("/dev/tty",os.O_RDWR)
+   except OSError:pass
+  w,h=dim()
+  body=report_sections(w,snap,kind,inv,inv_rc,col)
+  fixed=len(report_frame(w,0,snap,kind,[],col=col,interactive=True,inv_rc=inv_rc))
+  if fd is None or not col or h<fixed+5:
+   print("\n".join(report_frame(w,0,snap,kind,body,col=col,animate=False,interactive=fd is not None,inv_rc=inv_rc)),flush=True)
+   if fd is not None:os.read(fd,4096)
+   return inv_rc
+  old=termios.tcgetattr(fd);tty.setcbreak(fd)
+  write(E+"?1049h"+E+"?25l");entered=True
+  offset=0;start=time.monotonic();body_width=w
+  while True:
+   w,h=dim()
+   if w!=body_width:
+    body=report_sections(w,snap,kind,inv,inv_rc,col);body_width=w
+   fixed=len(report_frame(w,0,snap,kind,[],col=col,interactive=True,inv_rc=inv_rc))
+   limit=max(1,h-fixed-4)
+   offset=max(0,min(offset,max(0,len(body)-limit)))
+   lines=report_frame(w,time.monotonic()-start,snap,kind,body,offset,limit,col,animate,True,inv_rc)
+   if len(lines)>h:
+    limit=max(1,limit-(len(lines)-h))
+    offset=min(offset,max(0,len(body)-limit))
+    lines=report_frame(w,0,snap,kind,body,offset,limit,col,False,True,inv_rc)
+   if len(lines)>h:
+    # Redimensionamento extremo: sair do quadro alternativo e preservar a leitura.
+    write(R+E+"?25h"+E+"?1049l");entered=False
+    termios.tcsetattr(fd,termios.TCSADRAIN,old);old=None
+    print("\n".join(report_frame(w,0,snap,kind,body,col=col,animate=False,interactive=True,inv_rc=inv_rc)),flush=True)
+    os.read(fd,4096)
+    return inv_rc
+   write(E+"H"+"\r\n".join(line+E+"K" for line in lines)+E+"J")
+   if not select.select([fd],[],[],.125)[0]:continue
+   key=os.read(fd,1)
+   if key in (b"\r",b"\n"):return inv_rc
+   if key in (b"\x03",b"\x04",b""):return 130
+   if key==b"\x1b":
+    seq=b""
+    for _ in range(5):
+     if not select.select([fd],[],[],.04)[0]:break
+     seq+=os.read(fd,1)
+     if seq[-1:] in (b"A",b"B",b"~"):break
+    if seq in (b"[A",b"OA"):offset-=1
+    elif seq in (b"[B",b"OB"):offset+=1
+    elif seq==b"[5~":offset-=limit
+    elif seq==b"[6~":offset+=limit
+   elif key==b" ":offset+=limit
+ except KeyboardInterrupt:return 130
+ finally:
+  if entered:write(R+E+"?25h"+E+"?1049l")
+  if old is not None:termios.tcsetattr(fd,termios.TCSADRAIN,old)
+  if fd is not None:os.close(fd)
 def live():
  if os.environ.get("NO_COLOR") or os.environ.get("CD_NO_ANIMATION")=="1" or os.environ.get("TERM") in ("dumb",""):return 75
  try:fd=os.open("/dev/tty",os.O_RDWR)
@@ -1116,7 +1234,8 @@ if mode in ("static","snapshot"):
  snap=collect() if mode=="snapshot" else {}
  print("\n".join(frame(w,0,snap,col=col,stale=not snap,panel_budget=0,animate=False)))
 elif mode=="json":print(json.dumps(collect(),ensure_ascii=False))
-elif mode=="status":report(collect())
+elif mode in ("status","status-view","inventory","inventory-view"):
+ sys.exit(report(collect(),"inventory" if mode.startswith("inventory") else "status",mode.endswith("-view"),inventory_rc))
 elif mode=="live":sys.exit(live())
 elif mode=="test":
  snap={"at":"2026-12-17T22:03:00+00:00","nodes":{k:{"state":"OK","detail":"Prova simulada"} for k in NAMES}}
@@ -1131,9 +1250,9 @@ elif mode=="test":
  assert dot("OK",0)!=dot("OK",.8) and dot("FALHOU",0)==dot("FALHOU",.8)
  assert all("\x1b" not in x and len(x)<=45 for x in frame(45,0,snap,col=False))
  overview="\n".join(help_rows(64,0,snap,col=False,budget=12))
- assert all(x in overview for x in ("VERMELHO","AMARELO","VERDE","Seguranca OSV"))
+ assert all(x in overview for x in ("VERMELHO","AMARELO","VERDE","Segurança OSV"))
  selected="\n".join(help_rows(64,0,snap,"5",False,budget=12))
- assert "OSV-Scanner: failure" in selected and "Publicar imagem na nuvem" in selected
+ assert "falhou" in selected and "Publicar imagem na nuvem" in selected
  assert "Prova vencida" in "\n".join(help_rows(64,0,snap,col=False,stale=True))
  assert navigate("",1)=="1" and navigate("1",1)=="2" and navigate("0",1)=="1" and navigate("1",-1)=="0"
  assert navigate("3",1)=="8" and navigate("8",1)=="4" and navigate("10",1)=="5" and navigate("7",1)=="11"
@@ -1153,7 +1272,27 @@ elif mode=="test":
  assert [int(m.group(1)) for line in flat if (m:=re.match(r"^..\[\s*(\d+) \]",line))]==ORDER
  assert all(any(f"[{i:2d} ]" in l and "["+inline_reason(i,snap)+"]" in l for l in flat) for i in ORDER if i)
  assert not any("VERMELHO [" in l for l in flat)
- print("PASS: grupos, 12 IDs, motivos na linha, OSV bloqueia 5/6/7, diagnostico 11 acessivel, RGB, largura, expiração e NO_COLOR.")
+ snap["head"]="584ad2b3cf7e";snap["seconds"]=1
+ snap["nodes"]["ci"]={"state":"PENDENTE","detail":"All required checks pass: ausente"}
+ inv={"schema":"centraldarkbot.inventory.v1","encontrado":{"packages":{"git":"1","bun":None},"tracked_files":[{}],"artifacts":[{}],"checks":[{}],"webhook_saved":True}}
+ for width in (30,45,60,78):
+  for kind in ("inventory","status"):
+   body=report_sections(width,snap,kind,inv,0,False)
+   rows=report_frame(width,0,snap,kind,body,col=False,interactive=True)
+   assert all(len(line)<=width and "\x1b" not in line for line in rows)
+   out=" ".join(rows)
+   assert out.count("Centraldark-OS-Bot")==1 and out.count("Feito por CentralDark")==1
+   assert "falhou" in out and "failure" not in out and "All required checks pass" not in out
+   assert "Voltar ao painel" in out and "Publicação bloqueada" in out
+   assert "AÇÃO RECOMENDADA" in out
+   if kind=="inventory":assert "Pacotes encontrados: 1/2" in out
+   assert report_frame(width,0,snap,kind,body,col=True)[1]!=report_frame(width,.8,snap,kind,body,col=True)[1]
+ failbody=" ".join(report_sections(78,snap,"inventory",inv,1,False))
+ assert "não atualizado" in failbody and "Pacotes encontrados" not in failbody
+ assert pt_detail("ci","All required checks pass: in_progress | check 42")=="em execução | verificação 42"
+ assert pt_detail("osv","OSV-Scanner: failure")=="falhou"
+
+ print("PASS: grupos, 12 IDs, motivos na linha, OSV bloqueia 5/6/7, diagnóstico 11 acessível, RGB, largura, expiração e NO_COLOR.")
 
 
 else:sys.exit(2)
@@ -1169,22 +1308,22 @@ menu() {
   printf '\n'
   aio_bar_red "Centraldark-OS-Bot"
   aio_sep
-  printf '  %sCENTRAL DE ATUALIZACAO%s\n' "$AIO_WHITE" "$C_RST"
+  printf '  %sCENTRAL DE ATUALIZAÇÃO%s\n' "$AIO_WHITE" "$C_RST"
   aio_sep
   printf '  DIA A DIA\n'
   aio_menu_row 1 "Ver telas do sistema (Storybook)"
   aio_menu_row 2 "Gerar aplicativo (Storybook + Linux)"
-  aio_menu_row 3 "Salvar alteracoes no GitHub MAIN"
+  aio_menu_row 3 "Salvar alterações no GitHub MAIN"
   aio_menu_row 8 "Ver resumo do sistema e arquivos"
-  printf '  BUILD E SERVIDOR\n'
+  printf '  COMPILAÇÃO E SERVIDOR\n'
   aio_menu_row 4 "Empacotar aplicativo (Docker local)"
   aio_menu_row 6 "Atualizar servidor (EasyPanel)"
   aio_menu_row 9 "Configurar acessos (GitHub + EasyPanel)"
   aio_menu_row 10 "Instalar ou recuperar o sistema do zero"
-  printf '  ACOES CRITICAS E DIAGNOSTICO\n'
+  printf '  AÇÕES CRÍTICAS E DIAGNÓSTICO\n'
   aio_menu_row 5 "Publicar imagem na nuvem (GHCR)"
   aio_menu_row 7 "Atualizar TUDO de uma vez"
-  aio_menu_row 11 "Diagnostico de riscos e bloqueios"
+  aio_menu_row 11 "Diagnóstico de riscos e bloqueios"
   aio_menu_row 0 "Sair"
   aio_sep
   aio_bar_red "Feito por CentralDark"
@@ -1204,7 +1343,7 @@ if [[ "${1:-}" == --test-signals ]]; then sinais test; exit $?; fi
 # Um menu escritor por vez; o usuario confirma que o Hermes encerrou a edicao.
 mkdir -p "$BASE" || exit 1
 exec 9>"$BASE/.menu.lock" || exit 1
-flock -n 9 || { falha "Outro menu esta aberto."; exit 1; }
+flock -n 9 || { falha "Outro menu está aberto."; exit 1; }
 if [[ "${1:-}" == --install ]]; then instalar_recuperar; exit $?; fi
 if [[ "${1:-}" == --tudo ]]; then tem_dev || exit 1; tudo; exit $?; fi
 while true; do
@@ -1215,44 +1354,37 @@ while true; do
       printf '%sEscolha:%s ' "$AIO_GREEN" "$C_RST"
       read -r escolha || break
     elif (( live_rc != 0 )); then break
-    else printf '\nEscolha: %s\n' "$escolha"; fi
+    elif [[ "$escolha" != 8 && "$escolha" != 11 ]]; then printf '\nEscolha: %s\n' "$escolha"; fi
   else
     menu
     printf '%sEscolha:%s ' "$AIO_GREEN" "$C_RST"
     read -r escolha || break
   fi
-  case "$escolha" in 1|2|3|4|5|6|7|9) tem_dev || { falha "Use a opcao 10 para preparar o ambiente."; continue; } ;; esac
+  case "$escolha" in 1|2|3|4|5|6|7|9) tem_dev || { falha "Use a opção 10 para preparar o ambiente."; continue; } ;; esac
   case "$escolha" in
     1) visualizar ;;
     2) preparar ;;
     3) salvar_main ;;
     4) criar_imagem ;;
-    5) confirmar "Publicar imagem no GHCR apos validar CI e OSV?" && publicar_imagem ;;
+    5) confirmar "Publicar imagem no GHCR após validar CI e OSV?" && publicar_imagem ;;
     6) deploy ;;
     7) tudo ;;
-    8) status ;;
+    8) status view ;;
     9) configurar_integracao ;;
     10) instalar_recuperar ;;
-    11) sinais status ;;
+    11) sinais status-view ;;
     0) break ;;
     "") continue ;;
-    *) printf '%sOpcao invalida.%s\n' "$AIO_YELLOW" "$C_RST"; continue ;;
+    *) printf '%sOpção inválida.%s\n' "$AIO_YELLOW" "$C_RST"; continue ;;
   esac
   rc=$?
   if [[ "$escolha" == 8 || "$escolha" == 11 ]]; then
-    if [[ "$rc" == 0 ]]; then
-      printf '%s[OK]%s Consulta concluida. Estados acima permanecem validos.\n' "$AIO_GREEN" "$C_RST"
-    else
-      printf '%s[!]%s Consulta interrompida. Codigo: %s.\n' "$AIO_RED" "$C_RST" "$rc"
-    fi
-    if [[ -t 0 && -t 1 ]]; then
-      read -r -p "Enter para voltar ao menu: " _ || break
-    fi
+    (( rc != 130 )) || break
     continue
   fi
   if [[ "$rc" == 0 ]]; then
     printf '%s[OK]%s Etapa encerrada.\n' "$AIO_GREEN" "$C_RST"
   else
-    printf '%s[!]%s Etapa interrompida. Codigo: %s. Nenhum proximo passo automatico.\n' "$AIO_RED" "$C_RST" "$rc"
+    printf '%s[!]%s Etapa interrompida. Código: %s. Nenhum próximo passo automático.\n' "$AIO_RED" "$C_RST" "$rc"
   fi
 done
