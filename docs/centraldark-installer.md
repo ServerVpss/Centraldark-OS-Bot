@@ -10,6 +10,9 @@ Owner: scripts/centraldark-menu.sh. O arquivo operacional instalado em /srv/cent
 - Inventário: opção 8 ou --status
 - Configuração inicial: opção 9
 - Instalar/recuperar: opção 10
+- Status geral, sinais e riscos: opção 11 ou --health
+- Sinais em JSON: --signals
+- Desativar animação: CD_NO_ANIMATION=1; saída sem cor: NO_COLOR=1
 - Atualização mestre: opção 7
 - Pacote cumulativo: --package
 - Contraprova local sem rede: bash scripts/test-centraldark-menu.sh scripts/centraldark-menu.sh
@@ -33,3 +36,16 @@ Base: 584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a. Menu instalado na Contabo e lido
 - https://bun.com/docs/pm/cli/install
 - https://easypanel.io/docs
 - https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/PROVEN-DETERMINISTIC-LOCK.yml
+
+
+## Evolução visual e sinais — 2026-12-17
+
+#OBSERVACOES# | owner: scripts/centraldark-menu.sh | escopo: renderização e sondas de leitura | doc_ref: docs/centraldark-installer.md
+
+Fonte visual local: Experimento-Aranha/mini-tui.py, função de interpolação HSV (linhas 576–583), ease_cubic, blend_rgb e pulse_rgb (1604–1617). O menu adapta a mesma técnica, com Python padrão já presente no perfil. Sem dependências gráficas novas. Um compositor em primeiro plano; a animação RGB modifica apenas os três separadores originalmente ciano. Cabeçalho/rodapé vermelhos preservados. Verde pulsa suavemente em 1,8 s somente com prova positiva; vermelho e amarelo são estáveis; informação vencida volta a pendente. Opção 0 neutra. As sondas são limitadas e independentes do relógio visual: atualização a cada 60 s, validade de 90 s. Encerrar a tela restaura o cursor. Terminais não interativos, estreitos/baixos, NO_COLOR ou CD_NO_ANIMATION usam o menu estático, cujos indicadores não alegam saúde.
+
+A opção 11 consulta 13 pontos: VPS/ferramentas, Storybook, build/AppImage, GitHub MAIN, CI, OSV, Docker/Compose, imagem, GHCR, Compose local, container de produção, conta/servidor e inventário. Mostra o SHA observado, falhas e primeiro ponto pendente, com ação indicada. Não lê arquivos de credenciais, não chama webhook, não autentica conta e não promove produção. A prontidão da API de conta e a entrega do gatilho ainda não foram comprovadas; um container running não equivale a serviço saudável. A opção 10 não recebe verde apenas por detectar o perfil instalado, pois falta homologação em VPS vazia.
+
+Recibo: testes locais de sintaxe, 12 opções, largura 45, NO_COLOR, isolamento de RGB, pulso verde, falha fixa, expiração e propagação de falhas passaram; PTY isolado com 5 quadros, 324 cores e restauração da tela/cursor passou. Sonda real no SHA 584ad2b3cf7e: Storybook, build, MAIN, Docker e Compose local OK; OSV failure (check 154698944513), CI ausente, imagem/GHCR/produção/conta pendentes. Nenhum deploy executado. Aceite visual na janela do CHEFE ainda pendente.
+
+Referências: https://code.visualstudio.com/docs/terminal/appearance ; https://invisible-island.net/xterm/ctlseqs/ctlseqs.html ; https://no-color.org/ ; https://docs.docker.com/reference/cli/docker/inspect/ ; https://docs.github.com/en/rest/checks/runs .

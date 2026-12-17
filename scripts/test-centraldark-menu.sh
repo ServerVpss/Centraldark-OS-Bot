@@ -14,7 +14,7 @@ import pathlib,re,sys
 s=pathlib.Path(sys.argv[1]).read_text()
 assert "\x1b[" not in s
 assert all(len(line)<=45 for line in s.splitlines())
-assert all(re.search(r"\[\s*"+str(i)+r"\s*\]",s) for i in range(11))
+assert all(re.search(r"\[\s*"+str(i)+r"\s*\]",s) for i in range(12))
 PYTEST
 bash "$script" --package
 pack="$CENTRALDARK_BOT_ROOT/centraldark-os-bot-install.tar.gz"
@@ -32,4 +32,5 @@ with tarfile.open(sys.argv[1]) as t:
  assert m["secrets_included"] is False and m["data_included"] is False
  assert m["status"].startswith("CANDIDATE_")
 PYTEST
-echo "PASS: 11 opcoes, largura 45, NO_COLOR, pacote deterministico 3/3."
+bash "$script" --test-signals
+echo "PASS: 12 opcoes, largura 45, NO_COLOR, pacote deterministico 3/3."
