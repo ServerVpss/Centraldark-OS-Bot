@@ -301,3 +301,41 @@ ULTIMO_PASS: "Changelog candidato corrigido passou no teste focal com contraprov
 NEXT_CURSOR: "Confirmar blob, mensagem e checkpoint após push; reler Changelog no novo HEAD; recuperar instalação isolada e regenerar gráfico pelo builder nativo, testar --check e E2E, publicar delta comprovado."
 FIXED_POINT: "PENDENTE: CI, gráfico mobile, evidência histórica e publicação não homologados."
 ```
+
+
+### Continuidade C05 - fix do grafico mobile
+
+- C04: changelog remoto PASS.
+- C05: grafico regenerado, 34/34 testes na Casa; CI remoto pendente.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-FIX-MOBILE-CHART-20261217"
+FINDING_ID: "CD-BOT-PR3-F-CI-MOBILE-001"
+DATA_ISO: "2026-12-17T23:41:14.8583630+00:00"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "229beff19673d4d834908e95d8614443305ec8cd"
+BLOB_SHA: "9b55b5ea9a529f748e021d90e8817d1eb0e6a2bf"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "304; continuidade C05."
+DESCOBERTA: "MAIN e PR #3 apresentam o mesmo erro de divergência do documento gerado do gráfico mobile. Changelog C04 passou no CI remoto."
+HIPOTESE: "Regenerar pelo builder nativo, com Bun 1.4.2 e lockfile fixado, restabelece a igualdade."
+CAUSA: "Documento versionado diverge do resultado do builder; falha herdada da MAIN, não introduzida pelo menu."
+BASELINE_T0: "MAIN 584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a; PR 229beff19673d4d834908e95d8614443305ec8cd; blob anterior do gráfico b8787fe8ee3436be8ba89064795fca1885f9781b; CI mobile 33/34; check exit 1 reproduzido na Casa."
+MENOR_DELTA: "Regenerar apps/mobile/src/shared/components/chart-view-document.generated.ts e acrescentar este registro ao checkpoint existente; sem alteração de workflow, builder, lockfile, menu ou produção."
+TESTE: "Casa Windows, cópia isolada HEAD d5bf00f5ca42bf877efb999c64aa5a8384ca49ae; Bun 1.4.2; bun install --frozen-lockfile --ignore-scripts exit 0, 1633 pacotes; bun run mobile:build:chart-view exit 0; bun run mobile:build:chart-view -- --check exit 0; bun run test:mobile-chart-view 34/34 exit 0. Cone do gráfico inalterado entre esse HEAD e 229beff19673d4d834908e95d8614443305ec8cd (apenas changelog e checkpoint)."
+RESULTADO_T1: "Documento regenerado: 681893 bytes, blob Git 38a529d2b0b00ff38fb2ad9f151063d02ee2eca8; 34/34 verificações aprovadas; lockfile sem alteração. Changelog remoto PASS. CI novo PENDENTE."
+CONTRAPROVA: "Antes: check exit 1; depois: check exit 0 e E2E 34/34. SHA-256 calculado diretamente do arquivo e comparado antes da publicação. Erro de gravação PowerShell corrigido sem regenerar novamente."
+EVIDENCIA_SHA256: "e2341f3f414d7359cee06b9c41e35076bc2a2f25aafb4a127db653d67d9332d1"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50164197851 ; https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50184621707/job/154766020366 ; https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3#issuecomment-7824760716 ; https://github.com/ServerVpss/Centraldark-OS-Bot/blob/229beff19673d4d834908e95d8614443305ec8cd/docs/centraldark-installer.md"
+STATUS: "PASS_LOCAL_34/34; CI remoto e fiscal completo do novo commit PENDENTES."
+DEPENDENCIAS: "CI do novo HEAD e gates de segurança existentes."
+ULTIMO_PASS: "Changelog remoto PASS; gráfico mobile 34/34 na Casa; --check exit 0; SHA-256 medido."
+NEXT_CURSOR: "Conferir mensagem, checkpoint e blob após push; verificar CI do novo HEAD e tratar falhas restantes."
+FIXED_POINT: "PENDENTE: CI remoto, evidência histórica e publicação final não homologados."
+```
