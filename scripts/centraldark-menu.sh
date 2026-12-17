@@ -906,17 +906,91 @@ def dot(st,t,col=True):
 def rail(w,t,col=True):
  if not col:return "━"*w
  return "".join(rgb(tuple(round(x*255) for x in colorsys.hsv_to_rgb((i/max(w,1)*.85+t*.15)%1,.72,1)))+"━" for i in range(w))+R
-def frame(w,t,snap,choice="",col=True,stale=False):
+# Ajuda contextual: cada cor usa o mesmo snapshot das bolinhas.
+# Inspiracao: Telegram menu descriptions e Gum choose. Nenhuma consulta por quadro.
+def help_rows(w,t,snap,choice="",col=True,stale=False,budget=10):
+ W=E+"1;37m" if col else "";Z=R if col else ""
+ muted=E+"90m" if col else ""
+ d={} if stale else snap.get("nodes",{})
+ st=states(snap,stale)
+ rows=[]
+ def add(text,prefix="  ",color=""):
+  for line in textwrap.wrap(text,max(10,w-len(prefix)),break_long_words=True,break_on_hyphens=False) or [""]:
+   rows.append(prefix+color+line+Z)
+ def entry(state,label,detail):
+  color=E+{"OK":"92","PENDENTE":"93","FALHOU":"91","NEUTRO":"90"}[state]+"m" if col else ""
+  prefix="  "+dot(state,t,col)+" "
+  chunks=textwrap.wrap(label+": "+detail,max(10,w-4),break_long_words=True,break_on_hyphens=False) or [""]
+  rows.append(prefix+color+chunks[0]+Z)
+  rows.extend("    "+line for line in chunks[1:])
+ add("STATUS E EXPLICACAO",color=W)
+ if budget<=4:
+  entry("OK","VERDE","Comprovado.")
+  entry("PENDENTE","AMARELO","Pendente.")
+  entry("FALHOU","VERMELHO","Falha medida.")
+  return rows[:budget]
+ if stale or not d:
+  add("Verde: comprovado | Amarelo: pendente | Vermelho: falha.")
+  entry("PENDENTE","Medicao","Consultando os sinais; nenhuma cor confirma funcionamento ainda." if not snap.get("nodes") else "Prova vencida; aguardando nova leitura.")
+ elif choice and choice.isdigit() and int(choice) in range(12):
+  i=int(choice)
+  add(f"[{i:2d}] {LABELS[i]}",color=W)
+  if i==0:add("Sai do menu sem executar outra etapa.")
+  else:
+   keys=LINKS[i]
+   priority={"FALHOU":0,"PENDENTE":1,"OK":2}
+   ordered=sorted(keys,key=lambda k:priority.get(d.get(k,{}).get("state"),3))
+   for k in ordered:
+    node=d.get(k,{"state":"PENDENTE","detail":"Sonda sem prova."})
+    entry(node["state"],NAMES[k],node.get("detail","Sem detalhe."))
+   if i==10:add("Instalacao em VPS nova ainda nao homologada.",color=E+"93m" if col else "")
+ else:
+  good=[str(i) for i in range(1,12) if st[i]=="OK"]
+  waiting=[str(i) for i in range(1,12) if st[i]=="PENDENTE"]
+  failed=[str(i) for i in range(1,12) if st[i]=="FALHOU"]
+  if failed:
+   causes=[NAMES[k] for k,x in d.items() if x.get("state")=="FALHOU"]
+   entry("FALHOU","VERMELHO ["+", ".join(failed)+"]",(", ".join(causes) or "Falha medida")+". Publicacao bloqueada se gate falhou.")
+  else:entry("FALHOU","VERMELHO","Nenhuma falha medida.")
+  if waiting:
+   names=[NAMES[k] for k in LINKS[7] if d.get(k,{}).get("state")=="PENDENTE"]
+   entry("PENDENTE","AMARELO ["+", ".join(waiting)+"]",(" / ".join(names[:3]) if names else "Configuracao ou homologacao pendente")+". Falta prova.")
+  else:entry("PENDENTE","AMARELO","Nenhuma pendencia nas opcoes medidas.")
+  if good:
+   names=[NAMES[k] for k in ("story","build","git","inventory","docker") if d.get(k,{}).get("state")=="OK"]
+   entry("OK","VERDE ["+", ".join(good)+"]",(" / ".join(names) or "Sondas aprovadas")+". Funcionamento comprovado.")
+  else:entry("OK","VERDE","Nenhuma prova positiva nesta leitura.")
+ if choice and (not choice.isdigit() or int(choice) not in range(12)):add("Escolha um numero de 0 a 11.")
+ if not stale and d:
+  stamp=snap.get("at","")
+  add("Leitura UTC: "+(stamp[11:19] if len(stamp)>=19 else stamp or "sem horario")+" | 11: detalhes completos",color=muted)
+ # Nunca ampliar o painel a ponto de expulsar o menu aprovado da tela.
+ if len(rows)>budget:
+  rows=rows[:max(1,budget-1)]+["  "+muted+("... opcao 11: diagnostico completo" if w>=36 else "... 11: detalhes")+Z]
+ return rows
+def frame(w,t,snap,choice="",col=True,stale=False,panel_budget=10):
  W=E+"1;37m" if col else ""; Z=R if col else ""; red=E+"41m"+W if col else ""
  bar=lambda x:red+("◉ "+x+" ◉").center(w)+Z
  rows=[bar("Centraldark-OS-Bot"),rail(w,t,col),"  "+W+"CENTRAL DE ATUALIZACAO"+Z,rail(w,t,col)]
  st=states(snap,stale)
+ selected=int(choice) if choice.isdigit() and int(choice) in range(12) else None
  for i in list(range(1,12))+[0]:
   x=textwrap.wrap(LABELS[i],max(7,w-11)) or [""]
-  rows.append("  "+W+f"[{i:2d} ]"+Z+" "+dot(st[i],t,col)+" "+W+x[0]+Z)
+  lead="› " if i==selected else "  "
+  selected_style=(E+"48;2;45;45;50m"+W if col and i==selected else W)
+  rows.append(lead+selected_style+f"[{i:2d} ]"+Z+" "+dot(st[i],t,col)+" "+selected_style+x[0]+Z)
   rows.extend("          "+W+v+Z for v in x[1:])
- rows.extend([rail(w,t,col),bar("Feito por CentralDark"),"", "  11: status e riscos","  Escolha: "+choice])
+ rows.extend([rail(w,t,col),bar("Feito por CentralDark"),"", ("  Setas: detalhes | Enter: executar" if w>=36 else "  Setas / Enter"), "  Escolha: "+choice])
+ if panel_budget>=3:
+  rows.extend(["", (E+"90m" if col else "")+"─"*w+Z])
+  rows.extend(help_rows(w,t,snap,choice,col,stale,panel_budget-2))
+ elif panel_budget>0:
+  rows.append("  11: motivos das cores")
  return rows
+def navigate(choice,step):
+ order=list(range(1,12))+[0]
+ i=int(choice) if choice.isdigit() and int(choice) in order else None
+ return str(order[(order.index(i)+step)%len(order)]) if i is not None else str(order[0 if step>0 else -1])
 def report(snap):
  print("◉ STATUS GERAL - SINAIS E RISCOS ◉")
  print("Medicao: "+snap["at"]+" | "+str(snap["seconds"])+" s")
@@ -945,7 +1019,7 @@ def live():
   z=os.get_terminal_size(fd);return min(78,z.columns-4),z.lines
  try:
   w,h=dim()
-  if w<30 or len(frame(w,0,{}))+1>h:return 75
+  if w<30 or len(frame(w,0,{},panel_budget=0))+1>h:return 75
   old=termios.tcgetattr(fd);tty.setcbreak(fd)
   write(E+"?1049h"+E+"?25l");entered=True
   start=time.monotonic();snap={};sample=0.;choice=""
@@ -959,12 +1033,24 @@ def live():
      task=None
     if task is None and now-sample>=60:task=pool.submit(collect)
     w,h=dim()
-    rows=frame(w,now-start,snap,choice,stale=not sample or now-sample>90)
-    if w<30 or len(rows)+1>h:return 75
+    stale=not sample or now-sample>90
+    base_rows=frame(w,now-start,snap,choice,stale=stale,panel_budget=0)
+    if w<30 or len(base_rows)+1>h:return 75
+    rows=frame(w,now-start,snap,choice,stale=stale,panel_budget=max(0,min(12,h-len(base_rows)-1)))
     write(E+"H"+"\r\n".join(x+E+"K" for x in rows)+E+"J")
     if not select.select([fd],[],[],.125)[0]:continue
     b=os.read(fd,1)
-    if b in (b"\r",b"\n") and choice:print(choice,flush=True);return 0
+    if b==b"\x1b":
+     seq=b""
+     for _ in range(5):
+      if not select.select([fd],[],[],.04)[0]:break
+      seq+=os.read(fd,1)
+      if seq[-1:] in (b"A",b"B",b"C",b"D",b"~"):break
+     if seq in (b"[A",b"OA"):choice=navigate(choice,-1)
+     elif seq in (b"[B",b"OB"):choice=navigate(choice,1)
+     elif not seq:choice=""
+     continue
+    if b in (b"\r",b"\n") and choice and choice.isdigit() and int(choice) in range(12):print(str(int(choice)),flush=True);return 0
     if b in (b"\x7f",b"\x08"):choice=choice[:-1]
     elif b in (b"\x03",b"\x04",b""):return 130
     elif b.isdigit() and len(choice)<2:choice+=b.decode()
@@ -977,15 +1063,33 @@ if mode=="json":print(json.dumps(collect(),ensure_ascii=False))
 elif mode=="status":report(collect())
 elif mode=="live":sys.exit(live())
 elif mode=="test":
- snap={"nodes":{k:{"state":"OK"} for k in NAMES}}
+ snap={"at":"2026-12-17T22:03:00+00:00","nodes":{k:{"state":"OK","detail":"Prova simulada"} for k in NAMES}}
  assert states(snap)[7]=="OK" and states(snap)[10]=="PENDENTE"
- snap["nodes"]["osv"]["state"]="FALHOU"
+ snap["nodes"]["osv"]={"state":"FALHOU","detail":"OSV-Scanner: failure"}
+ snap["nodes"]["image"]={"state":"PENDENTE","detail":"Falta imagem da revisao"}
  assert states(snap)[5]==states(snap)[7]=="FALHOU" and states(snap,True)[7]=="PENDENTE"
  a,b=frame(60,0,snap),frame(60,.8,snap)
- assert a[0]==b[0] and a[1]!=b[1] and a[2]==b[2] and a[-4]==b[-4]
+ assert a[0]==b[0] and a[1]!=b[1] and a[2]==b[2]
+ footer=lambda rows:next(x for x in rows if "Feito por CentralDark" in x)
+ assert footer(a)==footer(b)
  assert dot("OK",0)!=dot("OK",.8) and dot("FALHOU",0)==dot("FALHOU",.8)
  assert all("\x1b" not in x and len(x)<=45 for x in frame(45,0,snap,col=False))
- print("PASS: RGB seletivo, pulso verde, falha fixa, provas vencidas, largura e NO_COLOR.")
+ overview="\n".join(help_rows(64,0,snap,col=False,budget=12))
+ assert all(x in overview for x in ("VERMELHO","AMARELO","VERDE","Seguranca OSV"))
+ selected="\n".join(help_rows(64,0,snap,"5",False,budget=12))
+ assert "OSV-Scanner: failure" in selected and "Publicar imagem no GHCR" in selected
+ assert "Prova vencida" in "\n".join(help_rows(64,0,snap,col=False,stale=True))
+ assert navigate("",1)=="1" and navigate("1",1)=="2" and navigate("0",1)=="1" and navigate("1",-1)=="0"
+ assert len(frame(60,0,snap,panel_budget=0))<len(frame(60,0,snap,panel_budget=10))
+ for width in (30,35,45,60,78):
+  for budget in (0,3,4,6,10,12):
+   for choice in ("","5","10","11","0"):
+    rows=frame(width,0,snap,choice,col=False,panel_budget=budget)
+    assert all(len(x)<=width for x in rows),(width,budget,choice,rows)
+ assert all(x in "\\n".join(help_rows(60,0,snap,col=False,stale=True,budget=12)) for x in ("Verde:","Amarelo:","Vermelho:"))
+
+ print("PASS: RGB seletivo, cores por prova, painel contextual, setas, largura, expiração e NO_COLOR.")
+
 else:sys.exit(2)
 PYSINAIS
 }
@@ -1012,6 +1116,10 @@ menu() {
   aio_sep
   aio_bar_red "Feito por CentralDark"
   printf '\n'
+  printf '  %s●%s Verde: funcionamento comprovado.\n' "$AIO_GREEN" "$C_RST"
+  printf '  %s○%s Amarelo: pendente ou sem prova.\n' "$AIO_YELLOW" "$C_RST"
+  printf '  %s●%s Vermelho: falha comprovada.\n' "$AIO_RED" "$C_RST"
+  printf '  11: motivos reais das cores.\n\n'
 }
 if [[ "${1:-}" == --plan-install ]]; then plano_instalacao; exit $?; fi
 if [[ "${1:-}" == --package ]]; then empacotar; exit $?; fi
@@ -1058,6 +1166,17 @@ while true; do
     *) printf '%sOpcao invalida.%s\n' "$AIO_YELLOW" "$C_RST"; continue ;;
   esac
   rc=$?
+  if [[ "$escolha" == 8 || "$escolha" == 11 ]]; then
+    if [[ "$rc" == 0 ]]; then
+      printf '%s[OK]%s Consulta concluida. Estados acima permanecem validos.\n' "$AIO_GREEN" "$C_RST"
+    else
+      printf '%s[!]%s Consulta interrompida. Codigo: %s.\n' "$AIO_RED" "$C_RST" "$rc"
+    fi
+    if [[ -t 0 && -t 1 ]]; then
+      read -r -p "Enter para voltar ao menu: " _ || break
+    fi
+    continue
+  fi
   if [[ "$rc" == 0 ]]; then
     printf '%s[OK]%s Etapa encerrada.\n' "$AIO_GREEN" "$C_RST"
   else

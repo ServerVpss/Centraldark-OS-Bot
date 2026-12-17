@@ -49,3 +49,14 @@ A opção 11 consulta 13 pontos: VPS/ferramentas, Storybook, build/AppImage, Git
 Recibo: testes locais de sintaxe, 12 opções, largura 45, NO_COLOR, isolamento de RGB, pulso verde, falha fixa, expiração e propagação de falhas passaram; PTY isolado com 5 quadros, 324 cores e restauração da tela/cursor passou. Sonda real no SHA 584ad2b3cf7e: Storybook, build, MAIN, Docker e Compose local OK; OSV failure (check 154698944513), CI ausente, imagem/GHCR/produção/conta pendentes. Nenhum deploy executado. Aceite visual na janela do CHEFE ainda pendente.
 
 Referências: https://code.visualstudio.com/docs/terminal/appearance ; https://invisible-island.net/xterm/ctlseqs/ctlseqs.html ; https://no-color.org/ ; https://docs.docker.com/reference/cli/docker/inspect/ ; https://docs.github.com/en/rest/checks/runs .
+
+
+## Painel de explicação contextual — 2026-12-17
+
+#OBSERVACOES# | owner: scripts/centraldark-menu.sh | doc_ref: docs/centraldark-installer.md | escopo: área abaixo de Escolha, navegação e retenção de relatórios.
+
+O painel resume por cor os estados do mesmo snapshot das bolinhas, com os números das opções e a causa comprovada ou pendente. Não gera consultas por quadro. Antes da primeira leitura ou quando a prova expira, informa que ainda não há comprovação. Digitar o número ou navegar com as setas destaca a opção e mostra os detalhes; apenas Enter confirma a execução. Não altera os nomes, a numeração, os gates ou as receitas operacionais. As opções 8 e 11 mantêm a saída visível até Enter no modo interativo; o sucesso da consulta não transforma uma falha observada em aprovação. A largura e altura limitam o painel; a opção 11 oferece o relatório completo. O fallback estático mantém a legenda sem declarar saúde.
+
+Referências de interação consultadas: https://github.com/charmbracelet/gum (choose, cursor e ajuda); https://core.telegram.org/bots/features (comandos com descrições); https://code.visualstudio.com/docs/terminal/appearance (cores do terminal). Nenhuma dependência adicional.
+
+Provas: sintaxe, 12 opções, RGB seletivo, expiração, seleção por número/setas, renderização sem cores e largura 30/35/45/60/78 com orçamentos 0/3/4/6/10/12. O primeiro teste da revisão de acabamento detectou overflow da mensagem de truncamento em 30 colunas; corrigido e retestado antes de instalar. PTY isolado de 80x42 com sondas reais: resumo de cores, prévia de 5 com falha OSV (check 154698944513), seta para 6, opção 11 com relatório retido, Enter para voltar e opção 0 passaram. Nenhum deploy, alteração de configuração ou execução da opção 5/6. Aceite visual do novo painel na janela do CHEFE pendente.
