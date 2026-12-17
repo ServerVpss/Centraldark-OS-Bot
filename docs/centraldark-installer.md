@@ -339,3 +339,40 @@ ULTIMO_PASS: "Changelog remoto PASS; gráfico mobile 34/34 na Casa; --check exit
 NEXT_CURSOR: "Conferir mensagem, checkpoint e blob após push; verificar CI do novo HEAD e tratar falhas restantes."
 FIXED_POINT: "PENDENTE: CI remoto, evidência histórica e publicação final não homologados."
 ```
+
+### Continuidade C06 — referência original das migrações congeladas
+
+- C05: gráfico mobile e Browser smoke aprovados no GitHub.
+- C06: ausência de tags no fork; referência original fixada e teste focal aprovado. O gate continua obrigatório.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-FIX-MIGRATION-TAG-20261217"
+FINDING_ID: "CD-BOT-PR3-F-CI-MIGRATIONS-001"
+DATA_ISO: "2026-12-17T23:51:12Z"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "26064ccbb9ca1de0064f8bd9fbf6d2c3a87af9e1"
+BLOB_SHA: "796affda6a133243f504ff08b3529e82af8114de"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "344; continuidade C06."
+DESCOBERTA: "CI 50185430735: Check frozen migrations falhou por ausência de tags estáveis no fork; Browser smoke, Surfaces e gráfico mobile aprovados. CHEFE comprovou execução nativa com tag v0.90.0 na Contabo."
+HIPOTESE: "Quando origin responde sem tag estável, recuperar somente a referência original v0.90.0 e conferir o commit fixado, sem desativar o fiscal."
+CAUSA: "Fork sem tags de release; newestReleaseTag não trata origin acessível com lista vazia. Última versão original v0.90.0 é ancestral do PR e coincide com package.json; v0.91.0 e posteriores divergem."
+BASELINE_T0: "MAIN 584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a; PR 26064ccbb9ca1de0064f8bd9fbf6d2c3a87af9e1; script blob a4b4275f0ab9ac1cf22f80662bc7c91948fbaabd; zero tags no origin; Check failure, Browser smoke success."
+MENOR_DELTA: "Alterar scripts/check-frozen-migrations.ts apenas na resolução automática da tag e acrescentar o registro ao mesmo checkpoint. Buscar com depth=1 apenas v0.90.0 de openbot-hub/openbot e conferir commit 6716a8bd5660619d45dc6192c56b4102296e7962. Preservar tags próprias, opção --tag, fiscal, workflows e migrações."
+TESTE: "CHEFE, Contabo DEV /srv/centraldarkbot/dev: git fetch da tag original e bun run check:migrations --tag v0.90.0 retornou Migrations are frozen: v0.90.0, 75 released files unchanged. HEAD da Contabo não informado. GitHub: 73/73 blobs estritamente congelados idênticos no HEAD do PR. Ensaio focal isolado Node 22.16.0 com Git real e repos locais: 7/7 cenários da resolução candidata, exit 0; URL e SHA substituídos somente por fixtures."
+RESULTADO_T1: "7/7 cenários aprovados. Blob candidato dc67658e0a4ff4dbd06d56bc6882aa2fdcd34414 conferido com o objeto criado pelo GitHub. CI automático do candidato ainda não executado."
+CONTRAPROVA: "Tag anotada recuperada; segunda execução reutiliza referência correta; tag local incorreta rejeitada; origin com release própria tem prioridade e ignora prerelease; origin indisponível sem tag local falha; fallback local próprio preservado; tag herdada incorreta com origin indisponível rejeitada. Nenhuma alteração de dados ou gate."
+EVIDENCIA_SHA256: "baf6a85c58db9557d6470e30ced05c27b7a6b47022de821c3011dd1eafa198df"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50185430735/job/154769030162 ; https://github.com/openbot-hub/openbot/releases/tag/v0.90.0 ; https://api.github.com/repos/ServerVpss/Centraldark-OS-Bot/git/blobs/dc67658e0a4ff4dbd06d56bc6882aa2fdcd34414 ; saída nativa da Contabo fornecida pelo CHEFE."
+STATUS: "PASS_FOCAL_7/7; PASS_NATIVO_REPORTADO_CONTABO; CI do novo HEAD e fiscal integral pendentes."
+DEPENDENCIAS: "Git, Bun, acesso HTTPS ao upstream original para a referência fixada; CI e OSV obrigatórios. O gate separado de schemas históricos não foi alterado e deve preservar as tags históricas quando acionado."
+ULTIMO_PASS: "Changelog, gráfico mobile, Surfaces e Browser smoke passaram no CI 50185430735; fiscal nativo com tag explícita aprovado na Contabo; 7/7 cenários focais de resolução."
+NEXT_CURSOR: "Conferir commit, blob e identidade dos 29 campos após publicação; observar Check frozen migrations e All required checks pass no novo HEAD; tratar apenas falhas reais."
+FIXED_POINT: "PENDENTE: CI do novo HEAD, fiscal integral, merge e publicação final não homologados."
+```
