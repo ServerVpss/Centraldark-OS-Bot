@@ -263,3 +263,41 @@ ULTIMO_PASS: "Três registros documentais completos e 56/56 testes focais do fis
 NEXT_CURSOR: "Reler commit novo e checkpoint com o fiscal; preservar últimos verdes e investigar CI/OSV sem dispensar gates."
 FIXED_POINT: "PENDENTE: CI, MAIN, publicação e adoção universal não comprovadas."
 ```
+
+### Continuidade C04 — correção causal do CI: notas de versão
+
+- Changelog: candidato em português validado em teste focal; confirmação do gate remoto pendente.
+- Mobile Chart View: falha herdada da MAIN; preservar gates. Regeneração e E2E ainda pendentes de prova.
+- All required checks pass: dependente dos dois gates anteriores; não desabilitar.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-FIX-CHANGELOG-20261217"
+FINDING_ID: "CD-BOT-PR3-F-CI-CHANGELOG-001"
+DATA_ISO: "2026-12-17T23:33:40Z"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "d5bf00f5ca42bf877efb999c64aa5a8384ca49ae"
+BLOB_SHA: "68f242787eec153bea20a5f67036b1532f70ee9f"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "265 (fim do checkpoint anterior); novo bloco de continuidade abaixo."
+DESCOBERTA: "Gate Release notes falhou por ausência de changelog.d/centraldark-menu-instalador-inventario.md; Check e Surfaces também falham por gráfico mobile herdado da MAIN."
+HIPOTESE: "O fragmento de release notes em português, com grupo Added e dois itens, resolve a ausência sem alterar os gates."
+CAUSA: "Fragmento exigido pelo workflow Changelog não estava na branch; gráfico mobile permanece divergente independentemente do menu, conforme CI da MAIN 50164197851 e do PR 50181391212."
+BASELINE_T0: "HEAD d5bf00f5ca42bf877efb999c64aa5a8384ca49ae; Changelog 50181390298 failure; mobile 33/34; CI MAIN com os mesmos dois passos mobile em falha."
+MENOR_DELTA: "Criar apenas changelog.d/centraldark-menu-instalador-inventario.md e atualizar o mesmo checkpoint, sem alterar workflow, menu, lockfile ou gráfico. Preservar a frente do gráfico como pendente."
+TESTE: "Bun 1.4.2 confirmado na Casa. Validador nativo executado sobre primeiro candidato, exit 0, mas inspeção revelou quebra de acentuação; versão corrigida submetida em ambiente isolado a teste focal Node 22.16.0 das regras Unreleased/fragmentProblems e collectGroups extraídas de scripts/release-notes.ts, mais conferência UTF-8 de três linhas."
+RESULTADO_T1: "Candidato corrigido: teste focal PASS, quatro casos negativos rejeitados, UTF-8 e três linhas PASS. SHA-256 medido do fragmento. CI da revisão publicada ainda PENDENTE."
+CONTRAPROVA: "Rejeitados fragmento vazio, TODO, grupo inválido e cabeçalho inválido. Primeiro candidato com quebra de caracteres não foi publicado. Fiscal de commit completo e CI real da versão corrigida pendentes de readback."
+EVIDENCIA_SHA256: "428e65506bbd7cf9817e894ee8eca1d8a6167052602277bc16b32c20296ef7a6"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50181390298 ; https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50164197851 ; https://api.github.com/repos/ServerVpss/Centraldark-OS-Bot/git/blobs/2bda5015943dbe90e23d19b018b248f8ca88851a"
+STATUS: "CANDIDATO_PASS_FOCAL; CI e fiscal completo PENDENTES. Gráfico ainda não regenerado com prova; terminal Casa teve timeout no controle de comandos, instalação isolada sem conclusão confirmada."
+DEPENDENCIAS: "Bun 1.4.2, bun.lock da revisão, builder nativo e verificação E2E 34/34 para gráfico; CI/OSV e gates existentes."
+ULTIMO_PASS: "Changelog candidato corrigido passou no teste focal com contraprovas; 29 campos do último commit reconciliados; 56/56 testes históricos do fiscal candidato."
+NEXT_CURSOR: "Confirmar blob, mensagem e checkpoint após push; reler Changelog no novo HEAD; recuperar instalação isolada e regenerar gráfico pelo builder nativo, testar --check e E2E, publicar delta comprovado."
+FIXED_POINT: "PENDENTE: CI, gráfico mobile, evidência histórica e publicação não homologados."
+```
