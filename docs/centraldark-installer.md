@@ -214,3 +214,52 @@ ULTIMO_PASS: "50/50 testes focais e estrutura 2/2 do checkpoint anterior."
 NEXT_CURSOR: "Conferir este registro no PR #3; localizar prova SHA-256 da auditoria anterior se recuperável; usar o mesmo fiscal com identidade esperada em cada delta."
 FIXED_POINT: "PENDENTE: prova histórica, integração do fiscal e publicação do Bot não concluídas."
 ```
+
+
+### Continuidade !MCCC — commit e checkpoint com os mesmos 29 campos
+
+A partir desta evolução, usar o padrão `#OBSERVACOES#` no corpo de todos os novos commits materiais deste owner, com bloco YAML idêntico ao registro do mesmo checkpoint, na ordem canônica. Não alterar o histórico Git, não fabricar provas de execução antigas e não duplicar os registros existentes. O SHA do commit portador será relido depois da criação; HEAD_SHA do recibo representa a revisão imutável da evidência já medida. Reutilizar o [fiscal existente no PR #2309](https://github.com/ServerVpss/CentralDark/pull/2309); [candidato](https://github.com/ServerVpss/CentralDark/commit/51581c6a79abb40ccd5839c154a11bb1a7f56fbc). Conferir com `--commit-sha SHA_INTEGRAL --checkpoint-path docs/centraldark-installer.md --expect-record MISSION CHECKPOINT DELTA FINDING` e repo correto. Uma estrutura completa não substitui o aceite visual ou a execução dos gates de publicação.
+
+**Auditoria dos sete commits anteriores do PR #3:** as mensagens históricas permanecem imutáveis. A lacuna fica associada individualmente aos seus SHAs abaixo e ao registro material desta reconciliação.
+
+| Commit original | Assunto | Situação |
+| --- | --- | --- |
+| [f9a910bea27b](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/f9a910bea27b4762f4dd5612025c2567efd29138) | feat(installer): menu unico, inventario e pacote incremental | 0/29 na mensagem histórica |
+| [a7e09e9714d5](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/a7e09e9714d51cc3c5e7818ef380bcdd40a27c8f) | feat(menu): RGB seletivo e sinais reais de saude | 0/29 na mensagem histórica |
+| [ad1f75583917](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/ad1f755839170be53d95d1dc5435de4c8b639d4c) | feat(menu): painel contextual das cores e navegacao por setas | 0/29 na mensagem histórica |
+| [3c95f63338e3](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/3c95f63338e3f2f5541b1bc6c5b4b492740292d3) | feat(menu): painel por intencao e estado na mesma linha | 0/29 na mensagem histórica |
+| [747c1bc0e6d2](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/747c1bc0e6d21d218bfc7a3e5b42993078ce0627) | feat(menu): português natural e subtelas isoladas de inventário e riscos | 0/29 na mensagem histórica |
+| [14d0f4cbbdb5](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/14d0f4cbbdb5319904850888023cefff3245d92d) | docs(rastro): aplicar !MCCC e 29 campos no checkpoint existente do PR #3 | 0/29 na mensagem histórica |
+| [d3f59204b273](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/d3f59204b273f94e9414677a088b4d86b91a9721) | docs(rastro): registrar execução real do fiscal !MCCC no checkpoint do PR #3 | 0/29 na mensagem histórica |
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-COMMIT-29-20261217"
+FINDING_ID: "CD-BOT-PR3-F-COMMIT-001"
+DATA_ISO: "2026-12-17T23:15:12.525Z"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "d3f59204b273f94e9414677a088b4d86b91a9721"
+BLOB_SHA: "e0d40870d56a6b0ce47f147df2937a37211b1d40"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "Registros anteriores e histórico integral do arquivo relido no HEAD declarado."
+DESCOBERTA: "7/7 mensagens históricas do PR #3 não apresentam o bloco de 29 campos; os registros completos existentes estavam apenas no checkpoint."
+HIPOTESE: "Mesmo bloco no #OBSERVACOES# da mensagem e no checkpoint preserva rastreabilidade sem alterar SHAs anteriores."
+CAUSA: "Escolha anterior do executor por mensagem curta e recibo completo apenas no documento."
+BASELINE_T0: "HEAD d3f59204b273f94e9414677a088b4d86b91a9721; três recibos 29/29 no checkpoint; SHA-256 do arquivo relido na Casa."
+MENOR_DELTA: "Adicionar somente documentação de continuidade e commit com 29 campos idênticos. Auditar todos os sete commits históricos sem reescrever. Reutilizar fiscal candidato 51581c6a79abb40ccd5839c154a11bb1a7f56fbc do PR #2309."
+TESTE: "Casa: SHA-256 do blob documental anterior conferido; fiscal candidato: 56/56 testes unitários e contraprovas, exit 0. Verificação deste novo commit pelo mesmo fiscal ainda precisa de readback."
+RESULTADO_T1: "Sete mensagens históricas inventariadas, 0/29 nelas; registro de correção preparado. Nenhuma alteração do menu, inventário local, instalação ou produção."
+CONTRAPROVA: "Comparar bloco e identidade na mensagem e no checkpoint do mesmo SHA; fiscal candidato detecta ausência, divergência, duplicata e 29 omissões. Aplicação real ao novo commit pendente de readback."
+EVIDENCIA_SHA256: "420886a33605f570ca950a3b411579aad20783e60d5279ab8701ac5943a9c054"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/blob/d3f59204b273f94e9414677a088b4d86b91a9721/docs/centraldark-installer.md ; https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3 ; https://github.com/ServerVpss/CentralDark/commit/51581c6a79abb40ccd5839c154a11bb1a7f56fbc"
+STATUS: "PENDENTE_READBACK: documento candidato com estrutura completa; evidência histórica anterior UNKNOWN preservada."
+DEPENDENCIAS: "Fiscal PR #2309, CI/MAIN, gates do Bot e chamada de fiscalização pelos consumidores."
+ULTIMO_PASS: "Três registros documentais completos e 56/56 testes focais do fiscal candidato; hash do documento anterior medido."
+NEXT_CURSOR: "Reler commit novo e checkpoint com o fiscal; preservar últimos verdes e investigar CI/OSV sem dispensar gates."
+FIXED_POINT: "PENDENTE: CI, MAIN, publicação e adoção universal não comprovadas."
+```
