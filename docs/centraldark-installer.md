@@ -84,3 +84,96 @@ A opção 8 gera o inventário pelo owner existente, sem despejar uma saída int
 **Recibo de teste isolado:** candidato script blob e33b2494c717e839e3abaab1610316b76825585a, teste blob 0f0d6d3aedf29fde852c1d3770b9f38025e126a2. bash -n e contrato existente, 12 IDs, ordem, estado por cor, larguras 30/35/45/60/78, traduções, três membros do pacote sem segredos e hash determinístico em duas gerações: PASS. Pacote de teste SHA-256 63afcabe1ce8a70291919a8f1955d2faa6b5e40ae5872972ade48f9a20390c42. PTY 80x42 com sondas e inventário simulados: opção 8, opção 11, rolagem, retorno único, restauração da tela e contraprova de inventário com falha: PASS, exit 0. Os comandos operacionais anteriores à função status permaneceram byte a byte iguais. O ensaio foi feito em diretório temporário isolado; o menu instalado na Contabo manteve SHA-256 0b819ba02272fceaa23ffae6b3d8764ed23649ebf05a1a46c621c9a2972816ed antes/depois. Nenhum arquivo de instalação, serviço ou produção foi atualizado. Aceite visual do CHEFE, integração e aplicação na Contabo continuam pendentes por autorização separada. Sem declaração de FIXED_POINT global.
 
 Referências: https://code.visualstudio.com/docs/terminal/appearance ; https://invisible-island.net/xterm/xterm.faq.html ; https://docs.python.org/pt-br/3/library/textwrap.html .
+
+
+## Continuidade do owner — !MCCC, checklist e RASTRO
+
+<!-- CD-BOT-PR3-CHECKPOINT-OWNER -->
+Identidade estável: `CD-BOT-PR3-MENU` / `CD-BOT-PR3-MENU-CHECKPOINT`. IDs atribuídos nesta reconciliação; não apresentados como IDs históricos de runtime. Este documento existente é o registro versionado de continuidade do menu/instalador. Reutilizar este arquivo e o [PR #3](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3); não criar outro checklist ativo. A pasta de trabalho local ainda não foi conferida nesta auditoria porque a inspeção remota foi bloqueada; caso exista checkpoint anterior do mesmo owner, reconciliar e vincular ao responsável vigente em vez de manter dois registros. A regra original do fork sobre TASKS.md local ignorado pelo Git permanece aplicável; não presumir seu conteúdo ou substituí-lo.
+
+**Entrada e retomada:** consultar BOOT → LEIA → owner e !MCCC; buscar checkpoint da pasta atual, superiores e subpastas pertinentes, mapa central e links reais. Para módulos já mapeados, reutilizar o checkpoint central. Para owner sem registro comprovado, com escrita autorizada, criar somente um `checkpoint/README.md` na raiz real. Ausência de prova não autoriza criar. Antes de todo delta material, recuperar o último PASS; atualizar o mesmo roadmap, checklist e registro de descoberta, erro, correção ou aprendizado; teste, contraprova e readback; registrar `NEXT_CURSOR`. Manter as 29 chaves na ordem abaixo, inclusive quando um valor for UNKNOWN/PENDENTE ou NAO_APLICAVEL justificado. Commit curto referencia a prova versionada; não duplicar todo o recibo na mensagem Git. Preservar o histórico e usar links diretos para commit, arquivo/linha e PR.
+
+### Checklist vivo / roadmap
+
+| ID | Etapa | Estado e prova |
+| --- | --- | --- |
+| C01 | Menu, 12 opções, português, RGB e subtelas 8/11 | PASS histórico — [código e teste](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/747c1bc0e6d21d218bfc7a3e5b42993078ce0627); aceite visual separado. |
+| C02 | Instalação local, pacote cumulativo, inventário e backup | PASS histórico — [recibo](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3#issuecomment-7823594838); não equivale a deploy. |
+| C03 | Conferir checkpoint e recibo estruturado | PENDENTE — leitura local bloqueada; validação documental de 29 campos nesta revisão. |
+| C04 | Aceite visual do CHEFE | PENDENTE — conferir as subtelas 8/11. |
+| C05 | CI e segurança OSV da revisão efetiva | PENDENTE — falha OSV registrada na DEV anterior; revalidar a revisão exata. |
+| C06 | Integrar PR e publicar imagem própria | PENDENTE — depende de C04/C05 e gates vigentes. |
+| C07 | EasyPanel, digest, saúde e webhook | PENDENTE — depende de C06. |
+| C08 | Instalação em VPS vazia | PENDENTE — homologação independente, sem alterar a produção atual. |
+
+Último PASS: C02, conforme recibo de 2026-12-17T22:45:36Z. Próximo passo: conferir a persistência do RASTRO e reconciliar o checkpoint local quando a rota estiver disponível, sem impedir frentes independentes autorizadas. Não declarar FIXED_POINT global.
+
+### Registro recuperado — instalação local (data do recibo original)
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-INSTALL-20261217"
+FINDING_ID: "CD-BOT-PR3-F-INSTALL-001"
+DATA_ISO: "2026-12-17T22:45:36Z"
+AGENTE: "ChatGPT"
+OWNER: "scripts/centraldark-menu.sh; continuidade: docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "747c1bc0e6d21d218bfc7a3e5b42993078ce0627"
+BLOB_SHA: "e33b2494c717e839e3abaab1610316b76825585a"
+ARQUIVO: "scripts/centraldark-menu.sh"
+LINHA: "750; 1046–1113; 1372; 1375"
+DESCOBERTA: "Subtelas 8/11 unificadas e menu local instalado; recibo original com provas técnicas e bloqueios."
+HIPOTESE: "Reutilizar o renderizador existente sem criar outro instalador."
+CAUSA: "Saídas anteriores sem isolamento e rótulos sem acentuação, conforme recibos do documento."
+BASELINE_T0: "HEAD 3c95f63338e3f2f5541b1bc6c5b4b492740292d3; menu anterior SHA-256 0b819ba02272fceaa23ffae6b3d8764ed23649ebf05a1a46c621c9a2972816ed (recibo histórico)."
+MENOR_DELTA: "Mesma fonte, subtelas e testes; instalação local de 747c1bc0e6d2 autorizada, sem deploy."
+TESTE: "Recibo histórico: bash -n, --test-signals, --package, --status, --menu e readback, exit 0."
+RESULTADO_T1: "Recibo histórico: menu instalado; 15/15 pacotes; 13.244 arquivos versionados; pacote 3/3; CI pendente e OSV falhou na revisão DEV."
+CONTRAPROVA: "PTY isolado; hash antes/depois da instalação e backup registrados; DEV permaneceu no commit MAIN informado. Não repetidos nesta auditoria."
+EVIDENCIA_SHA256: "034b6c865361dbe35524c6a4480f0eea63b263c18f279f9adeab0115617ef085"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3#issuecomment-7823594838 ; https://github.com/ServerVpss/Centraldark-OS-Bot/blob/747c1bc0e6d21d218bfc7a3e5b42993078ce0627/scripts/centraldark-menu.sh#L1046-L1113"
+STATUS: "PASS_HISTORICO_LOCAL_MENU_INSTALL; nova leitura Contabo não comprovada."
+DEPENDENCIAS: "CI/OSV do código efetivo; aceite visual; publicação GHCR e saúde EasyPanel."
+ULTIMO_PASS: "Instalação local e readback descritos no recibo de 22:45:36 UTC."
+NEXT_CURSOR: "Conferir 8/11 visualmente; reconciliar CI/OSV sem dispensar gates."
+FIXED_POINT: "PENDENTE: aceite visual, CI/OSV, integração e publicação real não comprovados."
+```
+
+### Descoberta e correção — lacuna no RASTRO
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-RASTRO-20261217"
+FINDING_ID: "CD-BOT-PR3-F-RASTRO-001"
+DATA_ISO: "2026-12-17T22:50:37.741Z"
+AGENTE: "ChatGPT"
+OWNER: "scripts/centraldark-menu.sh; continuidade: docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "747c1bc0e6d21d218bfc7a3e5b42993078ce0627"
+BLOB_SHA: "0c6a8c98045a868dfa0fdd7691954fc0115a042a"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "81–87 (documento anterior, recibo de teste); comentário 7823594838"
+DESCOBERTA: "Último recibo do PR #3: 0/29 campos com rótulos YAML exatos, embora contenha evidências em texto. A Skill Segredo Agente Remoto já exige os 29 campos."
+HIPOTESE: "Completar o contrato no documento de continuidade existente, sem segundo checkpoint."
+CAUSA: "O recibo anterior não aplicou a estrutura obrigatória; causa da omissão interna não medida."
+BASELINE_T0: "Documento já reúne owner, comandos, provas e histórico. Árvore HEAD consultada sem truncamento: 14.972 entradas; único candidato documental do escopo é este arquivo. MAIN e PR #2 não contêm este documento/menu. Inspeção de checkpoints locais na Contabo bloqueada pela ferramenta; ausência local não comprovada."
+MENOR_DELTA: "Preservar integralmente o documento anterior e acrescentar um checklist vivo, roadmap e registros no contrato de 29 campos. Não criar pasta ou mudar código, Skill, runtime ou gate."
+TESTE: "Contagem de 29 chaves únicas e ordem exata em cada registro; prefixo histórico preservado; comparação de escopo Git; readback após publicação exigido."
+RESULTADO_T1: "Registro estruturado preparado; aprovação da persistência depende de readback do commit e blob."
+CONTRAPROVA: "Nenhuma alteração do script, dos testes, MAIN ou Contabo neste delta; ausência de outro checkpoint local não inferida."
+EVIDENCIA_SHA256: "UNKNOWN: hash SHA-256 próprio da auditoria não medido; blob Git e recibo histórico identificados separadamente."
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/commit/747c1bc0e6d21d218bfc7a3e5b42993078ce0627 ; https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3#issuecomment-7823594838"
+STATUS: "PENDENTE até readback; auditoria documental de conformidade do recibo concluída."
+DEPENDENCIAS: "Checkpoint local ainda não confirmado; fiscal canônico exige jornada/proveniência, validação automática dos 29 campos em todos os consumidores não comprovada."
+ULTIMO_PASS: "Recibo histórico de instalação local; fonte e PR relidos nesta auditoria."
+NEXT_CURSOR: "Conferir commit/documento; resolver checkpoint local na próxima entrada autorizada; manter mesmo registro ou reconciliar com o owner existente, sem duplicação."
+FIXED_POINT: "PENDENTE: aceite visual, CI/OSV, integração e publicação real não comprovados."
+```
+
+Fonte canônica: [Skill Mãe !MCCC](https://github.com/ServerVpss/CentralDark/blob/cf9bd4e206642125c646d94b6f2837de20a5a7fe/CentralDark-Core/.agents/skills/centraldark-operational-method/SKILL.md#centraldark_mccc_propagacao_20261212) e [RULES — continuidade](https://github.com/ServerVpss/CentralDark/blob/cf9bd4e206642125c646d94b6f2837de20a5a7fe/CentralDark-Core/RULES.md#alterar-arquivos-sem-perder-continuidade). O rastro permanente não cria um novo banco de memória.
