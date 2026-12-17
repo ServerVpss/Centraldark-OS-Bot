@@ -177,3 +177,40 @@ FIXED_POINT: "PENDENTE: aceite visual, CI/OSV, integração e publicação real 
 ```
 
 Fonte canônica: [Skill Mãe !MCCC](https://github.com/ServerVpss/CentralDark/blob/cf9bd4e206642125c646d94b6f2837de20a5a7fe/CentralDark-Core/.agents/skills/centraldark-operational-method/SKILL.md#centraldark_mccc_propagacao_20261212) e [RULES — continuidade](https://github.com/ServerVpss/CentralDark/blob/cf9bd4e206642125c646d94b6f2837de20a5a7fe/CentralDark-Core/RULES.md#alterar-arquivos-sem-perder-continuidade). O rastro permanente não cria um novo banco de memória.
+
+
+### Verificação automática real — C03 (continuidade do mesmo checkpoint)
+
+🟢 Estrutura dos 2 registros anteriores: 29/29 cada. 🟢 Commits, blobs e vínculos relidos no GitHub. 🟡 Evidência SHA-256 da auditoria anterior (linha 147) não comprovada; preservar UNKNOWN. Exit 2, sem promoção. O verificador foi implementado e testado no [PR #2309 do CentralDark](https://github.com/ServerVpss/CentralDark/pull/2309), HEAD `3a3812594387ce9fa99034e180c860a23317e5c2`. A execução ocorreu em cópia temporária na Casa; a Contabo não foi modificada. A obrigação de chamar o fiscal com as identidades reais do achado permanece; consumo em todos os agentes não comprovado. Este registro referencia o checkpoint anterior efetivamente lido e não altera seus fatos históricos.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-FISCAL-20261217"
+FINDING_ID: "CD-BOT-PR3-F-FISCAL-001"
+DATA_ISO: "2026-12-17T23:06:58.108Z"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "14d0f4cbbdb5319904850888023cefff3245d92d"
+BLOB_SHA: "ec74eca0475888f0b0462eebd1f96ac550eb876c"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "113–176: dois registros !MCCC anteriores"
+DESCOBERTA: "Fiscal canônico executado contra o checkpoint real: os dois registros têm 29 campos na ordem correta; evidência SHA-256 do segundo permanece não comprovada."
+HIPOTESE: "O mesmo fiscal permite separar registro completo de prova empírica, sem duplicar checkpoints."
+CAUSA: "Registro histórico da auditoria já declarou ausência de hash medido; a validação não deve inventar o valor."
+BASELINE_T0: "HEAD 14d0f4cbbdb5319904850888023cefff3245d92d; blob ec74eca0475888f0b0462eebd1f96ac550eb876c."
+MENOR_DELTA: "Registrar execução real do fiscal e linkar PR #2309 no mesmo documento; nenhuma mudança do menu, gates, instalação ou VPS."
+TESTE: "Casa, Python 3.14.7, fiscal candidato --checkpoint-file com --expect-record da auditoria; revisão final com 50/50 testes focais e replay do documento."
+RESULTADO_T1: "2/2 recibos, 29/29 cada, 4 commits e 2 blobs relidos, 2 vínculos de recibo, 1 SHA-256 confirmado; estrutura PASS, evidência UNKNOWN, exit 2."
+CONTRAPROVA: "O fiscal reprovou 29 omissões isoladas, achado esperado ausente, ordem/duplicata, falso verde por UNKNOWN e validou os códigos de saída. Prova do hash ausente não inventada."
+EVIDENCIA_SHA256: "94e5d8a575b84921da21faffb1532c2aa31592e7a5b0cf0b498b98adeb610b9e"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/blob/14d0f4cbbdb5319904850888023cefff3245d92d/docs/centraldark-installer.md#L113 ; https://github.com/ServerVpss/CentralDark/pull/2309 ; https://github.com/ServerVpss/CentralDark/blob/3a3812594387ce9fa99034e180c860a23317e5c2/CentralDark-Core/docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md"
+STATUS: "PASS_ESTRUTURAL; UNKNOWN evidência histórica da linha 147; integração do fiscal PENDENTE."
+DEPENDENCIAS: "CI/MAIN do fiscal, consumo obrigatório por agente; gates OSV/CI/GHCR/EasyPanel do Bot independentes."
+ULTIMO_PASS: "50/50 testes focais e estrutura 2/2 do checkpoint anterior."
+NEXT_CURSOR: "Conferir este registro no PR #3; localizar prova SHA-256 da auditoria anterior se recuperável; usar o mesmo fiscal com identidade esperada em cada delta."
+FIXED_POINT: "PENDENTE: prova histórica, integração do fiscal e publicação do Bot não concluídas."
+```
