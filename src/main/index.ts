@@ -14,7 +14,14 @@ import {
   type QuitGuard,
   type ServerSummary,
 } from "@openbot/contracts/ipc";
-import { createFormat, localeDirection, resolveLocale, translateFor, withHourCycle } from "@openbot/i18n";
+import {
+  createFormat,
+  DEFAULT_APP_LANGUAGE,
+  localeDirection,
+  resolveLocale,
+  translateFor,
+  withHourCycle,
+} from "@openbot/i18n";
 import { localizeSourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { ACCOUNT_LIVE_CHECK_INTERVAL_MS } from "@openbot/team-client/account-live";
@@ -644,8 +651,10 @@ const windows = createMainWindowController({
   isQuitting: () => isQuitting,
   keepRunningInBackground: () => services?.appBehavior.keepRunningInBackground ?? false,
   getServices: () => services,
-  getTranslate: () => services?.language.translate ?? translateFor(resolveLocale("system", app.getLocale())),
-  getLayoutDirection: () => localeDirection(services?.language.locale ?? resolveLocale("system", app.getLocale())),
+  getTranslate: () =>
+    services?.language.translate ?? translateFor(resolveLocale(DEFAULT_APP_LANGUAGE, app.getLocale())),
+  getLayoutDirection: () =>
+    localeDirection(services?.language.locale ?? resolveLocale(DEFAULT_APP_LANGUAGE, app.getLocale())),
   onRendererLoadStarted: () => {
     deepLinkReceiverReady = false;
     filePreviewPages.clear();
@@ -1375,7 +1384,7 @@ async function recoverFromStartLoop(): Promise<
   logger.info(
     `Recovery window: ${summary.damagedDatabase ? "damaged database, " : ""}database schema ${databaseSchemaVersion ?? "unknown"}, last good version ${summary.lastGoodVersion ?? "none"} (schema ${summary.lastGoodSchemaVersion ?? "unknown"}), offered release: ${previousRelease ?? "latest"}.`,
   );
-  const locale = resolveLocale("system", app.getLocale());
+  const locale = resolveLocale(DEFAULT_APP_LANGUAGE, app.getLocale());
   const recovery = openStartRecoveryWindow({
     summary,
     previousRelease,
@@ -2308,7 +2317,7 @@ if (!hasSingleInstanceLock) {
         return;
       }
       if (!serverMode && !hostedServer && !localServerChild) {
-        const locale = services?.language.locale ?? resolveLocale("system", app.getLocale());
+        const locale = services?.language.locale ?? resolveLocale(DEFAULT_APP_LANGUAGE, app.getLocale());
         const translate = services?.language.translate ?? translateFor(locale);
         if (error instanceof NewerDatabaseError) {
           recoverFromNewerDatabase({

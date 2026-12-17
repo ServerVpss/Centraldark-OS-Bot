@@ -1,8 +1,17 @@
 import type { CentralAuthState } from "@openbot/contracts/ipc";
+import { TRANSLATED_LOCALES, type TranslatedLocale } from "@openbot/i18n";
 import { AccountLogin } from "@openbot/ui/features/account/AccountLogin";
 import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+
+function isTranslatedLocale(value: unknown): value is TranslatedLocale {
+  return TRANSLATED_LOCALES.some((locale) => locale === value);
+}
+
+function storyLanguage(value: unknown): TranslatedLocale {
+  return isTranslatedLocale(value) ? value : "pt";
+}
 
 const signedOut: CentralAuthState = { status: "signed_out" };
 
@@ -14,7 +23,7 @@ const args: Parameters<typeof AccountLogin>[0] = {
   onVerifyEmailCode: async () => undefined,
   onReset: async () => undefined,
   inviteField: true,
-  language: "en",
+  language: "pt",
   onChangeLanguage: fn(),
 };
 
@@ -40,18 +49,22 @@ function codeSentState(overrides: Partial<Extract<CentralAuthState, { status: "c
   };
 }
 
-export const SignIn: Story = {};
+export const SignIn: Story = {
+  render: (storyArgs, context) => <AccountLogin {...storyArgs} language={storyLanguage(context.globals.locale)} />,
+};
 
 export const FromInviteLink: Story = {
   args: { initialInviteCode: "b5c9ygn2" },
 };
 
 export const Interactive: Story = {
-  render: (storyArgs) => {
+  render: (storyArgs, context) => {
+    const language = storyLanguage(context.globals.locale);
     const [state, setState] = createSignal<CentralAuthState>({ status: "signed_out" });
     return (
       <AccountLogin
         {...storyArgs}
+        language={language}
         state={state()}
         onRetry={async () => {
           setState({ status: "signed_out" });

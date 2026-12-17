@@ -1,4 +1,4 @@
-import { formatLocale, resolveLocale } from "@openbot/i18n";
+import { DEFAULT_APP_LANGUAGE, formatLocale, resolveLocale } from "@openbot/i18n";
 import { render } from "@solidjs/web";
 import { syncColorScheme } from "./color-scheme";
 import { ServerSetupScreen } from "./features/server-setup/ServerSetupScreen";
@@ -15,8 +15,8 @@ syncColorScheme(() => "system");
 render(
   () => (
     <StaticI18nProvider
-      locale={resolveLocale("system", navigator.language)}
-      formatLocale={formatLocale("system", navigator.language)}
+      locale={resolveLocale(DEFAULT_APP_LANGUAGE, navigator.language)}
+      formatLocale={formatLocale(DEFAULT_APP_LANGUAGE, navigator.language)}
     >
       <ServerSetupScreen />
     </StaticI18nProvider>

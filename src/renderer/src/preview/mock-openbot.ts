@@ -1,5 +1,6 @@
 import { AGENT_MEMORY_CONTEXT_BUDGET_BYTES, essentialMemoryBytes } from "@openbot/contracts/agent-memory-context";
 import { agentProviderDescriptor } from "@openbot/contracts/agent-providers";
+import { DEFAULT_APP_LANGUAGE } from "@openbot/contracts/app-language";
 import { feedbackSentIssue, feedbackWithdrawnItemType } from "@openbot/contracts/feedback";
 import {
   GOOGLE_APPS_CALLS_PER_CREDIT,
@@ -619,7 +620,9 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
     useGpu: true,
     useGpuAtStart: true,
   };
-  let languagePreference = clone<AppLanguagePreference>(options.languagePreference ?? { language: "system" });
+  let languagePreference = clone<AppLanguagePreference>(
+    options.languagePreference ?? { language: DEFAULT_APP_LANGUAGE },
+  );
   const languageListeners = new Set<(preference: AppLanguagePreference) => void>();
   let logoColorPreference: AppLogoColorPreference = { color: DEFAULT_APP_LOGO_COLOR };
   const logoColorListeners = new Set<(preference: AppLogoColorPreference) => void>();

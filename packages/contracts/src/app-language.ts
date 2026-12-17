@@ -21,7 +21,7 @@ export const APP_LANGUAGES = [
 
 export type AppLanguage = (typeof APP_LANGUAGES)[number];
 
-export const DEFAULT_APP_LANGUAGE: AppLanguage = "system";
+export const DEFAULT_APP_LANGUAGE: AppLanguage = "pt";
 
 export interface AppLanguagePreference {
   language: AppLanguage;

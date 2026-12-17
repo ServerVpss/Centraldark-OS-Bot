@@ -144,7 +144,7 @@ const versionInfo = JSON.parse(
   ),
 );
 if (!isDynamicRecord(versionInfo)) throw new Error("Windows version metadata is invalid.");
-expectEqual(versionInfo.ProductName, "OpenBot", "product name");
+expectEqual(versionInfo.ProductName, "CentralDark", "product name");
 expectEqual(versionInfo.FileDescription, "OpenBot", "file description");
 if (!String(versionInfo.ProductVersion).startsWith(packageJson.version)) {
   throw new Error(

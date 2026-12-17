@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@openbot/contracts/product-name";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { Typography } from "heroui-native";
@@ -7,8 +8,6 @@ import { AppLogo } from "@/features/auth/components/app-logo";
 import { SettingsContent, SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
 import { nativeBuildVersion } from "@/shared/lib/native-application";
 import { useText } from "@/shared/lib/text";
-
-const PRODUCT_NAME = "OpenBot";
 
 export function AboutSettingsScreen() {
   const { t } = useText();

@@ -1,6 +1,7 @@
 import { AppLogo } from "@openbot/brand";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { CentralAuthState } from "@openbot/contracts/ipc";
+import { PRODUCT_NAME } from "@openbot/contracts/product-name";
 import { Button, Input } from "@openbot/ui";
 import { AccountLogin } from "@openbot/ui/features/account/AccountLogin";
 import { ResultWave } from "@openbot/ui/features/conversation/ResultWave";
@@ -22,7 +23,6 @@ import { startAppSignIn, waitForAppApproval } from "./app-sign-in";
 import { ConnectedNotice, ConnectionNotice } from "./ConnectionNotice";
 import type { ExtensionSession } from "./extension-storage";
 
-const PRODUCT_NAME = "OpenBot";
 const MINUTE_SECONDS = 60;
 
 interface SignInScreenProps {

@@ -22,12 +22,12 @@ const preview: Preview = {
       toolbar: { icon: "contrast", items: ["dark", "light"], dynamicTitle: true },
     },
   },
-  initialGlobals: { locale: "en", colorScheme: "dark" },
+  initialGlobals: { locale: "pt", colorScheme: "dark" },
   decorators: [
     (Story, context) => {
       document.documentElement.dataset.openbotColorScheme = context.globals.colorScheme === "light" ? "light" : "dark";
       return (
-        <StaticI18nProvider locale={isTranslatedLocale(context.globals.locale) ? context.globals.locale : "en"}>
+        <StaticI18nProvider locale={isTranslatedLocale(context.globals.locale) ? context.globals.locale : "pt"}>
           <Story />
         </StaticI18nProvider>
       );

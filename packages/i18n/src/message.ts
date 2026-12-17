@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@openbot/contracts/product-name";
 import { pluralCategory } from "./plural";
 
 export interface PluralMessage {
@@ -17,9 +18,12 @@ type Placeholder<Text extends string> = Text extends `${string}{${infer Name}}${
 
 type MessageText<M extends Message> = M extends string ? M : Extract<M[keyof M], string>;
 
+type ProductNameParam<Text extends string> =
+  "productName" extends Placeholder<Text> ? { readonly productName?: string | number } : Record<never, never>;
+
 export type MessageParams<M extends Message> = (M extends string ? Record<never, never> : { count: number }) & {
-  readonly [Name in Placeholder<MessageText<M>>]: string | number;
-};
+  readonly [Name in Exclude<Placeholder<MessageText<M>>, "productName">]: string | number;
+} & ProductNameParam<MessageText<M>>;
 
 type ParamsArgument<M extends Message> =
   Record<never, never> extends MessageParams<M> ? [params?: MessageParams<M>] : [params: MessageParams<M>];
@@ -71,12 +75,12 @@ export function createTranslate<Source extends MessageCatalog>(input: {
 }): Translate<Source> {
   return function translate<Key extends keyof Source & string>(key: Key, ...args: ParamsArgument<Source[Key]>): string {
     const params = args[0];
-    const values = params ? new Map<string, MessageValue>(Object.entries(params)) : undefined;
+    const values = new Map<string, MessageValue>([["productName", PRODUCT_NAME], ...Object.entries(params ?? {})]);
     const translated = input.translation?.[key];
     const message = translated ?? input.source[key];
     if (message === undefined) return key;
     const locale = translated === undefined ? input.sourceLocale : input.locale;
     const text = typeof message === "string" ? message : selectForm(message, countOf(values), locale);
-    return values ? interpolate(text, values) : text;
+    return interpolate(text, values);
   };
 }

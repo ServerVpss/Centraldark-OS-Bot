@@ -1,11 +1,14 @@
 .app-logo {
-  --app-logo-background: var(--openbot-logo-production);
-  --app-logo-eye: var(--openbot-logo-production-eye);
+  /* CentralDark BrandMark: forja-shared.css 77-99, native-shell.css 60-84,1503.
+     O fundo oficial e escuro; a cor de producao existente representa os tracos dourados. */
+  --app-logo-background: oklch(0.12 0.012 260);
+  --app-logo-eye: var(--openbot-logo-production);
   position: relative;
   display: inline-block;
   overflow: hidden;
-  border-radius: var(--openbot-radius-logo);
+  border-radius: 28.947368%;
   isolation: isolate;
+  color: var(--app-logo-eye);
 }
 
 .app-logo[data-interactive="true"]:focus {
@@ -17,74 +20,116 @@
 }
 
 .app-logo[data-variant="dev"] {
-  --app-logo-background: var(--openbot-logo-dev);
-  --app-logo-eye: var(--openbot-logo-eye);
+  --app-logo-eye: var(--openbot-logo-dev);
 }
 
 .app-logo[data-variant="preview"] {
-  --app-logo-background: var(--openbot-logo-preview);
-  --app-logo-eye: var(--openbot-logo-eye);
+  --app-logo-eye: var(--openbot-logo-preview);
 }
 
 .app-logo-background {
   fill: var(--app-logo-background);
+  stroke: color-mix(in oklab, currentColor 40%, transparent);
 }
 
-.app-logo-eye {
+.app-logo-reticle,
+.app-logo-eye,
+.app-logo-compass,
+.app-logo-pupil {
   fill: none;
-  stroke: var(--app-logo-eye);
+  stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 9.5px;
   pointer-events: none;
-  transform-box: view-box;
 }
 
+.app-logo-eye,
+.app-logo-pupil {
+  stroke-width: 1.35px;
+}
+
+.app-logo-pupil {
+  transition: r 450ms ease-in-out;
+}
+
+.app-logo-pupil-center {
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.app-logo-orbit {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4px;
+  pointer-events: none;
+  opacity: 0.3;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.app-logo:not([data-animation="none"]) .app-logo-orbit-one {
+  animation: app-logo-breathe 3.6s ease-in-out infinite;
+}
+
+.app-logo-orbit-two {
+  stroke-dasharray: 3 3;
+}
+
+.app-logo:not([data-animation="none"]) .app-logo-orbit-two {
+  animation: app-logo-spin 12s linear infinite;
+}
+
+/* A palpebra pisca; somente a pupila muda de direcao e foco. Reticulo imovel. */
 .app-logo-eye-motion {
   pointer-events: none;
-  transform: translate(var(--app-logo-eye-x, 0%), var(--app-logo-eye-y, 0%)) scaleY(var(--app-logo-eye-squint, 1));
-  transform-origin: center;
-  transition: transform var(--openbot-duration-normal) cubic-bezier(0.23, 1, 0.32, 1);
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  transform: scaleY(var(--app-logo-eye-squint, 1));
+  transition: transform 90ms ease-in-out;
 }
 
-.app-logo-eye-left {
-  transform-origin: 28.7% 48.7%;
+.app-logo-pupil-motion {
+  pointer-events: none;
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  transform: translate(calc(var(--app-logo-eye-x, 0%) + var(--app-logo-auto-eye-x, 0px)), var(--app-logo-eye-y, 0%));
+  transition: transform 700ms ease-in-out;
 }
 
-.app-logo-eye-right {
-  transform-origin: 71.2% 48.8%;
-}
-
-.app-logo[data-animation="blink"]:where([data-blink]) .app-logo-eye {
-  animation: app-logo-blink 192ms cubic-bezier(0.77, 0, 0.175, 1);
-}
-
-.app-logo[data-animation="look-around"] .app-logo-eye {
+.app-logo[data-animation="look-around"] .app-logo-pupil-motion {
   animation: app-logo-look-around 6s cubic-bezier(0.77, 0, 0.175, 1) infinite;
 }
 
-.app-logo[data-animation="surprised"] .app-logo-eye {
+.app-logo[data-animation="surprised"] .app-logo-eye-motion {
   animation: app-logo-surprised 5.4s cubic-bezier(0.77, 0, 0.175, 1) infinite;
 }
 
-.app-logo[data-click-reaction="wink"] .app-logo-eye-left {
-  animation: app-logo-wink-left 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
+.app-logo[data-click-reaction="wink"] .app-logo-eye-motion {
+  animation: app-logo-wink 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
-.app-logo[data-click-reaction="wink"] .app-logo-eye-right {
-  animation: app-logo-wink-right 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-.app-logo[data-easter-egg="party"] .app-logo-background {
+.app-logo[data-easter-egg="party"] .app-logo-glyph {
   animation: app-logo-party-colors 1.2s cubic-bezier(0.77, 0, 0.175, 1) both;
 }
 
-.app-logo[data-easter-egg="party"] .app-logo-eye-left {
+.app-logo[data-easter-egg="party"] .app-logo-eye-motion {
   animation: app-logo-party-left 1.2s cubic-bezier(0.77, 0, 0.175, 1) both;
 }
 
-.app-logo[data-easter-egg="party"] .app-logo-eye-right {
-  animation: app-logo-party-right 1.2s cubic-bezier(0.77, 0, 0.175, 1) both;
+.app-logo[data-animation="blink"][data-blink] .app-logo-eye-motion {
+  --app-logo-eye-squint: 0.08;
+}
+
+@keyframes app-logo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes app-logo-breathe {
+  50% {
+    opacity: 0.42;
+    transform: scale(0.94);
+  }
 }
 
 @keyframes app-logo-blink {
@@ -132,7 +177,7 @@
   }
 }
 
-@keyframes app-logo-wink-left {
+@keyframes app-logo-wink {
   0%,
   100% {
     transform: scaleY(1);
@@ -144,33 +189,22 @@
   }
 }
 
-@keyframes app-logo-wink-right {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-
-  48% {
-    transform: translateY(-1%) scaleX(0.96) scaleY(1.08);
-  }
-}
-
 @keyframes app-logo-party-colors {
   0%,
   100% {
-    fill: var(--app-logo-background);
+    color: var(--app-logo-eye);
   }
 
   22% {
-    fill: var(--openbot-logo-dev);
+    color: var(--openbot-logo-dev);
   }
 
   48% {
-    fill: var(--openbot-logo-preview);
+    color: var(--openbot-logo-preview);
   }
 
   74% {
-    fill: var(--openbot-logo-production);
+    color: var(--openbot-logo-production);
   }
 }
 
@@ -219,16 +253,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-logo[data-animation] .app-logo-eye,
-  .app-logo[data-click-reaction] .app-logo-eye,
-  .app-logo[data-easter-egg] .app-logo-eye,
-  .app-logo[data-easter-egg] .app-logo-background {
+  .app-logo[data-animation] .app-logo-eye-motion,
+  .app-logo[data-animation] .app-logo-pupil-motion,
+  .app-logo[data-easter-egg] .app-logo-glyph,
+  .app-logo:not([data-animation="none"]) .app-logo-orbit-one,
+  .app-logo:not([data-animation="none"]) .app-logo-orbit-two {
     animation: none;
     transform: none;
+    transition: none;
   }
 
-  .app-logo-eye-motion {
+  .app-logo-pupil {
     transition: none;
-    transform: none;
   }
 }
