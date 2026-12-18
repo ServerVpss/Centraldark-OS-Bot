@@ -413,3 +413,40 @@ ULTIMO_PASS: "Migrações congeladas e gráfico mobile PASS no CI #25; Browser s
 NEXT_CURSOR: "Conferir mensagem e checkpoint após publicação; recuperar saída sem --fix; conferir novo CI e All required checks pass; preservar verdes e tratar falhas reais."
 FIXED_POINT: "PENDENTE: contraprova sem --fix, CI do novo HEAD, fiscal integral, merge e publicação final não homologados."
 ```
+
+### Continuidade C08 — esquemas históricos liberados
+
+- C07: traduções e migrações congeladas aprovadas no CI #26.
+- C08: fiscal integral aprovado em DEV isolado; candidato de recuperação preparado sem publicação.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-FIX-RELEASED-SCHEMAS-20261218"
+FINDING_ID: "CD-BOT-PR3-F-CI-SCHEMA-001"
+DATA_ISO: "2026-12-18T00:46:45.432181+00:00"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "308ab579a82e990dfbf9f9d9e68dd3c40d104069"
+BLOB_SHA: "72c22064a1f888665f7144754192cf4f2ac76383"
+ARQUIVO: ".github/workflows/ci.yml"
+LINHA: "281; etapa Check released database schemas."
+DESCOBERTA: "CI 50188434949 job 154779394126: i18n e migrações congeladas PASS; recuperação de tags históricas do origin sem releases próprias FAIL."
+HIPOTESE: "Reusar a solução histórica db49f0c4d471 somente na etapa de schemas, limitada a v0.90.0; preservar o fiscal original e releases próprias."
+CAUSA: "Fork sem tags v* no origin. Ensaio inicial na Contabo falhou adicionalmente em v0.5.0 por permissão de travessia no DEV original (ts-log 3.0.3). Bancada alternativa tinha lockfile divergente, portanto não foi usada."
+BASELINE_T0: "PR 308ab579a82e; workflow blob 0dea904995a60cf54805c41c8ecb0f000eed272a; bun.lock 5da1fdea8115bc3b448d64ada338dea114a2a5ab; fiscal cbbd76f6ae9f7fc728222d140c43768dd30cd7c1; releases.json f4dc382ea74daa5b68297f49d1dbd3fb06472f15. CI #26 falhou apenas no fiscal de schemas do job Check."
+MENOR_DELTA: "Candidato local: recuperar 142 tags oficiais de v0.1.12 a v0.90.0 sem force, verificar commit herdado, preservar releases próprias do fork e comportamento original nos demais repositórios. Nenhuma alteração no fiscal, schema, migração, lockfile, i18n ou gate. Registrar no checkpoint único."
+TESTE: "Contabo DEV, cópia isolada cd-bot-pr3-schema-c08.4qwDr9, Bun 1.4.2, Node 24.24.0: bun install --frozen-lockfile exit 0 (1655 pacotes), ts-log 3.0.3. bun scripts/released-schema-fixtures.ts --check exit 0. Bash syntax e reexecução da recuperação de tags do candidato exit 0; inventário de refs idêntico."
+RESULTADO_T1: "54/54 snapshots emitidos e nomes conferidos contra releases.json, v0.90.0 schema 79 / 225 objetos; saída nativa do processo RDC 17384: NATIVE_SCHEMA_CHECK_EXIT=0, C08_NATIVE_PASS, SSH_EXIT=0; duração total instalação+fiscal 256.23s. 142 tags herdadas, pin 6716a8bd5660619d45dc6192c56b4102296e7962."
+CONTRAPROVA: "Ensaio anterior falhou por acesso a ts-log em v0.5.0; instalação congelada isolada resolveu sem alterar permissões externas. Origem sem tags confirmou causa do CI; reexecução do bloco candidato preservou o inventário de tags. Fiscal e fixture mantidos byte a byte. git diff --check PASS."
+EVIDENCIA_SHA256: "f4ccda71fa85e1d7b08c23efc01448cf62688b1a7bcba1f3ff21a9e8b730ad88"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50188434949/job/154779394126 ; https://github.com/ServerVpss/Centraldark-OS-Bot/commit/db49f0c4d471451789a3cf813be9f9bc20962442 ; recibo local sanitizado .git/c08-native-receipt.txt (54 linhas do fiscal e marcadores de saída, processo RDC 17384)."
+STATUS: "PASS_NATIVO_54/54; PASS_FOCAL_RECUPERACAO; candidato local não publicado. Writer da bancada isolada confirmado pelo lock local; writer do PR ainda sem handoff/lease comprovado."
+DEPENDENCIAS: "Git HTTPS upstream, Bun 1.4.2, lockfile congelado, CI e gates obrigatórios."
+ULTIMO_PASS: "CI #26: i18n, 75 migrações congeladas, Browser smoke, Desktop, Surfaces e Storybook PASS; fiscal de schemas local 54/54 PASS."
+NEXT_CURSOR: "Reconciliar writer e HEAD no PR; publicar somente candidato de workflow e checkpoint pelo fluxo autorizado com os mesmos 29 campos no commit; conferir CI do novo HEAD, todos os gates e readback; preservar últimos verdes."
+FIXED_POINT: "PENDENTE: publicação, CI do candidato, fiscal de 29 campos do commit, merge e deploy não comprovados."
+```
