@@ -1,0 +1,486 @@
+# Centraldark-OS-Bot — instalador e menu único
+
+Owner: scripts/centraldark-menu.sh. O arquivo operacional instalado em /srv/centraldarkbot/menu.sh é uma cópia do mesmo código, não um segundo menu. Perfil inicial: Ubuntu 24.04 x86_64. O estado deste instalador é CANDIDATO até prova real de instalação em VPS vazia e publicação funcional.
+
+## Comandos
+
+- Menu: bash /srv/centraldarkbot/menu.sh
+- Pré-verificação sem instalar: bash scripts/centraldark-menu.sh --plan-install
+- Instalação incremental: bash scripts/centraldark-menu.sh --install
+- Inventário: opção 8 ou --status
+- Configuração inicial: opção 9
+- Instalar/recuperar: opção 10
+- Status geral, sinais e riscos: opção 11 ou --health
+- Sinais em JSON: --signals
+- Desativar animação: CD_NO_ANIMATION=1; saída sem cor: NO_COLOR=1
+- Atualização mestre: opção 7
+- Pacote cumulativo: --package
+- Contraprova local sem rede: bash scripts/test-centraldark-menu.sh scripts/centraldark-menu.sh
+
+O pacote centraldark-os-bot-install.tar.gz é reproduzível e contém menu.sh, manifest.json e README.md. Não contém credenciais, inventário privado, dados, caches ou uma imagem de produção não homologada. O inventário real é local, em /srv/centraldarkbot/inventario.json (0600). Logs e recibos de etapa permanecem em /srv/centraldarkbot/logs. O manifesto fixa a referência DEV e hashes de ferramentas; APT reutiliza as dependências existentes e instala as ausentes. Não substitui serviços ou volumes existentes. EasyPanel novo requer host vazio, conta administrativa, criação do serviço e URL do próprio painel. Outros sistemas e arquiteturas permanecem pendentes.
+
+## Verificações e limites
+
+O GitHub CLI consulta as verificações da revisão exata. Se a verificação OSV não foi criada pelos filtros de caminhos, solicita o workflow oficial uma vez. Estado pendente não equivale a falha; falha não equivale a aprovação. Limite de acompanhamento: 30 min por execução. A imagem só é publicada após gates aprovados e o teste de inicialização original, e o webhook é chamado depois do push da imagem. Nenhum segredo é impresso pelo menu.
+
+## Recibo de desenvolvimento — 2026-12-17
+
+Base: 584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a. Menu instalado na Contabo e lido de volta. Perfil atual observado: Ubuntu 24.04 x86_64, Node 24.24.0, Bun 1.4.2, Docker 29.10.1, Compose 5.8.0. Inventário: 15/15 pacotes base encontrados, 13.244 arquivos versionados no commit, um AppImage encontrado com recibo de build correspondente à árvore. Testes de sintaxe, largura, tema, pacote e contraprova simulada dos estados CI aprovados. Instalação completa em VPS vazia, publicação GHCR, SBOM completo e saúde final do serviço próprio ainda não comprovados. Não promover produção enquanto OSV/CI falharem.
+
+## Referências
+
+- https://cli.github.com/manual/gh_run_watch
+- https://docs.github.com/rest/checks/runs
+- https://docs.docker.com/engine/install/ubuntu/
+- https://docs.docker.com/build/metadata/attestations/
+- https://bun.com/docs/pm/cli/install
+- https://easypanel.io/docs
+- https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/PROVEN-DETERMINISTIC-LOCK.yml
+
+
+## Evolução visual e sinais — 2026-12-17
+
+#OBSERVACOES# | owner: scripts/centraldark-menu.sh | escopo: renderização e sondas de leitura | doc_ref: docs/centraldark-installer.md
+
+Fonte visual local: Experimento-Aranha/mini-tui.py, função de interpolação HSV (linhas 576–583), ease_cubic, blend_rgb e pulse_rgb (1604–1617). O menu adapta a mesma técnica, com Python padrão já presente no perfil. Sem dependências gráficas novas. Um compositor em primeiro plano; a animação RGB modifica apenas os três separadores originalmente ciano. Cabeçalho/rodapé vermelhos preservados. Verde pulsa suavemente em 1,8 s somente com prova positiva; vermelho e amarelo são estáveis; informação vencida volta a pendente. Opção 0 neutra. As sondas são limitadas e independentes do relógio visual: atualização a cada 60 s, validade de 90 s. Encerrar a tela restaura o cursor. Terminais não interativos, estreitos/baixos, NO_COLOR ou CD_NO_ANIMATION usam o menu estático, cujos indicadores não alegam saúde.
+
+A opção 11 consulta 13 pontos: VPS/ferramentas, Storybook, build/AppImage, GitHub MAIN, CI, OSV, Docker/Compose, imagem, GHCR, Compose local, container de produção, conta/servidor e inventário. Mostra o SHA observado, falhas e primeiro ponto pendente, com ação indicada. Não lê arquivos de credenciais, não chama webhook, não autentica conta e não promove produção. A prontidão da API de conta e a entrega do gatilho ainda não foram comprovadas; um container running não equivale a serviço saudável. A opção 10 não recebe verde apenas por detectar o perfil instalado, pois falta homologação em VPS vazia.
+
+Recibo: testes locais de sintaxe, 12 opções, largura 45, NO_COLOR, isolamento de RGB, pulso verde, falha fixa, expiração e propagação de falhas passaram; PTY isolado com 5 quadros, 324 cores e restauração da tela/cursor passou. Sonda real no SHA 584ad2b3cf7e: Storybook, build, MAIN, Docker e Compose local OK; OSV failure (check 154698944513), CI ausente, imagem/GHCR/produção/conta pendentes. Nenhum deploy executado. Aceite visual na janela do CHEFE ainda pendente.
+
+Referências: https://code.visualstudio.com/docs/terminal/appearance ; https://invisible-island.net/xterm/ctlseqs/ctlseqs.html ; https://no-color.org/ ; https://docs.docker.com/reference/cli/docker/inspect/ ; https://docs.github.com/en/rest/checks/runs .
+
+
+## Painel de explicação contextual — 2026-12-17
+
+#OBSERVACOES# | owner: scripts/centraldark-menu.sh | doc_ref: docs/centraldark-installer.md | escopo: área abaixo de Escolha, navegação e retenção de relatórios.
+
+O painel resume por cor os estados do mesmo snapshot das bolinhas, com os números das opções e a causa comprovada ou pendente. Não gera consultas por quadro. Antes da primeira leitura ou quando a prova expira, informa que ainda não há comprovação. Digitar o número ou navegar com as setas destaca a opção e mostra os detalhes; apenas Enter confirma a execução. Não altera os nomes, a numeração, os gates ou as receitas operacionais. As opções 8 e 11 mantêm a saída visível até Enter no modo interativo; o sucesso da consulta não transforma uma falha observada em aprovação. A largura e altura limitam o painel; a opção 11 oferece o relatório completo. O fallback estático mantém a legenda sem declarar saúde.
+
+Referências de interação consultadas: https://github.com/charmbracelet/gum (choose, cursor e ajuda); https://core.telegram.org/bots/features (comandos com descrições); https://code.visualstudio.com/docs/terminal/appearance (cores do terminal). Nenhuma dependência adicional.
+
+Provas: sintaxe, 12 opções, RGB seletivo, expiração, seleção por número/setas, renderização sem cores e largura 30/35/45/60/78 com orçamentos 0/3/4/6/10/12. O primeiro teste da revisão de acabamento detectou overflow da mensagem de truncamento em 30 colunas; corrigido e retestado antes de instalar. PTY isolado de 80x42 com sondas reais: resumo de cores, prévia de 5 com falha OSV (check 154698944513), seta para 6, opção 11 com relatório retido, Enter para voltar e opção 0 passaram. Nenhum deploy, alteração de configuração ou execução da opção 5/6. Aceite visual do novo painel na janela do CHEFE pendente.
+
+
+## Painel de controle por intenção — 2026-12-17
+
+#OBSERVACOES# | owner: scripts/centraldark-menu.sh | doc_ref: docs/centraldark-installer.md | escopo: organização visual e confirmação de ações críticas.
+
+O menu único mantém IDs e execução existentes: DIA A DIA (1,2,3,8), BUILD E SERVIDOR (4,6,9,10), ACOES CRITICAS E DIAGNOSTICO (5,7,11), Sair (0). Horário da leitura UTC e ambiente DEV no cabeçalho. Cada linha apresenta o estado e a causa curta do mesmo snapshot; a seleção detalha os motivos, sem exigir decodificar uma lista de números no rodapé. CI/OSV integram também a condição visual da opção 6, pois deploy chama a publicação. A opção 11 apresenta alerta e continua acessível, mesmo se houver falha. A opção 5 pede confirmação antes de executar; a opção 7 preserva sua confirmação inicial, explicitando a autorização de atualização completa. Confirmações posteriores e gates existentes permanecem. Nenhuma alteração nas receitas de build, publicação ou deploy. Sem nova biblioteca ou arquitetura: apresentação Python padrão, execução Bash e sondas únicas, no mesmo script portátil e pacote cumulativo. O fallback Python usa a mesma apresentação estática; --menu é somente prévia sem consultas, com estados pendentes. Terminal estreito usa rótulos curtos e quebra de linha quando necessário.
+
+Provas: bash -n, testes de agrupamento/12 IDs, motivos inline, propagação OSV para 5/6/7, opção 11 não bloqueada, RGB, largura 30/35/45/60/78, expiração, NO_COLOR. PTY isolado 80x42 com medição real às 22:22:07 UTC: 1/2/3 OK; 4/8/9/10 pendentes; 5/6/7 bloqueados por OSV; 11 alerta OSV. Setas 3→8→4, recusas das confirmações 5/7, saída e restauração da tela/cursor passaram. Não houve publicação nem deploy. Inventário anterior ao novo menu torna-se pendente até ser renovado. Aceite visual pelo CHEFE e CI de promoção permanecem separados.
+
+Referências: https://github.com/charmbracelet/gum (choose/confirm/spin) e https://code.visualstudio.com/docs/terminal/appearance (true color). ShellCheck não encontrado na Contabo; nenhuma extensão, fonte ou configuração do VS Code alterada. Testes existentes e bash -n usados.
+
+
+## Subtelas unificadas e português natural — 2026-12-17
+
+#OBSERVACOES# | owner: scripts/centraldark-menu.sh | doc_ref: docs/centraldark-installer.md | escopo: apresentação do menu e subtelas 8/11 | base: 3c95f63338e3f2f5541b1bc6c5b4b492740292d3.
+
+O painel preserva as 12 opções, a ordem, os motivos na mesma linha e as confirmações existentes. Os rótulos das seções e das sondas usam português acentuado. As verificações continuam comparando os nomes e estados técnicos originais; apenas a apresentação traduz, por exemplo, `All required checks pass: ausente` e `OSV-Scanner: failure`. O JSON técnico continua preservado. A identidade vermelha e a função RGB existentes são compartilhadas entre as telas.
+
+A opção 8 gera o inventário pelo owner existente, sem despejar uma saída intermediária. A opção 11 mantém a consulta de diagnóstico. As duas apresentam blocos por estado, horário UTC, commit, ação recomendada fixa no rodapé e retorno por Enter. A opção 8 prioriza os verdes e inclui contagens, autenticação constatada, referência ao inventário e estado de configuração do webhook sem expor segredos. A opção 11 prioriza bloqueios e pendências. Falha da consulta do inventário conserva o código de saída e não reutiliza os números anteriores como prova. A saída interativa usa o buffer alternativo do terminal, rolagem por setas e restauração no finally; sem cor, sem TTY ou em terminal muito baixo, usa relatório estático. A saída estática não é prova de aprovação. A ação de consulta não ignora CI/OSV nem publica ou implanta.
+
+**Recibo de teste isolado:** candidato script blob e33b2494c717e839e3abaab1610316b76825585a, teste blob 0f0d6d3aedf29fde852c1d3770b9f38025e126a2. bash -n e contrato existente, 12 IDs, ordem, estado por cor, larguras 30/35/45/60/78, traduções, três membros do pacote sem segredos e hash determinístico em duas gerações: PASS. Pacote de teste SHA-256 63afcabe1ce8a70291919a8f1955d2faa6b5e40ae5872972ade48f9a20390c42. PTY 80x42 com sondas e inventário simulados: opção 8, opção 11, rolagem, retorno único, restauração da tela e contraprova de inventário com falha: PASS, exit 0. Os comandos operacionais anteriores à função status permaneceram byte a byte iguais. O ensaio foi feito em diretório temporário isolado; o menu instalado na Contabo manteve SHA-256 0b819ba02272fceaa23ffae6b3d8764ed23649ebf05a1a46c621c9a2972816ed antes/depois. Nenhum arquivo de instalação, serviço ou produção foi atualizado. Aceite visual do CHEFE, integração e aplicação na Contabo continuam pendentes por autorização separada. Sem declaração de FIXED_POINT global.
+
+Referências: https://code.visualstudio.com/docs/terminal/appearance ; https://invisible-island.net/xterm/xterm.faq.html ; https://docs.python.org/pt-br/3/library/textwrap.html .
+
+
+## Continuidade do owner — !MCCC, checklist e RASTRO
+
+<!-- CD-BOT-PR3-CHECKPOINT-OWNER -->
+Identidade estável: `CD-BOT-PR3-MENU` / `CD-BOT-PR3-MENU-CHECKPOINT`. IDs atribuídos nesta reconciliação; não apresentados como IDs históricos de runtime. Este documento existente é o registro versionado de continuidade do menu/instalador. Reutilizar este arquivo e o [PR #3](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3); não criar outro checklist ativo. A pasta de trabalho local ainda não foi conferida nesta auditoria porque a inspeção remota foi bloqueada; caso exista checkpoint anterior do mesmo owner, reconciliar e vincular ao responsável vigente em vez de manter dois registros. A regra original do fork sobre TASKS.md local ignorado pelo Git permanece aplicável; não presumir seu conteúdo ou substituí-lo.
+
+**Entrada e retomada:** consultar BOOT → LEIA → owner e !MCCC; buscar checkpoint da pasta atual, superiores e subpastas pertinentes, mapa central e links reais. Para módulos já mapeados, reutilizar o checkpoint central. Para owner sem registro comprovado, com escrita autorizada, criar somente um `checkpoint/README.md` na raiz real. Ausência de prova não autoriza criar. Antes de todo delta material, recuperar o último PASS; atualizar o mesmo roadmap, checklist e registro de descoberta, erro, correção ou aprendizado; teste, contraprova e readback; registrar `NEXT_CURSOR`. Manter as 29 chaves na ordem abaixo, inclusive quando um valor for UNKNOWN/PENDENTE ou NAO_APLICAVEL justificado. Commit curto referencia a prova versionada; não duplicar todo o recibo na mensagem Git. Preservar o histórico e usar links diretos para commit, arquivo/linha e PR.
+
+### Checklist vivo / roadmap
+
+| ID | Etapa | Estado e prova |
+| --- | --- | --- |
+| C01 | Menu, 12 opções, português, RGB e subtelas 8/11 | PASS histórico — [código e teste](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/747c1bc0e6d21d218bfc7a3e5b42993078ce0627); aceite visual separado. |
+| C02 | Instalação local, pacote cumulativo, inventário e backup | PASS histórico — [recibo](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3#issuecomment-7823594838); não equivale a deploy. |
+| C03 | Conferir checkpoint e recibo estruturado | PENDENTE — leitura local bloqueada; validação documental de 29 campos nesta revisão. |
+| C04 | Aceite visual do CHEFE | PENDENTE — conferir as subtelas 8/11. |
+| C05 | CI e segurança OSV da revisão efetiva | PENDENTE — falha OSV registrada na DEV anterior; revalidar a revisão exata. |
+| C06 | Integrar PR e publicar imagem própria | PENDENTE — depende de C04/C05 e gates vigentes. |
+| C07 | EasyPanel, digest, saúde e webhook | PENDENTE — depende de C06. |
+| C08 | Instalação em VPS vazia | PENDENTE — homologação independente, sem alterar a produção atual. |
+
+Último PASS: C02, conforme recibo de 2026-12-17T22:45:36Z. Próximo passo: conferir a persistência do RASTRO e reconciliar o checkpoint local quando a rota estiver disponível, sem impedir frentes independentes autorizadas. Não declarar FIXED_POINT global.
+
+### Registro recuperado — instalação local (data do recibo original)
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-INSTALL-20261217"
+FINDING_ID: "CD-BOT-PR3-F-INSTALL-001"
+DATA_ISO: "2026-12-17T22:45:36Z"
+AGENTE: "ChatGPT"
+OWNER: "scripts/centraldark-menu.sh; continuidade: docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "747c1bc0e6d21d218bfc7a3e5b42993078ce0627"
+BLOB_SHA: "e33b2494c717e839e3abaab1610316b76825585a"
+ARQUIVO: "scripts/centraldark-menu.sh"
+LINHA: "750; 1046–1113; 1372; 1375"
+DESCOBERTA: "Subtelas 8/11 unificadas e menu local instalado; recibo original com provas técnicas e bloqueios."
+HIPOTESE: "Reutilizar o renderizador existente sem criar outro instalador."
+CAUSA: "Saídas anteriores sem isolamento e rótulos sem acentuação, conforme recibos do documento."
+BASELINE_T0: "HEAD 3c95f63338e3f2f5541b1bc6c5b4b492740292d3; menu anterior SHA-256 0b819ba02272fceaa23ffae6b3d8764ed23649ebf05a1a46c621c9a2972816ed (recibo histórico)."
+MENOR_DELTA: "Mesma fonte, subtelas e testes; instalação local de 747c1bc0e6d2 autorizada, sem deploy."
+TESTE: "Recibo histórico: bash -n, --test-signals, --package, --status, --menu e readback, exit 0."
+RESULTADO_T1: "Recibo histórico: menu instalado; 15/15 pacotes; 13.244 arquivos versionados; pacote 3/3; CI pendente e OSV falhou na revisão DEV."
+CONTRAPROVA: "PTY isolado; hash antes/depois da instalação e backup registrados; DEV permaneceu no commit MAIN informado. Não repetidos nesta auditoria."
+EVIDENCIA_SHA256: "034b6c865361dbe35524c6a4480f0eea63b263c18f279f9adeab0115617ef085"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3#issuecomment-7823594838 ; https://github.com/ServerVpss/Centraldark-OS-Bot/blob/747c1bc0e6d21d218bfc7a3e5b42993078ce0627/scripts/centraldark-menu.sh#L1046-L1113"
+STATUS: "PASS_HISTORICO_LOCAL_MENU_INSTALL; nova leitura Contabo não comprovada."
+DEPENDENCIAS: "CI/OSV do código efetivo; aceite visual; publicação GHCR e saúde EasyPanel."
+ULTIMO_PASS: "Instalação local e readback descritos no recibo de 22:45:36 UTC."
+NEXT_CURSOR: "Conferir 8/11 visualmente; reconciliar CI/OSV sem dispensar gates."
+FIXED_POINT: "PENDENTE: aceite visual, CI/OSV, integração e publicação real não comprovados."
+```
+
+### Descoberta e correção — lacuna no RASTRO
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-RASTRO-20261217"
+FINDING_ID: "CD-BOT-PR3-F-RASTRO-001"
+DATA_ISO: "2026-12-17T22:50:37.741Z"
+AGENTE: "ChatGPT"
+OWNER: "scripts/centraldark-menu.sh; continuidade: docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "747c1bc0e6d21d218bfc7a3e5b42993078ce0627"
+BLOB_SHA: "0c6a8c98045a868dfa0fdd7691954fc0115a042a"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "81–87 (documento anterior, recibo de teste); comentário 7823594838"
+DESCOBERTA: "Último recibo do PR #3: 0/29 campos com rótulos YAML exatos, embora contenha evidências em texto. A Skill Segredo Agente Remoto já exige os 29 campos."
+HIPOTESE: "Completar o contrato no documento de continuidade existente, sem segundo checkpoint."
+CAUSA: "O recibo anterior não aplicou a estrutura obrigatória; causa da omissão interna não medida."
+BASELINE_T0: "Documento já reúne owner, comandos, provas e histórico. Árvore HEAD consultada sem truncamento: 14.972 entradas; único candidato documental do escopo é este arquivo. MAIN e PR #2 não contêm este documento/menu. Inspeção de checkpoints locais na Contabo bloqueada pela ferramenta; ausência local não comprovada."
+MENOR_DELTA: "Preservar integralmente o documento anterior e acrescentar um checklist vivo, roadmap e registros no contrato de 29 campos. Não criar pasta ou mudar código, Skill, runtime ou gate."
+TESTE: "Contagem de 29 chaves únicas e ordem exata em cada registro; prefixo histórico preservado; comparação de escopo Git; readback após publicação exigido."
+RESULTADO_T1: "Registro estruturado preparado; aprovação da persistência depende de readback do commit e blob."
+CONTRAPROVA: "Nenhuma alteração do script, dos testes, MAIN ou Contabo neste delta; ausência de outro checkpoint local não inferida."
+EVIDENCIA_SHA256: "UNKNOWN: hash SHA-256 próprio da auditoria não medido; blob Git e recibo histórico identificados separadamente."
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/commit/747c1bc0e6d21d218bfc7a3e5b42993078ce0627 ; https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3#issuecomment-7823594838"
+STATUS: "PENDENTE até readback; auditoria documental de conformidade do recibo concluída."
+DEPENDENCIAS: "Checkpoint local ainda não confirmado; fiscal canônico exige jornada/proveniência, validação automática dos 29 campos em todos os consumidores não comprovada."
+ULTIMO_PASS: "Recibo histórico de instalação local; fonte e PR relidos nesta auditoria."
+NEXT_CURSOR: "Conferir commit/documento; resolver checkpoint local na próxima entrada autorizada; manter mesmo registro ou reconciliar com o owner existente, sem duplicação."
+FIXED_POINT: "PENDENTE: aceite visual, CI/OSV, integração e publicação real não comprovados."
+```
+
+Fonte canônica: [Skill Mãe !MCCC](https://github.com/ServerVpss/CentralDark/blob/cf9bd4e206642125c646d94b6f2837de20a5a7fe/CentralDark-Core/.agents/skills/centraldark-operational-method/SKILL.md#centraldark_mccc_propagacao_20261212) e [RULES — continuidade](https://github.com/ServerVpss/CentralDark/blob/cf9bd4e206642125c646d94b6f2837de20a5a7fe/CentralDark-Core/RULES.md#alterar-arquivos-sem-perder-continuidade). O rastro permanente não cria um novo banco de memória.
+
+
+### Verificação automática real — C03 (continuidade do mesmo checkpoint)
+
+🟢 Estrutura dos 2 registros anteriores: 29/29 cada. 🟢 Commits, blobs e vínculos relidos no GitHub. 🟡 Evidência SHA-256 da auditoria anterior (linha 147) não comprovada; preservar UNKNOWN. Exit 2, sem promoção. O verificador foi implementado e testado no [PR #2309 do CentralDark](https://github.com/ServerVpss/CentralDark/pull/2309), HEAD `3a3812594387ce9fa99034e180c860a23317e5c2`. A execução ocorreu em cópia temporária na Casa; a Contabo não foi modificada. A obrigação de chamar o fiscal com as identidades reais do achado permanece; consumo em todos os agentes não comprovado. Este registro referencia o checkpoint anterior efetivamente lido e não altera seus fatos históricos.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-FISCAL-20261217"
+FINDING_ID: "CD-BOT-PR3-F-FISCAL-001"
+DATA_ISO: "2026-12-17T23:06:58.108Z"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "14d0f4cbbdb5319904850888023cefff3245d92d"
+BLOB_SHA: "ec74eca0475888f0b0462eebd1f96ac550eb876c"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "113–176: dois registros !MCCC anteriores"
+DESCOBERTA: "Fiscal canônico executado contra o checkpoint real: os dois registros têm 29 campos na ordem correta; evidência SHA-256 do segundo permanece não comprovada."
+HIPOTESE: "O mesmo fiscal permite separar registro completo de prova empírica, sem duplicar checkpoints."
+CAUSA: "Registro histórico da auditoria já declarou ausência de hash medido; a validação não deve inventar o valor."
+BASELINE_T0: "HEAD 14d0f4cbbdb5319904850888023cefff3245d92d; blob ec74eca0475888f0b0462eebd1f96ac550eb876c."
+MENOR_DELTA: "Registrar execução real do fiscal e linkar PR #2309 no mesmo documento; nenhuma mudança do menu, gates, instalação ou VPS."
+TESTE: "Casa, Python 3.14.7, fiscal candidato --checkpoint-file com --expect-record da auditoria; revisão final com 50/50 testes focais e replay do documento."
+RESULTADO_T1: "2/2 recibos, 29/29 cada, 4 commits e 2 blobs relidos, 2 vínculos de recibo, 1 SHA-256 confirmado; estrutura PASS, evidência UNKNOWN, exit 2."
+CONTRAPROVA: "O fiscal reprovou 29 omissões isoladas, achado esperado ausente, ordem/duplicata, falso verde por UNKNOWN e validou os códigos de saída. Prova do hash ausente não inventada."
+EVIDENCIA_SHA256: "94e5d8a575b84921da21faffb1532c2aa31592e7a5b0cf0b498b98adeb610b9e"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/blob/14d0f4cbbdb5319904850888023cefff3245d92d/docs/centraldark-installer.md#L113 ; https://github.com/ServerVpss/CentralDark/pull/2309 ; https://github.com/ServerVpss/CentralDark/blob/3a3812594387ce9fa99034e180c860a23317e5c2/CentralDark-Core/docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md"
+STATUS: "PASS_ESTRUTURAL; UNKNOWN evidência histórica da linha 147; integração do fiscal PENDENTE."
+DEPENDENCIAS: "CI/MAIN do fiscal, consumo obrigatório por agente; gates OSV/CI/GHCR/EasyPanel do Bot independentes."
+ULTIMO_PASS: "50/50 testes focais e estrutura 2/2 do checkpoint anterior."
+NEXT_CURSOR: "Conferir este registro no PR #3; localizar prova SHA-256 da auditoria anterior se recuperável; usar o mesmo fiscal com identidade esperada em cada delta."
+FIXED_POINT: "PENDENTE: prova histórica, integração do fiscal e publicação do Bot não concluídas."
+```
+
+
+### Continuidade !MCCC — commit e checkpoint com os mesmos 29 campos
+
+A partir desta evolução, usar o padrão `#OBSERVACOES#` no corpo de todos os novos commits materiais deste owner, com bloco YAML idêntico ao registro do mesmo checkpoint, na ordem canônica. Não alterar o histórico Git, não fabricar provas de execução antigas e não duplicar os registros existentes. O SHA do commit portador será relido depois da criação; HEAD_SHA do recibo representa a revisão imutável da evidência já medida. Reutilizar o [fiscal existente no PR #2309](https://github.com/ServerVpss/CentralDark/pull/2309); [candidato](https://github.com/ServerVpss/CentralDark/commit/51581c6a79abb40ccd5839c154a11bb1a7f56fbc). Conferir com `--commit-sha SHA_INTEGRAL --checkpoint-path docs/centraldark-installer.md --expect-record MISSION CHECKPOINT DELTA FINDING` e repo correto. Uma estrutura completa não substitui o aceite visual ou a execução dos gates de publicação.
+
+**Auditoria dos sete commits anteriores do PR #3:** as mensagens históricas permanecem imutáveis. A lacuna fica associada individualmente aos seus SHAs abaixo e ao registro material desta reconciliação.
+
+| Commit original | Assunto | Situação |
+| --- | --- | --- |
+| [f9a910bea27b](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/f9a910bea27b4762f4dd5612025c2567efd29138) | feat(installer): menu unico, inventario e pacote incremental | 0/29 na mensagem histórica |
+| [a7e09e9714d5](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/a7e09e9714d51cc3c5e7818ef380bcdd40a27c8f) | feat(menu): RGB seletivo e sinais reais de saude | 0/29 na mensagem histórica |
+| [ad1f75583917](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/ad1f755839170be53d95d1dc5435de4c8b639d4c) | feat(menu): painel contextual das cores e navegacao por setas | 0/29 na mensagem histórica |
+| [3c95f63338e3](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/3c95f63338e3f2f5541b1bc6c5b4b492740292d3) | feat(menu): painel por intencao e estado na mesma linha | 0/29 na mensagem histórica |
+| [747c1bc0e6d2](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/747c1bc0e6d21d218bfc7a3e5b42993078ce0627) | feat(menu): português natural e subtelas isoladas de inventário e riscos | 0/29 na mensagem histórica |
+| [14d0f4cbbdb5](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/14d0f4cbbdb5319904850888023cefff3245d92d) | docs(rastro): aplicar !MCCC e 29 campos no checkpoint existente do PR #3 | 0/29 na mensagem histórica |
+| [d3f59204b273](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/d3f59204b273f94e9414677a088b4d86b91a9721) | docs(rastro): registrar execução real do fiscal !MCCC no checkpoint do PR #3 | 0/29 na mensagem histórica |
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-COMMIT-29-20261217"
+FINDING_ID: "CD-BOT-PR3-F-COMMIT-001"
+DATA_ISO: "2026-12-17T23:15:12.525Z"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "d3f59204b273f94e9414677a088b4d86b91a9721"
+BLOB_SHA: "e0d40870d56a6b0ce47f147df2937a37211b1d40"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "Registros anteriores e histórico integral do arquivo relido no HEAD declarado."
+DESCOBERTA: "7/7 mensagens históricas do PR #3 não apresentam o bloco de 29 campos; os registros completos existentes estavam apenas no checkpoint."
+HIPOTESE: "Mesmo bloco no #OBSERVACOES# da mensagem e no checkpoint preserva rastreabilidade sem alterar SHAs anteriores."
+CAUSA: "Escolha anterior do executor por mensagem curta e recibo completo apenas no documento."
+BASELINE_T0: "HEAD d3f59204b273f94e9414677a088b4d86b91a9721; três recibos 29/29 no checkpoint; SHA-256 do arquivo relido na Casa."
+MENOR_DELTA: "Adicionar somente documentação de continuidade e commit com 29 campos idênticos. Auditar todos os sete commits históricos sem reescrever. Reutilizar fiscal candidato 51581c6a79abb40ccd5839c154a11bb1a7f56fbc do PR #2309."
+TESTE: "Casa: SHA-256 do blob documental anterior conferido; fiscal candidato: 56/56 testes unitários e contraprovas, exit 0. Verificação deste novo commit pelo mesmo fiscal ainda precisa de readback."
+RESULTADO_T1: "Sete mensagens históricas inventariadas, 0/29 nelas; registro de correção preparado. Nenhuma alteração do menu, inventário local, instalação ou produção."
+CONTRAPROVA: "Comparar bloco e identidade na mensagem e no checkpoint do mesmo SHA; fiscal candidato detecta ausência, divergência, duplicata e 29 omissões. Aplicação real ao novo commit pendente de readback."
+EVIDENCIA_SHA256: "420886a33605f570ca950a3b411579aad20783e60d5279ab8701ac5943a9c054"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/blob/d3f59204b273f94e9414677a088b4d86b91a9721/docs/centraldark-installer.md ; https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3 ; https://github.com/ServerVpss/CentralDark/commit/51581c6a79abb40ccd5839c154a11bb1a7f56fbc"
+STATUS: "PENDENTE_READBACK: documento candidato com estrutura completa; evidência histórica anterior UNKNOWN preservada."
+DEPENDENCIAS: "Fiscal PR #2309, CI/MAIN, gates do Bot e chamada de fiscalização pelos consumidores."
+ULTIMO_PASS: "Três registros documentais completos e 56/56 testes focais do fiscal candidato; hash do documento anterior medido."
+NEXT_CURSOR: "Reler commit novo e checkpoint com o fiscal; preservar últimos verdes e investigar CI/OSV sem dispensar gates."
+FIXED_POINT: "PENDENTE: CI, MAIN, publicação e adoção universal não comprovadas."
+```
+
+### Continuidade C04 — correção causal do CI: notas de versão
+
+- Changelog: candidato em português validado em teste focal; confirmação do gate remoto pendente.
+- Mobile Chart View: falha herdada da MAIN; preservar gates. Regeneração e E2E ainda pendentes de prova.
+- All required checks pass: dependente dos dois gates anteriores; não desabilitar.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-FIX-CHANGELOG-20261217"
+FINDING_ID: "CD-BOT-PR3-F-CI-CHANGELOG-001"
+DATA_ISO: "2026-12-17T23:33:40Z"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "d5bf00f5ca42bf877efb999c64aa5a8384ca49ae"
+BLOB_SHA: "68f242787eec153bea20a5f67036b1532f70ee9f"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "265 (fim do checkpoint anterior); novo bloco de continuidade abaixo."
+DESCOBERTA: "Gate Release notes falhou por ausência de changelog.d/centraldark-menu-instalador-inventario.md; Check e Surfaces também falham por gráfico mobile herdado da MAIN."
+HIPOTESE: "O fragmento de release notes em português, com grupo Added e dois itens, resolve a ausência sem alterar os gates."
+CAUSA: "Fragmento exigido pelo workflow Changelog não estava na branch; gráfico mobile permanece divergente independentemente do menu, conforme CI da MAIN 50164197851 e do PR 50181391212."
+BASELINE_T0: "HEAD d5bf00f5ca42bf877efb999c64aa5a8384ca49ae; Changelog 50181390298 failure; mobile 33/34; CI MAIN com os mesmos dois passos mobile em falha."
+MENOR_DELTA: "Criar apenas changelog.d/centraldark-menu-instalador-inventario.md e atualizar o mesmo checkpoint, sem alterar workflow, menu, lockfile ou gráfico. Preservar a frente do gráfico como pendente."
+TESTE: "Bun 1.4.2 confirmado na Casa. Validador nativo executado sobre primeiro candidato, exit 0, mas inspeção revelou quebra de acentuação; versão corrigida submetida em ambiente isolado a teste focal Node 22.16.0 das regras Unreleased/fragmentProblems e collectGroups extraídas de scripts/release-notes.ts, mais conferência UTF-8 de três linhas."
+RESULTADO_T1: "Candidato corrigido: teste focal PASS, quatro casos negativos rejeitados, UTF-8 e três linhas PASS. SHA-256 medido do fragmento. CI da revisão publicada ainda PENDENTE."
+CONTRAPROVA: "Rejeitados fragmento vazio, TODO, grupo inválido e cabeçalho inválido. Primeiro candidato com quebra de caracteres não foi publicado. Fiscal de commit completo e CI real da versão corrigida pendentes de readback."
+EVIDENCIA_SHA256: "428e65506bbd7cf9817e894ee8eca1d8a6167052602277bc16b32c20296ef7a6"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50181390298 ; https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50164197851 ; https://api.github.com/repos/ServerVpss/Centraldark-OS-Bot/git/blobs/2bda5015943dbe90e23d19b018b248f8ca88851a"
+STATUS: "CANDIDATO_PASS_FOCAL; CI e fiscal completo PENDENTES. Gráfico ainda não regenerado com prova; terminal Casa teve timeout no controle de comandos, instalação isolada sem conclusão confirmada."
+DEPENDENCIAS: "Bun 1.4.2, bun.lock da revisão, builder nativo e verificação E2E 34/34 para gráfico; CI/OSV e gates existentes."
+ULTIMO_PASS: "Changelog candidato corrigido passou no teste focal com contraprovas; 29 campos do último commit reconciliados; 56/56 testes históricos do fiscal candidato."
+NEXT_CURSOR: "Confirmar blob, mensagem e checkpoint após push; reler Changelog no novo HEAD; recuperar instalação isolada e regenerar gráfico pelo builder nativo, testar --check e E2E, publicar delta comprovado."
+FIXED_POINT: "PENDENTE: CI, gráfico mobile, evidência histórica e publicação não homologados."
+```
+
+
+### Continuidade C05 - fix do grafico mobile
+
+- C04: changelog remoto PASS.
+- C05: grafico regenerado, 34/34 testes na Casa; CI remoto pendente.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-FIX-MOBILE-CHART-20261217"
+FINDING_ID: "CD-BOT-PR3-F-CI-MOBILE-001"
+DATA_ISO: "2026-12-17T23:41:14.8583630+00:00"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "229beff19673d4d834908e95d8614443305ec8cd"
+BLOB_SHA: "9b55b5ea9a529f748e021d90e8817d1eb0e6a2bf"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "304; continuidade C05."
+DESCOBERTA: "MAIN e PR #3 apresentam o mesmo erro de divergência do documento gerado do gráfico mobile. Changelog C04 passou no CI remoto."
+HIPOTESE: "Regenerar pelo builder nativo, com Bun 1.4.2 e lockfile fixado, restabelece a igualdade."
+CAUSA: "Documento versionado diverge do resultado do builder; falha herdada da MAIN, não introduzida pelo menu."
+BASELINE_T0: "MAIN 584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a; PR 229beff19673d4d834908e95d8614443305ec8cd; blob anterior do gráfico b8787fe8ee3436be8ba89064795fca1885f9781b; CI mobile 33/34; check exit 1 reproduzido na Casa."
+MENOR_DELTA: "Regenerar apps/mobile/src/shared/components/chart-view-document.generated.ts e acrescentar este registro ao checkpoint existente; sem alteração de workflow, builder, lockfile, menu ou produção."
+TESTE: "Casa Windows, cópia isolada HEAD d5bf00f5ca42bf877efb999c64aa5a8384ca49ae; Bun 1.4.2; bun install --frozen-lockfile --ignore-scripts exit 0, 1633 pacotes; bun run mobile:build:chart-view exit 0; bun run mobile:build:chart-view -- --check exit 0; bun run test:mobile-chart-view 34/34 exit 0. Cone do gráfico inalterado entre esse HEAD e 229beff19673d4d834908e95d8614443305ec8cd (apenas changelog e checkpoint)."
+RESULTADO_T1: "Documento regenerado: 681893 bytes, blob Git 38a529d2b0b00ff38fb2ad9f151063d02ee2eca8; 34/34 verificações aprovadas; lockfile sem alteração. Changelog remoto PASS. CI novo PENDENTE."
+CONTRAPROVA: "Antes: check exit 1; depois: check exit 0 e E2E 34/34. SHA-256 calculado diretamente do arquivo e comparado antes da publicação. Erro de gravação PowerShell corrigido sem regenerar novamente."
+EVIDENCIA_SHA256: "e2341f3f414d7359cee06b9c41e35076bc2a2f25aafb4a127db653d67d9332d1"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50164197851 ; https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50184621707/job/154766020366 ; https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3#issuecomment-7824760716 ; https://github.com/ServerVpss/Centraldark-OS-Bot/blob/229beff19673d4d834908e95d8614443305ec8cd/docs/centraldark-installer.md"
+STATUS: "PASS_LOCAL_34/34; CI remoto e fiscal completo do novo commit PENDENTES."
+DEPENDENCIAS: "CI do novo HEAD e gates de segurança existentes."
+ULTIMO_PASS: "Changelog remoto PASS; gráfico mobile 34/34 na Casa; --check exit 0; SHA-256 medido."
+NEXT_CURSOR: "Conferir mensagem, checkpoint e blob após push; verificar CI do novo HEAD e tratar falhas restantes."
+FIXED_POINT: "PENDENTE: CI remoto, evidência histórica e publicação final não homologados."
+```
+
+### Continuidade C06 — referência original das migrações congeladas
+
+- C05: gráfico mobile e Browser smoke aprovados no GitHub.
+- C06: ausência de tags no fork; referência original fixada e teste focal aprovado. O gate continua obrigatório.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-FIX-MIGRATION-TAG-20261217"
+FINDING_ID: "CD-BOT-PR3-F-CI-MIGRATIONS-001"
+DATA_ISO: "2026-12-17T23:51:12Z"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "26064ccbb9ca1de0064f8bd9fbf6d2c3a87af9e1"
+BLOB_SHA: "796affda6a133243f504ff08b3529e82af8114de"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "344; continuidade C06."
+DESCOBERTA: "CI 50185430735: Check frozen migrations falhou por ausência de tags estáveis no fork; Browser smoke, Surfaces e gráfico mobile aprovados. CHEFE comprovou execução nativa com tag v0.90.0 na Contabo."
+HIPOTESE: "Quando origin responde sem tag estável, recuperar somente a referência original v0.90.0 e conferir o commit fixado, sem desativar o fiscal."
+CAUSA: "Fork sem tags de release; newestReleaseTag não trata origin acessível com lista vazia. Última versão original v0.90.0 é ancestral do PR e coincide com package.json; v0.91.0 e posteriores divergem."
+BASELINE_T0: "MAIN 584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a; PR 26064ccbb9ca1de0064f8bd9fbf6d2c3a87af9e1; script blob a4b4275f0ab9ac1cf22f80662bc7c91948fbaabd; zero tags no origin; Check failure, Browser smoke success."
+MENOR_DELTA: "Alterar scripts/check-frozen-migrations.ts apenas na resolução automática da tag e acrescentar o registro ao mesmo checkpoint. Buscar com depth=1 apenas v0.90.0 de openbot-hub/openbot e conferir commit 6716a8bd5660619d45dc6192c56b4102296e7962. Preservar tags próprias, opção --tag, fiscal, workflows e migrações."
+TESTE: "CHEFE, Contabo DEV /srv/centraldarkbot/dev: git fetch da tag original e bun run check:migrations --tag v0.90.0 retornou Migrations are frozen: v0.90.0, 75 released files unchanged. HEAD da Contabo não informado. GitHub: 73/73 blobs estritamente congelados idênticos no HEAD do PR. Ensaio focal isolado Node 22.16.0 com Git real e repos locais: 7/7 cenários da resolução candidata, exit 0; URL e SHA substituídos somente por fixtures."
+RESULTADO_T1: "7/7 cenários aprovados. Blob candidato dc67658e0a4ff4dbd06d56bc6882aa2fdcd34414 conferido com o objeto criado pelo GitHub. CI automático do candidato ainda não executado."
+CONTRAPROVA: "Tag anotada recuperada; segunda execução reutiliza referência correta; tag local incorreta rejeitada; origin com release própria tem prioridade e ignora prerelease; origin indisponível sem tag local falha; fallback local próprio preservado; tag herdada incorreta com origin indisponível rejeitada. Nenhuma alteração de dados ou gate."
+EVIDENCIA_SHA256: "baf6a85c58db9557d6470e30ced05c27b7a6b47022de821c3011dd1eafa198df"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50185430735/job/154769030162 ; https://github.com/openbot-hub/openbot/releases/tag/v0.90.0 ; https://api.github.com/repos/ServerVpss/Centraldark-OS-Bot/git/blobs/dc67658e0a4ff4dbd06d56bc6882aa2fdcd34414 ; saída nativa da Contabo fornecida pelo CHEFE."
+STATUS: "PASS_FOCAL_7/7; PASS_NATIVO_REPORTADO_CONTABO; CI do novo HEAD e fiscal integral pendentes."
+DEPENDENCIAS: "Git, Bun, acesso HTTPS ao upstream original para a referência fixada; CI e OSV obrigatórios. O gate separado de schemas históricos não foi alterado e deve preservar as tags históricas quando acionado."
+ULTIMO_PASS: "Changelog, gráfico mobile, Surfaces e Browser smoke passaram no CI 50185430735; fiscal nativo com tag explícita aprovado na Contabo; 7/7 cenários focais de resolução."
+NEXT_CURSOR: "Conferir commit, blob e identidade dos 29 campos após publicação; observar Check frozen migrations e All required checks pass no novo HEAD; tratar apenas falhas reais."
+FIXED_POINT: "PENDENTE: CI do novo HEAD, fiscal integral, merge e publicação final não homologados."
+```
+
+### Continuidade C07 — catálogos de tradução
+
+- C06: migrações congeladas aprovadas no CI #25.
+- C07: correção causal dos catálogos e inventário pelo fiscal nativo, sem modificar regras.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-FIX-I18N-20261218"
+FINDING_ID: "CD-BOT-PR3-F-CI-I18N-001"
+DATA_ISO: "2026-12-18T00:00:12.645Z"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "89a13a894f35cb771c3a2e27778b8ee21c222cb6"
+BLOB_SHA: "9cb79952454f440fe5bf9ccff000bb4aff4e1e71"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "380; continuidade C07."
+DESCOBERTA: "CI #25, run 50187058297: migrações congeladas PASS; Check translation catalogs FAIL por dois placeholders incompatíveis e inventário de traduções desatualizado."
+HIPOTESE: "Alinhar a chave About do chinês simplificado ao inglês; regenerar chinês tradicional e inventário pelo fiscal nativo."
+CAUSA: "Os dois catálogos usam productName em mobile.app.route.about, ausente no inglês; cinco entradas já traduzidas em pt continuam no inventário. Os quatro blobs de idiomas e inventário são idênticos na MAIN e HEAD anterior."
+BASELINE_T0: "PR 89a13a894f35cb771c3a2e27778b8ee21c222cb6; MAIN 584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a; CI 50187058297 job 154774626174: migrations success, translation catalogs failure. 19827 chaves inglesas."
+MENOR_DELTA: "Retirar somente placeholder indevido em zh/mobile/app.ts; regenerar zh-Hant/mobile/app.ts e packages/i18n/untranslated.json pelo --fix nativo. Acrescentar este recibo ao checkpoint existente; não mudar fiscal, inglês, português, gates, workflow ou dependências."
+TESTE: "Casa Windows, bancada isolada cd-bot-pr3-fix-d5bf00f5, HEAD 89a13a894f35cb771c3a2e27778b8ee21c222cb6, Bun 1.4.2: bun run i18n:check --fix exit 0 às 00:00:12.645Z. git diff --check exit 0; delta de 3 arquivos, 7 inserções e 22 remoções, contagem 19827 preservada."
+RESULTADO_T1: "Fiscal nativo --fix PASS, 16 idiomas reportados; 18298/19827 chaves pt, 18568/19827 zh e zh-Hant preservadas. Blobs gerados na Casa e materializados no GitHub idênticos 3/3: 55c62c8bd71cfe029527ba5b0c68eba4bfa15a27, 6c6471636b9ab41247f8ed9e0d1900eacd059fd5, 3201cc1cdc4a4a3377e3d98838fab9230ce32a27."
+CONTRAPROVA: "CI anterior reproduziu erro; diff confirmado limitado à remoção de productName nos dois catálogos e de pt das cinco chaves account.login.inviteCode, inviteCodeInvalid, inviteCorner, inviteRemove e inviteUse. Segunda execução nativa sem --fix iniciada, resultado ainda pendente no momento deste registro. SHA dos três blobs conferido."
+EVIDENCIA_SHA256: "eae185a06173d71b2b2b3bdd45cf8f3e6e7f96bec01f6152ea26c869e7ed761f"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50187058297/job/154774626174 ; https://api.github.com/repos/ServerVpss/Centraldark-OS-Bot/git/blobs/3201cc1cdc4a4a3377e3d98838fab9230ce32a27 ; saída nativa da Casa, processo 16128."
+STATUS: "PASS_NATIVO_FIX; contraprova sem --fix, CI do novo HEAD e fiscal integral pendentes."
+DEPENDENCIAS: "Bun 1.4.2, bun.lock preservado, gerador Hant e fiscal i18n existentes. CI e gates obrigatórios."
+ULTIMO_PASS: "Migrações congeladas e gráfico mobile PASS no CI #25; Browser smoke PASS; i18n:check --fix exit 0; blobs 3/3 conferidos."
+NEXT_CURSOR: "Conferir mensagem e checkpoint após publicação; recuperar saída sem --fix; conferir novo CI e All required checks pass; preservar verdes e tratar falhas reais."
+FIXED_POINT: "PENDENTE: contraprova sem --fix, CI do novo HEAD, fiscal integral, merge e publicação final não homologados."
+```
+
+### Continuidade C08 — esquemas históricos liberados
+
+- C07: traduções e migrações congeladas aprovadas no CI #26.
+- C08: fiscal integral aprovado em DEV isolado; candidato de recuperação preparado sem publicação.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-FIX-RELEASED-SCHEMAS-20261218"
+FINDING_ID: "CD-BOT-PR3-F-CI-SCHEMA-001"
+DATA_ISO: "2026-12-18T00:46:45.432181+00:00"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "308ab579a82e990dfbf9f9d9e68dd3c40d104069"
+BLOB_SHA: "72c22064a1f888665f7144754192cf4f2ac76383"
+ARQUIVO: ".github/workflows/ci.yml"
+LINHA: "281; etapa Check released database schemas."
+DESCOBERTA: "CI 50188434949 job 154779394126: i18n e migrações congeladas PASS; recuperação de tags históricas do origin sem releases próprias FAIL."
+HIPOTESE: "Reusar a solução histórica db49f0c4d471 somente na etapa de schemas, limitada a v0.90.0; preservar o fiscal original e releases próprias."
+CAUSA: "Fork sem tags v* no origin. Ensaio inicial na Contabo falhou adicionalmente em v0.5.0 por permissão de travessia no DEV original (ts-log 3.0.3). Bancada alternativa tinha lockfile divergente, portanto não foi usada."
+BASELINE_T0: "PR 308ab579a82e; workflow blob 0dea904995a60cf54805c41c8ecb0f000eed272a; bun.lock 5da1fdea8115bc3b448d64ada338dea114a2a5ab; fiscal cbbd76f6ae9f7fc728222d140c43768dd30cd7c1; releases.json f4dc382ea74daa5b68297f49d1dbd3fb06472f15. CI #26 falhou apenas no fiscal de schemas do job Check."
+MENOR_DELTA: "Candidato local: recuperar 142 tags oficiais de v0.1.12 a v0.90.0 sem force, verificar commit herdado, preservar releases próprias do fork e comportamento original nos demais repositórios. Nenhuma alteração no fiscal, schema, migração, lockfile, i18n ou gate. Registrar no checkpoint único."
+TESTE: "Contabo DEV, cópia isolada cd-bot-pr3-schema-c08.4qwDr9, Bun 1.4.2, Node 24.24.0: bun install --frozen-lockfile exit 0 (1655 pacotes), ts-log 3.0.3. bun scripts/released-schema-fixtures.ts --check exit 0. Bash syntax e reexecução da recuperação de tags do candidato exit 0; inventário de refs idêntico."
+RESULTADO_T1: "54/54 snapshots emitidos e nomes conferidos contra releases.json, v0.90.0 schema 79 / 225 objetos; saída nativa do processo RDC 17384: NATIVE_SCHEMA_CHECK_EXIT=0, C08_NATIVE_PASS, SSH_EXIT=0; duração total instalação+fiscal 256.23s. 142 tags herdadas, pin 6716a8bd5660619d45dc6192c56b4102296e7962."
+CONTRAPROVA: "Ensaio anterior falhou por acesso a ts-log em v0.5.0; instalação congelada isolada resolveu sem alterar permissões externas. Origem sem tags confirmou causa do CI; reexecução do bloco candidato preservou o inventário de tags. Fiscal e fixture mantidos byte a byte. git diff --check PASS."
+EVIDENCIA_SHA256: "f4ccda71fa85e1d7b08c23efc01448cf62688b1a7bcba1f3ff21a9e8b730ad88"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50188434949/job/154779394126 ; https://github.com/ServerVpss/Centraldark-OS-Bot/commit/db49f0c4d471451789a3cf813be9f9bc20962442 ; recibo local sanitizado .git/c08-native-receipt.txt (54 linhas do fiscal e marcadores de saída, processo RDC 17384)."
+STATUS: "PASS_NATIVO_54/54; PASS_FOCAL_RECUPERACAO; candidato local não publicado. Writer da bancada isolada confirmado pelo lock local; writer do PR ainda sem handoff/lease comprovado."
+DEPENDENCIAS: "Git HTTPS upstream, Bun 1.4.2, lockfile congelado, CI e gates obrigatórios."
+ULTIMO_PASS: "CI #26: i18n, 75 migrações congeladas, Browser smoke, Desktop, Surfaces e Storybook PASS; fiscal de schemas local 54/54 PASS."
+NEXT_CURSOR: "Reconciliar writer e HEAD no PR; publicar somente candidato de workflow e checkpoint pelo fluxo autorizado com os mesmos 29 campos no commit; conferir CI do novo HEAD, todos os gates e readback; preservar últimos verdes."
+FIXED_POINT: "PENDENTE: publicação, CI do candidato, fiscal de 29 campos do commit, merge e deploy não comprovados."
+```
+
+### C08 — normalização do recibo !MCCC
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-RASTRO-C08-20261218"
+FINDING_ID: "CD-BOT-PR3-F-MCCC-C08-001"
+DATA_ISO: "2026-12-18T00:52:22.544868+00:00"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "cd4134724aa478eb792e964e8a33440934911d43"
+BLOB_SHA: "72c22064a1f888665f7144754192cf4f2ac76383"
+ARQUIVO: ".github/workflows/ci.yml"
+LINHA: "281; etapa Check released database schemas."
+DESCOBERTA: "A publicação C08 tem 29 campos idênticos ao checkpoint, mas o fiscal atual do PR CentralDark #2309 (51581c6a79abb40ccd5839c154a11bb1a7f56fbc) exige bloco YAML delimitado na mensagem."
+HIPOTESE: "Normalizar a prova documental por novo recibo com identidade única e bloco YAML idêntico no commit/checkpoint; ancorar blob e SHA-256 ao mesmo HEAD publicado sem reescrever o histórico."
+CAUSA: "O commit cd4134724aa4 tem #OBSERVACOES# sem cercas YAML; o recibo anterior cita o HEAD pai, enquanto o blob é do candidato. O SHA-256 do log privado não é o SHA-256 do arquivo relido pelo fiscal."
+BASELINE_T0: "CI #26 50188434949 reprovou released schemas; C08 publicada cd4134724aa478eb792e964e8a33440934911d43; fiscal PR #2309 exit 1 no readback do commit por ausência de bloco YAML."
+MENOR_DELTA: "Apenas acrescentar este recibo ao checkpoint existente e colocar o mesmo bloco YAML após #OBSERVACOES# no novo commit. Conservar C08 original, workflow, i18n, migrações, schema, lockfile e gates byte a byte."
+TESTE: "C08 Contabo DEV isolada: 142 tags recuperadas, 54/54 schemas, fiscal original exit 0, git diff --check exit 0. Hash do workflow publicado recalculado para a prova documental. Fiscal candidato do PR #2309 executado antes da promoção do novo recibo."
+RESULTADO_T1: "C08 publicada com 2/2 blobs idênticos ao ensaio; HEAD e workflow relidos. Recibo nativo sanitizado SHA-256 f4ccda71fa85e1d7b08c23efc01448cf62688b1a7bcba1f3ff21a9e8b730ad88, C08_NATIVE_PASS, NATIVE_SCHEMA_CHECK_EXIT=0. O SHA-256 abaixo identifica o workflow no HEAD citado, não o log do fiscal nativo."
+CONTRAPROVA: "Fiscal de commit publicado cd4134724aa4 retornou EXIT 1: nenhum recibo !MCCC localizado na mensagem, registro esperado ausente e marcador sem bloco delimitado. A estrutura do novo bloco e a igualdade literal com o checkpoint são verificadas sem modificar o fiscal."
+EVIDENCIA_SHA256: "af50eeed7720417c37b1460c32feb88fc05e2994b8633ffdd72964cee7b9573a"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/commit/cd4134724aa478eb792e964e8a33440934911d43 ; https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3#issuecomment-7826182728 ; https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50195908689"
+STATUS: "C08 técnico publicado e aprovado em DEV; normalização documental candidata; CI GitHub em andamento. Fiscal #2309 ainda é candidato no Core, não gate novo."
+DEPENDENCIAS: "Fiscal !RASTRO existente no PR CentralDark #2309, gh API autorizada; CI e gates do Bot preservados."
+ULTIMO_PASS: "54/54 schemas e 142 tags, 2/2 blobs publicados e readback cd4134724aa4."
+NEXT_CURSOR: "Validar o novo recibo pelo fiscal existente, publicar exclusivamente o checkpoint se passar, conferir HEAD e CI efetivos sem repetir os testes nativos já válidos."
+FIXED_POINT: "PENDENTE: CI final, merge e deploy não homologados."
+```

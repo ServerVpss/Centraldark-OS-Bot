@@ -11,7 +11,7 @@ export const messages = {
   "mobile.app.route.settings": "设置",
   "mobile.app.route.profile": "我的资料",
   "mobile.app.route.accountSessions": "账号登录会话",
-  "mobile.app.route.about": "关于 {productName}",
+  "mobile.app.route.about": "关于",
   "mobile.app.route.support": "获取支持",
   "mobile.app.route.supportLog": "支持日志",
   "mobile.app.route.hiddenChats": "已隐藏的聊天",

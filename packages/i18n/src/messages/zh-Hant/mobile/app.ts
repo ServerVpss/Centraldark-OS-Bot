@@ -12,7 +12,7 @@ export const messages = {
   "mobile.app.route.settings": "設定",
   "mobile.app.route.profile": "我的資料",
   "mobile.app.route.accountSessions": "帳號登入會話",
-  "mobile.app.route.about": "關於 {productName}",
+  "mobile.app.route.about": "關於",
   "mobile.app.route.support": "取得支援",
   "mobile.app.route.supportLog": "支援日誌",
   "mobile.app.route.hiddenChats": "已隱藏的聊天",

@@ -281,7 +281,31 @@ jobs:
           - name: Check released database schemas
             if: needs.detect.result != 'success' || needs.detect.outputs.schema == 'true'
             run: |
-              git fetch --no-tags --depth=1 origin '+refs/tags/v*:refs/tags/v*'
+              if [[ "$GITHUB_REPOSITORY" == "ServerVpss/Centraldark-OS-Bot" ]]; then
+                # Recover only the inherited database release history, never later upstream releases.
+                inherited_remote=https://github.com/openbot-hub/openbot.git
+                listing=$(git ls-remote --tags --refs --sort=version:refname "$inherited_remote" 'v*')
+                refs=()
+                started=false
+                finished=false
+                while read -r object ref; do
+                  [[ "$ref" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
+                  if [[ "$ref" == refs/tags/v0.1.12 ]]; then started=true; fi
+                  [[ "$started" == true ]] || continue
+                  refs+=("$ref:$ref")
+                  if [[ "$ref" == refs/tags/v0.90.0 ]]; then finished=true; break; fi
+                done <<< "$listing"
+                [[ "$finished" == true ]]
+                test "${#refs[@]}" = 142
+                git fetch --no-tags --depth=1 "$inherited_remote" "${refs[@]}"
+                test "$(git rev-parse 'refs/tags/v0.90.0^{commit}')" = "6716a8bd5660619d45dc6192c56b4102296e7962"
+                origin_tags=$(git ls-remote --tags --refs origin 'v*')
+                if [[ -n "$origin_tags" ]]; then
+                  git fetch --no-tags --depth=1 origin 'refs/tags/v*:refs/tags/v*'
+                fi
+              else
+                git fetch --no-tags --depth=1 origin '+refs/tags/v*:refs/tags/v*'
+              fi
               bun scripts/released-schema-fixtures.ts --check
 
       - name: Remember that this job passed
