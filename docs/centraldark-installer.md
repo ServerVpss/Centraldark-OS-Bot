@@ -450,3 +450,37 @@ ULTIMO_PASS: "CI #26: i18n, 75 migrações congeladas, Browser smoke, Desktop, S
 NEXT_CURSOR: "Reconciliar writer e HEAD no PR; publicar somente candidato de workflow e checkpoint pelo fluxo autorizado com os mesmos 29 campos no commit; conferir CI do novo HEAD, todos os gates e readback; preservar últimos verdes."
 FIXED_POINT: "PENDENTE: publicação, CI do candidato, fiscal de 29 campos do commit, merge e deploy não comprovados."
 ```
+
+### C08 — normalização do recibo !MCCC
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-RASTRO-C08-20261218"
+FINDING_ID: "CD-BOT-PR3-F-MCCC-C08-001"
+DATA_ISO: "2026-12-18T00:52:22.544868+00:00"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "cd4134724aa478eb792e964e8a33440934911d43"
+BLOB_SHA: "72c22064a1f888665f7144754192cf4f2ac76383"
+ARQUIVO: ".github/workflows/ci.yml"
+LINHA: "281; etapa Check released database schemas."
+DESCOBERTA: "A publicação C08 tem 29 campos idênticos ao checkpoint, mas o fiscal atual do PR CentralDark #2309 (51581c6a79abb40ccd5839c154a11bb1a7f56fbc) exige bloco YAML delimitado na mensagem."
+HIPOTESE: "Normalizar a prova documental por novo recibo com identidade única e bloco YAML idêntico no commit/checkpoint; ancorar blob e SHA-256 ao mesmo HEAD publicado sem reescrever o histórico."
+CAUSA: "O commit cd4134724aa4 tem #OBSERVACOES# sem cercas YAML; o recibo anterior cita o HEAD pai, enquanto o blob é do candidato. O SHA-256 do log privado não é o SHA-256 do arquivo relido pelo fiscal."
+BASELINE_T0: "CI #26 50188434949 reprovou released schemas; C08 publicada cd4134724aa478eb792e964e8a33440934911d43; fiscal PR #2309 exit 1 no readback do commit por ausência de bloco YAML."
+MENOR_DELTA: "Apenas acrescentar este recibo ao checkpoint existente e colocar o mesmo bloco YAML após #OBSERVACOES# no novo commit. Conservar C08 original, workflow, i18n, migrações, schema, lockfile e gates byte a byte."
+TESTE: "C08 Contabo DEV isolada: 142 tags recuperadas, 54/54 schemas, fiscal original exit 0, git diff --check exit 0. Hash do workflow publicado recalculado para a prova documental. Fiscal candidato do PR #2309 executado antes da promoção do novo recibo."
+RESULTADO_T1: "C08 publicada com 2/2 blobs idênticos ao ensaio; HEAD e workflow relidos. Recibo nativo sanitizado SHA-256 f4ccda71fa85e1d7b08c23efc01448cf62688b1a7bcba1f3ff21a9e8b730ad88, C08_NATIVE_PASS, NATIVE_SCHEMA_CHECK_EXIT=0. O SHA-256 abaixo identifica o workflow no HEAD citado, não o log do fiscal nativo."
+CONTRAPROVA: "Fiscal de commit publicado cd4134724aa4 retornou EXIT 1: nenhum recibo !MCCC localizado na mensagem, registro esperado ausente e marcador sem bloco delimitado. A estrutura do novo bloco e a igualdade literal com o checkpoint são verificadas sem modificar o fiscal."
+EVIDENCIA_SHA256: "af50eeed7720417c37b1460c32feb88fc05e2994b8633ffdd72964cee7b9573a"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/commit/cd4134724aa478eb792e964e8a33440934911d43 ; https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3#issuecomment-7826182728 ; https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50195908689"
+STATUS: "C08 técnico publicado e aprovado em DEV; normalização documental candidata; CI GitHub em andamento. Fiscal #2309 ainda é candidato no Core, não gate novo."
+DEPENDENCIAS: "Fiscal !RASTRO existente no PR CentralDark #2309, gh API autorizada; CI e gates do Bot preservados."
+ULTIMO_PASS: "54/54 schemas e 142 tags, 2/2 blobs publicados e readback cd4134724aa4."
+NEXT_CURSOR: "Validar o novo recibo pelo fiscal existente, publicar exclusivamente o checkpoint se passar, conferir HEAD e CI efetivos sem repetir os testes nativos já válidos."
+FIXED_POINT: "PENDENTE: CI final, merge e deploy não homologados."
+```
