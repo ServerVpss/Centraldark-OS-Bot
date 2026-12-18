@@ -15,8 +15,86 @@ s=pathlib.Path(sys.argv[1]).read_text()
 assert "\x1b[" not in s
 assert all(len(line)<=45 for line in s.splitlines())
 assert all(re.search(r"\[\s*"+str(i)+r"\s*\]",s) for i in range(12))
-assert [int(v) for v in re.findall(r"\[\s*(\d+)\s*\]",s)]==[1,2,3,8,4,6,9,10,5,7,11,0]
-assert all(x in s for x in ("DIA A DIA","COMPILAÇÃO E SERVIDOR","AÇÕES CRÍTICAS E DIAGNÓSTICO","PEND: leitura"))
+assert [int(v) for v in re.findall(r"\[\s*(\d+)\s*\]",s)]==[1,2,3,4,5,6,7,8,9,10,11,0]
+assert all(x in s for x in ("DIA A DIA E PREPARAÇÃO","PUBLICAÇÃO E SERVIDOR","ADMINISTRAÇÃO E DIAGNÓSTICO","PEND: leitura"))
+PYTEST
+
+# Testa as funções reais de publicação e conferência, com Docker e rede simulados.
+python3 - "$script" "$tmp" <<'PYTEST'
+import hashlib,os,pathlib,pty,select,subprocess,sys
+source=pathlib.Path(sys.argv[1]).read_text()
+def extract(start,end):
+ return source[source.index(start):source.index(end,source.index(start))]
+verify=extract("verificar_manifesto_imagem() {","\npublicar_imagem() {")
+publish=extract("publicar_imagem() {","\ncompose_pronto() {")
+root=pathlib.Path(sys.argv[2])/"ghcr-contract";root.mkdir()
+def run(name,body,expected):
+ master,slave=pty.openpty()
+ proc=subprocess.Popen(["bash","-c",body],cwd=root,stdin=slave,stdout=slave,stderr=slave,start_new_session=True)
+ os.close(slave);out=b""
+ while True:
+  if select.select([master],[],[],1)[0]:
+   try: out+=os.read(master,65536)
+   except OSError: break
+  if proc.poll() is not None:
+   try:
+    while select.select([master],[],[],0)[0]:out+=os.read(master,65536)
+   except OSError:pass
+   break
+ rc=proc.wait(timeout=10);os.close(master)
+ assert rc!=0 and expected.encode() in out,(name,rc,out)
+ if os.environ.get("CD_EVIDENCE_DIR"):
+  pathlib.Path(os.environ["CD_EVIDENCE_DIR"],name+".txt").write_bytes(out)
+ print("PASS:",name,"exit",rc,"captura_sha256",hashlib.sha256(out).hexdigest())
+common="""
+REGISTRO=ghcr.io/test/image
+painel_marco() { echo "MARCO $*"; }
+main_publicada() { :; }
+gates() { :; }
+criar_imagem() { :; }
+testar_imagem() { :; }
+tag_atual() { echo ghcr.io/test/image:tag; }
+falha() { echo "FALHOU $*"; return 1; }
+"""
+denied=common+"""
+docker() {
+ case "$*" in
+  "image inspect --format"* ) echo sha256:local ;;
+  "push "* ) echo 'denied: fixture'; return 1 ;;
+  * ) echo "CHAMADA INESPERADA"; return 99 ;;
+ esac
+}
+"""+publish+"\npublicar_imagem\n"
+run("publicacao_recusada",denied,"FALHOU")
+index="a"*64;remote="b"*64;local="c"*64
+mismatch=common+"""
+docker() {
+ case "$*" in
+  *"imagetools inspect --format"* ) printf '{"digest":"sha256:%s"}\\n' '"""+index+"""' ;;
+  *"imagetools inspect --raw"* ) printf '{"manifests":[{"digest":"sha256:%s","platform":{"os":"linux","architecture":"amd64"}}]}\\n' '"""+remote+"""' ;;
+  *"image inspect --platform"* ) echo 'sha256:"""+local+"""' ;;
+  * ) echo "CHAMADA INESPERADA"; return 99 ;;
+ esac
+}
+"""+verify+"\nverificar_manifesto_imagem ghcr.io/test/image:tag || { echo 'MANIFESTO DIVERGENTE REJEITADO'; exit 1; }\n"
+run("manifesto_divergente",mismatch,"MANIFESTO DIVERGENTE REJEITADO")
+
+# Executa as funções reais do compositor, sem abrir terminal nem iniciar worker.
+code=source.split("<<'PYEXEC'\n",1)[1].split("\nPYEXEC",1)[0].split("proc=None;event_r=",1)[0]
+old=sys.argv;sys.argv=["test",str(root),str(root),"fixture","5"]
+try:
+ ns={};exec(compile(code,"painel_execucao","exec"),ns)
+ for e in ("5 START 1","5 DONE 1","5 START 2","5 DONE 2","5 START 3","5 DONE 3","5 START 4"): ns["event"](e)
+ ns["measured"]("abcdefabcdef: Pushing 25 MB / 100 MB")
+ assert ns["metric"][1]==25
+ ns["add"]("abcdefabcdef: Pushing 25 MB / 100 MB")
+ ns["add"]("abcdefabcdef: Pushing 50 MB / 100 MB")
+ assert len(ns["recent"])==1
+ ns["final"]=1
+ frame=ns["frame"](0,100,30)
+ assert "FALHOU" in frame and "em curso" not in frame and ns["percent"]()==70
+ print("PASS: transferencia 25/100, camada unica e falha no ultimo marco")
+finally:sys.argv=old
 PYTEST
 bash "$script" --package
 pack="$CENTRALDARK_BOT_ROOT/centraldark-os-bot-install.tar.gz"
@@ -109,4 +187,208 @@ env["NO_COLOR"]="1"
 r=subprocess.run(["bash",str(bad),"--status"],env=env,capture_output=True,text=True,timeout=10)
 assert r.returncode==9 and "Inventário não atualizado" in r.stdout and "Pacotes encontrados:" not in r.stdout
 print("PASS: inventário com falha permanece pendente e preserva o código de saída.")
+# Cancelamento antes de publicar, usando o painel e a função reais.
+(root/"dev").mkdir(exist_ok=True)
+(root/"dev"/"package.json").write_text("{}")
+(root/"dev"/".git").mkdir(exist_ok=True)
+env.pop("NO_COLOR",None)
+pid,fd=pty.fork()
+if pid==0:
+ fcntl.ioctl(0,termios.TIOCSWINSZ,struct.pack("HHHH",42,100,0,0))
+ os.execve("/bin/bash",["bash",str(p)],env)
+data=b"";stage=0;done=False;start=time.monotonic()
+try:
+ while time.monotonic()-start<25:
+  if select.select([fd],[],[],.2)[0]:
+   try:data+=os.read(fd,65536)
+   except OSError:break
+  frame=plain(data.split(b"\x1b[H")[-1])
+  if stage==0 and "PAINEL DE CONTROLE" in frame:
+   os.write(fd,b"5\r");stage=1
+  elif stage==1 and b"Publicar imagem no GHCR" in data and b"[s/N]" in data:
+   os.write(fd,b"n\r");stage=2
+  elif stage==2 and "FALHOU" in frame and "Enter: voltar ao painel" in frame:
+   os.write(fd,b"\r");stage=3
+  elif stage==3 and "PAINEL DE CONTROLE" in frame:
+   os.write(fd,b"0\r");stage=4
+  got,status=os.waitpid(pid,os.WNOHANG)
+  if got:done=True;break
+ if not done:
+  got,status=os.waitpid(pid,os.WNOHANG);done=bool(got)
+ assert done and stage==4 and os.waitstatus_to_exitcode(status)==0,(stage,plain(data[-2500:]))
+ assert data.count(b"\x1b[?1049h")==data.count(b"\x1b[?1049l")
+ if os.environ.get("CD_EVIDENCE_DIR"):
+  pathlib.Path(os.environ["CD_EVIDENCE_DIR"],"opcao5-cancelamento.txt").write_bytes(data)
+ import hashlib
+ print("PASS: opção 5, confirmação recusada, retorno e terminal restaurado; captura_sha256",hashlib.sha256(data).hexdigest())
+finally:
+ if not done:
+  try:os.kill(pid,signal.SIGTERM);os.waitpid(pid,0)
+  except ProcessLookupError:pass
+ os.close(fd)
+# Opção 9: credencial ausente e recusa de configuração, sem tocar o Docker real.
+env["DOCKER_CONFIG"]=str(root/"docker-config-inexistente")
+pid,fd=pty.fork()
+if pid==0:
+ fcntl.ioctl(0,termios.TIOCSWINSZ,struct.pack("HHHH",42,100,0,0))
+ os.execve("/bin/bash",["bash",str(p)],env)
+data=b"";stage=0;done=False;start=time.monotonic()
+try:
+ while time.monotonic()-start<25:
+  if select.select([fd],[],[],.2)[0]:
+   try:data+=os.read(fd,65536)
+   except OSError:break
+  frame=plain(data.split(b"\x1b[H")[-1])
+  if stage==0 and "PAINEL DE CONTROLE" in frame:
+   os.write(fd,b"9\r");stage=1
+  elif stage==1 and b"Configurar GHCR?" in data and b"[s/N]" in data:
+   os.write(fd,b"n\r");stage=2
+  elif stage==2 and "FALHOU" in frame and "Enter: voltar ao painel" in frame:
+   os.write(fd,b"\r");stage=3
+  elif stage==3 and "PAINEL DE CONTROLE" in frame:
+   os.write(fd,b"0\r");stage=4
+  got,status=os.waitpid(pid,os.WNOHANG)
+  if got:done=True;break
+ if not done:
+  got,status=os.waitpid(pid,os.WNOHANG);done=bool(got)
+ assert done and stage==4 and os.waitstatus_to_exitcode(status)==0,(stage,plain(data[-2500:]))
+ assert data.count(b"\x1b[?1049h")==data.count(b"\x1b[?1049l")
+ if os.environ.get("CD_EVIDENCE_DIR"):
+  pathlib.Path(os.environ["CD_EVIDENCE_DIR"],"opcao9-sem-credencial.txt").write_bytes(data)
+ print("PASS: opção 9, credencial ausente, retorno e terminal restaurado; captura_sha256",hashlib.sha256(data).hexdigest())
+finally:
+ if not done:
+  try:os.kill(pid,signal.SIGTERM);os.waitpid(pid,0)
+  except ProcessLookupError:pass
+ os.close(fd)
+# Entrada oculta pelo painel real. Docker simulado recusa sem gravar o segredo.
+tools=root/"tools";tools.mkdir(exist_ok=True)
+(tools/"gh").write_text("#!/bin/sh\nexit 1\n")
+(tools/"docker").write_text("#!/bin/sh\nIFS= read -r value\n[ \"$value\" = fixture_password_123 ] || exit 2\necho 'fixture login recusado'\nexit 1\n")
+for x in (tools/"gh",tools/"docker"):x.chmod(0o755)
+pid,fd=pty.fork()
+if pid==0:
+ fcntl.ioctl(0,termios.TIOCSWINSZ,struct.pack("HHHH",42,100,0,0))
+ os.execve("/bin/bash",["bash",str(p)],env)
+data=b"";stage=0;done=False;start=time.monotonic()
+try:
+ while time.monotonic()-start<25:
+  if select.select([fd],[],[],.2)[0]:
+   try:data+=os.read(fd,65536)
+   except OSError:break
+  frame=plain(data.split(b"\x1b[H")[-1])
+  if stage==0 and "PAINEL DE CONTROLE" in frame:os.write(fd,b"9\r");stage=1
+  elif stage==1 and b"Configurar GHCR?" in data:os.write(fd,b"s\r");stage=2
+  elif stage==2 and b"Usuario GitHub:" in data:os.write(fd,b"fixture-user\r");stage=3
+  elif stage==3 and b"entrada oculta" in data:os.write(fd,b"fixture_password_123\r");stage=4
+  elif stage==4 and "FALHOU" in frame and "Enter: voltar ao painel" in frame:os.write(fd,b"\r");stage=5
+  elif stage==5 and "PAINEL DE CONTROLE" in frame:os.write(fd,b"0\r");stage=6
+  got,status=os.waitpid(pid,os.WNOHANG)
+  if got:done=True;break
+ if not done:
+  got,status=os.waitpid(pid,os.WNOHANG);done=bool(got)
+ assert done and stage==6 and os.waitstatus_to_exitcode(status)==0,(stage,plain(data[-2500:]))
+ assert b"fixture_password_123" not in data and b"fixture login recusado" in data
+ assert data.count(b"\x1b[?1049h")==data.count(b"\x1b[?1049l")
+ if os.environ.get("CD_EVIDENCE_DIR"):pathlib.Path(os.environ["CD_EVIDENCE_DIR"],"opcao9-entrada-oculta.txt").write_bytes(data)
+ print("PASS: opção 9, entrada oculta completa, retorno e terminal; captura_sha256",hashlib.sha256(data).hexdigest())
+finally:
+ if not done:
+  try:os.kill(pid,signal.SIGTERM);os.waitpid(pid,0)
+  except ProcessLookupError:pass
+ os.close(fd)
+# Ctrl+C durante consulta externa fictícia da opção 5, sem rede ou Docker.
+(tools/"git").write_text("""#!/bin/sh
+case "$*" in
+ 'remote get-url origin') echo https://github.com/servervpss/centraldark-os-bot.git ;;
+ 'branch --show-current') echo main ;;
+ 'status --porcelain') : ;;
+ 'rev-parse HEAD') echo 1111111111111111111111111111111111111111 ;;
+ 'ls-remote origin refs/heads/main') printf '1111111111111111111111111111111111111111\\trefs/heads/main\\n' ;;
+ *) exit 2 ;;
+esac
+""")
+(tools/"gh").write_text("#!/bin/sh\necho $$ > \"$CENTRALDARK_BOT_ROOT/fake-gh.pid\"\nexec sleep 60\n")
+for x in (tools/"git",tools/"gh"):x.chmod(0o755)
+pid,fd=pty.fork()
+if pid==0:
+ fcntl.ioctl(0,termios.TIOCSWINSZ,struct.pack("HHHH",42,100,0,0))
+ os.execve("/bin/bash",["bash",str(p)],env)
+data=b"";stage=0;done=False;start=time.monotonic()
+try:
+ while time.monotonic()-start<25:
+  if select.select([fd],[],[],.2)[0]:
+   try:data+=os.read(fd,65536)
+   except OSError:break
+  frame=plain(data.split(b"\x1b[H")[-1])
+  if stage==0 and "PAINEL DE CONTROLE" in frame:os.write(fd,b"5\r");stage=1
+  elif stage==1 and b"Publicar imagem no GHCR" in data and b"[s/N]" in data:os.write(fd,b"s\r");stage=2
+  elif stage==2 and (root/"fake-gh.pid").exists():os.write(fd,b"\x03");stage=3
+  elif stage==3 and "PAINEL DE CONTROLE" in frame and data.count(b"\x1b[?1049l")>=2:os.write(fd,b"0\r");stage=4
+  got,status=os.waitpid(pid,os.WNOHANG)
+  if got:done=True;break
+ if not done:
+  got,status=os.waitpid(pid,os.WNOHANG);done=bool(got)
+ assert done and stage==4 and os.waitstatus_to_exitcode(status)==0,(stage,plain(data[-2500:]))
+ assert data.count(b"\x1b[?1049h")==data.count(b"\x1b[?1049l")
+ assert "100% |" not in plain(data)
+ assert "Código: 130" in plain(data)
+ external=int((root/"fake-gh.pid").read_text())
+ try:os.kill(external,0)
+ except ProcessLookupError:pass
+ else:raise AssertionError("processo externo fictício sobreviveu")
+ import fcntl
+ with (root/".menu.lock").open("w") as lock:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ if os.environ.get("CD_EVIDENCE_DIR"):pathlib.Path(os.environ["CD_EVIDENCE_DIR"],"opcao5-ctrl-c.txt").write_bytes(data)
+ print("PASS: Ctrl+C opção 5, processo encerrado, trava liberada e terminal; captura_sha256",hashlib.sha256(data).hexdigest())
+finally:
+ if not done:
+  try:os.kill(pid,signal.SIGTERM);os.waitpid(pid,0)
+  except ProcessLookupError:pass
+ os.close(fd)
+PYTEST
+
+# Não usa a trava do menu real: a segunda instância deve recusar a trava isolada.
+python3 - "$script" "$tmp" <<'PYTEST'
+import fcntl,hashlib,os,pathlib,subprocess,sys
+root=pathlib.Path(sys.argv[2])/"lock-test";root.mkdir()
+with (root/".menu.lock").open("w") as lock:
+ fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ env=dict(os.environ,CENTRALDARK_BOT_ROOT=str(root),NO_COLOR="1")
+ r=subprocess.run(["bash",sys.argv[1]],input="",text=True,capture_output=True,env=env,timeout=10)
+ output=r.stdout+r.stderr
+ assert r.returncode!=0 and "Outro menu está aberto" in output
+print("PASS: trava ocupada exit",r.returncode,"captura_sha256",hashlib.sha256(output.encode()).hexdigest())
+PYTEST
+
+# Testa a entrada oculta da função real com gh e docker fictícios em PTY.
+python3 - "$script" "$tmp" <<'PYTEST'
+import hashlib,os,pathlib,pty,select,subprocess,sys,time
+s=pathlib.Path(sys.argv[1]).read_text()
+def section(a,b):return s[s.index(a):s.index(b,s.index(a))]
+interaction=section("painel_interagir() {","\npainel_execucao() {")
+login=section("login_ghcr() {","\nconfigurar_compose() {")
+shell="""
+gh() { return 1; }
+docker() { IFS= read -r secret; [[ "$secret" == fixture_password_123 ]] && echo 'Login Succeeded'; }
+""" + interaction + "\n" + login + "\nlogin_ghcr\n"
+master,slave=pty.openpty()
+proc=subprocess.Popen(["bash","-c",shell],stdin=slave,stdout=slave,stderr=slave,start_new_session=True)
+os.close(slave);out=b"";stage=0;deadline=time.monotonic()+10
+try:
+ while time.monotonic()<deadline:
+  if select.select([master],[],[],.2)[0]:
+   try:out+=os.read(master,65536)
+   except OSError:break
+  if stage==0 and b"Usuario GitHub:" in out:os.write(master,b"fixture-user\n");stage=1
+  if stage==1 and b"entrada oculta" in out:os.write(master,b"fixture_password_123\n");stage=2
+  if proc.poll() is not None:break
+ rc=proc.wait(timeout=3)
+ assert rc==0 and stage==2 and b"Login Succeeded" in out and b"fixture_password_123" not in out,(rc,stage,out)
+ if os.environ.get("CD_EVIDENCE_DIR"):
+  pathlib.Path(os.environ["CD_EVIDENCE_DIR"],"entrada-oculta.txt").write_bytes(out)
+ print("PASS: entrada oculta login real em PTY, exit",rc,"captura_sha256",hashlib.sha256(out).hexdigest())
+finally:
+ if proc.poll() is None:proc.terminate();proc.wait()
+ os.close(master)
 PYTEST

@@ -23,6 +23,12 @@ O pacote centraldark-os-bot-install.tar.gz é reproduzível e contém menu.sh, m
 
 O GitHub CLI consulta as verificações da revisão exata. Se a verificação OSV não foi criada pelos filtros de caminhos, solicita o workflow oficial uma vez. Estado pendente não equivale a falha; falha não equivale a aprovação. Limite de acompanhamento: 30 min por execução. A imagem só é publicada após gates aprovados e o teste de inicialização original, e o webhook é chamado depois do push da imagem. Nenhum segredo é impresso pelo menu.
 
+O painel universal reutiliza os mesmos comandos e identifica falhas na etapa ativa. Transferência só recebe percentual quando há total informado. A opção 9 distingue credencial ausente, inválida e sem `write:packages`; uma credencial válida não prova autorização para publicar. A opção 5 confirma o índice remoto e o manifesto `linux/amd64` contra a imagem local antes de registrar publicação. O cancelamento da consulta CI usa `timeout --foreground`, para que o processo de consulta acompanhe o grupo do worker.
+
+Em 18/12/2026, a imagem da revisão `713c0473af92fe41e9f98976f57f2234f18637ae` foi publicada com índice `sha256:1e178be9a327a9dd2e1415a3343017eda5566df690c68d10942459e6161cef32` e manifesto Linux `sha256:f9a609f2a50e851c6a04a35f0766a567dc2574ba1bfe1632a8bce4e13f1cdc4f`. Esta prova pertence àquela revisão; não atribui a imagem a commits posteriores. A causa histórica da recusa `denied` permanece desconhecida. Código 1 observado fora do recibo de build não comprova falha de compilação: o recibo `etapa-OfrtWQtQ.json` registra build Docker com exit 0.
+
+As contraprovas PTY com serviços simulados cobrem recusa, manifesto divergente, entrada oculta, Ctrl+C, retorno ao painel e trava. Fonte na MAIN, pacote candidato e imagem publicada são provas distintas; a instalação em VPS vazia continua pendente.
+
 ## Recibo de desenvolvimento — 2026-12-17
 
 Base: 584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a. Menu instalado na Contabo e lido de volta. Perfil atual observado: Ubuntu 24.04 x86_64, Node 24.24.0, Bun 1.4.2, Docker 29.10.1, Compose 5.8.0. Inventário: 15/15 pacotes base encontrados, 13.244 arquivos versionados no commit, um AppImage encontrado com recibo de build correspondente à árvore. Testes de sintaxe, largura, tema, pacote e contraprova simulada dos estados CI aprovados. Instalação completa em VPS vazia, publicação GHCR, SBOM completo e saúde final do serviço próprio ainda não comprovados. Não promover produção enquanto OSV/CI falharem.

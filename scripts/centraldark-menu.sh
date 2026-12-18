@@ -4,6 +4,7 @@
 # Escopo: /srv/centraldarkbot/dev e registro proprio. Nao modifica o painel ao abrir.
 set -uo pipefail
 
+MENU_ORIGEM=$(readlink -f "${BASH_SOURCE[0]}") || exit 1
 BASE="${CENTRALDARK_BOT_ROOT:-/srv/centraldarkbot}"
 DEV="$BASE/dev"
 REGISTRO=ghcr.io/servervpss/centraldark-os-bot
@@ -83,28 +84,120 @@ painel_linha() {
   printf '%s\n' "$valor" | fold -s -w "$((AIO_WIDTH-5))" | sed 's/^/    /'
 }
 
-# Logs completos ficam privados; a tela mostra apenas marcos do builder.
+# Logs completos ficam privados; a tela usa um relogio independente do builder.
 executar_etapa() {
   local titulo="$1" inicio=$SECONDS log rc
   shift
   aio_detect_width
   (umask 077; mkdir -p "$BASE/logs") || return 1
   log=$(mktemp "$BASE/logs/etapa-XXXXXXXX.log") || return 1
+  painel_evento "LOG|$titulo|$log" || return 1
   printf '\n%s▶ %s%s\n' "$AIO_CYAN" "$titulo" "$C_RST"
   "$@" 2>&1 | python3 -u -c '
-import re,sys,time
+import os,re,selectors,shutil,sys,time
 path,width=sys.argv[1],int(sys.argv[2])
-ansi=re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
-marcos=re.compile(r"built in|building\s+target|building embedded|packaging\s+platform|^[#]\d+ .*?(?:DONE|ERROR|CACHED)|error:|ERR!|failed|warning:",re.I)
-last=0
-with open(path,"wb") as log:
- for raw in sys.stdin.buffer:
-  log.write(raw); log.flush()
-  line=ansi.sub("",raw.decode("utf-8","replace")).strip()
-  if marcos.search(line) or (line and time.monotonic()-last>12):
-   if not re.search(r"token|password|authorization|secret",line,re.I):
-    print("  "+line[:max(10,width-5)],flush=True)
-    last=time.monotonic()
+tty=sys.stdout.isatty()
+color=tty and not os.getenv("NO_COLOR")
+animate=color and os.getenv("CD_NO_ANIMATION","0")!="1"
+ansi=re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
+sensitive=re.compile(r"token|password|authorization|secret|credential|api[_ -]?key|private[_ -]?key|bearer|cookie|https?://",re.I)
+marcos=re.compile(r"built in|building\s+target|building embedded|packaging\s+platform|^[#]\d+ .*?(?:DONE|ERROR|CACHED)|error:|ERR!|failed|warning:|building (?:storybook|preview|manager)|transforming|modules transformed|build completed|installing|resolving|download",re.I)
+spinner=tuple("\u2737\u2736\u273b\u273d\u2736\u2737")
+start=time.monotonic()
+last_frame=last_line=-100.0
+last_output=start
+drawn=False
+pending=b""
+discard=False
+ratio=None
+def ink(s,rgb):
+ return "\x1b[38;2;"+rgb+"m"+s+"\x1b[0m" if color else s
+def clear():
+ global drawn
+ if drawn:
+  sys.stdout.write("\r\x1b[2K")
+  drawn=False
+def render(now):
+ global drawn,last_frame
+ elapsed=max(0,int(now-start))
+ age=max(0,int(now-last_output))
+ limit=max(16,min(width,shutil.get_terminal_size((width,24)).columns-1 if tty else width))
+ # The moving cell means activity, not a measured completion percentage.
+ size=max(4,min(24,limit-27))
+ if ratio is not None:
+  percent=ratio
+  filled=size*percent//100
+  bar=ink("\u2588"*filled,"234;179;8")+ink("\u2591"*(size-filled),"99;104;115")
+  suffix=f"{percent}% fase"
+ else:
+  pos=int((now-start)*12)%size
+  bar=ink("\u2591"*pos,"99;104;115")+ink("\u2588","255;222;135")+ink("\u2591"*(size-pos-1),"99;104;115")
+  suffix="em curso"
+ clock=f"{elapsed//60:02d}:{elapsed%60:02d}"
+ if animate and limit>=26:
+  prefix=spinner[int((now-start)/.1)%len(spinner)]
+  clear()
+  sys.stdout.write(ink(prefix,"234;179;8")+" ["+bar+"] "+clock+" "+suffix)
+  sys.stdout.flush()
+  drawn=True
+ else:
+  if now-last_frame<5.0:
+   return
+  clear()
+  msg=f"Em andamento | {clock} | log {age}s" if ratio is None else f"Em andamento | {clock} | {ratio}% fase"
+  print(msg[:limit],flush=True)
+ last_frame=now
+def line_event(raw,now):
+ global last_line,ratio
+ line=ansi.sub("",raw.decode("utf-8","replace")).strip()
+ if not line or any(ord(c)<32 or 127<=ord(c)<160 for c in line) or sensitive.search(line):
+  return
+ match=re.search(r"\blabel=.{1,120}?\s+progress=(\d{1,3})%(?:\s|$)",line)
+ if match and 0<=int(match[1])<=100:
+  ratio=int(match[1])
+ elif marcos.search(line):
+  ratio=None
+ if match or marcos.search(line) or now-last_line>=12:
+  clear()
+  print("  "+line[:max(10,width-5)],flush=True)
+  last_line=now
+def feed(chunk,now):
+ global pending,discard
+ # Keep the raw log intact; never display fragments of oversized lines.
+ parts=re.split(rb"[\r\n]",chunk)
+ for i,part in enumerate(parts):
+  if not discard:
+   pending+=part
+   if len(pending)>8192:
+    pending=b""
+    discard=True
+  if i<len(parts)-1:
+   if not discard:
+    line_event(pending,now)
+   pending=b""
+   discard=False
+with open(path,"wb") as log, selectors.DefaultSelector() as poll:
+ poll.register(sys.stdin.fileno(),selectors.EVENT_READ)
+ try:
+  render(start)
+  while True:
+   ready=poll.select(.10 if animate else .5)
+   now=time.monotonic()
+   if ready:
+    chunk=os.read(sys.stdin.fileno(),65536)
+    if not chunk:
+     if pending and not discard:
+      line_event(pending,now)
+     break
+    log.write(chunk)
+    log.flush()
+    last_output=now
+    feed(chunk,now)
+   if now-last_frame>=(.10 if animate else 5.0) or (animate and not drawn):
+    render(now)
+ finally:
+  clear()
+  sys.stdout.flush()
 ' "$log" "$AIO_WIDTH"
   local codes=("${PIPESTATUS[@]}")
   rc="${codes[0]}"
@@ -113,11 +206,12 @@ with open(path,"wb") as log:
   chmod 600 "$log" "${log%.log}.json" 2>/dev/null || true
   if (( rc == 0 )); then painel_linha OK "$titulo" "$((SECONDS-inicio)) s | log: ${log##*/}"
   else painel_linha FALHOU "$titulo" "exit $rc | log: $log"; fi
+  painel_evento "LOG_END|$titulo|$rc" || return 1
   return "$rc"
 }
 
 falha() { printf '\n%s[!]%s %s\n' "$AIO_RED" "$C_RST" "$*" >&2; return 1; }
-confirmar() { local r; read -r -p "$1 [s/N] " r && [[ "$r" == s || "$r" == S ]]; }
+confirmar() { local r; painel_interagir read -r -p "$1 [s/N] " r && [[ "$r" == s || "$r" == S ]]; }
 repo_correto() {
   local url
   url=$(git remote get-url origin) || return 1
@@ -145,59 +239,519 @@ main_publicada() {
   remoto=$(git ls-remote origin refs/heads/main) || return
   [[ "${remoto%%[[:space:]]*}" == "$(head_atual)" ]] || falha "O commit local ainda nao e a MAIN do GitHub."
 }
+# Fonte unica: installFingerprint e postinstall do proprio sistema.
+CD_DEPENDENCY_JS='import { installFingerprint, assertSupportedBunVersion } from "./scripts/prepare-dev-environment.ts";
+import { readFileSync, existsSync } from "node:fs";
+try {
+  assertSupportedBunVersion(process.versions.bun);
+  const fingerprint = installFingerprint(process.cwd());
+  if (process.env.CD_DEPENDENCY_CHECK === "1") {
+    const manifest = JSON.parse(readFileSync("package.json","utf8"));
+    const expected = manifest.workspaces?.catalog?.vite;
+    const installed = JSON.parse(readFileSync("node_modules/vite/package.json","utf8")).version;
+    const exact = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
+    if (!exact.test(expected || "") || !exact.test(installed || "")) throw new Error("version");
+    if (expected !== installed) {
+      console.log("Vite instalado: " + installed + " | esperado: " + expected);
+      process.exit(1);
+    }
+    if (readFileSync("node_modules/.openbot-install-stamp","utf8").trim() !== fingerprint ||
+        !existsSync("node_modules/.bin/storybook") || !existsSync("node_modules/.bin/electron-builder")) {
+      console.log("Recibo nativo das dependencias desatualizado ou incompleto.");
+      process.exit(1);
+    }
+  }
+  console.log(fingerprint);
+} catch {
+  console.log("Dependencias nativas ainda nao comprovadas.");
+  process.exit(1);
+}'
+dependencias_fingerprint() {
+  CD_DEPENDENCY_CHECK=0 bun -e "$CD_DEPENDENCY_JS"
+}
+dependencias_prova() {
+  CD_DEPENDENCY_CHECK=1 bun -e "$CD_DEPENDENCY_JS"
+}
+sincronizar_dependencias() {
+  local antes depois atual owner
+  aio_detect_width
+  if atual=$(dependencias_prova); then
+    painel_linha OK "Dependencias" "Recibo nativo atual; sem reinstalacao."
+    return 0
+  fi
+  painel_linha PENDENTE "Dependencias" "$atual"
+  antes=$(dependencias_fingerprint) || return 1
+  owner=$(stat -c %U "$DEV") || return 1
+  # Manter o mesmo usuario da copia DEV para nao criar permissoes mistas.
+  if [[ $(id -u) == 0 && "$owner" != root ]]; then
+    [[ -d "$BASE/dev-home" && $(stat -c %U "$BASE/dev-home") == "$owner" ]] ||
+      { falha "HOME do proprietario DEV ainda nao confirmado."; return 1; }
+    executar_etapa "Dependencias do lockfile" runuser -u "$owner" -- env HOME="$BASE/dev-home" PATH="$PATH" bun install --frozen-lockfile || return 1
+  else
+    executar_etapa "Dependencias do lockfile" bun install --frozen-lockfile || return 1
+  fi
+  depois=$(dependencias_prova) || { falha "$depois"; return 1; }
+  [[ "$antes" == "$depois" ]] || { falha "Lockfile ou manifesto mudou durante a instalacao."; return 1; }
+  painel_linha OK "Dependencias" "Lockfile e recibo nativo conferidos."
+}
 preparo_valido() {
-  local a h arquivo
+  local a h d extra arquivo atual
   [[ -f dist/.centraldark-preparo ]] || return 1
-  read -r a h < dist/.centraldark-preparo || return 1
-  arquivo=$(appimage) || return
+  read -r a h d extra < dist/.centraldark-preparo || return 1
+  [[ "$d" =~ ^[0-9a-f]{64}$ && -z "$extra" ]] || return 1
+  atual=$(dependencias_prova) || return 1
+  [[ "$d" == "$atual" ]] || return 1
+  arquivo=$(appimage) || return 1
   [[ -x "$arquivo" && "$a" == "$(arvore_atual)" ]] || return 1
-  [[ "$h" == "$(sha256sum "$arquivo" | cut -d' ' -f1)" ]]
+  [[ "$h" == "$(sha256sum "$arquivo" | cut -d" " -f1)" ]]
 }
 visualizar() {
+  painel_marco 1 START 1
   if curl -fsS --max-time 3 -o /dev/null http://127.0.0.1:6006/index.json; then
+    painel_marco 1 REUSE
     echo "Storybook ja esta aberto na porta 6006. Use o encaminhamento de portas do VS Code."
   else
-    bun run storybook --no-open
+    painel_marco 1 DONE 1
+    painel_marco 1 START 2
+    sincronizar_dependencias || return 1
+    painel_marco 1 DONE 2
+    painel_marco 1 START 3
+    bun run storybook --no-open || return $?
+    if [[ "${CD_EXEC_WORKER:-0}" == 1 ]]; then curl -fsS --max-time 3 -o /dev/null http://127.0.0.1:6006/index.json || return 1; fi
+    painel_marco 1 DONE 3
   fi
 }
+# Compositor único para execução e interação; consultas conservam suas subtelas.
+painel_evento() {
+  if [[ "${CD_EXEC_WORKER:-0}" == 1 ]]; then printf '%s\n' "$*" >&"$CD_EXEC_EVENT_FD"; else return 0; fi
+}
+painel_marco() { painel_evento "$*"; }
+painel_interagir() {
+  if [[ "${CD_EXEC_WORKER:-0}" != 1 || "${CD_EXEC_INTERACAO:-0}" == 1 ]]; then "$@"; return $?; fi
+  local painel_ack painel_rc
+  local CD_EXEC_INTERACAO=1
+  painel_evento PAUSE || return 1
+  IFS= builtin read -r -u "$CD_EXEC_ACK_FD" painel_ack || return 1
+  [[ "$painel_ack" == ok ]] || return 1
+  "$@"; painel_rc=$?
+  painel_evento RESUME || return 1
+  IFS= builtin read -r -u "$CD_EXEC_ACK_FD" painel_ack || return 1
+  [[ "$painel_ack" == ok ]] || return 1
+  return "$painel_rc"
+}
+painel_execucao() {
+  local opcao="$1"
+  if [[ -t 0 && -t 1 && "${TERM:-dumb}" != dumb ]] && command -v python3 >/dev/null; then
+    python3 - "$BASE" "$DEV" "$MENU_ORIGEM" "$opcao" <<'PYEXEC'
+import collections,colorsys,fcntl,os,pathlib,pty,re,selectors,signal,struct,subprocess,sys,termios,textwrap,time,tty,unicodedata,urllib.request
+base,dev,menu=map(pathlib.Path,sys.argv[1:4]);menu=menu.resolve();option=int(sys.argv[4])
+plans={
+ 1:("Ver Storybook",("Verificar servidor","Preparar dependências","Iniciar / acompanhar"),(20,30,50)),
+ 2:("Gerar aplicativo",("Sincronizar dependências","Compilar Storybook","Gerar aplicativo Linux","Verificar AppImage"),(15,35,35,15)),
+ 3:("Salvar MAIN",("Consultar origem","Registrar alterações","Enviar / confirmar MAIN"),(25,35,40)),
+ 4:("Empacotar Docker",("Validar MAIN e AppImage","Empacotar Docker","Conferir imagem"),(15,70,15)),
+ 5:("Publicar GHCR",("CI e OSV","Preparar imagem","Testar imagem","Publicar e verificar"),(20,25,25,30)),
+ 6:("Atualizar EasyPanel",("Validar integração e volume","Publicar imagem","Promover tag","Confirmar serviço"),(20,35,20,25)),
+ 7:("Atualizar TUDO",("Configuração","Preparar aplicativo","Salvar MAIN","Publicar e atualizar","Inventário e pacote"),(10,25,15,40,10)),
+ 9:("Configurar acessos",("GHCR","URL EasyPanel","Compose"),(35,35,30)),
+ 10:("Instalação incremental",("Plano e menu","Dependências APT","Docker e ferramentas","Repositório e dependências","Painel e integração","Inventário e pacote"),(10,15,20,20,25,10))}
+label,names,weights=plans[option]
+E="\x1b[";R=E+"0m";color=not os.getenv("NO_COLOR");motion=os.getenv("CD_NO_ANIMATION","0")!="1"
+ansi=re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
+sensitive=re.compile(r"token|password|authorization|secret|credential|api[_ -]?key|private[_ -]?key|bearer|cookie|https?://|(?:gh[pousr]_|github_pat_|sk-)[A-Za-z0-9_-]{12,}|/api/compose/deploy/",re.I)
+subnames=("Compilar bundle","Dependências nativas","Download Electron","Extrair Electron","Empacotar AppImage")
+subweights=(10,5,5,5,10)
+sub=[None]*5;extracted=False;done=set();active=0;reuse=False;final=None
+start=time.monotonic();wall_start=time.time();recent=collections.deque(maxlen=160)
+detail="Iniciando verificação";engine="Sem medição parcial";metric=None
+build_seen=set();build_done=set();layers=set();packages=set();log_path=None;log_title="";logs={}
+native=False;manual=False;auto_pause=False
+def clean(raw):
+ line=ansi.sub("",raw.decode("utf-8","replace") if isinstance(raw,bytes) else raw).strip()
+ if not line or sensitive.search(line) or any(ord(c)<32 or 127<=ord(c)<160 for c in line):return ""
+ return line
+def add(line):
+ if not line:return
+ layer=re.match(r"^([0-9a-f]{12,64}):\s",line,re.I)
+ if layer:
+  prefix=layer[1]+":"
+  for i in range(len(recent)-1,-1,-1):
+   if recent[i].startswith(prefix):
+    recent[i]=line;return
+ if not recent or recent[-1]!=line:recent.append(line)
+def fresh(p):
+ try:return p.is_file() and p.stat().st_mtime>=int(wall_start)
+ except OSError:return False
+def reset_metric():
+ global engine,metric
+ engine="Sem medição parcial";metric=None
+ build_seen.clear();build_done.clear();layers.clear();packages.clear()
+def measured(line,source=""):
+ global engine,metric,extracted
+ if not line:return
+ low=line.lower()
+ m=re.match(r"^#(\d+)\s+(.*)",line)
+ if m:
+  ident=m[1];build_seen.add(ident)
+  if re.match(r"^(DONE|CACHED)\b",m[2]):build_done.add(ident)
+  engine=f"BuildKit: {len(build_done)}/{len(build_seen)} marcos observados (total final desconhecido)"
+  b=re.search(r"(\d+(?:\.\d+)?)\s*([kMGT]?i?B)\s*/\s*(\d+(?:\.\d+)?)\s*([kMGT]?i?B)",line,re.I)
+  if b:
+   def unit(x):
+    n=" KMGT".index(x[0].upper()) if len(x)>1 and x[0].upper() in "KMGT" else 0
+    return (1024 if "i" in x.lower() else 1000)**n
+   total=float(b[3])*unit(b[4]);cur=float(b[1])*unit(b[2])
+   if total>0 and 0<=cur<=total:metric=(f"BuildKit #{ident}: transferência",int(100*cur/total),b[0])
+ elif re.search(r"\b(Pushed|Layer already exists)\s*$",line,re.I):
+  layers.add(line.split(":",1)[0]);engine=f"GHCR: {len(layers)} camadas observadas concluídas (total não declarado)"
+ elif (g:=re.search(r"^([0-9a-f]{12,64}):.*?(\d+(?:\.\d+)?)\s*([kMGT]?i?B)\s*/\s*(\d+(?:\.\d+)?)\s*([kMGT]?i?B)",line,re.I)):
+  def layer_unit(u):
+   n=" KMGT".index(u[0].upper()) if len(u)>1 and u[0].upper() in "KMGT" else 0
+   return (1024 if "i" in u.lower() else 1000)**n
+  cur=float(g[2])*layer_unit(g[3]);total=float(g[4])*layer_unit(g[5])
+  if total>0 and 0<=cur<=total:metric=("GHCR camada "+g[1],int(100*cur/total),g[2]+" "+g[3]+" / "+g[4]+" "+g[5])
+ elif re.search(r"\bdigest:\s*sha256:[0-9a-f]{64}\b",line,re.I):
+  engine="GHCR: digest emitido; aguardando verificação do manifesto"
+ elif low.startswith("setting up "):
+  packages.add(line.split(" (",1)[0]);engine=f"APT: {len(packages)} pacotes configurados observados"
+ elif "completed successfully" in low and "storybook" in low:engine="Storybook: conclusão informada pelo builder"
+ g=re.search(r"(Counting objects|Compressing objects|Receiving objects|Resolving deltas|Writing objects):\s*(\d{1,3})%\s*\((\d+)/(\d+)\)",line,re.I)
+ if g and int(g[4])>0 and int(g[3])<=int(g[4]) and int(g[2])<=100:metric=("Git: "+g[1],int(g[2]),g[3]+"/"+g[4])
+ elif (g:=re.search(r"\bprogress:\s*\[\s*(\d{1,3})%\]",line,re.I)) and int(g[1])<=100:metric=("APT: progresso informado",int(g[1]),"")
+ elif (g:=re.search(r"\blabel=(\S+)\s+progress=(\d{1,3})%(?:\s|$)",line,re.I)) and int(g[2])<=100:metric=(g[1],int(g[2]),"percentual do motor")
+ elif (g:=re.search(r"\[\s*(\d+)/(\d+)\s*\]",line)) and ("resolving" in low or "installing" in low) and int(g[2])>0 and int(g[1])<=int(g[2]):metric=("Dependências: itens informados",100*int(g[1])//int(g[2]),g[1]+"/"+g[2])
+ if source=="Aplicativo Linux":
+  if re.search(r"\bpackaging\s+platform=linux\b",low):sub[0]=100
+  if "completed installing native dependencies" in low:sub[1]=100
+  g=re.search(r"\blabel=electron\s+progress=(\d{1,3})%",low)
+  if g and int(g[1])<=100:sub[2]=max(sub[2] or 0,int(g[1]))
+  if "downloaded electron zip extracted successfully" in low:extracted=True
+  if extracted and fresh(dev/"dist/linux-unpacked/openbot"):sub[3]=100
+  if re.search(r"\bbuilding\s+target=appimage\b",low):sub[4]=max(0,sub[4] or 0)
+def scan_logs():
+ for path,x in list(logs.items()):
+  try:
+   with path.open("rb") as f:
+    f.seek(x["offset"]);chunk=f.read(262144);x["offset"]=f.tell()
+   if not chunk:continue
+   parts=re.split(rb"[\r\n]",chunk)
+   for i,part in enumerate(parts):
+    if not x["drop"]:
+     x["tail"]+=part
+     if len(x["tail"])>8192:x["tail"]=b"";x["drop"]=True
+    if i<len(parts)-1:
+     if not x["drop"]:
+      line=clean(x["tail"]);add(line)
+      if path==log_path:measured(line,x["title"])
+     x["tail"]=b"";x["drop"]=False
+  except OSError:pass
+ if extracted and fresh(dev/"dist/linux-unpacked/openbot"):sub[3]=100
+def event(line):
+ global active,detail,engine,metric,reuse,log_path,log_title
+ if line.startswith("LOG|"):
+  _,name,raw=line.split("|",2);p=pathlib.Path(raw)
+  try:
+   if p.is_symlink() or p.resolve().parent!=(base/"logs").resolve() or not re.fullmatch(r"etapa-[A-Za-z0-9]+\.log",p.name) or not fresh(p):return
+  except OSError:return
+  scan_logs();log_path=p;log_title=name;logs.setdefault(p,{"title":name,"offset":0,"tail":b"","drop":False});reset_metric();return
+ if line.startswith("LOG_END|"):
+  scan_logs();log_title="";return
+ m=re.fullmatch(r"([0-9]+) (START|DONE|REUSE)(?: ([0-9]+))?",line)
+ if not m:return
+ oid,kind,n=int(m[1]),m[2],int(m[3] or 0)
+ if oid not in plans:return
+ if oid!=option:
+  if n and 1<=n<=len(plans[oid][1]):detail=f"{plans[oid][0]}: {plans[oid][1][n-1]}"+(" — concluída" if kind=="DONE" else "")
+  elif kind=="REUSE":detail=f"{plans[oid][0]}: recibo reutilizado"
+  return
+ if kind=="REUSE":
+  reuse=True;done.update(range(1,len(names)+1));active=0;detail="Recibo existente conferido; sem repetir trabalho.";return
+ if not 1<=n<=len(names):return
+ if kind=="START" and n==len(done)+1:
+  active=n;detail=names[n-1];reset_metric()
+ elif kind=="DONE" and n==active:
+  done.add(n);active=0;detail=names[n-1]+" — concluída";metric=None
+  if option==2 and n==3:sub[0]=sub[4]=100
+def cellwidth(s):
+ return sum(0 if unicodedata.combining(c) else 2 if unicodedata.east_asian_width(c) in ("W","F") else 1 for c in s)
+def clip(s,w):
+ out="";used=0
+ for c in str(s):
+  n=cellwidth(c)
+  if used+n>w:break
+  out+=c;used+=n
+ return out
+def pad(s,w):
+ s=clip(s,w);return s+" "*max(0,w-cellwidth(s))
+def ink(s,rgb):
+ return E+"38;2;"+rgb+"m"+s+R if color else s
+green="74;222;128"; gold="251;191;36"; cyan="56;189;248"; grey="150;156;165"; red="248;113;113"
+def title(s,w):
+ s=pad(s.center(w),w)
+ return E+"41m"+E+"1;37m"+s+R if color else s
+def rail(w,t):
+ if not color:return "━"*w
+ return "".join(ink("━",";".join(str(round(v*255)) for v in colorsys.hsv_to_rgb((i/max(1,w)+t*.10)%1,.75,1))) for i in range(w))
+def bar(p,w,shade):
+ n=int(w*max(0,min(100,p))/100)
+ return ink("█"*n,shade)+ink("░"*(w-n),"91;94;102")
+def percent():
+ p=sum(weights[n-1] for n in done)
+ if option==2 and active==3:p+=sum(w*(v or 0)/100 for w,v in zip(subweights,sub))
+ if final==0 and len(done)==len(names):return 100
+ if len(done)==len(names):return 100-weights[-1]
+ return min(100-weights[-1],int(p))
+def paths(w):
+ rows=["CAMINHOS / ARTEFATOS"]
+ items=[("Menu",menu),("Projeto",dev),("Log",log_path),("Lockfile",dev/"bun.lock")]
+ if option in (1,2,4,5,6,7,10):items += [("Stamp",dev/"node_modules/.openbot-install-stamp"),("Storybook",dev/"storybook-static"),("Linux",dev/"dist/linux-unpacked"),("AppImage",next(iter(sorted((dev/"dist").glob("CentralDark-*-x86_64.AppImage"))),dev/"dist"))]
+ if option in (4,5,6,7,9,10):items += [("Compose",dev/"docker/compose.yaml"),("Dockerfile",dev/"docker/Dockerfile")]
+ if option in (7,10):items += [("Pacote",base/"centraldark-os-bot-install.tar.gz")]
+ for key,path in items:rows.extend(textwrap.wrap(key+": "+(str(path) if path else "sem log nesta etapa"),max(1,w),break_long_words=True,break_on_hyphens=False))
+ return rows
+def frame(now,cols,lines):
+ w=max(1,min(cols-1,124));h=max(1,lines-1);elapsed=int(now-start);p=percent()
+ status="APROVADO" if final==0 and len(done)==len(names) else "FALHOU" if final is not None else "EM ANDAMENTO"
+ shade=green if status=="APROVADO" else red if final is not None else gold
+ spinner="✷✶✻✽"[int(now*10)%4] if motion else ">"
+ rows=[title("⊙ CentralDark-OS-Bot ⊙",w),rail(w,now if motion else 0),ink(pad(f"OPÇÃO {option} · {label.upper()} | {status}",w),shade)]
+ rows += [pad(f"Progresso ponderado: {p}% | {elapsed//60:02d}:{elapsed%60:02d} | {len(done)}/{len(names)} marcos",w),bar(p,w,shade)]
+ if h>=15:
+  for n,name in enumerate(names,1):
+   complete=n in done and (n!=len(names) or final==0)
+   lab="concluído" if complete else "FALHOU" if final is not None and final!=0 and active==n else "em curso" if active==n else "aguarda saída" if n in done else "aguardando"
+   sym="✓" if complete else "✗" if final is not None and final!=0 and active==n else spinner if active==n else "○";c=green if complete else shade if active==n else grey
+   if w>=72:rows.append(ink(pad(f"{sym} {n}. {name}",36),c)+bar(100 if complete else 0,w-52,c)+" "+ink(pad(lab,15),c))
+   else:rows.append(ink(pad(f"{sym} {n}. {name} · {lab}",w),c))
+ if option==2 and h>=27:
+  rows.append(ink(pad("DETALHES LINUX · marcos do builder",w),cyan))
+  for name,v in zip(subnames,sub):
+   lab="sem medição" if v is None else f"{v}%"
+   if w>=62:rows.append(ink(pad(name,25),grey)+bar(v or 0,w-42,green if v==100 else gold)+" "+pad(lab,16))
+   else:rows.append(pad(name+": "+lab,w))
+ rows.append(ink(pad(engine,w),cyan))
+ if metric:
+  name,v,extra=metric;rows.extend([pad(f"{name}: {v}% {extra}",w),bar(v,w,gold)])
+ rows.append(ink(pad("SAÍDA DO PROCESSO · últimos eventos",w),cyan))
+ footer=[ink(pad(detail,w),shade),rail(w,now if motion else 0),title("⊙ Feito por CentralDark ⊙",w),pad("Enter: voltar ao painel" if final is not None else "Ctrl+C: interromper | Ctrl+T: interação nativa sem captura",w)]
+ budget=max(0,h-len(rows)-len(footer))
+ if w>=100 and budget>=6:
+  left=int(w*.60);right=w-left-3;ps=paths(right);tail=list(recent)[-budget:]
+  for i in range(budget):rows.append(pad(tail[i] if i<len(tail) else "",left)+ink(" │ ",cyan)+ink(pad(ps[i] if i<len(ps) else "",right),grey))
+ else:
+  n=max(0,budget-1);tail=list(recent)[-n:] if n else []
+  rows.extend(pad(x,w) for x in tail);rows.extend(" "*w for _ in range(n-len(tail)))
+  if budget:rows.append(ink(pad("Log: "+(str(log_path) if log_path else "sem arquivo nesta etapa"),w),grey))
+ if len(rows)+len(footer)>h:rows=rows[:max(0,h-len(footer))]
+ return E+"H"+"\r\n".join(E+"2K"+x for x in (rows+footer)[-h:])+E+"J"
+def stop_child(proc):
+ if proc is None or proc.poll() is not None:return
+ for sig,timeout in ((signal.SIGINT,4),(signal.SIGTERM,2),(signal.SIGKILL,2)):
+  try:os.killpg(proc.pid,sig)
+  except ProcessLookupError:break
+  try:proc.wait(timeout=timeout);break
+  except subprocess.TimeoutExpired:continue
+def interrupted(*_):raise KeyboardInterrupt
+proc=None;event_r=event_w=ack_r=ack_w=master=slave=tfd=None
+old_tty=None;entered=False;rc=1;last_frame=""
+buffers={"event":b"","output":b""};overflow=False
+def write(s):
+ data=s.encode("utf-8") if isinstance(s,str) else s
+ while data:data=data[os.write(tfd,data):]
+def set_native(v):
+ global native,last_frame,overflow
+ if v==native:return
+ native=v;buffers["output"]=b"";overflow=False
+ if native:
+  dim=os.get_terminal_size(tfd);w=max(1,dim.columns-1)
+  write(R+E+"?25h"+E+"2J"+E+"H"+title("⊙ CentralDark-OS-Bot ⊙",w)+"\r\nInteração nativa protegida · sem captura desta entrada\r\n")
+  for line in list(recent)[-max(0,min(6,dim.lines-5)):]:write(clip(line,w)+"\r\n")
+ else:write(R+E+"?25l"+E+"2J");last_frame=""
+def output(chunk):
+ global overflow
+ if native:write(chunk);return
+ parts=re.split(rb"[\r\n]",chunk)
+ for i,part in enumerate(parts):
+  if not overflow:
+   buffers["output"]+=part
+   if len(buffers["output"])>8192:buffers["output"]=b"";overflow=True
+  if i<len(parts)-1:
+   if not overflow:
+    line=clean(buffers["output"])
+    if not log_title or re.match(r"^(?:OK\b|PENDENTE\b|FALHOU\b|APROVADO:|\[!\]|▶)",line):add(line)
+    if not log_title:measured(line)
+   buffers["output"]=b"";overflow=False
+def drain():
+ while True:
+  try:chunk=os.read(master,65536)
+  except (BlockingIOError,OSError):return
+  if not chunk:return
+  output(chunk)
+signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGHUP,interrupted)
+try:
+ tfd=os.open("/dev/tty",os.O_RDWR);old_tty=termios.tcgetattr(tfd)
+ master,slave=pty.openpty();termios.tcsetattr(slave,termios.TCSANOW,old_tty)
+ fcntl.ioctl(slave,termios.TIOCSWINSZ,fcntl.ioctl(tfd,termios.TIOCGWINSZ,b"\0"*8))
+ event_r,event_w=os.pipe();ack_r,ack_w=os.pipe()
+ env=dict(os.environ,CD_EXEC_WORKER="1",CD_EXEC_OPTION=str(option),CD_EXEC_EVENT_FD=str(event_w),CD_EXEC_ACK_FD=str(ack_r),NO_COLOR="1",CD_NO_ANIMATION="1",CENTRALDARK_BOT_ROOT=str(base))
+ proc=subprocess.Popen(["bash",str(menu),"--painel-worker"],stdin=slave,stdout=slave,stderr=slave,env=env,start_new_session=True,preexec_fn=lambda:fcntl.ioctl(0,termios.TIOCSCTTY,0),pass_fds=(event_w,ack_r,9))
+ for fd in (slave,event_w,ack_r):os.close(fd)
+ slave=event_w=ack_r=None
+ os.set_blocking(master,False);tty.setraw(tfd);write(E+"?1049h"+E+"?25l"+E+"2J");entered=True
+ exit_seen=None;last_scan=0;last_dim=None;last_health=0
+ with selectors.DefaultSelector() as poll:
+  poll.register(event_r,selectors.EVENT_READ,"event");poll.register(master,selectors.EVENT_READ,"output");poll.register(tfd,selectors.EVENT_READ,"input")
+  while True:
+   for key,_ in poll.select(.12 if motion else .3):
+    k=key.data
+    try:chunk=os.read(key.fd,65536)
+    except BlockingIOError:continue
+    except OSError:chunk=b""
+    if not chunk:
+     if k=="input":raise KeyboardInterrupt
+     poll.unregister(key.fileobj);continue
+    if k=="output":output(chunk)
+    elif k=="event":
+     data=buffers["event"]+chunk;parts=data.split(b"\n");buffers["event"]=parts.pop()[-8192:]
+     for raw in parts:
+      line=raw.decode("utf-8","replace")
+      if line=="PAUSE":
+       drain();auto_pause=True;set_native(True);os.write(ack_w,b"ok\n")
+      elif line=="RESUME":
+       drain();auto_pause=False;manual=False;set_native(False);os.write(ack_w,b"ok\n")
+      else:event(line)
+    elif k=="input":
+     if b"\x14" in chunk and not auto_pause:
+      manual=not manual;set_native(manual);chunk=chunk.replace(b"\x14",b"")
+     if native:
+      if chunk:os.write(master,chunk)
+     elif b"\x03" in chunk or b"\x04" in chunk:raise KeyboardInterrupt
+   now=time.monotonic()
+   dim=os.get_terminal_size(tfd)
+   if dim!=last_dim:
+    try:fcntl.ioctl(master,termios.TIOCSWINSZ,struct.pack("HHHH",dim.lines,dim.columns,0,0))
+    except OSError:pass
+    last_dim=dim
+   if not native:
+    if option==1 and active==3 and now-last_health>=3:
+     last_health=now
+     try:
+      with urllib.request.urlopen("http://127.0.0.1:6006/index.json",timeout=.25) as resp:
+       if resp.status==200:engine="Storybook: HTTP 200 — serviço ativo; Ctrl+C encerra esta execução"
+     except (OSError,ValueError):pass
+    if now-last_scan>=.35:scan_logs();last_scan=now
+    current=frame(now,dim.columns,dim.lines)
+    if current!=last_frame:write(current);last_frame=current
+   if proc.poll() is not None:
+    if exit_seen is None:exit_seen=now
+    if not any(k.data!="input" for k in poll.get_map().values()) or now-exit_seen>1.5:break
+  drain()
+ rc=proc.wait();set_native(False);scan_logs()
+ if rc==0 and len(done)!=len(names):rc=1;detail="Saída 0 sem todos os marcos; confira a opção 11."
+ elif rc==0:
+  detail="Recibo reutilizado; sem repetir trabalho." if reuse else "Todos os marcos e saída 0 confirmados."
+  if option==9:detail="Configuração concluída; publicação ainda requer prova."
+  if option==10:detail="Instalação base concluída; primeira implantação ainda requer prova."
+ else:detail=f"Etapa interrompida — exit {rc}; confira o destino antes de repetir."
+ final=rc;dim=os.get_terminal_size(tfd);write(frame(time.monotonic(),dim.columns,dim.lines))
+ while True:
+  b=os.read(tfd,1)
+  if b in (b"\r",b"\n",b"\x03",b"\x04",b""):break
+except KeyboardInterrupt:
+ rc=130;stop_child(proc)
+except Exception as exc:
+ rc=1;stop_child(proc)
+ if entered:write(R+E+"?25h"+E+"2J"+E+"H"+"Falha no acompanhamento: "+type(exc).__name__+"\r\n")
+finally:
+ stop_child(proc)
+ if entered:
+  try:write(R+E+"?25h"+E+"?1049l")
+  except OSError:pass
+ if old_tty is not None:
+  try:termios.tcsetattr(tfd,termios.TCSANOW,old_tty)
+  except OSError:pass
+ for fd in (event_r,event_w,ack_r,ack_w,master,slave,tfd):
+  if fd is not None:
+   try:os.close(fd)
+   except OSError:pass
+sys.exit(rc if 0<=rc<=255 else 1)
+PYEXEC
+  else
+    executar_opcao "$opcao"
+  fi
+}
+
 preparar() {
   repo_correto || return
-  if preparo_valido; then echo "Preparacao ja aprovada para os arquivos atuais."; return 0; fi
-  local antes depois arquivo inicio h
+  if preparo_valido && { [[ "${CD_EXEC_WORKER:-0}" != 1 ]] || [[ -s storybook-static/index.html ]]; }; then
+    painel_marco 2 REUSE
+    echo "Preparacao ja aprovada para os arquivos atuais."
+    return 0
+  fi
+  local antes depois arquivo inicio h deps final_deps
+  painel_marco 2 START 1
+  sincronizar_dependencias || return 1
+  deps=$(dependencias_prova) || return 1
+  painel_marco 2 DONE 1
   antes=$(arvore_atual) || return
   inicio=$(date +%s)
-  git diff --check HEAD && executar_etapa "Storybook" env OPENBOT_STORYBOOK_CHECK=true bun run build-storybook && executar_etapa "Aplicativo Linux" bun run dist:linux || return
-  depois=$(arvore_atual) || return
-  [[ "$antes" == "$depois" ]] || { falha "O codigo mudou durante a compilacao; confira antes de publicar."; return 1; }
+  git diff --check HEAD || return
+  painel_marco 2 START 2
+  executar_etapa "Storybook" env OPENBOT_STORYBOOK_CHECK=true bun run build-storybook || return
+  if [[ "${CD_EXEC_WORKER:-0}" == 1 ]]; then
+    [[ -s storybook-static/index.html && $(stat -c %Y storybook-static/index.html) -ge "$inicio" ]] || { falha "Saida Storybook nova nao confirmada."; return 1; }
+  fi
+  painel_marco 2 DONE 2
+  painel_marco 2 START 3
+  executar_etapa "Aplicativo Linux" bun run dist:linux || return
   arquivo=$(appimage) || return
   [[ -x "$arquivo" && $(stat -c %Y "$arquivo") -ge "$inicio" ]] || { falha "AppImage novo nao confirmado."; return 1; }
-  h=$(sha256sum "$arquivo" | cut -d' ' -f1) || return
+  painel_marco 2 DONE 3
+  painel_marco 2 START 4
+  final_deps=$(dependencias_prova) || return 1
+  [[ "$deps" == "$final_deps" ]] || { falha "Dependencias mudaram durante a compilacao."; return 1; }
+  depois=$(arvore_atual) || return
+  [[ "$antes" == "$depois" ]] || { falha "O codigo mudou durante a compilacao; confira antes de publicar."; return 1; }
+  h=$(sha256sum "$arquivo" | cut -d' ' -f1) || return 1
   git check-ignore -q dist/.centraldark-preparo || { falha "Pasta de artefatos nao esta ignorada pelo Git."; return 1; }
-  printf '%s %s\n' "$depois" "$h" > dist/.centraldark-preparo
+  printf '%s %s %s\n' "$depois" "$h" "$deps" > dist/.centraldark-preparo || return 1
+  if [[ "${CD_EXEC_WORKER:-0}" == 1 ]]; then preparo_valido || return 1; fi
+  painel_marco 2 DONE 4
   echo "APROVADO: Storybook e AppImage."
 }
+revisar_alteracoes_main() {
+  git status --short || return 1
+  confirmar "Todos os arquivos acima foram aprovados, e o Hermes encerrou a edicao?"
+}
 salvar_main() {
+  painel_marco 3 START 1
   repo_correto || return
-  git fetch origin main || return
+  git fetch --progress origin main || return
   git merge-base --is-ancestor FETCH_HEAD HEAD || { falha "MAIN remota mudou; reconciliar sem sobrescrever."; return 1; }
+  painel_marco 3 DONE 1
+  painel_marco 3 START 2
   if [[ -n $(git status --porcelain) ]]; then
-    git status --short
-    confirmar "Todos os arquivos acima foram aprovados, e o Hermes encerrou a edicao?" || return 1
+    painel_interagir revisar_alteracoes_main || return 1
     local mensagem antes
     antes=$(arvore_atual) || return
-    read -r -p "Mensagem do commit [Atualizacao CentralDark]: " mensagem || return
+    painel_interagir read -r -p "Mensagem do commit [Atualizacao CentralDark]: " mensagem || return
     git add -A && git diff --cached --check || return
     [[ "$(git write-tree)" == "$antes" && "$(arvore_atual)" == "$antes" ]] || { falha "Os arquivos mudaram durante a preparacao."; return 1; }
     # Mantem hooks, verificacoes e regras do GitHub. Nunca usa --force ou --no-verify.
-    git commit -m "${mensagem:-Atualizacao CentralDark}" || return
+    painel_interagir git commit -m "${mensagem:-Atualizacao CentralDark}" || return
   fi
   [[ -z $(git status --porcelain) ]] || { falha "Ainda existem alteracoes locais."; return 1; }
+  painel_marco 3 DONE 2
+  painel_marco 3 START 3
   if [[ "$(head_atual)" != "$(git rev-parse FETCH_HEAD)" ]]; then
-    git push origin main || return
+    git push --progress origin main || return
   fi
-  main_publicada && echo "APROVADO: MAIN publicada em $(head_atual)."
+  main_publicada || return
+  painel_marco 3 DONE 3
+  echo "APROVADO: MAIN publicada em $(head_atual)."
 }
 criar_imagem() (
+  painel_marco 4 START 1
   main_publicada || exit 1
   preparo_valido || preparar || exit 1
   main_publicada || exit 1
@@ -205,20 +759,26 @@ criar_imagem() (
   ref=$(tag_atual); arquivo=$(appimage); sha=$(head_atual); v=$(versao)
   h=$(sha256sum "$arquivo" | cut -d' ' -f1) || exit 1
   if [[ $(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}} {{index .Config.Labels "io.centraldark.appimage.sha256"}}' "$ref" 2>/dev/null) == "$sha $h" ]]; then
+    painel_marco 4 REUSE
     echo "Imagem ja criada para este commit."; exit 0
   fi
+  painel_marco 4 DONE 1
+  painel_marco 4 START 2
   ctx=$(mktemp -d) || exit 1
   trap 'rm -f "$ctx/OpenBot.AppImage"; rmdir "$ctx"' EXIT
   cp "$arquivo" "$ctx/OpenBot.AppImage" &&
   executar_etapa "Imagem Docker" docker build --progress=plain -f docker/Dockerfile --build-arg "VERSION=$v" --build-arg "REVISION=$sha" \
     --label "org.opencontainers.image.source=https://github.com/$REPO" \
     --label "io.centraldark.appimage.sha256=$h" -t "$ref" "$ctx" || exit 1
+  painel_marco 4 DONE 2
+  painel_marco 4 START 3
   [[ $(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$ref") == "$sha" ]] || exit 1
+  painel_marco 4 DONE 3
   echo "APROVADO: imagem $ref."
 )
 gates_snapshot() {
   local sha="$1" resposta
-  resposta=$(timeout 30 gh api "repos/$REPO/commits/$sha/check-runs?per_page=100") || return 3
+  resposta=$(timeout --foreground 30 gh api "repos/$REPO/commits/$sha/check-runs?per_page=100") || return 3
   printf '%s' "$resposta" | python3 -c '
 import json,sys
 d=json.load(sys.stdin); checks=d.get("check_runs",[])
@@ -303,19 +863,42 @@ testar_imagem() (
   printf '%s\n' "$id" > dist/.centraldark-imagem-testada
   echo "APROVADO: imagem iniciou e encerrou. Teste removido."
 )
+verificar_manifesto_imagem() {
+  local ref="$1" digest plataforma local_plataforma
+  digest=$(docker buildx imagetools inspect --format '{{json .Manifest}}' "$ref" 2>/dev/null |
+    python3 -c 'import json,sys; print(json.load(sys.stdin).get("digest",""))') || return 1
+  [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
+  plataforma=$(docker buildx imagetools inspect --raw "$ref" 2>/dev/null |
+    python3 -c 'import json,sys; d=json.load(sys.stdin); a=[x["digest"] for x in d.get("manifests",[]) if x.get("platform",{}).get("os")=="linux" and x.get("platform",{}).get("architecture")=="amd64"]; sys.exit(1) if len(a)!=1 else print(a[0])') || return 1
+  local_plataforma=$(docker image inspect --platform linux/amd64 --format '{{.Id}}' "$ref" 2>/dev/null) || return 1
+  [[ "$plataforma" =~ ^sha256:[0-9a-f]{64}$ && "$local_plataforma" == "$plataforma" ]] || return 1
+  docker image inspect --format '{{json .RepoDigests}}' "$ref" |
+    python3 -c 'import json,sys; sys.exit(0 if sys.argv[1] in json.load(sys.stdin) else 1)' "$REGISTRO@$digest" || return 1
+  printf 'Digest remoto confirmado: %s | linux/amd64: %s\n' "$digest" "$plataforma"
+}
 publicar_imagem() {
+  painel_marco 5 START 1
   main_publicada || return
   gates || return 1
-  criar_imagem && testar_imagem || return
+  painel_marco 5 DONE 1
+  painel_marco 5 START 2
+  criar_imagem || return
+  painel_marco 5 DONE 2
+  painel_marco 5 START 3
+  testar_imagem || return
+  painel_marco 5 DONE 3
+  painel_marco 5 START 4
   local ref id
   ref=$(tag_atual); id=$(docker image inspect --format '{{.Id}}' "$ref") || return
   if [[ -f dist/.centraldark-imagem-publicada && $(cat dist/.centraldark-imagem-publicada) == "$id" ]] &&
-    docker manifest inspect "$ref" >/dev/null 2>&1; then
+    verificar_manifesto_imagem "$ref"; then
+    painel_marco 5 DONE 4
     echo "Imagem ja publicada."; return 0
   fi
-  docker push "$ref" || { falha "Confira a autenticacao do GHCR: docker login ghcr.io"; return 1; }
-  docker manifest inspect "$ref" >/dev/null || return
+  docker push "$ref" || { falha "Publicacao recusada ou falhou. Confira a identidade e as permissoes do pacote."; return 1; }
+  verificar_manifesto_imagem "$ref" || { falha "Digest remoto nao corresponde a imagem local."; return 1; }
   printf '%s\n' "$id" > dist/.centraldark-imagem-publicada
+  painel_marco 5 DONE 4
   echo "APROVADO: imagem publicada no GHCR."
 }
 compose_pronto() {
@@ -338,6 +921,36 @@ try:
 except (OSError,ValueError): ok=False
 sys.exit(0 if ok else 1)
 '
+}
+diagnosticar_ghcr() {
+  python3 - <<'PYGHCR'
+import base64,json,os,pathlib,subprocess,sys,urllib.request,urllib.error
+p=pathlib.Path(os.environ.get("DOCKER_CONFIG",str(pathlib.Path.home()/".docker")))/"config.json"
+try:
+ d=json.loads(p.read_text()); entry=d.get("auths",{}).get("ghcr.io") or d.get("auths",{}).get("https://ghcr.io") or {}
+ helper=d.get("credHelpers",{}).get("ghcr.io") or d.get("credsStore")
+ if entry.get("auth"): user,secret=base64.b64decode(entry["auth"]).decode().split(":",1)
+ elif helper:
+  r=subprocess.run(["docker-credential-"+helper,"get"],input="ghcr.io\n",text=True,capture_output=True,timeout=10)
+  if r.returncode: raise ValueError()
+  v=json.loads(r.stdout);user,secret=v["Username"],v["Secret"]
+ else: print("GHCR: credencial ausente.");sys.exit(1)
+ if not user or not secret: raise ValueError()
+ req=urllib.request.Request("https://api.github.com/user",headers={"Authorization":"Bearer "+secret,"User-Agent":"centraldarkbot-diagnostic","Accept":"application/vnd.github+json"})
+ try:
+  with urllib.request.urlopen(req,timeout=15) as r:
+   identity=json.load(r).get("login",""); scopes=r.headers.get("X-OAuth-Scopes")
+ except urllib.error.HTTPError as e:
+  print("GHCR: credencial inválida." if e.code==401 else "GHCR: autenticação não comprovada (HTTP %s)."%e.code);sys.exit(1)
+ if identity.lower()!=user.lower(): print("GHCR: identidade do Docker difere da credencial.");sys.exit(1)
+ if scopes is None: print("GHCR: permissão não comprovada; escopos indisponíveis.");sys.exit(1)
+ if "write:packages" not in {x.strip() for x in scopes.split(",")}:
+  print("GHCR: permissão insuficiente; falta write:packages.");sys.exit(1)
+ print("GHCR: credencial válida para %s, com write:packages; permissão do pacote requer prova de publicação."%identity)
+except FileNotFoundError: print("GHCR: credencial ausente.");sys.exit(1)
+except (ValueError,KeyError,OSError,subprocess.SubprocessError,urllib.error.URLError):
+ print("GHCR: credencial ou acesso não comprovado.");sys.exit(1)
+PYGHCR
 }
 url_deploy_valida() {
   printf '%s' "$1" | python3 -c '
@@ -383,7 +996,7 @@ login_ghcr() {
     if ! gh_tem_packages; then
       echo "O gh da VPS ja esta autenticado; falta write:packages."
       if confirmar "Autorizar write:packages pelo gh agora?"; then
-        gh auth refresh -h github.com -s write:packages || return 1
+        painel_interagir gh auth refresh -h github.com -s write:packages || return 1
       fi
     fi
     if gh_tem_packages; then
@@ -394,9 +1007,9 @@ login_ghcr() {
     fi
   fi
   echo "Se o gh nao autorizar o registro, use um token classic com write:packages."
-  read -r -p "Usuario GitHub: " usuario || return 1
+  painel_interagir read -r -p "Usuario GitHub: " usuario || return 1
   [[ "$usuario" =~ ^[a-zA-Z0-9-]+$ ]] || return 1
-  read -rs -p "Token GitHub (entrada oculta): " token || return 1
+  painel_interagir read -rs -p "Token GitHub (entrada oculta): " token || return 1
   echo
   [[ -n "$token" ]] || return 1
   if ! printf '%s\n' "$token" | docker login ghcr.io -u "$usuario" --password-stdin; then
@@ -429,46 +1042,65 @@ finally:
   git diff -- docker/compose.yaml
   echo "Compose preparado LOCALMENTE. A opcao 7 registra na MAIN antes de publicar."
 }
+solicitar_url_deploy() {
+  echo "EasyPanel: Deployments > Refresh Deploy Token. Copie a URL nova sem mostrar na captura."
+  read -rs -p "Deployment Trigger URL (entrada oculta): " url || return 1
+  echo
+}
 configurar_integracao() {
+  painel_marco 9 START 1
   local url
   printf '%sCONFIGURAR GITHUB + EASYPANEL%s\n' "$AIO_CYAN" "$C_RST"
-  if ! ghcr_configurado; then
-    echo "GHCR: login pendente."
+  if ! diagnosticar_ghcr; then
     confirmar "Configurar GHCR?" || return 1
-    login_ghcr || { falha "Login GHCR nao confirmado."; return 1; }
-  else
-    echo "GHCR: credencial configurada; escrita sera verificada ao publicar."
+    painel_interagir login_ghcr || { falha "Login GHCR nao confirmado."; return 1; }
+    diagnosticar_ghcr || return 1
   fi
+  if verificar_manifesto_imagem "$(tag_atual)" >/dev/null 2>&1 && [[ -f dist/.centraldark-imagem-publicada ]] && [[ $(cat dist/.centraldark-imagem-publicada) == "$(docker image inspect --format '{{.Id}}' "$(tag_atual)" 2>/dev/null)" ]]; then
+    echo "GHCR: publicacao comprovada pelo recibo e digest."
+  else
+    echo "GHCR: publicacao ainda nao comprovada; recusa exige consulta do resultado da opcao 5."
+  fi
+  painel_marco 9 DONE 1
+  painel_marco 9 START 2
   if ! ler_url_deploy >/dev/null; then
-    echo "EasyPanel: Deployments > Refresh Deploy Token. Copie a URL nova sem mostrar na captura."
-    read -rs -p "Deployment Trigger URL (entrada oculta): " url || return 1
-    echo
+    painel_interagir solicitar_url_deploy || return 1
     gravar_url_deploy "$url" || { falha "URL invalida ou nao foi possivel guardar."; return 1; }
     unset url
     echo "URL guardada com permissao 600; nenhum deploy disparado."
   else
     echo "Deployment Trigger URL: ja guardada."
   fi
+  painel_marco 9 DONE 2
+  painel_marco 9 START 3
   if ! compose_pronto; then configurar_compose || return 1; fi
+  painel_marco 9 DONE 3
   echo "Configuracao inicial pronta. Nenhuma imagem publicada nem deploy disparado."
 }
 integracao_pronta() {
   ghcr_configurado && ler_url_deploy >/dev/null && compose_pronto
 }
 deploy() {
+  painel_marco 6 START 1
   main_publicada && compose_pronto || return
   local url ref sha volume_atual volume_novo
   url="${EASYPANEL_DEPLOY_URL:-}"
   if [[ -z "$url" ]]; then url=$(ler_url_deploy) || url=; fi
-  if [[ -z "$url" ]]; then read -rs -p "Deployment Trigger URL (entrada oculta): " url || return; echo; fi
+  if [[ -z "$url" ]]; then painel_interagir solicitar_url_deploy || return; fi
   url_deploy_valida "$url" || { falha "URL HTTPS do EasyPanel invalida."; return 1; }
   confirmar "Atualizar o servico centraldarkbot existente no EasyPanel?" || return 1
   volume_atual=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' "$PROD") || return
   [[ "$volume_atual" == centraldarkbot_centraldarkbot_openbot-data ]] || { falha "Volume esperado nao confirmado."; return 1; }
+  painel_marco 6 DONE 1
+  painel_marco 6 START 2
   publicar_imagem || return
   main_publicada || return 1
+  painel_marco 6 DONE 2
+  painel_marco 6 START 3
   ref=$(tag_atual); sha=$(head_atual)
   docker tag "$ref" "$REGISTRO:producao" && docker push "$REGISTRO:producao" || return
+  painel_marco 6 DONE 3
+  painel_marco 6 START 4
   # O token nao aparece no terminal, argumentos do curl ou historico.
   printf 'url = "%s"\nrequest = "POST"\n' "$url" | curl --config - --fail --silent --output /dev/null --max-time 30 || { falha "Webhook nao confirmado; confira Deployments antes de repetir."; return 1; }
   unset url
@@ -478,6 +1110,7 @@ deploy() {
       $(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$PROD" 2>/dev/null) == "$sha" ]]; then
       volume_novo=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' "$PROD") || return
       [[ "$volume_novo" == "$volume_atual" ]] || { falha "Volume mudou; investigar."; return 1; }
+      painel_marco 6 DONE 4
       echo "APROVADO: novo commit em execucao, volume preservado."
       return 0
     fi
@@ -488,9 +1121,21 @@ deploy() {
 tudo() {
   echo "Fluxo: preparar -> salvar MAIN -> imagem -> publicar -> EasyPanel."
   confirmar "Design aprovado, outro agente parou de editar e autoriza atualizar TUDO?" || return 1
+  painel_marco 7 START 1
   integracao_pronta || configurar_integracao || return 1
-  # deploy chama publicar_imagem, que reutiliza ou cria e testa a imagem uma vez.
-  preparar && salvar_main && deploy && inventariar && empacotar
+  painel_marco 7 DONE 1
+  painel_marco 7 START 2
+  preparar || return
+  painel_marco 7 DONE 2
+  painel_marco 7 START 3
+  salvar_main || return
+  painel_marco 7 DONE 3
+  painel_marco 7 START 4
+  deploy || return
+  painel_marco 7 DONE 4
+  painel_marco 7 START 5
+  inventariar && empacotar || return
+  painel_marco 7 DONE 5
 }
 
 tem_dev() { [[ -f "$DEV/package.json" && -e "$DEV/.git" ]]; }
@@ -657,12 +1302,7 @@ instalar_repo() (
   hooks=$(git config --get core.hooksPath || true)
   [[ -z "$hooks" || "$hooks" == .githooks ]] || { falha "Hooks existentes diferentes; preservar."; exit 1; }
   [[ -n "$hooks" ]] || git config --local core.hooksPath .githooks
-  # Reuse existing dependency proof only for exactly the same tree and artifact.
-  if [[ -d node_modules ]] && preparo_valido; then
-    painel_linha OK "Dependencias" "Build comprovado para a arvore atual; sem reinstalacao."
-  else
-    executar_etapa "Dependencias do lockfile" bun install --frozen-lockfile || exit 1
-  fi
+  sincronizar_dependencias || exit 1
 )
 instalar_painel() {
   if docker service inspect easypanel >/dev/null 2>&1; then painel_linha OK "EasyPanel" "Servico existente preservado."; return 0; fi
@@ -671,13 +1311,13 @@ instalar_painel() {
   fi
   if ss -H -ltn '( sport = :80 or sport = :443 )' | grep -q .; then falha "Portas 80/443 ocupadas; preservar."; return 1; fi
   confirmar "Instalar EasyPanel oficial nesta VPS vazia?" || return 1
-  docker run --rm -it -v /etc/easypanel:/etc/easypanel -v /var/run/docker.sock:/var/run/docker.sock:ro "$PAINEL_IMAGEM" setup || return 1
+  painel_interagir docker run --rm -it -v /etc/easypanel:/etc/easypanel -v /var/run/docker.sock:/var/run/docker.sock:ro "$PAINEL_IMAGEM" setup || return 1
   docker service inspect easypanel >/dev/null || return 1
   painel_linha PENDENTE "EasyPanel" "Abra o painel na porta 3000. Crie a conta e o projeto/servico centraldarkbot usando o Compose do repositorio. Gere o Deployment Trigger."
 }
 instalar_menu_local() {
   local origem destino="$BASE/menu.sh"
-  origem=$(readlink -f "${BASH_SOURCE[0]}") || return 1
+  origem="$MENU_ORIGEM"
   if [[ -e "$destino" ]]; then
     cmp -s "$origem" "$destino" || { falha "Menu existente diferente; preservar e reconciliar."; return 1; }
   else
@@ -686,7 +1326,7 @@ instalar_menu_local() {
   painel_linha OK "Menu unico" "$destino"
 }
 empacotar() {
-  python3 - "$BASE" "${BASH_SOURCE[0]}" "$DEV_REFERENCIA" "$REPO" "$NODE_SHA" "$BUN_ZIP_SHA" <<'PYPACK'
+  python3 - "$BASE" "$MENU_ORIGEM" "$DEV_REFERENCIA" "$REPO" "$NODE_SHA" "$BUN_ZIP_SHA" <<'PYPACK'
 import gzip,hashlib,io,json,os,pathlib,sys,tarfile,tempfile
 base=pathlib.Path(sys.argv[1]);script=pathlib.Path(sys.argv[2]).read_bytes()
 ref,repo,node_sha,bun_sha=sys.argv[3:7]
@@ -715,10 +1355,16 @@ finally:
  if os.path.exists(tmp):os.unlink(tmp)
 PYPACK
 }
-instalar_recuperar() {
+confirmar_plano_instalacao() {
   plano_instalacao || return 1
-  confirmar "Executar instalacao incremental neste host?" || return 1
+  confirmar "Executar instalacao incremental neste host?"
+}
+instalar_recuperar() {
+  painel_marco 10 START 1
+  painel_interagir confirmar_plano_instalacao || return 1
   instalar_menu_local || return 1
+  painel_marco 10 DONE 1
+  painel_marco 10 START 2
   local pkg missing=()
   for pkg in "${PACOTES_BASE[@]}"; do
     [[ $(dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null) == 'install ok installed' ]] || missing+=("$pkg")
@@ -727,12 +1373,19 @@ instalar_recuperar() {
     executar_etapa "Atualizar indice APT" apt-get update &&
       executar_etapa "Dependencias ausentes" apt-get -y --no-install-recommends install "${missing[@]}" || return 1
   else painel_linha OK "Dependencias do sistema" "Todas as do perfil ja encontradas."; fi
-  instalar_docker && instalar_tools && instalar_repo || return 1
+  painel_marco 10 DONE 2
+  painel_marco 10 START 3
+  instalar_docker && instalar_tools || return 1
+  painel_marco 10 DONE 3
+  painel_marco 10 START 4
+  instalar_repo || return 1
+  painel_marco 10 DONE 4
+  painel_marco 10 START 5
   cd "$DEV" || return 1
   inventariar || return 1
   instalar_painel || return 1
   if ! gh auth status >/dev/null 2>&1; then
-    gh auth login -h github.com -p https -w || return 1
+    painel_interagir gh auth login -h github.com -p https -w || return 1
     gh auth setup-git -h github.com || return 1
   fi
   if ! git config --get user.name >/dev/null || ! git config --get user.email >/dev/null; then
@@ -743,7 +1396,10 @@ instalar_recuperar() {
   if ! integracao_pronta; then
     configurar_integracao || { inventariar; return 1; }
   fi
+  painel_marco 10 DONE 5
+  painel_marco 10 START 6
   inventariar && empacotar || return 1
+  painel_marco 10 DONE 6
   painel_linha PENDENTE "Instalacao base concluida" "Primeira implantacao ainda precisa passar pelos gates e pelo teste real. Opcao 7."
 }
 
@@ -761,19 +1417,20 @@ status() {
 # Visual herdado: Experimento-Aranha/mini-tui.py, HSV e pulse_rgb (1.8 s).
 # Um compositor no terminal; sondas de leitura separadas do relogio visual.
 sinais() {
-  python3 - "$1" "$BASE" "$DEV" "$REPO" "$REGISTRO" "$PROD" "${2:-0}" <<'PYSINAIS'
+  python3 - "$1" "$BASE" "$DEV" "$REPO" "$REGISTRO" "$PROD" "${2:-0}" "$CD_DEPENDENCY_JS" <<'PYSINAIS'
 import colorsys,concurrent.futures,datetime,hashlib,json,math,os,pathlib,re,select,shutil,subprocess,sys,termios,textwrap,time,tty
 mode,base,dev,repo,registry,prod=sys.argv[1:7]
 inventory_rc=int(sys.argv[7])
+dependency_js=sys.argv[8]
 base,dev=pathlib.Path(base),pathlib.Path(dev)
 E="\x1b["; R=E+"0m"
 NAMES={"host":"VPS / ferramentas","story":"Storybook","build":"Compilação / AppImage","git":"GitHub MAIN","ci":"Verificação CI","osv":"Segurança OSV (OSV-Scanner)","docker":"Docker / Compose","image":"Imagem local","ghcr":"Publicação GHCR","compose":"Compose local","panel":"EasyPanel / contêiner","account":"Conta / servidor","inventory":"Inventário"}
 LABELS=["Sair","Ver telas do sistema (Storybook)","Gerar aplicativo (Storybook + Linux)","Salvar alterações no GitHub (MAIN)","Empacotar aplicativo (Docker local)","Publicar imagem na nuvem (GHCR)","Atualizar servidor (EasyPanel)","Atualizar TUDO de uma vez","Ver resumo do sistema e arquivos","Configurar acessos (GitHub + EasyPanel)","Instalar ou recuperar o sistema do zero","Diagnóstico de riscos e bloqueios"]
 SHORT=["Sair","Ver telas (Storybook)","Gerar aplicativo","Salvar no GitHub MAIN","Empacotar (Docker)","Publicar no GHCR","Atualizar EasyPanel","Atualizar TUDO","Ver inventário","Configurar acessos","Instalar ou recuperar","Diagnóstico de riscos"]
 TINY=["Sair","Storybook","Gerar app","Salvar MAIN","Docker","Publicar","EasyPanel","Atualizar TUDO","Inventário","Configurar","Instalar","Diagnóstico"]
-GROUPS=[("DIA A DIA",(1,2,3,8)),("COMPILAÇÃO E SERVIDOR",(4,6,9,10)),("AÇÕES CRÍTICAS E DIAGNÓSTICO",(5,7,11))]
+GROUPS=[("DIA A DIA E PREPARAÇÃO",(1,2,3,4)),("PUBLICAÇÃO E SERVIDOR",(5,6,7)),("ADMINISTRAÇÃO E DIAGNÓSTICO",(8,9,10,11))]
 ORDER=[i for _,ids in GROUPS for i in ids]+[0]
-LINKS={1:["story"],2:["build"],3:["git"],4:["docker","image"],5:["ci","osv","ghcr"],6:["ci","osv","compose","panel","account"],7:["build","git","ci","osv","docker","image","ghcr","compose","panel","account"],8:["inventory"],9:["git","ghcr","compose"],10:["host","docker"],11:list(NAMES)}
+LINKS={1:["story"],2:["build"],3:["git"],4:["build","docker","image"],5:["build","ci","osv","ghcr"],6:["build","ci","osv","compose","panel","account"],7:["build","git","ci","osv","docker","image","ghcr","compose","panel","account"],8:["inventory"],9:["git","ghcr","compose"],10:["host","docker"],11:list(NAMES)}
 REASON={"host":"VPS","story":"Storybook","build":"build","git":"MAIN","ci":"CI","osv":"OSV","docker":"Docker","image":"imagem","ghcr":"GHCR","compose":"Compose","panel":"servidor","account":"conta","inventory":"inventário"}
 READY={1:"telas online",2:"compilação comprovada",3:"MAIN igual",4:"imagem local",5:"imagem publicada",6:"servidor confirmado",7:"fluxo comprovado",8:"inventário atual",9:"acessos comprovados",10:"instalação",11:"sem alertas"}
 
@@ -806,15 +1463,19 @@ def collect():
   ok=rc==0 and isinstance(obj(x),dict) and isinstance(obj(x).get("entries"),dict)
   set_("story","OK" if ok else "PENDENTE","Índice Storybook respondeu." if ok else "Storybook não confirmado na porta 6006; pode estar fechado.")
  def build():
+  rc,proof=run("env","CD_DEPENDENCY_CHECK=1","bun","-e",dependency_js,cwd=dev,timeout=10)
+  if rc!=0 or not re.fullmatch("[0-9a-f]{64}",proof):
+   set_("build","PENDENTE","Dependências: "+(proof if re.fullmatch(r"[A-Za-z0-9 .|:]+",proof) else "recibo nativo não comprovado.")+" Opção 2 atualiza e recompila.")
+   return
   try:
    receipt=(dev/"dist/.centraldark-preparo").read_text().split()
    version=json.loads((dev/"package.json").read_text())["version"]
    f=dev/"dist"/("CentralDark-"+version+"-x86_64.AppImage")
    rc,dirty=run("git","status","--porcelain",cwd=dev)
-   if rc!=0 or dirty or len(receipt)!=2 or receipt[0]!=run("git","rev-parse","HEAD^{tree}",cwd=dev)[1]:raise ValueError()
+   if rc!=0 or dirty or len(receipt)!=3 or receipt[2]!=proof or receipt[0]!=run("git","rev-parse","HEAD^{tree}",cwd=dev)[1]:raise ValueError()
    ok=digest(f)==receipt[1]
-   set_("build","OK" if ok else "FALHOU","Recibo, árvore e hash AppImage correspondem." if ok else "Hash do AppImage diverge.")
-  except (OSError,ValueError,KeyError):set_("build","PENDENTE","Recibo da árvore atual não confirmado.")
+   set_("build","OK" if ok else "FALHOU","Recibo nativo, árvore e hash AppImage correspondem." if ok else "Hash do AppImage diverge.")
+  except (OSError,ValueError,KeyError):set_("build","PENDENTE","Recibo da árvore e dependências atuais não confirmado.")
  def github():
   rc,remote=run("gh","api","repos/"+repo+"/branches/main","--jq",".commit.sha",timeout=10)
   c,dirty=run("git","status","--porcelain",cwd=dev)
@@ -839,7 +1500,7 @@ def collect():
   parts=x.split("|")
   try:receipt=(dev/"dist/.centraldark-preparo").read_text().split()
   except OSError:receipt=[]
-  ok=c==0 and len(parts)==4 and parts[1]==head and len(receipt)==2 and parts[2]==receipt[1]
+  ok=c==0 and len(parts)==4 and parts[1]==head and len(receipt)==3 and parts[2]==receipt[1]
   set_("image","OK" if ok else "PENDENTE","Imagem vinculada ao SHA e recibo." if ok else "Falta imagem vinculada a revisão atual.")
   published=False
   if ok:
@@ -994,20 +1655,11 @@ def inline_reason(i,snap,stale=False):
   if i==10 and not waiting:return "PEND: VPS nova"
   return "PEND: "+(REASON[waiting[0]] if waiting else "prova")
  return "OK: "+READY[i]
-def frame(w,t,snap,choice="",col=True,stale=False,panel_budget=10,animate=True):
- W=E+"1;37m" if col else "";Z=R if col else "";red=E+"41m"+W if col else ""
- muted=E+"90m" if col else ""
- bar=lambda x:brand_bar(w,x,col)
- def separator():
-  return rail(w,t,col) if animate else (E+"1;36m" if col else "")+"━"*w+Z
+def option_rows(w,t,snap,choice="",col=True,stale=False,animate=True,fixed_tags=False):
+ W=E+"1;37m" if col else "";Z=R if col else ""
+ rows=[]
  def wrap(text,indent="  "):
   return [indent+v for v in textwrap.wrap(text,max(8,w-len(indent)),break_long_words=True,break_on_hyphens=False)]
- stamp=snap.get("at","")
- read="aguardando" if not stamp else "vencida" if stale else stamp[11:19]+" UTC"
- rows=[bar("Centraldark-OS-Bot"),separator()]
- rows.extend(W+v+Z for v in wrap("PAINEL DE CONTROLE"))
- rows.extend(muted+v+Z for v in wrap("Leitura: "+read+" | Ambiente: dev"))
- rows.append(separator())
  st=states(snap,stale)
  selected=int(choice) if choice.isdigit() and int(choice) in ORDER else None
  def row(i):
@@ -1019,6 +1671,14 @@ def frame(w,t,snap,choice="",col=True,stale=False,panel_budget=10,animate=True):
   color=(E+{"OK":"92","PENDENTE":"93","FALHOU":"91","NEUTRO":"90"}[st[i]]+"m") if col else ""
   # Keep the reason on the row wherever space permits, with a shorter but unambiguous label.
   available=w-10
+  if fixed_tags:
+   # Common badge bounds regardless of the measured state or label length.
+   tag_width=28
+   label_width=available-tag_width-1
+   label=next((x for x in (LABELS[i],SHORT[i],TINY[i]) if len(x)<=label_width),TINY[i][:max(0,label_width)])
+   badge=("["+reason.ljust(tag_width-2)+"]") if reason else " "*tag_width
+   assert len(badge)==tag_width
+   return [prefix+style+label.ljust(label_width)+Z+" "+color+badge+Z]
   label=next((x for x in (LABELS[i],SHORT[i],TINY[i]) if len(x)+len(tag)+(1 if tag else 0)<=available),TINY[i])
   if len(label)+len(tag)+(1 if tag else 0)<=available:
    gap=" "*max(1,available-len(label)-len(tag)) if tag else ""
@@ -1030,7 +1690,105 @@ def frame(w,t,snap,choice="",col=True,stale=False,panel_budget=10,animate=True):
  for title,ids in GROUPS:
   rows.extend(W+v+Z for v in wrap(title))
   for i in ids:rows.extend(row(i))
+ rows.append(W+"  SAÍDA"+Z)
  rows.extend(row(0))
+ return rows
+def wide_panel(w,h,t,snap,choice="",col=True,stale=False,animate=True):
+ # Fit the content instead of stretching the divider through unused rows.
+ h=min(h,37)
+ # Same compositor, same snapshot, responsive columns; no extra probes.
+ W=E+"1;37m" if col else ""; Z=R if col else ""
+ cyan=E+"96m" if col else ""; muted=E+"90m" if col else ""
+ def plain(s):return re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]","",s)
+ def pad(s,n):
+  v=plain(s)
+  if len(v)>n:return v[:n]
+  return s+" "*(n-len(v))
+ def tint(s,c):return (E+c+"m"+s+Z) if col else s
+ def line(text,color=""):
+  return [color+x+Z for x in textwrap.wrap(text,w,break_long_words=True,break_on_hyphens=False)]
+ separator=lambda:rail(w,t if animate else 0,col)
+ d={} if stale else snap.get("nodes",{})
+ stamp=snap.get("at","")
+ read="aguardando" if not stamp else "vencida" if stale else stamp[11:19]+" UTC"
+ sha=snap.get("head","")[:12] if d else ""
+ heading="PAINEL DE CONTROLE   |   Leitura: "+read+"   |   Ambiente: dev"
+ if sha:heading+="   |   MAIN/DEV: "+sha if d.get("git",{}).get("state")=="OK" else "   |   DEV: "+sha
+ rows=[brand_bar(w,"CentralDark-OS-Bot",col),separator()]
+ rows.extend(line(heading,W))
+ rows.append(separator())
+ # Fixed-size menu area, with a status column on the right.
+ left=max(62,int(w*.59));right=w-left-3
+ if right<34:left=w-37;right=34
+ left_rows=[cyan+"  OPÇÕES / ESTADO"+Z,muted+"  "+"─"*(left-2)+Z]+option_rows(left,t,snap,choice,col,stale,animate,fixed_tags=True)
+ right_rows=[]
+ def entry(text,c=""):
+  for x in textwrap.wrap(text,right,break_long_words=True,break_on_hyphens=False) or [""]:
+   right_rows.append(c+x+Z)
+ entry("RESUMO DO SISTEMA",W)
+ signal_order=(("git","GitHub MAIN"),("story","Storybook"),("build","Compilação / AppImage"),("ci","CI"),("osv","OSV"),("host","VPS / ferramentas"),("docker","Docker / Compose"),("compose","Compose / volume"),("image","Imagem Docker"),("ghcr","GHCR"),("panel","EasyPanel"),("account","Conta / servidor"),("inventory","Inventário"))
+ assert {k for k,_ in signal_order}==set(NAMES)
+ counts={st:sum(1 for k in NAMES if d.get(k,{}).get("state","PENDENTE")==st) for st in ("OK","FALHOU")}
+ counts["PENDENTE"]=len(NAMES)-sum(counts.values())
+ entry(f"{counts['OK']}/{len(NAMES)} sinais comprovados",cyan)
+ colors={"OK":"92","PENDENTE":"93","FALHOU":"91"}
+ glyphs={"OK":"+","PENDENTE":"?","FALHOU":"!"}
+ block="██" if right>=38 else "█"
+ right_rows.append(" ".join(tint(block,colors[st]) if col else glyphs[st]*len(block) for st in ("OK","PENDENTE","FALHOU") for _ in range(counts[st])))
+ entry(f"OK {counts['OK']}  |  PEND {counts['PENDENTE']}  |  FALHA {counts['FALHOU']}",muted)
+ if not d:entry("Sem leitura válida; estados pendentes.",muted)
+ for k,label in signal_order:
+  node=d.get(k,{})
+  state=node.get("state","PENDENTE")
+  if state not in ("OK","PENDENTE","FALHOU"):state="PENDENTE"
+  word={"OK":"OK","PENDENTE":"PEND","FALHOU":"FALHA"}[state]
+  right_rows.append(dot(state,t if animate else 0,col)+" "+pad(label,right-8)+tint(word.ljust(6),colors[state]))
+ right_rows.append(muted+"─"*right+Z)
+ selected=int(choice) if choice.isdigit() and int(choice) in ORDER else None
+ footer=[separator(),brand_bar(w,"Feito por CentralDark",col),pad("Setas: detalhes | Enter: executar | Ctrl+C: sair",w),pad("Escolha: "+choice,w)]
+ budget=max(0,h-len(rows)-len(footer))
+ if len(left_rows)>budget or len(right_rows)+3>budget:
+  # In a short terminal use the existing compact menu rather than hide options.
+  return frame(w,t,snap,choice,col,stale,0,animate)
+ if selected is None:
+  entry("PRÓXIMA AÇÃO",W)
+  if not d:entry("Aguardando a leitura das verificações.",muted)
+  else:
+   priority=("osv","ci","build","git","docker","image","ghcr","compose","panel","account","inventory","story","host")
+   bad=[k for k in priority if d.get(k,{}).get("state")=="FALHOU"]
+   pending=[k for k in priority if d.get(k,{}).get("state","PENDENTE")=="PENDENTE"]
+   target=next(iter(bad or pending),None)
+   if target:
+    entry(NAMES[target],E+("91" if bad else "93")+"m" if col else "")
+    entry(ACTIONS[target])
+   else:entry("Nenhuma pendência nas sondas atuais.",E+"92m" if col else "")
+  entry("Use as setas ou digite uma opção.",muted)
+ else:
+  # Keep the existing explanations and their priority order.
+  room=max(0,budget-len(right_rows))
+  if room:right_rows.extend(help_rows(right,t,snap,choice,col,stale,room))
+ for i in range(budget):
+  a=left_rows[i] if i<len(left_rows) else ""
+  b=right_rows[i] if i<len(right_rows) else ""
+  rows.append(pad(a,left)+cyan+" │ "+Z+pad(b,right))
+ return rows+footer
+def frame(w,t,snap,choice="",col=True,stale=False,panel_budget=10,animate=True,height=None):
+ if w>=100 and height is not None and height>=32:
+  return wide_panel(w,height,t,snap,choice,col,stale,animate)
+ W=E+"1;37m" if col else "";Z=R if col else "";red=E+"41m"+W if col else ""
+ muted=E+"90m" if col else ""
+ bar=lambda x:brand_bar(w,x,col)
+ def separator():
+  return rail(w,t,col) if animate else (E+"1;36m" if col else "")+"━"*w+Z
+ def wrap(text,indent="  "):
+  return [indent+v for v in textwrap.wrap(text,max(8,w-len(indent)),break_long_words=True,break_on_hyphens=False)]
+ stamp=snap.get("at","")
+ read="aguardando" if not stamp else "vencida" if stale else stamp[11:19]+" UTC"
+ rows=[bar("CentralDark-OS-Bot"),separator()]
+ rows.extend(W+v+Z for v in wrap("PAINEL DE CONTROLE"))
+ rows.extend(muted+v+Z for v in wrap("Leitura: "+read+" | Ambiente: dev"))
+ rows.append(separator())
+ rows.extend(option_rows(w,t,snap,choice,col,stale,animate))
  rows.extend([separator(),bar("Feito por CentralDark")])
  rows.extend(wrap("Setas: detalhes | Enter: executar | Ctrl+C: sair"))
  rows.extend(wrap("Escolha: "+choice))
@@ -1185,7 +1943,7 @@ def live():
  old=None;entered=False
  def write(x):os.write(fd,x.encode("utf-8"))
  def dim():
-  z=os.get_terminal_size(fd);return min(78,z.columns-4),z.lines
+  z=os.get_terminal_size(fd);return min(124,z.columns-4),z.lines
  try:
   w,h=dim()
   if w<30 or len(frame(w,0,{},panel_budget=0))+1>h:return 75
@@ -1205,7 +1963,7 @@ def live():
     stale=not sample or now-sample>90
     base_rows=frame(w,now-start,snap,choice,stale=stale,panel_budget=0)
     if w<30 or len(base_rows)+1>h:return 75
-    rows=frame(w,now-start,snap,choice,stale=stale,panel_budget=max(0,min(12,h-len(base_rows)-1)))
+    rows=frame(w,now-start,snap,choice,stale=stale,panel_budget=max(0,min(12,h-len(base_rows)-1)),height=h-1)
     write(E+"H"+"\r\n".join(x+E+"K" for x in rows)+E+"J")
     if not select.select([fd],[],[],.125)[0]:continue
     b=os.read(fd,1)
@@ -1255,7 +2013,9 @@ elif mode=="test":
  assert "falhou" in selected and "Publicar imagem na nuvem" in selected
  assert "Prova vencida" in "\n".join(help_rows(64,0,snap,col=False,stale=True))
  assert navigate("",1)=="1" and navigate("1",1)=="2" and navigate("0",1)=="1" and navigate("1",-1)=="0"
- assert navigate("3",1)=="8" and navigate("8",1)=="4" and navigate("10",1)=="5" and navigate("7",1)=="11"
+ assert ORDER==list(range(1,12))+[0]
+ assert all(navigate(str(i),1)==str((i+1)%12) for i in range(12))
+ assert all(navigate(str(i),-1)==str((i-1)%12) for i in range(12))
  assert len(frame(60,0,snap,"5",panel_budget=0))<len(frame(60,0,snap,"5",panel_budget=10))
  for width in (30,35,45,60,78):
   for budget in (0,3,4,6,10,12):
@@ -1310,20 +2070,21 @@ menu() {
   aio_sep
   printf '  %sCENTRAL DE ATUALIZAÇÃO%s\n' "$AIO_WHITE" "$C_RST"
   aio_sep
-  printf '  DIA A DIA\n'
+  printf '  DIA A DIA E PREPARAÇÃO\n'
   aio_menu_row 1 "Ver telas do sistema (Storybook)"
   aio_menu_row 2 "Gerar aplicativo (Storybook + Linux)"
   aio_menu_row 3 "Salvar alterações no GitHub MAIN"
-  aio_menu_row 8 "Ver resumo do sistema e arquivos"
-  printf '  COMPILAÇÃO E SERVIDOR\n'
   aio_menu_row 4 "Empacotar aplicativo (Docker local)"
+  printf '  PUBLICAÇÃO E SERVIDOR\n'
+  aio_menu_row 5 "Publicar imagem na nuvem (GHCR)"
   aio_menu_row 6 "Atualizar servidor (EasyPanel)"
+  aio_menu_row 7 "Atualizar TUDO de uma vez"
+  printf '  ADMINISTRAÇÃO E DIAGNÓSTICO\n'
+  aio_menu_row 8 "Ver resumo do sistema e arquivos"
   aio_menu_row 9 "Configurar acessos (GitHub + EasyPanel)"
   aio_menu_row 10 "Instalar ou recuperar o sistema do zero"
-  printf '  AÇÕES CRÍTICAS E DIAGNÓSTICO\n'
-  aio_menu_row 5 "Publicar imagem na nuvem (GHCR)"
-  aio_menu_row 7 "Atualizar TUDO de uma vez"
   aio_menu_row 11 "Diagnóstico de riscos e bloqueios"
+  printf '  SAÍDA\n'
   aio_menu_row 0 "Sair"
   aio_sep
   aio_bar_red "Feito por CentralDark"
@@ -1333,6 +2094,27 @@ menu() {
   printf '  %s●%s Vermelho: falha comprovada.\n' "$AIO_RED" "$C_RST"
   printf '  11: motivos reais das cores.\n\n'
 }
+executar_opcao() {
+  case "$1" in
+    1) visualizar ;;
+    2) preparar ;;
+    3) salvar_main ;;
+    4) criar_imagem ;;
+    5) confirmar "Publicar imagem no GHCR após validar CI e OSV?" && publicar_imagem ;;
+    6) deploy ;;
+    7) tudo ;;
+    9) configurar_integracao ;;
+    10) instalar_recuperar ;;
+    *) return 2 ;;
+  esac
+}
+if [[ "${1:-}" == --painel-worker ]]; then
+  [[ "${CD_EXEC_WORKER:-0}" == 1 && "${CD_EXEC_OPTION:-}" =~ ^(1|2|3|4|5|6|7|9|10)$ && "${CD_EXEC_EVENT_FD:-}" =~ ^[0-9]+$ && "${CD_EXEC_ACK_FD:-}" =~ ^[0-9]+$ ]] || exit 2
+  [[ "$(stat -Lc '%d:%i' /proc/self/fd/9 2>/dev/null)" == "$(stat -Lc '%d:%i' "$BASE/.menu.lock" 2>/dev/null)" && -f "$BASE/.menu.lock" ]] || exit 2
+  flock -n 9 || exit 3
+  executar_opcao "$CD_EXEC_OPTION"
+  exit $?
+fi
 if [[ "${1:-}" == --plan-install ]]; then plano_instalacao; exit $?; fi
 if [[ "${1:-}" == --package ]]; then empacotar; exit $?; fi
 if [[ "${1:-}" == --status ]]; then status; exit $?; fi
@@ -1344,8 +2126,8 @@ if [[ "${1:-}" == --test-signals ]]; then sinais test; exit $?; fi
 mkdir -p "$BASE" || exit 1
 exec 9>"$BASE/.menu.lock" || exit 1
 flock -n 9 || { falha "Outro menu está aberto."; exit 1; }
-if [[ "${1:-}" == --install ]]; then instalar_recuperar; exit $?; fi
-if [[ "${1:-}" == --tudo ]]; then tem_dev || exit 1; tudo; exit $?; fi
+if [[ "${1:-}" == --install ]]; then painel_execucao 10; exit $?; fi
+if [[ "${1:-}" == --tudo ]]; then tem_dev || exit 1; painel_execucao 7; exit $?; fi
 while true; do
   if [[ -t 0 && -t 1 ]] && command -v python3 >/dev/null; then
     escolha=$(sinais live); live_rc=$?
@@ -1354,7 +2136,7 @@ while true; do
       printf '%sEscolha:%s ' "$AIO_GREEN" "$C_RST"
       read -r escolha || break
     elif (( live_rc != 0 )); then break
-    elif [[ "$escolha" != 8 && "$escolha" != 11 ]]; then printf '\nEscolha: %s\n' "$escolha"; fi
+    fi
   else
     menu
     printf '%sEscolha:%s ' "$AIO_GREEN" "$C_RST"
@@ -1362,16 +2144,8 @@ while true; do
   fi
   case "$escolha" in 1|2|3|4|5|6|7|9) tem_dev || { falha "Use a opção 10 para preparar o ambiente."; continue; } ;; esac
   case "$escolha" in
-    1) visualizar ;;
-    2) preparar ;;
-    3) salvar_main ;;
-    4) criar_imagem ;;
-    5) confirmar "Publicar imagem no GHCR após validar CI e OSV?" && publicar_imagem ;;
-    6) deploy ;;
-    7) tudo ;;
+    1|2|3|4|5|6|7|9|10) painel_execucao "$escolha" ;;
     8) status view ;;
-    9) configurar_integracao ;;
-    10) instalar_recuperar ;;
     11) sinais status-view ;;
     0) break ;;
     "") continue ;;
