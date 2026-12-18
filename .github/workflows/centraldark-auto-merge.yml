@@ -1,0 +1,106 @@
+name: CentralDark Auto-Merge
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review, unlabeled]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: PR number
+        required: true
+        type: string
+      dry_run:
+        description: Check without merge
+        type: boolean
+        default: true
+
+permissions: {}
+concurrency:
+  group: centraldark-auto-merge
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  integrate:
+    if: >-
+      github.repository == 'ServerVpss/Centraldark-OS-Bot' &&
+      vars.AUTO_MERGE == 'true' &&
+      ((github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.draft == false) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      # Do not check out or execute PR code. Only call the GitHub API.
+      - name: Integrate authorized PR and dispatch existing checks
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr_number }}
+          EVENT_SHA: ${{ github.event.pull_request.head.sha }}
+          ACTOR: ${{ github.actor }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+        run: |
+          set -euo pipefail
+          skip() { printf 'SKIP: %s\n' "$1" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          fail() { printf 'ERROR: %s\n' "$1" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+          [[ "$REPO" == ServerVpss/Centraldark-OS-Bot ]] || fail "Wrong repository"
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]] || fail "Invalid PR number"
+          [[ "$GITHUB_EVENT_NAME" == pull_request || "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || fail "Invalid event"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            [[ "$EVENT_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "Missing event HEAD"
+          else
+            [[ "$GITHUB_REF" == refs/heads/main ]] || fail "Manual run must use MAIN"
+          fi
+          permission() {
+            local login="$1" encoded role
+            encoded=$(jq -rn --arg name "$login" '$name|@uri')
+            role=$(gh api "repos/$REPO/collaborators/$encoded/permission" --jq '.permission') || return 2
+            [[ "$role" == admin || "$role" == write || "$role" == maintain ]]
+          }
+          permission "$ACTOR" || skip "Actor without confirmed write permission"
+          pr=$(gh api "repos/$REPO/pulls/$PR")
+          jq -e --arg repo "$REPO" '
+            .state == "open" and .merged == false and .draft == false and
+            .base.ref == "main" and .base.repo.full_name == $repo and
+            .head.repo.full_name == $repo and
+            ([.labels[].name | ascii_downcase] | any(. == "no-auto-merge" or . == "history-only" or . == "do-not-merge") | not)
+          ' <<< "$pr" >/dev/null || skip "Closed, draft, external, non-MAIN or held PR"
+          author=$(jq -r '.user.login' <<< "$pr")
+          permission "$author" || skip "Author without confirmed write permission"
+          sha=$(jq -r '.head.sha' <<< "$pr")
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || fail "Invalid HEAD"
+          [[ -z "$EVENT_SHA" || "$sha" == "$EVENT_SHA" ]] || skip "HEAD changed after event"
+          if [[ "$DRY_RUN" == true ]]; then
+            printf 'DRY_RUN: eligible PR #%s HEAD %s; no merge\n' "$PR" "$sha" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # No admin bypass, force push, branch deletion, or fabricated check.
+          # The SHA precondition prevents merging a different PR revision.
+          result=$(gh api --method PUT "repos/$REPO/pulls/$PR/merge" -f sha="$sha" -f merge_method=squash) || fail "Merge not confirmed; inspect PR before retry"
+          merged=$(jq -er 'select(.merged == true) | .sha' <<< "$result") || fail "GitHub did not confirm merge"
+          [[ "$merged" =~ ^[0-9a-f]{40}$ ]] || fail "Invalid merge SHA"
+          readback=$(gh api "repos/$REPO/pulls/$PR")
+          jq -e --arg sha "$merged" '.merged == true and .merge_commit_sha == $sha' <<< "$readback" >/dev/null || fail "Merge readback mismatch"
+          printf 'MERGED: PR #%s HEAD %s -> %s\n' "$PR" "$sha" "$merged" | tee -a "$GITHUB_STEP_SUMMARY"
+          # GITHUB_TOKEN merges do not start push workflows. Dispatch the
+          # existing monitoring workflows explicitly, without waiting for them.
+          main=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')
+          printf 'Dispatch CI/OSV on current MAIN: %s\n' "$main" | tee -a "$GITHUB_STEP_SUMMARY"
+          rc=0
+          for workflow in ci.yml vulnerability-scan.yml; do
+            if gh workflow run "$workflow" --repo "$REPO" --ref main; then
+              printf 'DISPATCH: %s accepted\n' "$workflow" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              printf 'DISPATCH: %s failed; merge already completed\n' "$workflow" | tee -a "$GITHUB_STEP_SUMMARY"
+              rc=1
+            fi
+          done
+          exit "$rc"

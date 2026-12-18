@@ -521,3 +521,42 @@ ULTIMO_PASS: "PR #3 integrado árvore idêntica; MAIN All required checks pass s
 NEXT_CURSOR: "Conferir publicação dos cinco blobs e bloco de 29 campos no commit/checkpoint; CI e OSV do novo HEAD; integrar somente após gates aplicáveis. Preparar imagem no menu existente e publicar GHCR/EasyPanel com mesmo volume."
 FIXED_POINT: "PENDENTE: CI/OSV remoto, merge do delta de segurança, artefato exato, GHCR, deploy e saúde."
 ```
+
+
+### Continuidade C11 — integração direta autorizada
+
+**Padrão Bot:** AUTO_MERGE=true integra por squash os PRs internos para MAIN, não rascunhos, com autor e ator que tenham permissão de escrita. A abertura de PR interno elegível é a autorização permanente definida pelo CHEFE para este repositório. Para manter um PR fora da integração, abra como rascunho ou use no-auto-merge, history-only ou do-not-merge antes de torná-lo elegível. PR externo fica manual. O workflow não usa código do PR, segredo externo, admin bypass ou force push; o HEAD deve corresponder ao evento e à revisão aceita pela API. Não modifica regras de proteção.
+
+**Interruptor:** Settings > Secrets and variables > Actions > Variables > AUTO_MERGE. Valor false impede novos jobs elegíveis; operações já iniciadas podem terminar. O dispatch manual na MAIN tem dry_run=true por padrão. O token nativo não gera evento push que inicie CI: após merge confirmado, o workflow solicita explicitamente ci.yml e vulnerability-scan.yml na MAIN corrente. CI/OSV são informativos para integração, mas os gates da publicação GHCR/EasyPanel continuam intactos. O deploy Cloudflare dependente de push não é disparado por esse dispatch. Não há garantia de disparo automático para PRs criados por outro workflow usando GITHUB_TOKEN; a política nativa do GitHub continua aplicável. Nenhuma alteração no Core ou no NorbiAI.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-AUTO-MERGE-20261218"
+FINDING_ID: "CD-BOT-F-AUTO-MERGE-001"
+DATA_ISO: "2026-12-18T02:06:07.804364+00:00"
+AGENTE: "ChatGPT"
+OWNER: ".github/workflows/centraldark-auto-merge.yml"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/auto-merge-direto"
+MAIN_SHA: "703aa9ff523908fa46873510fd2cc51b124c47b8"
+HEAD_SHA: "703aa9ff523908fa46873510fd2cc51b124c47b8"
+BLOB_SHA: "8b636fb568cc052f2d9c6e82e62f9921b0b24e5b"
+ARQUIVO: ".github/workflows/centraldark-auto-merge.yml"
+LINHA: "1; workflow integral"
+DESCOBERTA: "Auto-Merge nativo habilitado, mas nao integra cada PR automaticamente. Bot sem ruleset ativo para MAIN e sem credenciais do GitHub App do Core. CI e OSV possuem workflow_dispatch."
+HIPOTESE: "Usar um workflow interno pull_request, com GITHUB_TOKEN do repositorio e sem checkout, para squash direto do HEAD autorizado e dispatch explicito de CI/OSV."
+CAUSA: "Falta automatismo por PR; GITHUB_TOKEN nao dispara workflows push por merge."
+BASELINE_T0: "MAIN 703aa9ff5239; PR #4 integrado, allow_auto_merge=true, allow_squash_merge=true, zero PRs abertos; regras existentes preservadas."
+MENOR_DELTA: "Um workflow, interruptor AUTO_MERGE, registro neste checkpoint e nota de changelog. Sem segredos novos, sem checks obrigatorios novos, sem alterar Core, CI, OSV, deploy ou menu."
+TESTE: "Contabo isolada, processo RDC 25260: YAML BaseLoader, bash -n, 12/12 simulacoes com API simulada. Casos success, draft, external, held, closed, other_base, actor_read, author_read, stale, dry, merge_rejected, dispatch_fail."
+RESULTADO_T1: "PASS_LOCAL_12/12. SHA-256 do workflow 4c9b032fd279f7fcab5097c189c33479eec7590aa6bd7af3e993084fb0909808. Execucao GitHub real ainda pendente."
+CONTRAPROVA: "Rascunho, externo, history-only, fechado, destino diferente, ator/autor sem write, HEAD divergente e dry-run nao fazem merge nem dispatch. Rejeicao do merge nao dispara checks; falha de um dispatch nao impede tentativa do outro. SHA exato no merge."
+EVIDENCIA_SHA256: "4c9b032fd279f7fcab5097c189c33479eec7590aa6bd7af3e993084fb0909808"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/pull/4#issuecomment-7827568731 ; teste isolado RDC 25260 SSH_EXIT=0 ; https://docs.github.com/en/actions/concepts/security/github_token"
+STATUS: "PASS_LOCAL; CANDIDATO para bootstrap autorizado; runtime, interruptor e merge automatico real ainda pendentes"
+DEPENDENCIAS: "GitHub Actions hospedado, GITHUB_TOKEN com contents/pull-requests/actions write por job, gh/jq, ci.yml e vulnerability-scan.yml com workflow_dispatch. Autorizacao do CHEFE para integrar PR interno elegivel direto, checks informativos no GitHub; gates de publicacao permanecem."
+ULTIMO_PASS: "PR #4 integrado com CI e OSV aprovados; configuracao nativa Auto-Merge ligada; 12/12 simulacoes."
+NEXT_CURSOR: "Publicar candidato testado, reler MAIN, ligar AUTO_MERGE e comprovar execucao nativa. Nao confundir teste simulado com merge automatico real."
+FIXED_POINT: "PENDENTE: runtime GitHub e prova de PR elegivel"
+```
