@@ -58,7 +58,8 @@ interface SmtpMailbox {
 }
 
 interface EmailSenders {
-  smtp: SmtpEmailConfig;
+  smtp: SmtpEmailConfig | null;
+  from: string;
   backups: SmtpMailbox[];
   fallback: SendEmail | null;
   inbox: string;
@@ -143,10 +144,11 @@ export function createLicenseEmailDelivery(
 ): LicenseEmailDelivery | null {
   const senders = readEmailSenders(bindings);
   if (!senders) return null;
-  const from = bindings.EMAIL_LICENSE_FROM?.trim() || senders.smtp.from;
+  const from = bindings.EMAIL_LICENSE_FROM?.trim() || senders.from;
   const licenseSenders = {
     ...senders,
-    smtp: { ...senders.smtp, from },
+    smtp: senders.smtp ? { ...senders.smtp, from } : null,
+    from,
     inbox: bindings.EMAIL_LICENSE_REPLY_TO?.trim() || from,
   };
   return { send: (message) => deliver(analytics, "license", licenseSenders, prepareLicenseEmail(message)) };
@@ -159,6 +161,15 @@ const deliver = Effect.fn("EmailDelivery.deliver")(function* (
   prepare: Effect.Effect<PreparedEmailMessage, SmtpFailure>,
 ): Effect.fn.Return<void, SmtpFailure | EmailDeliveryError> {
   const message = yield* prepareMessage(analytics, kind, senders, prepare);
+  if (!senders.smtp) {
+    if (!senders.fallback) return yield* new EmailDeliveryError({ message: "email_delivery_not_configured" });
+    return yield* trackedSmtp(
+      analytics,
+      kind,
+      "primary",
+      sendThroughCloudflare(senders.fallback, senders.from, message, CLOUDFLARE_SEND_TIMEOUT_MS),
+    );
+  }
   const startedAt = Date.now();
   const smtp = yield* Effect.result(sendThroughMailboxes(analytics, kind, smtpMailboxes(senders), message, startedAt));
   if (Result.isSuccess(smtp)) return;
@@ -170,12 +181,7 @@ const deliver = Effect.fn("EmailDelivery.deliver")(function* (
     trackedFallback(
       analytics,
       kind,
-      sendThroughCloudflare(
-        senders.fallback,
-        senders.smtp.from,
-        message,
-        Math.min(CLOUDFLARE_SEND_TIMEOUT_MS, remainingMs),
-      ),
+      sendThroughCloudflare(senders.fallback, senders.from, message, Math.min(CLOUDFLARE_SEND_TIMEOUT_MS, remainingMs)),
     ),
   );
   if (Result.isSuccess(fallback)) return;
@@ -183,7 +189,7 @@ const deliver = Effect.fn("EmailDelivery.deliver")(function* (
 });
 
 function smtpMailboxes(senders: EmailSenders): SmtpMailbox[] {
-  return [{ mailbox: "primary", smtp: senders.smtp }, ...senders.backups];
+  return senders.smtp ? [{ mailbox: "primary", smtp: senders.smtp }, ...senders.backups] : [];
 }
 
 const prepareMessage = Effect.fn("EmailDelivery.prepare")(function* (
@@ -322,12 +328,14 @@ function sendResult(exit: Exit.Exit<void, { message: string }>): EmailResult {
 
 function readEmailSenders(bindings: EmailDeliveryBindings): EmailSenders | null {
   const smtp = readSmtpConfig(bindings);
-  if (!smtp) return null;
+  const from = smtp?.primary.from ?? bindings.EMAIL_FROM?.trim();
+  if (!from || (!smtp && !bindings.EMAIL_FALLBACK)) return null;
   return {
-    smtp: smtp.primary,
-    backups: readBackupMailboxes(bindings, smtp.backup),
+    smtp: smtp?.primary ?? null,
+    from,
+    backups: smtp ? readBackupMailboxes(bindings, smtp.backup) : [],
     fallback: bindings.EMAIL_FALLBACK ?? null,
-    inbox: bindings.EMAIL_REPLY_TO?.trim() || smtp.primary.from,
+    inbox: bindings.EMAIL_REPLY_TO?.trim() || from,
   };
 }
 
@@ -361,7 +369,7 @@ function readBackupMailbox(
 }
 
 function withInboxReply(senders: EmailSenders, message: PreparedEmailMessage): PreparedEmailMessage {
-  if (message.replyTo || senders.inbox === senders.smtp.from) return message;
+  if (message.replyTo || senders.inbox === senders.from) return message;
   return { ...message, replyTo: senders.inbox };
 }
 
@@ -374,7 +382,11 @@ function readSmtpConfig(bindings: EmailDeliveryBindings): { primary: SmtpEmailCo
     from: bindings.EMAIL_FROM?.trim(),
   };
   const configuredCount = Object.values(values).filter((value) => value !== undefined && value !== "").length;
-  if (configuredCount === 0) return null;
+  if (
+    [values.host, values.port, values.username, values.password].every((value) => value === undefined || value === "")
+  ) {
+    return null;
+  }
   if (
     configuredCount !== Object.keys(values).length ||
     !values.host ||

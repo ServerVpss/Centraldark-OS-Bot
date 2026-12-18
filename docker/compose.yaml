@@ -3,6 +3,9 @@ services:
     image: ghcr.io/servervpss/centraldark-os-bot:producao
     pull_policy: always
     restart: unless-stopped
+    environment:
+      OPENBOT_AUTH_API_URL: https://app.centralldark.com
+      OPENBOT_REMOTE_SIGNAL_URL: wss://signal.centralldark.com/v1/signal
     security_opt:
       - seccomp=./seccomp.json
       - no-new-privileges:true

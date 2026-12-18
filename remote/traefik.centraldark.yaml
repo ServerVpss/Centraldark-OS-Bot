@@ -1,0 +1,25 @@
+http:
+  routers:
+    centraldarkbot-signal:
+      rule: Host(`signal.centralldark.com`)
+      entryPoints:
+      - cdapi
+      priority: 10100
+      tls: {}
+      service: centraldarkbot-signal
+    centraldarkbot-signal-health:
+      rule: Host(`signal.centralldark.com`) && (Path(`/health/live`) || Path(`/health/ready`))
+      entryPoints:
+      - cdapi
+      priority: 10101
+      tls: {}
+      service: centraldarkbot-signal-health
+  services:
+    centraldarkbot-signal:
+      loadBalancer:
+        servers:
+        - url: http://centraldarkbot-signal:8081
+    centraldarkbot-signal-health:
+      loadBalancer:
+        servers:
+        - url: http://centraldarkbot-signal:8080

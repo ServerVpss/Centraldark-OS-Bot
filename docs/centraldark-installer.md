@@ -607,3 +607,53 @@ ULTIMO_PASS: "12/12 simulações + PR #5 bootstrap + dry-run real"
 NEXT_CURSOR: "Conferir evento pull_request, merged_by, MAIN, identidade de árvore e dispatch de CI/OSV. Registrar efeito no comentário deste PR sem criar outro registro ativo."
 FIXED_POINT: "PENDENTE_PROVA_MERGE_AUTO"
 ```
+
+### Publicação nativa dos serviços — 2026-12-18
+
+**#OBSERVACOES#** Owner: SOL. Doc_ref: docs/centraldark-installer.md. UTC: 2026-12-18T15:55:00Z. Mesmo MISSION_ID CD-BOT-PR3-MENU e CHECKPOINT_ID CD-BOT-PR3-MENU-CHECKPOINT. Base MAIN: 5b9d49a6224a868615ba4705296b6fbb1ac7b331.
+
+O CHEFE autorizou publicar os serviços existentes com o visual aprovado. A Web, o Storybook e a imagem própria do Bot já estavam ativos. O delta publicou a API de contas e os serviços nativos Signal/TURN, conectou as origens próprias no Bot e preservou o volume centraldarkbot_centraldarkbot_openbot-data e a imagem do aplicativo.
+
+| Superfície | Resultado real |
+| --- | --- |
+| Web | https://app.centralldark.com/app, HTTP 200; raiz redireciona para /app. Componentes visuais preservados. |
+| API | centraldarkbot-auth-api, versão e7bf10a7-0394-477b-8031-06e426fe5619; /health/live e /health/ready 200; /api/browser/session 401 sign_in_required sem sessão. |
+| Signal | https://signal.centralldark.com/health/ready 200; WebSocket público 101, token inválido rejeitado com authentication_required e fechamento 1008. |
+| TURN | turn.centralldark.com:3478; probeTurnAllocation nativo concluiu desafio, alocação autenticada e liberação. Relay UDP 49160–49200; TLS 5349 desativado. |
+| Bot | Mesmo artefato ghcr.io/servervpss/centraldark-os-bot:producao, revisão 1699341514eb; OPENBOT_AUTH_API_URL e OPENBOT_REMOTE_SIGNAL_URL apontam para os destinos próprios. |
+| E-mail | Transporte EMAIL_FALLBACK nativo. Destinatário da conta existente cadastrado com autorização do CHEFE e relido como verificado. Entrega completa de um código de login não foi testada. |
+
+Causas corrigidas: a ausência de Worker da API deixava /api/* cair na origem 2053 e retornar 418; o helper de e-mail exigia SMTP mesmo com o transporte Cloudflare disponível; a imagem nativa Signal perdia os vínculos node_modules dos workspaces contracts/i18n. O Dockerfile agora preserva esses vínculos. A API usa cinco D1 e três R2 já existentes. Usa o modo D1 nativo, sem provisionar os Durable Objects e integrações comerciais herdadas. O ingresso reutiliza Traefik e a regra wildcard Cloudflare existentes; o guard global permaneceu intacto.
+
+Testes: Biome focal e typecheck da API aprovados; nove casos do módulo real de e-mail em Node 24/tsx aprovados, sem envio externo; build:account e empacotamento Wrangler aprovados; provas HTTP, WebSocket e TURN acima. O ensaio workerd do helper não foi concluído porque a versão Miniflare instalada mudou a interface; não é contado como PASS. CI remoto do novo commit não é declarado concluído por estas provas.
+
+Imagens Signal/TURN publicadas nas tags sha-1699341514eb e producao, com readback remoto:
+
+- Signal: sha256:7528f9ae93fce20dd12129ff5f36f600b45c29eeaeb58462e84ff376d09cb371.
+- TURN: sha256:b91a6dcde480e0f2bba69d5e1d389aead3251ff9cad81301bc4ff6f9d6ca14d4.
+
+O código nativo dessas imagens não mudou entre 1699341514eb e 5b9d49a6224a. O reparo de empacotamento está neste delta. A imagem do Bot não foi recompilada por alterações exclusivas da infraestrutura de contas. A versão do aplicativo e o commit da configuração são evidências distintas.
+
+#### Receita usada
+
+Reutilizar Node 24 e Bun do instalador e o login Cloudflare existente. Compilar a superfície account com `bun run --cwd apps/auth-api build:account`. Publicar a configuração gerada apps/auth-api/dist/server/wrangler.json com o Wrangler do lockfile e `--secrets-file /srv/centraldarkbot/.auth-api-secrets.json`. Validar name centraldarkbot-auth-api e account_id 07710ec11bbd46fad5c16513e45ccbd9 antes da operação. O perfil OAuth existente do cf é carregado somente no ambiente do subprocesso Wrangler, sem imprimir nem versionar o token:
+
+```python
+import json, os, pathlib, subprocess
+subprocess.run(['cf', 'auth', 'whoami'], check=True, capture_output=True)
+profile = json.loads(pathlib.Path('/root/.config/cloudflare/config/default.json').read_text())
+environment = dict(os.environ, CLOUDFLARE_API_TOKEN=profile['oauth_token'],
+                   CLOUDFLARE_ACCOUNT_ID='07710ec11bbd46fad5c16513e45ccbd9')
+subprocess.run(['node', 'node_modules/wrangler/bin/wrangler.js', 'deploy',
+                '--config', 'apps/auth-api/dist/server/wrangler.json',
+                '--secrets-file', '/srv/centraldarkbot/.auth-api-secrets.json'],
+               env=environment, check=True)
+```
+
+Signal/TURN reutilizam os Dockerfiles nativos e `docker compose --env-file /srv/centraldarkbot/.remote.env -f remote/compose.centraldark.yaml up -d --build`. As duas configurações privadas ficam fora do Git, modo 0600; reutilizar seus valores nas próximas publicações. Não gerar outras chaves sobre o estado existente. O arquivo remote/traefik.centraldark.yaml corresponde à rota em /etc/easypanel/traefik/config/centraldarkbot-signal.yaml. O Compose do Bot preserva /data e injeta apenas as duas origens próprias; nenhuma migração ou remoção de dados foi feita nesta publicação.
+
+A modalidade gratuita de e-mail permanece verified_only. Novos destinatários precisam da verificação nativa Cloudflare. Nenhum plano pago foi contratado. O menu incremental publicado no commit 5b9d49a6224a foi preservado; não iniciar outro menu enquanto o atual estiver aberto.
+
+Referências de execução: logs privados em /srv/centraldarkbot/logs/auth-api-*-20261218.log; readback Cloudflare das versões e rotas; health públicos acima; readback GHCR com docker buildx imagetools inspect. Documentação oficial: https://developers.cloudflare.com/workers/configuration/secrets/#upload-secrets-alongside-code ; https://developers.cloudflare.com/workers/configuration/routing/routes/ ; https://developers.cloudflare.com/email-service/platform/limits/ ; https://developers.cloudflare.com/email-service/configuration/destination-addresses/ .
+
+NEXT_CURSOR: usar o site publicado e o e-mail verificado; preservar os artefatos e publicar somente o próximo delta solicitado. Homologação de uma sessão real de usuário permanece distinta da saúde dos serviços.

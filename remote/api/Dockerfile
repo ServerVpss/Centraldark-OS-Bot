@@ -21,6 +21,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY --from=dependencies /app/remote/api/node_modules ./remote/api/node_modules
+COPY --from=dependencies /app/packages/contracts ./packages/contracts
+COPY --from=dependencies /app/packages/i18n ./packages/i18n
 COPY packages/contracts ./packages/contracts
 COPY packages/i18n ./packages/i18n
 COPY remote/api ./remote/api

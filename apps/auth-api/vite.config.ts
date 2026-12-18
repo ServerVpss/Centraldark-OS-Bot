@@ -69,7 +69,6 @@ export default defineConfig(async ({ command }): Promise<UserConfig> => {
           if (account) {
             return {
               main: fileURLToPath(new URL("./src/account-entry.ts", import.meta.url)),
-              services: [{ binding: "LANDING", service: "openbot-landing" }],
             };
           }
           if (command === "serve") {
