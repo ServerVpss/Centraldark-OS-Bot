@@ -560,3 +560,40 @@ ULTIMO_PASS: "PR #4 integrado com CI e OSV aprovados; configuracao nativa Auto-M
 NEXT_CURSOR: "Publicar candidato testado, reler MAIN, ligar AUTO_MERGE e comprovar execucao nativa. Nao confundir teste simulado com merge automatico real."
 FIXED_POINT: "PENDENTE: runtime GitHub e prova de PR elegivel"
 ```
+
+
+### C11 — recibo da ativação (prova real)
+
+Workflow ID 458696636 ativo e AUTO_MERGE=true confirmado. Dry-run em PR fechado concluiu sem alterar MAIN. Este registro documenta o estado efetivamente medido e é o PR de contraprova automática, sem código de aplicativo.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-AUTO-MERGE-ATIVACAO-20261218"
+FINDING_ID: "CD-BOT-F-AUTO-MERGE-001"
+DATA_ISO: "2026-12-18T02:08:10.172971+00:00"
+AGENTE: "ChatGPT"
+OWNER: ".github/workflows/centraldark-auto-merge.yml"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/auto-merge-recibo-ativacao"
+MAIN_SHA: "92965cfd1f285623d9c46cee0010c71639c57fae"
+HEAD_SHA: "92965cfd1f285623d9c46cee0010c71639c57fae"
+BLOB_SHA: "8b636fb568cc052f2d9c6e82e62f9921b0b24e5b"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "Apêndice de ativação no mesmo checkpoint"
+DESCOBERTA: "Workflow integrado no PR #5, ativo no GitHub ID 458696636; variável AUTO_MERGE=true relida. Dry-run real #50206739757 success."
+HIPOTESE: "O mesmo workflow integra um PR interno elegível sem intervenção e solicita CI e OSV após merge."
+CAUSA: "Necessidade de comprovar efeito real além de teste local e configuração ativa."
+BASELINE_T0: "MAIN 92965cfd1f285623d9c46cee0010c71639c57fae; PR #5 merged, árvore publicada idêntica; nenhum PR aberto."
+MENOR_DELTA: "Registrar ativação comprovada neste documento existente. Nenhuma alteração em código, workflow, configuração ou produção. Usar este registro como PR elegível para contraprova da integração automática."
+TESTE: "GitHub Actions workflow_dispatch 50206739757, dry_run=true no PR #5 já fechado; job 154840967753 success, log SKIP Closed, draft, external, non-MAIN or held PR. API readback AUTO_MERGE=true, workflow active, MAIN preservada."
+RESULTADO_T1: "ATIVADO + DRY_RUN_REAL_PASS. Merge automático de PR aberto ainda será observado pelo evento deste registro."
+CONTRAPROVA: "O PR fechado não foi integrado de novo; MAIN inalterada durante o dry-run. Workflow SHA e configuração confirmados por API."
+EVIDENCIA_SHA256: "4c9b032fd279f7fcab5097c189c33479eec7590aa6bd7af3e993084fb0909808"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/pull/5 ; https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50206739757 ; https://github.com/ServerVpss/Centraldark-OS-Bot/pull/4#issuecomment-7827568731"
+STATUS: "PASS_ATIVACAO; PASS_DRY_RUN; PROVA_MERGE_AUTO_PENDENTE"
+DEPENDENCIAS: "Workflow ativo e AUTO_MERGE=true; ator/autor com write; PR interno elegível. Nenhuma nova regra de proteção."
+ULTIMO_PASS: "12/12 simulações + PR #5 bootstrap + dry-run real"
+NEXT_CURSOR: "Conferir evento pull_request, merged_by, MAIN, identidade de árvore e dispatch de CI/OSV. Registrar efeito no comentário deste PR sem criar outro registro ativo."
+FIXED_POINT: "PENDENTE_PROVA_MERGE_AUTO"
+```
