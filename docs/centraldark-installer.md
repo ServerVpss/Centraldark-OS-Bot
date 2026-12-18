@@ -484,3 +484,40 @@ ULTIMO_PASS: "54/54 schemas e 142 tags, 2/2 blobs publicados e readback cd413472
 NEXT_CURSOR: "Validar o novo recibo pelo fiscal existente, publicar exclusivamente o checkpoint se passar, conferir HEAD e CI efetivos sem repetir os testes nativos já válidos."
 FIXED_POINT: "PENDENTE: CI final, merge e deploy não homologados."
 ```
+
+
+### Continuidade C10 — correção de segurança para publicação
+
+No mesmo checkpoint; candidato isolado, não prova de deploy.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-OSV-VITE-20261218"
+FINDING_ID: "CD-BOT-F-OSV-VITE-001"
+DATA_ISO: "2026-12-18T01:48:35.876542+00:00"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/fix-osv-vite-8.3.7"
+MAIN_SHA: "65aa8e0839b04d0a2215528fba340cbf369c15e3"
+HEAD_SHA: "65aa8e0839b04d0a2215528fba340cbf369c15e3"
+BLOB_SHA: "22c4e0af4089a420a8ae36e6027ee28de7090edd"
+ARQUIVO: "bun.lock"
+LINHA: "3758; resolução Vite 8.3.7 no candidato."
+DESCOBERTA: "OSV da MAIN integrada falhou por 1 vulnerabilidade alta: GHSA-p4f5-76q4-ffq7, Vite 8.3.5, CVSS 9.1. Todos os checks obrigatórios de CI passaram; deploy Cloudflare herdado falhou em Select Cloudflare deployments."
+HIPOTESE: "Reutilizar candidato de dependência Vite 8.3.7 já preparado na bancada anterior, somente com lockfile correspondente e gráfico mobile gerado pelo script oficial."
+CAUSA: "Versão vulnerável 8.3.5 presente no lockfile. A atualização do lockfile altera entrada do gerador do gráfico mobile. Primeira sonda Vite usou Node 18 do sistema, incompatível com Rolldown; reutilizado Node 24.24.0 do instalador."
+BASELINE_T0: "MAIN 65aa8e0839b0, tree 524edfd1ba8d. OSV run 50202514931 failure; CI 50202467679 All required checks pass success. Scanner nativo v2.7.1 checksum pin original, HIGH=1."
+MENOR_DELTA: "package.json: Vite 8.3.5 para 8.3.7; reutilizar bun.lock candidato com dependências transitivas; regenerar gráfico mobile; fragmento de changelog e este recibo. Sem alteração de menu, visual, workflow, dados, produção, credenciais ou NorbiAI."
+TESTE: "Contabo DEV isolada: OSV baseline e candidato (processo RDC 13936) com binário oficial SHA-256 conferido; Bun 1.4.2 install --frozen-lockfile --ignore-scripts exit 0, 1661 pacotes (13700); Node 24.24.0 Vite --version, gerador gráfico e --check exit 0 (29528); fiscal fragmento/OTA (2536) exit 0. CI integral do candidato ainda necessário."
+RESULTADO_T1: "HIGH 1 -> 0. Scanner raw exit 1 em ambos por demais achados; gate oficial CVSS>=7 reproduzido: candidato zero altos. JSON candidato SHA-256 cd8268c73ab2233e44a1f83be856d34ce1b21935c80b0aa3beda6ec52c15e9a0. Vite 8.3.7 linux-x64 Node 24.24.0, gráfico mobile current."
+CONTRAPROVA: "Blobs de package.json e bun.lock da base anterior idênticos à MAIN integrada antes de reutilizar candidato. Instalação congelada preservou 2/2 blobs; regeneração alterou somente linha gerada; primeiro --check reprovou e segundo passou. DEV principal limpo no SHA integrado; menu idêntico e Storybook HTTP 200. Produção original preservada."
+EVIDENCIA_SHA256: "bdf2ca4b1b2866b3b838c06793f297fcf7ab43046116eb572dd97595becb167f"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50202514931 ; https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50202467679 ; https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3#issuecomment-7827070245 ; saídas locais sanitizadas processos 13936, 13700, 29528, 2536."
+STATUS: "PASS_FOCAL_OSV_ZERO_HIGH; PASS_LOCKFILE_FROZEN_IGNORE_SCRIPTS; PASS_VITE_NATIVE; PASS_CHART; candidato para CI. Instalação integral com scripts, OSV remoto, CI, merge e deploy ainda pendentes."
+DEPENDENCIAS: "Bun 1.4.2, Node 24.24.0, scanner OSV v2.7.1 e gates existentes; revisão NorbiAI opcional fora do escopo."
+ULTIMO_PASS: "PR #3 integrado árvore idêntica; MAIN All required checks pass success; candidato HIGH=0, Vite e chart PASS."
+NEXT_CURSOR: "Conferir publicação dos cinco blobs e bloco de 29 campos no commit/checkpoint; CI e OSV do novo HEAD; integrar somente após gates aplicáveis. Preparar imagem no menu existente e publicar GHCR/EasyPanel com mesmo volume."
+FIXED_POINT: "PENDENTE: CI/OSV remoto, merge do delta de segurança, artefato exato, GHCR, deploy e saúde."
+```
