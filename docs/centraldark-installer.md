@@ -376,3 +376,40 @@ ULTIMO_PASS: "Changelog, gráfico mobile, Surfaces e Browser smoke passaram no C
 NEXT_CURSOR: "Conferir commit, blob e identidade dos 29 campos após publicação; observar Check frozen migrations e All required checks pass no novo HEAD; tratar apenas falhas reais."
 FIXED_POINT: "PENDENTE: CI do novo HEAD, fiscal integral, merge e publicação final não homologados."
 ```
+
+### Continuidade C07 — catálogos de tradução
+
+- C06: migrações congeladas aprovadas no CI #25.
+- C07: correção causal dos catálogos e inventário pelo fiscal nativo, sem modificar regras.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-PR3-FIX-I18N-20261218"
+FINDING_ID: "CD-BOT-PR3-F-CI-I18N-001"
+DATA_ISO: "2026-12-18T00:00:12.645Z"
+AGENTE: "ChatGPT"
+OWNER: "docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/menu-instalador-inventario"
+MAIN_SHA: "584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a"
+HEAD_SHA: "89a13a894f35cb771c3a2e27778b8ee21c222cb6"
+BLOB_SHA: "9cb79952454f440fe5bf9ccff000bb4aff4e1e71"
+ARQUIVO: "docs/centraldark-installer.md"
+LINHA: "380; continuidade C07."
+DESCOBERTA: "CI #25, run 50187058297: migrações congeladas PASS; Check translation catalogs FAIL por dois placeholders incompatíveis e inventário de traduções desatualizado."
+HIPOTESE: "Alinhar a chave About do chinês simplificado ao inglês; regenerar chinês tradicional e inventário pelo fiscal nativo."
+CAUSA: "Os dois catálogos usam productName em mobile.app.route.about, ausente no inglês; cinco entradas já traduzidas em pt continuam no inventário. Os quatro blobs de idiomas e inventário são idênticos na MAIN e HEAD anterior."
+BASELINE_T0: "PR 89a13a894f35cb771c3a2e27778b8ee21c222cb6; MAIN 584ad2b3cf7ea9a3c9694fd22eec469e3bf16e3a; CI 50187058297 job 154774626174: migrations success, translation catalogs failure. 19827 chaves inglesas."
+MENOR_DELTA: "Retirar somente placeholder indevido em zh/mobile/app.ts; regenerar zh-Hant/mobile/app.ts e packages/i18n/untranslated.json pelo --fix nativo. Acrescentar este recibo ao checkpoint existente; não mudar fiscal, inglês, português, gates, workflow ou dependências."
+TESTE: "Casa Windows, bancada isolada cd-bot-pr3-fix-d5bf00f5, HEAD 89a13a894f35cb771c3a2e27778b8ee21c222cb6, Bun 1.4.2: bun run i18n:check --fix exit 0 às 00:00:12.645Z. git diff --check exit 0; delta de 3 arquivos, 7 inserções e 22 remoções, contagem 19827 preservada."
+RESULTADO_T1: "Fiscal nativo --fix PASS, 16 idiomas reportados; 18298/19827 chaves pt, 18568/19827 zh e zh-Hant preservadas. Blobs gerados na Casa e materializados no GitHub idênticos 3/3: 55c62c8bd71cfe029527ba5b0c68eba4bfa15a27, 6c6471636b9ab41247f8ed9e0d1900eacd059fd5, 3201cc1cdc4a4a3377e3d98838fab9230ce32a27."
+CONTRAPROVA: "CI anterior reproduziu erro; diff confirmado limitado à remoção de productName nos dois catálogos e de pt das cinco chaves account.login.inviteCode, inviteCodeInvalid, inviteCorner, inviteRemove e inviteUse. Segunda execução nativa sem --fix iniciada, resultado ainda pendente no momento deste registro. SHA dos três blobs conferido."
+EVIDENCIA_SHA256: "eae185a06173d71b2b2b3bdd45cf8f3e6e7f96bec01f6152ea26c869e7ed761f"
+RECIBO: "https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50187058297/job/154774626174 ; https://api.github.com/repos/ServerVpss/Centraldark-OS-Bot/git/blobs/3201cc1cdc4a4a3377e3d98838fab9230ce32a27 ; saída nativa da Casa, processo 16128."
+STATUS: "PASS_NATIVO_FIX; contraprova sem --fix, CI do novo HEAD e fiscal integral pendentes."
+DEPENDENCIAS: "Bun 1.4.2, bun.lock preservado, gerador Hant e fiscal i18n existentes. CI e gates obrigatórios."
+ULTIMO_PASS: "Migrações congeladas e gráfico mobile PASS no CI #25; Browser smoke PASS; i18n:check --fix exit 0; blobs 3/3 conferidos."
+NEXT_CURSOR: "Conferir mensagem e checkpoint após publicação; recuperar saída sem --fix; conferir novo CI e All required checks pass; preservar verdes e tratar falhas reais."
+FIXED_POINT: "PENDENTE: contraprova sem --fix, CI do novo HEAD, fiscal integral, merge e publicação final não homologados."
+```
