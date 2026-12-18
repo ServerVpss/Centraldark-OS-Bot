@@ -19,6 +19,165 @@ assert [int(v) for v in re.findall(r"\[\s*(\d+)\s*\]",s)]==[1,2,3,4,5,6,7,8,9,10
 assert all(x in s for x in ("DIA A DIA E PREPARAÇÃO","PUBLICAÇÃO E SERVIDOR","ADMINISTRAÇÃO E DIAGNÓSTICO","PEND: leitura"))
 PYTEST
 
+# Testa reutilizacao e contraprovas sem acessar Docker ou producao.
+python3 - "$script" <<'PYTEST'
+import pathlib,subprocess,sys
+s=pathlib.Path(sys.argv[1]).read_text()
+fn=s[s.index("servico_atual_comprovado() {"):s.index("\ndeploy() {")]
+deploy=s[s.index("deploy() {"):s.index("\ntudo() {")]
+common=r'''
+REGISTRO=ghcr.io/test/image
+PROD=fixture
+head_atual() { echo revision; }
+tag_atual() { echo ghcr.io/test/image:sha-revision; }
+docker() {
+ case "$*" in
+  *"image inspect"* ) printf 'sha256:%064d\n' 0 ;;
+  *".Image"* ) if [[ "$CASE" == image ]]; then printf 'sha256:%064d\n' 1; else printf 'sha256:%064d\n' 0; fi ;;
+  *".State.Running"* ) echo true ;;
+  *"org.opencontainers.image.revision"* ) echo revision ;;
+  *".Mounts"* ) if [[ "$CASE" == volume ]]; then echo wrong; else echo centraldarkbot_centraldarkbot_openbot-data; fi ;;
+  *"exec fixture test"* ) [[ "$CASE" != socket ]] ;;
+  *"exec fixture openbot status"* ) [[ "$CASE" != status ]] ;;
+  * ) return 1 ;;
+ esac
+}
+'''
+for case in ("ok","image","volume","socket","status"):
+ r=subprocess.run(["bash","-c",common+fn+"\nservico_atual_comprovado"],env={"PATH":"/usr/bin:/bin","CASE":case},capture_output=True)
+ assert (r.returncode==0)==(case=="ok"),(case,r.returncode)
+ print("PASS: servico_atual_"+case)
+guards=r'''
+main_publicada() { :; }
+compose_pronto() { :; }
+painel_marco() { :; }
+confirmar() { echo UNEXPECTED_CONFIRM; return 1; }
+publicar_imagem() { echo UNEXPECTED_PUBLISH; return 1; }
+curl() { echo UNEXPECTED_WEBHOOK; return 1; }
+'''
+r=subprocess.run(["bash","-c",common+guards+fn+"\n"+deploy+"\ndeploy"],env={"PATH":"/usr/bin:/bin","CASE":"ok"},capture_output=True,text=True)
+assert r.returncode==0 and "Deploy reutilizado" in r.stdout and "UNEXPECTED_" not in r.stdout,(r.returncode,r.stdout)
+print("PASS: deploy_reutilizado_sem_publicacao_ou_webhook")
+PYTEST
+
+# Gates precisam consultar todas as paginas antes de aceitar o ultimo check.
+python3 - "$script" "$tmp" <<'PYTEST'
+import hashlib,os,pathlib,subprocess,sys
+s=pathlib.Path(sys.argv[1]).read_text()
+fn=s[s.index("gates_snapshot() {"):s.index("\nmostrar_gates() {")]
+root=pathlib.Path(sys.argv[2])/"gates-pages";root.mkdir()
+gh=root/"gh";gh.write_text('''#!/usr/bin/env python3
+import json,sys
+page=2 if "page=2" in sys.argv[-1] else 1
+checks=[{"name":"unrelated","id":i} for i in range(100)] if page==1 else [
+ {"name":"All required checks pass","id":101,"app":{"slug":"github-actions"},"conclusion":"success"},
+ {"name":"OSV-Scanner","id":102,"app":{"slug":"github-actions"},"conclusion":"success"}]
+print(json.dumps({"total_count":102,"check_runs":checks}))
+''');gh.chmod(0o755)
+env={**os.environ,"PATH":str(root)+":"+os.environ["PATH"]}
+r=subprocess.run(["bash","-c","REPO=fixture\n"+fn+"\ngates_snapshot abc"],env=env,capture_output=True,text=True)
+assert r.returncode==0 and "All required checks pass: success" in r.stdout and "OSV-Scanner: success" in r.stdout,(r.returncode,r.stdout,r.stderr)
+print("PASS: gates_em_duas_paginas")
+PYTEST
+
+# Publicacao Web: executa a funcao real com Cloudflare e rede simuladas.
+python3 - "$script" "$tmp" <<'PYTEST'
+import os,pathlib,subprocess,sys
+s=pathlib.Path(sys.argv[1]).read_text()
+fn=s[s.index("publicar_web() ("):s.index("\n# Reutiliza somente")]
+root=pathlib.Path(sys.argv[2])/"web-publisher";root.mkdir()
+(root/"apps/web/public").mkdir(parents=True)
+(root/"apps/web/public/_redirects").write_text("/ /app 302\n")
+(root/"dist").mkdir()
+mock=r'''
+BASE="$PWD"; DEV="$PWD"
+main_publicada() { :; }
+gates() { :; }
+arvore_atual() { echo same; }
+head_atual() { printf '%040d\n' 0; }
+falha() { echo "FALHA $*"; return 1; }
+executar_etapa() {
+ mkdir -p apps/web/dist/app-assets/assets
+ cp apps/web/public/_redirects apps/web/dist/_redirects
+ printf 'js' > apps/web/dist/app-assets/assets/app-one.js
+ printf 'css' > apps/web/dist/app-assets/assets/app-two.css
+ printf '<script src="/app-assets/assets/app-one.js"></script><link href="/app-assets/assets/app-two.css">' > apps/web/dist/app.html
+}
+cloudflare() {
+ case "$*" in
+  "deploy "*) : ;;
+  "workers versions create "*) echo 'Worker Version ID: bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' ;;
+  "workers deployments create "*) echo '{}' ;;
+  "workers deployments list "*) printf '{"deployments":[{"versions":[{"version_id":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb","percentage":100}]}]}' ;;
+  *) return 1 ;;
+ esac
+}
+curl() {
+ case "$*" in
+  *app-one.js*) printf 'js' ;;
+  *app-two.css*) printf 'css' ;;
+  *' -o '*) cp "$DEV/apps/web/dist/app.html" "${@: -1}" ;;
+  *) return 1 ;;
+ esac
+}
+'''
+r=subprocess.run(["bash","-c",mock+fn+"\npublicar_web"],cwd=root,capture_output=True,text=True,timeout=20)
+assert r.returncode==0,(r.returncode,r.stdout,r.stderr)
+assert (root/"dist/.centraldark-web-publicada").exists()
+assert not (root/".web-deploy-pendente").exists()
+print("PASS: publicar_web_fluxo_simulado")
+PYTEST
+
+# A opcao 7 Web nao pode iniciar Docker, API ou webhook.
+python3 - "$script" "$tmp" <<'PYTEST'
+import hashlib,os,pathlib,subprocess,sys
+s=pathlib.Path(sys.argv[1]).read_text()
+fn=s[s.index("tudo() {"):s.index("\ntem_dev() {")]
+root=pathlib.Path(sys.argv[2])/"web-flow";(root/"dist").mkdir(parents=True)
+(root/"dist"/".centraldark-web-publicada").write_text("a"*40+" "+"b"*8+"-"+"b"*4+"-"+"b"*4+"-"+"b"*4+"-"+"b"*12+" "+"a"*40+" "+hashlib.sha256(b"/ /app 302\n").hexdigest()+"\n")
+mock=r'''
+confirmar() { :; }
+painel_marco() { :; }
+salvar_main() { :; }
+git() { [[ "$1" == show ]] && printf '/ /app 302\n'; }
+plano_delta_web() { echo "$CASE"; }
+publicar_web() { echo PUBLICAR_WEB; }
+empacotar() { echo PACOTE; }
+deploy() { echo UNEXPECTED_DOCKER; return 1; }
+preparar() { echo UNEXPECTED_BUILD; return 1; }
+cloudflare() { printf '{"deployments":[{"versions":[{"version_id":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb","percentage":100}]}]}'; }
+falha() { echo "FALHA"; return 1; }
+'''
+for case in ("WEB","SEM_MUDANCA_WEB","REVALIDAR"):
+ r=subprocess.run(["bash","-c",mock+fn+"\ntudo"],cwd=root,env={**os.environ,"CASE":case},capture_output=True,text=True)
+ assert "UNEXPECTED_" not in r.stdout,(case,r.stdout)
+ assert ("PUBLICAR_WEB" in r.stdout)==(case=="WEB"),(case,r.stdout)
+ assert (r.returncode==0)==(case!="REVALIDAR"),(case,r.returncode,r.stdout)
+ print("PASS: tudo_"+case)
+PYTEST
+
+# Classificador conservador: arquivos compartilhados nunca viram Web-only.
+python3 - "$script" <<'PYTEST'
+import os,pathlib,subprocess,sys
+s=pathlib.Path(sys.argv[1]).read_text()
+fn=s[s.index("plano_delta_web() {"):s.index("\n# Reutiliza somente")]
+mock=r'''
+git() {
+ case "$1" in
+  cat-file) [[ "$CASE" != unknown ]] ;;
+  merge-base) [[ "$CASE" != divergent ]] ;;
+  status) [[ "$CASE" == dirty ]] && echo ' M apps/web/main.tsx' || : ;;
+  diff) case "$CASE" in web) printf 'apps/web/main.tsx\n';; menu) printf 'scripts/centraldark-menu.sh\n';; shared) printf 'packages/ui/button.tsx\n';; empty) :;; esac ;;
+  *) return 1 ;;
+ esac
+}
+'''
+for case,expected in (("web","WEB"),("menu","SEM_MUDANCA_WEB"),("empty","SEM_MUDANCA_WEB"),("shared","REVALIDAR"),("unknown","DESCONHECIDO"),("dirty","DESCONHECIDO"),("divergent","DESCONHECIDO")):
+ r=subprocess.run(["bash","-c",mock+fn+"\nplano_delta_web base"],env={**os.environ,"CASE":case},capture_output=True,text=True)
+ assert r.stdout.strip()==expected and (r.returncode!=0)==(case in ("unknown","dirty","divergent")),(case,r.returncode,r.stdout)
+ print("PASS: plano_delta_"+case)
+PYTEST
+
 # Testa as funções reais de publicação e conferência, com Docker e rede simulados.
 python3 - "$script" "$tmp" <<'PYTEST'
 import hashlib,os,pathlib,pty,select,subprocess,sys

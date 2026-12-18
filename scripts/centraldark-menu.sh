@@ -352,7 +352,7 @@ plans={
  4:("Empacotar Docker",("Validar MAIN e AppImage","Empacotar Docker","Conferir imagem"),(15,70,15)),
  5:("Publicar GHCR",("CI e OSV","Preparar imagem","Testar imagem","Publicar e verificar"),(20,25,25,30)),
  6:("Atualizar EasyPanel",("Validar integração e volume","Publicar imagem","Promover tag","Confirmar serviço"),(20,35,20,25)),
- 7:("Atualizar TUDO",("Configuração","Preparar aplicativo","Salvar MAIN","Publicar e atualizar","Inventário e pacote"),(10,25,15,40,10)),
+  7:("Atualizar TUDO",("Salvar MAIN","Identificar mudanças","Preparar componentes","Publicar e atualizar","Inventário e pacote"),(15,10,25,40,10)),
  9:("Configurar acessos",("GHCR","URL EasyPanel","Compose"),(35,35,30)),
  10:("Instalação incremental",("Plano e menu","Dependências APT","Docker e ferramentas","Repositório e dependências","Painel e integração","Inventário e pacote"),(10,15,20,20,25,10))}
 label,names,weights=plans[option]
@@ -777,12 +777,19 @@ criar_imagem() (
   echo "APROVADO: imagem $ref."
 )
 gates_snapshot() {
-  local sha="$1" resposta
-  resposta=$(timeout --foreground 30 gh api "repos/$REPO/commits/$sha/check-runs?per_page=100") || return 3
-  printf '%s' "$resposta" | python3 -c '
-import json,sys
-d=json.load(sys.stdin); checks=d.get("check_runs",[])
-if d.get("total_count",0)>len(checks): sys.exit(3)
+  local sha="$1"
+  python3 - "$REPO" "$sha" <<'PYGATES'
+import json,subprocess,sys
+repo,sha=sys.argv[1:];checks=[];page=1
+try:
+ while True:
+  r=subprocess.run(["gh","api",f"repos/{repo}/commits/{sha}/check-runs?per_page=100&page={page}"],capture_output=True,text=True,timeout=30)
+  if r.returncode:sys.exit(3)
+  d=json.loads(r.stdout);batch=d["check_runs"];checks.extend(batch)
+  if len(checks)>=d["total_count"]:break
+  if not batch or page>=20:sys.exit(3)
+  page+=1
+except (OSError,ValueError,KeyError,subprocess.TimeoutExpired):sys.exit(3)
 estados=[]
 for nome in ("All required checks pass","OSV-Scanner"):
  cs=[c for c in checks if c.get("name")==nome and c.get("app",{}).get("slug")=="github-actions"]
@@ -794,7 +801,7 @@ for nome in ("All required checks pass","OSV-Scanner"):
 if all(e=="success" for e in estados): sys.exit(0)
 if any(e not in ("success","ausente","queued","in_progress","requested","waiting","pending") for e in estados): sys.exit(1)
 sys.exit(2)
-'
+PYGATES
 }
 mostrar_gates() {
   local linha
@@ -1080,9 +1087,121 @@ configurar_integracao() {
 integracao_pronta() {
   ghcr_configurado && ler_url_deploy >/dev/null && compose_pronto
 }
+# Classifica somente caminhos comprovadamente exclusivos do Web ou do menu.
+# Uma dependencia compartilhada exige analise adicional; nunca presumir Web-only.
+plano_delta_web() {
+  local base="$1" lista caminho web=0
+  git cat-file -e "${base}^{commit}" 2>/dev/null || { echo DESCONHECIDO; return 1; }
+  git merge-base --is-ancestor "$base" HEAD 2>/dev/null || { echo DESCONHECIDO; return 1; }
+  [[ -z $(git status --porcelain) ]] || { echo DESCONHECIDO; return 1; }
+  lista=$(git diff --name-only --no-renames "$base" HEAD) || return 1
+  while IFS= read -r caminho; do
+    [[ -n "$caminho" ]] || continue
+    case "$caminho" in
+      apps/web/*) web=1 ;;
+      scripts/centraldark-menu.sh|scripts/test-centraldark-menu.sh|docs/centraldark-installer.md) ;;
+      *) echo REVALIDAR; return 0 ;;
+    esac
+  done <<< "$lista"
+  if (( web )); then echo WEB; else echo SEM_MUDANCA_WEB; fi
+}
+
+# Publica apenas assets no Worker existente. A versao antiga permanece para rollback.
+publicar_web() (
+  local etapa owner antes depois versao ativa resposta principal css local_hash remoto_hash sha
+  main_publicada && gates || exit 1
+  sha=$(head_atual) || exit 1
+  command -v cloudflare >/dev/null 2>&1 || { falha "Cloudflare CLI ausente."; exit 1; }
+  [[ -f apps/web/public/_redirects ]] || { falha "Redirecionamento Web ausente."; exit 1; }
+  antes=$(arvore_atual) || exit 1
+  owner=$(stat -c %U "$DEV") || exit 1
+  if [[ $(id -u) == 0 && "$owner" != root ]]; then
+    executar_etapa "Compilar Web" runuser -u "$owner" -- env HOME="$BASE/dev-home" PATH="$PATH" bun run --cwd apps/auth-api build:web || exit 1
+  else
+    executar_etapa "Compilar Web" bun run --cwd apps/auth-api build:web || exit 1
+  fi
+  [[ -s apps/web/dist/app.html ]] &&
+    cmp -s apps/web/public/_redirects apps/web/dist/_redirects || { falha "Build Web ou redirecionamento nao confirmado."; exit 1; }
+  depois=$(arvore_atual) || exit 1
+  [[ "$antes" == "$depois" ]] && main_publicada || { falha "Fonte mudou durante o build."; exit 1; }
+  # Diretorio privado deste deploy guarda config e saida; nao altera o Wrangler upstream.
+  (umask 077; mkdir -p "$BASE/logs") || exit 1
+  etapa=$(mktemp -d "$BASE/logs/web-XXXXXXXX") || exit 1
+  cat > "$etapa/cloudflare.config.ts" <<'PYWEB'
+export default { worker: {
+  name: "centraldarkbot-web", compatibilityDate: "2026-08-18",
+  assets: { htmlHandling: "drop-trailing-slash", notFoundHandling: "none", runWorkerFirst: false },
+  workersDev: false, previewUrls: false
+} };
+PYWEB
+  # Um resultado incerto nunca deve provocar outro upload automaticamente.
+  (set -o noclobber; printf '%s\n' "$etapa" > "$BASE/.web-deploy-pendente") 2>/dev/null ||
+    { falha "Existe deploy Web pendente; confira o recibo antes de repetir."; exit 1; }
+  (
+    cd "$etapa" || exit 1
+    cloudflare deploy "$DEV/apps/web/dist" --dry-run --provision=false &&
+      cloudflare workers versions create --prebuilt --message "CentralDark Web MAIN $sha" > upload.log 2>&1
+  ) || { falha "Upload Web nao confirmado; confira $etapa/upload.log antes de repetir."; exit 1; }
+  versao=$(python3 - "$etapa/upload.log" <<'PYWEB'
+import pathlib,re,sys
+s=pathlib.Path(sys.argv[1]).read_text(errors="replace")
+v=re.findall(r"Worker Version ID:\s*([0-9a-f-]{36})",s)
+if len(v)!=1: sys.exit(1)
+print(v[0])
+PYWEB
+  ) || { falha "Versao Web nao identificada; confira o upload antes de repetir."; exit 1; }
+  # Guardar a versao antes da mutacao permite investigar resultado incerto.
+  printf '%s\n' "$versao" > "$etapa/versao.txt" || exit 1
+  resposta=$(cloudflare workers deployments create --worker centraldarkbot-web --strategy percentage \
+    --versions "[{\"version_id\":\"$versao\",\"percentage\":100}]") ||
+    { falha "Deployment Web nao confirmado; verifique a versao $versao antes de repetir."; exit 1; }
+  ativa=$(cloudflare workers deployments list --worker centraldarkbot-web |
+    python3 -c 'import json,sys;d=json.load(sys.stdin)["deployments"];v=d[0]["versions"];print(v[0]["version_id"] if len(v)==1 and v[0]["percentage"]==100 else "")') || exit 1
+  [[ "$ativa" == "$versao" ]] || { falha "Versao Web ativa nao confirmada."; exit 1; }
+  # Prova os bytes servidos, nao somente o aceite da API de deploy.
+  principal=$(python3 -c 'import pathlib,re; s=pathlib.Path("apps/web/dist/app.html").read_text(); x=re.findall(r"""src=["\x27](/app-assets/assets/app-[^"\x27]+\.js)""",s); print(x[0] if x else "")') || exit 1
+  css=$(python3 -c 'import pathlib,re; s=pathlib.Path("apps/web/dist/app.html").read_text(); x=re.findall(r"""href=["\x27](/app-assets/assets/app-[^"\x27]+\.css)""",s); print(x[0] if x else "")') || exit 1
+  [[ -n "$principal" && -n "$css" ]] || { falha "Assets principais nao identificados."; exit 1; }
+  for resposta in "$principal" "$css"; do
+    local_hash=$(sha256sum "apps/web/dist${resposta}" | cut -d' ' -f1) || exit 1
+    remoto_hash=$(curl -fsS --max-time 30 "https://app.centralldark.com${resposta}" | sha256sum | cut -d' ' -f1) || exit 1
+    [[ "$local_hash" == "$remoto_hash" ]] || { falha "Asset publico ainda nao confirmado; confira antes de repetir."; exit 1; }
+  done
+  curl -fsSL --max-time 20 https://app.centralldark.com/ -o "$etapa/publico.html" ||
+    { falha "Entrada Web nao confirmada."; exit 1; }
+  grep -Fq "$principal" "$etapa/publico.html" && grep -Fq "$css" "$etapa/publico.html" ||
+    { falha "HTML publico ainda nao usa o build novo; confira antes de repetir."; exit 1; }
+  local_hash=$(sha256sum apps/web/public/_redirects | cut -d' ' -f1) || exit 1
+  printf '%s %s %s %s\n' "$sha" "$versao" "$sha" "$local_hash" > dist/.centraldark-web-publicada || exit 1
+  rm -f "$BASE/.web-deploy-pendente" || exit 1
+  echo "Web publicada: revisao $sha, versao $versao."
+)
+# Reutiliza somente a imagem exata e o volume esperados. O socket nao prova
+# login, roteamento externo ou saude integral do aplicativo.
+servico_atual_comprovado() {
+  local sha ref esperado ativo volume
+  sha=$(head_atual) && ref=$(tag_atual) || return 1
+  esperado=$(docker image inspect --format '{{.Id}}' "$ref" 2>/dev/null) || return 1
+  [[ "$esperado" =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
+  [[ $(docker image inspect --format '{{.Id}}' "$REGISTRO:producao" 2>/dev/null) == "$esperado" ]] || return 1
+  ativo=$(docker inspect --format '{{.Image}}' "$PROD" 2>/dev/null) || return 1
+  [[ "$ativo" == "$esperado" &&
+     $(docker inspect --format '{{.State.Running}}' "$PROD" 2>/dev/null) == true &&
+     $(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$PROD" 2>/dev/null) == "$sha" ]] || return 1
+  volume=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' "$PROD" 2>/dev/null) || return 1
+  [[ "$volume" == centraldarkbot_centraldarkbot_openbot-data ]] || return 1
+  docker exec "$PROD" test -S /run/openbot/control.sock >/dev/null 2>&1 &&
+    docker exec "$PROD" openbot status >/dev/null 2>&1
+}
 deploy() {
   painel_marco 6 START 1
   main_publicada && compose_pronto || return
+  if servico_atual_comprovado; then
+    painel_marco 6 REUSE
+    echo "Servico ja usa a imagem desejada e o volume esperado; controle responde. Deploy reutilizado."
+    echo "Login, roteamento e saude integral exigem verificacao separada."
+    return 0
+  fi
   local url ref sha volume_atual volume_novo
   url="${EASYPANEL_DEPLOY_URL:-}"
   if [[ -z "$url" ]]; then url=$(ler_url_deploy) || url=; fi
@@ -1119,23 +1238,42 @@ deploy() {
   falha "Webhook recebido, mas o novo container ainda nao foi confirmado. Confira Deployments."
 }
 tudo() {
-  echo "Fluxo: preparar -> salvar MAIN -> imagem -> publicar -> EasyPanel."
+  local base versao origem redirect_hash extra ativa plano
+  echo "Fluxo: salvar MAIN -> identificar mudancas -> atualizar componentes necessarios."
   confirmar "Design aprovado, outro agente parou de editar e autoriza atualizar TUDO?" || return 1
   painel_marco 7 START 1
-  integracao_pronta || configurar_integracao || return 1
+  salvar_main || return
   painel_marco 7 DONE 1
   painel_marco 7 START 2
-  preparar || return
+  plano=DESCONHECIDO
+  if [[ -f dist/.centraldark-web-publicada ]]; then
+    read -r base versao origem redirect_hash extra < dist/.centraldark-web-publicada || return 1
+    if [[ "$base" =~ ^[0-9a-f]{40}$ && "$origem" =~ ^[0-9a-f]{40}$ && "$versao" =~ ^[0-9a-f-]{36}$ && "$redirect_hash" =~ ^[0-9a-f]{64}$ && -z "${extra:-}" ]] &&
+      [[ $(git show "$base:apps/web/public/_redirects" 2>/dev/null | sha256sum | cut -d' ' -f1) == "$redirect_hash" ]]; then
+      ativa=$(cloudflare workers deployments list --worker centraldarkbot-web 2>/dev/null |
+        python3 -c 'import json,sys;d=json.load(sys.stdin)["deployments"];v=d[0]["versions"];print(v[0]["version_id"] if len(v)==1 and v[0]["percentage"]==100 else "")') || ativa=
+      [[ "$ativa" == "$versao" ]] && plano=$(plano_delta_web "$base") || plano=DESCONHECIDO
+    fi
+  fi
   painel_marco 7 DONE 2
-  painel_marco 7 START 3
-  salvar_main || return
-  painel_marco 7 DONE 3
-  painel_marco 7 START 4
-  deploy || return
-  painel_marco 7 DONE 4
-  painel_marco 7 START 5
-  inventariar && empacotar || return
-  painel_marco 7 DONE 5
+  if [[ "$plano" == WEB || "$plano" == SEM_MUDANCA_WEB ]]; then
+    painel_marco 7 START 3
+    echo "Web: $plano. API, Docker e EasyPanel preservados."
+    painel_marco 7 DONE 3
+    painel_marco 7 START 4
+    if [[ "$plano" == WEB ]]; then
+      publicar_web || return 1
+    else
+      echo "Web ja publicada; nenhuma publicacao necessaria."
+    fi
+    painel_marco 7 DONE 4
+    painel_marco 7 START 5
+    empacotar || return 1
+    painel_marco 7 DONE 5
+    return 0
+  fi
+  falha "Sem recibo Web valido ou com mudancas compartilhadas: identificar superficies antes de publicar. Opcoes 1-6 continuam disponiveis."
+  return 1
 }
 
 tem_dev() { [[ -f "$DEV/package.json" && -e "$DEV/.git" ]]; }
