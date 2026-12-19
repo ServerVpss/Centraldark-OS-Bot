@@ -657,3 +657,75 @@ A modalidade gratuita de e-mail permanece verified_only. Novos destinatários pr
 Referências de execução: logs privados em /srv/centraldarkbot/logs/auth-api-*-20261218.log; readback Cloudflare das versões e rotas; health públicos acima; readback GHCR com docker buildx imagetools inspect. Documentação oficial: https://developers.cloudflare.com/workers/configuration/secrets/#upload-secrets-alongside-code ; https://developers.cloudflare.com/workers/configuration/routing/routes/ ; https://developers.cloudflare.com/email-service/platform/limits/ ; https://developers.cloudflare.com/email-service/configuration/destination-addresses/ .
 
 NEXT_CURSOR: usar o site publicado e o e-mail verificado; preservar os artefatos e publicar somente o próximo delta solicitado. Homologação de uma sessão real de usuário permanece distinta da saúde dos serviços.
+
+### Identidade textual dos e-mails transacionais — 2026-12-19
+
+**#OBSERVACOES#** Delta no mesmo owner de continuidade do Bot; sem alterar o mecanismo de autenticacao.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-EMAIL-MARCA-20261219"
+FINDING_ID: "CD-BOT-EMAIL-F01"
+DATA_ISO: "2026-12-19T21:31:40.915342+00:00"
+AGENTE: "SOL (ChatGPT via Remote Desktop Commander)"
+OWNER: "apps/auth-api/AGENTS.md; modelos e transporte de e-mail"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "main (checkout DEV local; alteracoes nao publicadas)"
+MAIN_SHA: "1c874bc7566bb223fba701836fb607de29b12981"
+HEAD_SHA: "1c874bc7566bb223fba701836fb607de29b12981"
+BLOB_SHA: "5157ee0c311de6586de80566a2b64154c5867e82"
+ARQUIVO: "apps/auth-api/src/server/email-templates.ts; apps/auth-api/src/server/smtp-email-delivery.ts; apps/auth-api/src/server/email-delivery.ts"
+LINHA: "email-templates.ts:100-124, 129-495, 561; smtp-email-delivery.ts:493; email-delivery.ts:271"
+DESCOBERTA: "Modelo real e Storybook Site/Emails usam renderSignInCodeEmail; marca OpenBot fixa em 40 textos e 2 nomes de remetente."
+HIPOTESE: "Substituir somente o nome exibido sem alterar autenticacao ou transporte."
+CAUSA: "Identidade textual herdada do upstream, fixa no modelo e nos remetentes."
+BASELINE_T0: "DEV e origin/main em 1c874bc7566bb223fba701836fb607de29b12981; assunto anterior Your OpenBot sign-in code; arquivos alvo limpos e nenhum PR aberto."
+MENOR_DELTA: "42 substituicoes OpenBot -> CentralDark nos tres arquivos existentes; ajuste gramatical de artigo em ingles; URLs, codigo, validade, CSS e logotipo preservados."
+TESTE: "Node 24 --import tsx: 8 verificacoes do login e 6 variantes de email; curl no Vite 6006/index.json e modulo real; git diff --check."
+RESULTADO_T1: "PASS 8/8 e 6/6; Storybook HTTP 200 e modulo atualizado. Primeiro teste amplo detectou OpenBot em URL externa; contraprova ajustada para distinguir texto e URL, preservando o achado."
+CONTRAPROVA: "3/3 arquivos iguais ao baseline com apenas a substituicao de marca e artigo; SHA-256 do diff abaixo. Nenhum envio, credencial, deploy ou restart. Sem temporarios."
+EVIDENCIA_SHA256: "39e638a2588f82e54332d52c29d105d54ef667178675fca0aa1e5175a5d2cfca"
+RECIBO: "VPS vmi3790535 /srv/centraldarkbot/dev; RDC PID 238751 exit 0; http://127.0.0.1:6006/?path=/story/site-emails--sign-in-code"
+STATUS: "DEV_APROVADO; PUBLICACAO_E_ACEITE_VISUAL_PENDENTES"
+DEPENDENCIAS: "Publicacao autorizada do Worker de contas e teste real de entrega; logotipo e URLs externos permanecem, fora do delta textual."
+ULTIMO_PASS: "6 modelos renderizados, 8 checks de login, 3 contraprovas de diff; Vite serve novo texto."
+NEXT_CURSOR: "Revisar visual no Storybook e publicar somente o Worker de contas quando autorizado; registrar readback e prova de entrega sem expor codigo."
+FIXED_POINT: "PENDENTE: deploy e entrega real nao medidos."
+```
+
+### Publicacao da marca nos e-mails — 2026-12-19
+
+**#OBSERVACOES#** Formato e compilacao da superficie de contas; preservado o recibo anterior.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-EMAIL-MARCA-PUBLISH-20261219"
+FINDING_ID: "CD-BOT-EMAIL-F02"
+DATA_ISO: "2026-12-19T21:35:43.786652+00:00"
+AGENTE: "SOL (ChatGPT via Remote Desktop Commander)"
+OWNER: "apps/auth-api/AGENTS.md; modelos e transporte de e-mail"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "main"
+MAIN_SHA: "1c874bc7566bb223fba701836fb607de29b12981"
+HEAD_SHA: "1c874bc7566bb223fba701836fb607de29b12981"
+BLOB_SHA: "ce793efb714ab64534a4ff89b1edb191ec54f40c"
+ARQUIVO: "apps/auth-api/src/server/email-templates.ts; apps/auth-api/src/server/smtp-email-delivery.ts; apps/auth-api/src/server/email-delivery.ts"
+LINHA: "email-templates.ts:100-130 e modelos existentes; email-delivery.ts:271; smtp-email-delivery.ts:493"
+DESCOBERTA: "A marca maior exigiu reformatar uma lista; o primeiro Biome focal detectou a quebra de largura."
+HIPOTESE: "Aplicar somente o formatador no arquivo afetado e compilar a superficie account existente."
+CAUSA: "Texto CentralDark maior que OpenBot; regra de formatacao do Biome."
+BASELINE_T0: "Delta DEV anterior CD-BOT-EMAIL-MARCA-20261219; MAIN sem divergencia; HTTP 200/200/401 antes da publicacao."
+MENOR_DELTA: "Formatar a lista com Biome; manter as 42 substituicoes textuais, sem mexer em autenticacao, bancos, CSS ou logotipo."
+TESTE: "Biome focal, typecheck account, build:account, git diff --check e leitura do JS compilado."
+RESULTADO_T1: "PASS Biome 3/3, typecheck exit 0, build exit 0; pacote centraldarkbot-auth-api tem assunto novo e nenhum assunto antigo."
+CONTRAPROVA: "Worker alvo e rota app.centralldark.com preservados; 5 D1, 3 R2, migrations vazias; log de build existente; nenhum deploy ainda."
+EVIDENCIA_SHA256: "1e649670c0e777fcd02fa063810d7f82cd042820b2d8ab6d82b1c955cb081263"
+RECIBO: "VPS vmi3790535; RDC PIDs 247988 e 254828 exit 0; /srv/centraldarkbot/logs/auth-api-email-brand-build-20261219.log; SHA256 JS 95a6955e285410bf0962f4dc4b540fed8880cc511c61d81d161fd650c190dfc9"
+STATUS: "APROVADO_PARA_PUBLICACAO; MAIN_E_WORKER_PENDENTES_NESTE_RECIBO"
+DEPENDENCIAS: "Publicar somente o delta aprovado, preservar credenciais e recursos, verificar Worker e entrega."
+ULTIMO_PASS: "Build account e leitura do pacote novo; testes de render DEV 6/6 no recibo anterior."
+NEXT_CURSOR: "Commit com este bloco, push sem force e readback; publicar Worker de contas e confirmar saude."
+FIXED_POINT: "PENDENTE: MAIN, Worker e entrega real ainda nao aferidos."
+```
