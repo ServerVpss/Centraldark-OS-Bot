@@ -837,3 +837,39 @@ ULTIMO_PASS: "Worker novo ativo 100%; tres sondas HTTP confirmadas; rodape de se
 NEXT_CURSOR: "Solicitar novo email na propria sessao e conferir os tres elementos; acompanhar CI existente."
 FIXED_POINT: "PENDENTE: aceite real de email e CI geral ainda nao confirmados."
 ```
+
+### Exemplo do e-mail de login em português — 2026-12-19
+
+**#OBSERVACOES#** Mesmo componente, catalogos e checkpoint existentes.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-LOGIN-EMAIL-PLACEHOLDER-20261219"
+FINDING_ID: "CD-BOT-EMAIL-F06"
+DATA_ISO: "2026-12-19T22:32:17.865478+00:00"
+AGENTE: "SOL (ChatGPT via Remote Desktop Commander)"
+OWNER: "packages/ui/AGENTS.md; docs/i18n.md; AccountLogin"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "main"
+MAIN_SHA: "0aeafaf8bbfb695f732a2bb0631fd306ed174b52"
+HEAD_SHA: "0aeafaf8bbfb695f732a2bb0631fd306ed174b52"
+BLOB_SHA: "408cff2bc129474550810ecf11bd543888d37d65"
+ARQUIVO: "packages/ui/src/features/account/AccountLogin.tsx; packages/i18n/src/messages/en/account.ts; packages/i18n/src/messages/pt/account.ts; packages/i18n/untranslated.json"
+LINHA: "AccountLogin.tsx:54,683; catalogos en/pt account.login.emailPlaceholder"
+DESCOBERTA: "Campo existente de login em portugues exibia you@example.com conforme imagem do CHEFE."
+HIPOTESE: "Usar o tradutor t ja presente no componente e a chave da area account; preservar texto anterior nos demais idiomas."
+CAUSA: "Placeholder fixo em ingles fora dos catalogos, enquanto os outros textos do formulario usam i18n."
+BASELINE_T0: "MAIN 0aeafaf8bbfb695f732a2bb0631fd306ed174b52; componente AccountLogin compartilhado entre Web, Desktop e Storybook; placeholder fixo you@example.com."
+MENOR_DELTA: "Um atributo placeholder passa a consumir chave de i18n existente no mesmo sistema; chave en/pt e fallback explicitado no registro oficial untranslated.json. Sem novos campos, estilos, validacao ou componentes."
+TESTE: "Biome focal 4 arquivos, i18n:check integral exit 0, teste translateFor de 17 locales, git diff --check, comparacao exata do componente e indice Storybook."
+RESULTADO_T1: "17/17 locales corretos; PT seu@exemplo.com; demais you@example.com. Contraprova do campo PASS."
+CONTRAPROVA: "Componente equivale ao baseline salvo remocao da constante e substituicao do atributo placeholder. Login, layout, aria-label, limite e callbacks intactos."
+EVIDENCIA_SHA256: "b5dce7c9c809d161f5714b0fcca58f686cab9626ca37b2561590e271b09d4744"
+RECIBO: "VPS vmi3790535; RDC 460851,464874 exit 0; /srv/centraldarkbot/logs/login-email-placeholder-i18n-20261219.log; Storybook Auth/AccountLogin/Sign In"
+STATUS: "DEV_APROVADO; MAIN_E_WEB_PENDENTES_NESTE_RECIBO"
+DEPENDENCIAS: "Hooks originais, MAIN, gates CI/OSV exigidos por publicar_web; nao contornar validadores."
+ULTIMO_PASS: "17/17 traducoes, i18n integral e Biome focal aprovados."
+NEXT_CURSOR: "Commit e push; verificar gates do SHA; preparar build web nativo; publicar pelo menu quando aprovado; reler bytes do asset publico."
+FIXED_POINT: "PENDENTE: build, publicacao e aceite visual ainda nao confirmados."
+```

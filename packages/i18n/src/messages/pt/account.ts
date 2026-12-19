@@ -77,6 +77,7 @@ export const messages = {
   "account.login.codeSent": "Um código foi enviado para {email}.",
   "account.login.connectingSecurely": "Estabelecendo conexão segura…",
   "account.login.email": "E-mail",
+  "account.login.emailPlaceholder": "seu@exemplo.com",
   "account.login.emailRequired": "Insira seu endereço de e-mail.",
   "account.login.emailInvalid": "Insira um endereço de e-mail válido.",
   "account.login.emailSuggestion": "Você quis dizer {email}?",

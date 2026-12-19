@@ -72,6 +72,7 @@ export const messages = defineMessages("account", {
   "account.login.codeSent": "We sent a code to {email}.",
   "account.login.connectingSecurely": "Connecting securely…",
   "account.login.email": "Email",
+  "account.login.emailPlaceholder": "you@example.com",
   "account.login.emailRequired": "Enter your email address.",
   "account.login.emailInvalid": "Enter a valid email address.",
   "account.login.emailSuggestion": "Did you mean {email}?",

@@ -51,7 +51,6 @@ const UNCERTAIN_EMAIL_DELIVERY_ISSUES = new Set([
   "email_delivery_unknown",
 ]);
 
-const EMAIL_PLACEHOLDER = "you@example.com";
 const EMAIL_MARKER = "\u0000";
 const HOUR_SECONDS = 60 * 60;
 const DAY_SECONDS = 24 * HOUR_SECONDS;
@@ -681,7 +680,7 @@ export function AccountLogin(props: AccountLoginProps) {
                       autocapitalize="none"
                       inputmode="email"
                       spellcheck={false}
-                      placeholder={EMAIL_PLACEHOLDER}
+                      placeholder={t("account.login.emailPlaceholder")}
                       maxlength={INPUT_LIMITS.email}
                       value={email()}
                       aria-invalid={emailErrorActive() ? "true" : undefined}
