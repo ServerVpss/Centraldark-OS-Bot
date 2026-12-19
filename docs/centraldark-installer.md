@@ -801,3 +801,39 @@ ULTIMO_PASS: "Render 6/6 e build account aprovados; Storybook DEV serve modulo a
 NEXT_CURSOR: "Publicar commit com 29 campos, conferir MAIN e ativar Worker; validar versao e HTTP; solicitar novo email para aceite."
 FIXED_POINT: "PENDENTE: publicacao e aceite real ainda nao confirmados."
 ```
+
+### Recibo de ativacao dos links neutros — 2026-12-19
+
+**#OBSERVACOES#** Mesmo checkpoint e owner; publicacao comprovada.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-EMAIL-FOOTER-DEPLOY-20261219"
+FINDING_ID: "CD-BOT-EMAIL-F05"
+DATA_ISO: "2026-12-19T22:17:23.699091+00:00"
+AGENTE: "SOL (ChatGPT via Remote Desktop Commander)"
+OWNER: "apps/auth-api/AGENTS.md; modelos transacionais"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "main"
+MAIN_SHA: "3c7d770d8a05e32a8d1034263248d87f4b949046"
+HEAD_SHA: "3c7d770d8a05e32a8d1034263248d87f4b949046"
+BLOB_SHA: "2be34b6474a8ca45911f6892509ef03b7eb058df"
+ARQUIVO: "apps/auth-api/src/server/email-templates.ts"
+LINHA: "3; 78-82; 494-505"
+DESCOBERTA: "Rodape antigo ainda tinha tres destinos externos, apontados pelo CHEFE na mensagem recebida."
+HIPOTESE: "Substituir exclusivamente os destinos do rodape por fragmentos # e publicar o Worker existente."
+CAUSA: "Constantes legadas SITE_URL e OPENBOT_LINKS usadas no rodape HTML e texto simples."
+BASELINE_T0: "MAIN 9355aa4247f24a1c2a22a76c4e0226583750bc7a; Worker anterior 8fbf553c-0774-4d45-a470-1a9626d309be."
+MENOR_DELTA: "Commit 3c7d770d8a05e32a8d1034263248d87f4b949046; deploy exclusivo centraldarkbot-auth-api com keep-vars; sem migracao, troca de segredo ou alteracao de outros links."
+TESTE: "6/6 modelos renderizados, Biome, UI foundation e typechecks node/API aprovados; build account, dry-run e deploy exit 0; readback de versao e 3 sondas HTTP."
+RESULTADO_T1: "Deployment bf35f1e5-6a4b-4d8c-9ba6-2e08424ae559; Worker 244a5f4e-1188-4532-8f3a-1db33b027368 ativo com 100% do trafego; HTTP live/ready 200/200, session 401 esperado."
+CONTRAPROVA: "Diff exclusivo do rodape e import nao usado; pacote JS SHA256 96f9d5b9390f5f90e2eb51d1564df1cab99d3a94d8aac370bcc09f6a38f0db1a; versao anterior identificada. # pode navegar internamente conforme cliente de email; nao aponta para site externo."
+EVIDENCIA_SHA256: "2b43047d50a77934880c1ee2437f187680ac93b623d8fb59eb7b830293d0c657"
+RECIBO: "RDC 401308,402408,405790,407831,410540 exit 0; /srv/centraldarkbot/logs/auth-api-email-footer-deploy-20261219.log; https://github.com/ServerVpss/Centraldark-OS-Bot/commit/3c7d770d8a05e32a8d1034263248d87f4b949046 ; https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50546686100"
+STATUS: "MAIN_APROVADA; DEPLOY_APROVADO; CI_GERAL_E_ACEITE_EMAIL_PENDENTES"
+DEPENDENCIAS: "CI geral pendente no readback; cliente de email real ainda nao conferido. Logo e outros links funcionais fora do escopo."
+ULTIMO_PASS: "Worker novo ativo 100%; tres sondas HTTP confirmadas; rodape de seis modelos validado."
+NEXT_CURSOR: "Solicitar novo email na propria sessao e conferir os tres elementos; acompanhar CI existente."
+FIXED_POINT: "PENDENTE: aceite real de email e CI geral ainda nao confirmados."
+```
