@@ -729,3 +729,39 @@ ULTIMO_PASS: "Build account e leitura do pacote novo; testes de render DEV 6/6 n
 NEXT_CURSOR: "Commit com este bloco, push sem force e readback; publicar Worker de contas e confirmar saude."
 FIXED_POINT: "PENDENTE: MAIN, Worker e entrega real ainda nao aferidos."
 ```
+
+### Recibo de ativacao da marca de email — 2026-12-19
+
+**#OBSERVACOES#** Producao confirmada; recibos anteriores preservados.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-EMAIL-MARCA-DEPLOY-20261219"
+FINDING_ID: "CD-BOT-EMAIL-F03"
+DATA_ISO: "2026-12-19T22:10:15.495352+00:00"
+AGENTE: "SOL (ChatGPT via Remote Desktop Commander)"
+OWNER: "apps/auth-api/AGENTS.md; modelos e transporte de e-mail"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "main"
+MAIN_SHA: "ceae6afeae8e0c0f106a9da121d3844d3b4a5a7f"
+HEAD_SHA: "ceae6afeae8e0c0f106a9da121d3844d3b4a5a7f"
+BLOB_SHA: "ce793efb714ab64534a4ff89b1edb191ec54f40c"
+ARQUIVO: "apps/auth-api/src/server/email-templates.ts; email-delivery.ts; smtp-email-delivery.ts"
+LINHA: "Modelos transacionais e remetentes; ambiente do menu scripts/centraldark-menu.sh:24"
+DESCOBERTA: "Pre-commit inicialmente falhou fora do PATH do menu. A conexao RDC da VPS oscilou, mas SSH confirmou host ativo; RDC retornou e comando real foi aprovado."
+HIPOTESE: "Reutilizar o PATH existente do menu no mesmo processo e publicar o pacote de contas aprovado, sem alterar hooks nem infraestrutura."
+CAUSA: "Bun instalado em /srv/centraldarkbot/tools, ausente no PATH do terminal inicial. Motivo da oscilacao RDC nao confirmado."
+BASELINE_T0: "MAIN 1c874bc7566bb223fba701836fb607de29b12981; Worker e7bf10a7-0394-477b-8031-06e426fe5619; health 200/200/401."
+MENOR_DELTA: "Commit ceae6afeae8e0c0f106a9da121d3844d3b4a5a7f; deploy exclusivo centraldarkbot-auth-api com keep-vars; sem migracoes, alteracao global de PATH, novas credenciais, reinicio ou rebuild geral."
+TESTE: "Hooks originais Biome, UI foundation e typechecks node/API exit 0; pacote aprovado, Wrangler 4.152.0 dry-run e deploy exit 0; readback Cloudflare e 3 sondas HTTP."
+RESULTADO_T1: "MAIN ceae6afeae8e; deployment 850b655d-c878-4a8e-bcbc-ea0e912c9007; version 8fbf553c-0774-4d45-a470-1a9626d309be com 100% do trafego. HTTP live/ready 200/200, session 401 esperado."
+CONTRAPROVA: "Hashes dos menus instalado e versionado identicos b06edaf077de99cd9c0f2022eb7f1e2460a3007dd36afcf3559f8132bfb2c52c. Diff fonte preservado 1e649670c0e777fcd02fa063810d7f82cd042820b2d8ab6d82b1c955cb081263. Worker anterior identificado para rollback se necessario."
+EVIDENCIA_SHA256: "b4511003024ecbed226f8bb9d57bdcdb55ced2299ec2a25d345cb69423aca548"
+RECIBO: "VPS vmi3790535; RDC 371306,373473,377808,381184,383496 exit 0; log privado /srv/centraldarkbot/logs/auth-api-email-brand-deploy-20261219.log; https://github.com/ServerVpss/Centraldark-OS-Bot/commit/ceae6afeae8e0c0f106a9da121d3844d3b4a5a7f ; https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50545819861"
+STATUS: "MAIN_APROVADA; DEPLOY_APROVADO; CI_GERAL_E_ENTREGA_REAL_PENDENTES"
+DEPENDENCIAS: "CI geral em fila no ultimo readback; solicitar novo codigo na propria sessao para aceite visual. Logotipo, links externos e traducao fora do delta."
+ULTIMO_PASS: "Worker novo ativo 100%, tres sondas HTTP confirmadas, sem regressao observada."
+NEXT_CURSOR: "Conferir CI e validar recebimento de novo email de login na conta do CHEFE, sem expor o codigo."
+FIXED_POINT: "PENDENTE: aceite de entrega real e CI geral nao concluidos."
+```
