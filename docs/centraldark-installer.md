@@ -765,3 +765,39 @@ ULTIMO_PASS: "Worker novo ativo 100%, tres sondas HTTP confirmadas, sem regressa
 NEXT_CURSOR: "Conferir CI e validar recebimento de novo email de login na conta do CHEFE, sem expor o codigo."
 FIXED_POINT: "PENDENTE: aceite de entrega real e CI geral nao concluidos."
 ```
+
+### Links neutros no rodape dos emails — 2026-12-19
+
+**#OBSERVACOES#** Mesmo modelo e checkpoint, sem arquitetura paralela.
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-EMAIL-FOOTER-20261219"
+FINDING_ID: "CD-BOT-EMAIL-F04"
+DATA_ISO: "2026-12-19T22:15:41.791680+00:00"
+AGENTE: "SOL (ChatGPT via Remote Desktop Commander)"
+OWNER: "apps/auth-api/AGENTS.md; modelos transacionais"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "main"
+MAIN_SHA: "9355aa4247f24a1c2a22a76c4e0226583750bc7a"
+HEAD_SHA: "9355aa4247f24a1c2a22a76c4e0226583750bc7a"
+BLOB_SHA: "2be34b6474a8ca45911f6892509ef03b7eb058df"
+ARQUIVO: "apps/auth-api/src/server/email-templates.ts"
+LINHA: "3; 78-82; 494-505"
+DESCOBERTA: "CHEFE identificou tres links externos do projeto original no rodape de email recebido: site, X, GitHub."
+HIPOTESE: "Reutilizar FOOTER_LINKS com destinos # e adaptar o texto simples; manter apresentacao e demais links funcionais."
+CAUSA: "Rodape referenciava SITE_URL e OPENBOT_LINKS; texto simples repetia SITE_URL."
+BASELINE_T0: "MAIN 9355aa4247f24a1c2a22a76c4e0226583750bc7a; Worker ativo 8fbf553c-0774-4d45-a470-1a9626d309be; tres URLs externas confirmadas no codigo e imagem do CHEFE."
+MENOR_DELTA: "Tres href #, rotulo CentralDark em vez do dominio antigo para evitar autolink, reaproveitar dados do rodape no texto simples e remover import nao usado; sem alterar logo, corpo, autenticacao ou outros links."
+TESTE: "Biome focal exit 0; Node 24/tsx render de 6 variantes: cada uma possui exatamente os tres pares de rotulo/href esperados e texto simples sem URL externa no rodape. Vite serviu modulo; build account exit 0."
+RESULTADO_T1: "PASS 6/6; pacote Worker centraldarkbot-auth-api gerado; migrations vazias."
+CONTRAPROVA: "Diff exclusivo 5 insercoes e 5 remocoes no modelo; SITE_URL, links funcionais, renderer e transporte preservados. Fragmento # pode navegar internamente conforme cliente de email, nao define site externo."
+EVIDENCIA_SHA256: "57b1c6d00146dca56478e73e05f34388b3276f8dc79556148ef97e3b9ced8a2c"
+RECIBO: "VPS vmi3790535; RDC 400383,401308,402408 exit 0; /srv/centraldarkbot/logs/auth-api-email-footer-build-20261219.log; SHA256 pacote JS 96f9d5b9390f5f90e2eb51d1564df1cab99d3a94d8aac370bcc09f6a38f0db1a"
+STATUS: "DEV_APROVADO; MAIN_E_DEPLOY_PENDENTES_NESTE_RECIBO"
+DEPENDENCIAS: "Hooks originais, push sem force, dry-run e deploy apenas Worker existente; aceite real do cliente de email."
+ULTIMO_PASS: "Render 6/6 e build account aprovados; Storybook DEV serve modulo atualizado."
+NEXT_CURSOR: "Publicar commit com 29 campos, conferir MAIN e ativar Worker; validar versao e HTTP; solicitar novo email para aceite."
+FIXED_POINT: "PENDENTE: publicacao e aceite real ainda nao confirmados."
+```

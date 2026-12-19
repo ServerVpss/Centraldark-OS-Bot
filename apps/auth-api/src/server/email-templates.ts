@@ -1,6 +1,6 @@
 import type { BillingCurrency, BillingPlanId } from "@openbot/contracts/billing";
 import { LICENSE_DEVICES_PER_USER, type LicensePlan, type LicenseTier } from "@openbot/contracts/license";
-import { OPENBOT_DOWNLOAD_PAGE_LINKS, OPENBOT_LINKS } from "../lib/landing-links";
+import { OPENBOT_DOWNLOAD_PAGE_LINKS } from "../lib/landing-links";
 
 export interface RenderedEmail {
   subject: string;
@@ -76,9 +76,9 @@ const PLAN_NAMES: Record<BillingPlanId, string> = { starter: "Starter", standard
 const LICENSE_TIER_NAMES: Record<LicenseTier, string> = { starter: "Starter", team: "Team" };
 const LOGO_URL = `${SITE_URL}/icon-192x192.png`;
 const FOOTER_LINKS = [
-  { label: "openbot.run", href: SITE_URL },
-  { label: "X", href: OPENBOT_LINKS.x },
-  { label: "GitHub", href: OPENBOT_LINKS.repository },
+  { label: "CentralDark", href: "#" },
+  { label: "X", href: "#" },
+  { label: "GitHub", href: "#" },
 ] as const;
 const FONT_STACK = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, Helvetica, Arial, sans-serif";
 const MONO_STACK = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace";
@@ -498,7 +498,7 @@ function textBody(lines: string[], footer: string): string {
     footer,
     "",
     "-- ",
-    `CentralDark · ${SITE_URL}`,
+    `${FOOTER_LINKS[0].label} · ${FOOTER_LINKS[0].href}`,
     FOOTER_LINKS.slice(1)
       .map((link) => `${link.label}: ${link.href}`)
       .join(" · "),
