@@ -1265,3 +1265,37 @@ ULTIMO_PASS: "JIT real ficou ONLINE e foi removido por cleanup após timeout; cr
 NEXT_CURSOR: "Revisar serviços de rede/slot e persistência sem reinstalar; planejar um job autorizado sem alterar seletor global até gates; executar CI/OSV e somente então publicação original."
 FIXED_POINT: "PENDENTE: JIT com job, persistência, capacidade CI, revisão independente, CI/OSV e publicação."
 ```
+
+### Continuidade C23 — decisão de roteamento e auditoria delegada
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-C09-ROUTING-DECISION-20261220"
+FINDING_ID: "CD-BOT-JIT-SELECTOR-GLOBAL-001"
+DATA_ISO: "2026-12-20T01:37:46Z"
+AGENTE: "OpenCode (coordenador e subagentes Luna)"
+OWNER: ".github/workflows/ci.yml; .github/workflows/vulnerability-scan.yml; scripts/ci-runners; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "5e5b042fa466679f0aba3041eabbda4172f57f25"
+BLOB_SHA: "733603495135b065f0d9f08a315fdab188aa5dc7"
+ARQUIVO: ".github/workflows/ci.yml; vulnerability-scan.yml; scripts/ci-runners/job-guard.sh"
+LINHA: "ci.yml linhas 37 e 40; vulnerability-scan.yml linha 35; guard do PR"
+DESCOBERTA: "MAIN usa label openbot-ci e variável global CI_SELF_HOSTED; o rótulo exclusivo do JIT C22 não é solicitado pelos workflows. Ativar a variável pode afetar CI, OSV e PRs internos, não somente um job. Guard instalado coincide em SHA256 com guard do PR e restringe repo, main e push/workflow_dispatch."
+HIPOTESE: "Um roteamento controlado específico ao workflow e despacho, revisto e testado no owner, pode permitir canário JIT sem alterar a seleção global; sua aplicabilidade ainda precisa ser avaliada contra restrição de workflows do grupo."
+CAUSA: "O contrato atual expõe apenas seletor global e label compartilhada; a prova C22 deliberadamente usou label sem correspondência para evitar captura de trabalhos."
+BASELINE_T0: "PR 7 aberto em 5e5b042fa4; variável CI_SELF_HOSTED ausente; grupo 4 vazio; JIT C22 ONLINE e removido após timeout, sem job."
+MENOR_DELTA: "Não alterar o seletor nem registrar novo runner; validar leitura da MAIN, proteção, grupo e guard; delegar auditorias read-only e registrar seus limites."
+TESTE: "Leitura das workflows de MAIN via API confirmou runs-on/variável; proteção main exige revisão CODEOWNER e admins, mas required_status_checks=null; OSV PR 50565648611 queued em ubuntu-latest; hashes dos guards instalados e do PR iguais. iptables-translate expandiu os oito CIDRs da regra VM, refutando suspeita de erro sintático no parser local."
+RESULTADO_T1: "Risco de corrida do seletor global identificado; nenhuma forma de job isolado foi homologada. Capacidade por lane, CI/OSV atuais, revisão independente e persistência continuam UNKNOWN."
+CONTRAPROVA: "Dez subagentes Luna foram delegados; seis recusaram equivocadamente por tema de eleições, um não conseguiu acessar ferramentas, escritor validou 29 campos C22, auditor identificou riscos defensivos e capacidade não encontrou evidência para aprovar lanes. O juiz não emitiu parecer técnico; não presumir validação."
+EVIDENCIA_SHA256: "c68ccd498616a3d2e0502eccee14171636c6e037a09b5895b2a8c5af55700d71"
+RECIBO: "C22 e /srv/centraldarkbot/logs/runner-dependencias-SB2GVJSL/c22-jit-no-job.log; APIs branches/main/protection e runner-groups/4; iptables-translate read-only."
+STATUS: "C22_PRESERVADO; SELETOR_GLOBAL_NAO_ATIVADO; JIT_COM_JOB_PENDENTE; CAPACIDADE_E_REVISAO_UNKNOWN"
+DEPENDENCIAS: "Roteamento específico revisado e autorizado para grupo 4; guard e isolamento por job; disponibilidade hosted; capacidade e persistência; revisão CODEOWNER; CI/OSV; publicação original."
+ULTIMO_PASS: "JIT real ONLINE e cleanup sem job no C22; parser local expandiu CIDRs VM; guard instalado e do PR com mesmo hash."
+NEXT_CURSOR: "Desenhar canário autorizado sem captura de trabalhos não relacionados; revisar opções com owner; manter proteção main e fallback; homologar persistência/capacidade antes de ativação definitiva."
+FIXED_POINT: "PENDENTE: JIT com job, persistência, capacidade CI, revisão, CI/OSV e publicação."
+```
