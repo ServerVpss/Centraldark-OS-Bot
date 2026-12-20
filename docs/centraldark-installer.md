@@ -1120,3 +1120,46 @@ ULTIMO_PASS: "Manifesto de 987 itens gerado com zero cancelamentos autorizados; 
 NEXT_CURSOR: "Revalidar estado de cada candidato e impacto em checks/artefatos/workflow_run; revisar proposta de concurrency por PR com owner; apresentar somente lista comprovada e solicitar autorização."
 FIXED_POINT: "PENDENTE: associação exata de 706 runs, classificação de eventos não-PR, prevenção aprovada, CI/OSV e publicação."
 ```
+
+### Continuidade C19 — guard real e preparação das frentes
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-C09-GUARD-REAL-20261220"
+FINDING_ID: "CD-BOT-C09-GUARD-MOUNT-001"
+DATA_ISO: "2026-12-20T01:13:07Z"
+AGENTE: "OpenCode (VPS Contabo)"
+OWNER: "scripts/ci-runners/job-guard.sh; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "05c38629b3ea6887fa454af13b5d3327e81886e9"
+BLOB_SHA: "464a481bee3ad8b6c34e2f6e998724f0922f5c52"
+ARQUIVO: "scripts/ci-runners/job-guard.sh; docs/centraldark-installer.md"
+LINHA: "C18; guard montado em /usr/local/sbin/openbot-ci-job-guard.sh"
+DESCOBERTA: "Guard do PR foi executado dentro da imagem real previamente aprovada, via bind mount read-only, UID/GID 1001, capabilities descartadas, no-new-privileges e rede none. Push main permitido; pull_request e schedule recusados; socket Docker ausente."
+HIPOTESE: "Guard montado corretamente pode ser uma camada de bloqueio do slot Docker; a aprovação não substitui prova de hook integrado ao runner real nem de isolamento da rede de produção."
+CAUSA: "C18 encerra investigação parcial da fila com causa raiz UNKNOWN; automação precisa de provas reais além dos mocks."
+BASELINE_T0: "PR 7 aberto em 05c38629; grupo 4 zero runners; CI_SELF_HOSTED ausente; canário OSV e imagem aprovados em rodada anterior."
+MENOR_DELTA: "Rodar guard real offline em container descartável sem credenciais, JIT, registro, rede de produção ou alteração de serviços; preparar propostas e preservar C18."
+TESTE: "Container real: mount somente leitura PASS; push main permitido PASS; PR negado PASS; schedule negado PASS; socket ausente PASS; CapEff=0000000000000000 e NoNewPrivs=1."
+RESULTADO_T1: "Guard em container real PASS para cenários medidos. JIT real, integração do hook com runner, rede, persistência após reinício e capacidade sob carga continuam UNKNOWN; nenhuma execução GitHub foi ativada."
+CONTRAPROVA: "Teste usa network none e invocação direta, não é canário OSV nem comprovação de hook do Actions; não demonstra isolamento de rede operacional, compatibilidade CI ou capacidade. Nenhum trabalho em fila foi cancelado."
+EVIDENCIA_SHA256: "e58a54b4cf6939b701175115718f3da81211cdeffebe41ed08e46ea3a347e981"
+RECIBO: "/tmp/opencode/c19-guard-real-container.log; imagem sha256:dacecc6df8b8b4670a6419fb609bf3f9fe13e5436e906a25ce6af9ca426fbe7c; PR 7."
+STATUS: "GUARD_REAL_OFFLINE_PASS; JIT_E_REDE_REAIS_PENDENTES; SUPORTE_MINUTA_PENDENTE_ENVIO; REVISAO_INDEPENDENTE_UNKNOWN"
+DEPENDENCIAS: "Revisor CentralDark independente elegível; avaliação do owner CentralDark para concorrência; GitHub Support; provas reais controladas de rede, persistência, recursos e JIT; CI/OSV antes de publicação."
+ULTIMO_PASS: "Guard read-only real permitiu push main e recusou PR/schedule; capabilities zero e socket ausente."
+NEXT_CURSOR: "Revisar proposta preventiva sem aplicá-la ao outro repositório; enviar minuta ao suporte por usuário habilitado; planejar JIT controlado somente com grupo, guard, capacidade e rede comprovados, preservando seletor."
+FIXED_POINT: "PENDENTE: revisão, JIT integrado, capacidade, persistência, CI/OSV e publicação não comprovados."
+```
+
+**Proposta preventiva para revisão do owner:** no workflow existente
+`ServerVpss/CentralDark/.github/workflows/pr-title-contract.yml`, avaliar concorrência por número
+de PR para eventos `pull_request`, mantendo `workflow_dispatch` em grupo exclusivo por
+`github.run_id`. Antes de aplicar `cancel-in-progress` em PRs, demonstrar que apenas a versão
+mais recente do título precisa produzir resultado, inclusive para `edited` no mesmo SHA; testar
+que gates, artefatos e workflows dependentes não perdem resultados necessários. Não aplicar essa
+política a `push`, `workflow_run`, publicação ou outros workflows sem análise própria. Proposta
+não aplicada; o owner do outro repositório precisa revisá-la.
