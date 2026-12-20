@@ -73,7 +73,11 @@ if [ "$EXECUTOR_BACKEND" = docker ]; then
       || { echo "openbot-ci.slice MemoryMax mismatch: expected $expected_memory_max, got $actual_memory_max" >&2; exit 1; }
     echo "Docker runner isolation and capacity preflight passed without changes"
   else
-    iptables -N "$EGRESS_CHAIN" 2>/dev/null || iptables -F "$EGRESS_CHAIN"
+    if iptables -S "$EGRESS_CHAIN" >/dev/null 2>&1 || iptables -S "$INGRESS_CHAIN" >/dev/null 2>&1; then
+      echo "Docker runner firewall chains already exist; refusing non-atomic replacement. Use check mode and keep slots stopped until reviewed." >&2
+      exit 1
+    fi
+    iptables -N "$EGRESS_CHAIN"
     iptables -A "$EGRESS_CHAIN" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
     for cidr in 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 \
       169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/3; do
@@ -81,7 +85,7 @@ if [ "$EXECUTOR_BACKEND" = docker ]; then
     done
     iptables -A "$EGRESS_CHAIN" -d "$public_ip" -j DROP
     iptables -A "$EGRESS_CHAIN" -j RETURN
-    iptables -N "$INGRESS_CHAIN" 2>/dev/null || iptables -F "$INGRESS_CHAIN"
+    iptables -N "$INGRESS_CHAIN"
     iptables -A "$INGRESS_CHAIN" -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
     iptables -A "$INGRESS_CHAIN" -j DROP
     iptables -C DOCKER-USER -s "$DOCKER_SUBNET" -j "$EGRESS_CHAIN" 2>/dev/null \

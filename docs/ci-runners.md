@@ -62,13 +62,14 @@ sized. Before marking the network unit active, `net.sh` verifies the aggregate c
 memory fits in the slice cap, the cap fits current `MemAvailable`, and aggregate slot CPUs fit the
 budget while leaving at least one host CPU unallocated; it also requires Docker's systemd cgroup
 driver so the slice limit applies to runner containers. The network must already exist:
-`net.sh` never creates, deletes, or changes the Docker network in Docker mode. It rebuilds only the
-two dedicated firewall chains and inserts rules scoped to `DOCKER_SUBNET`; it does not flush shared
-chains. It blocks private ranges, metadata, and the host address while allowing established
+`net.sh` never creates, deletes, or changes the Docker network in Docker mode. It creates two
+dedicated firewall chains and inserts rules scoped to `DOCKER_SUBNET`; it refuses to replace
+existing chains instead of flushing live rules. It blocks private ranges, metadata, and the host address while allowing established
 responses and public egress. If the pre-existing network has the wrong driver/subnet, or Docker
 filtering is unavailable, the network unit fails and systemd does not start slots. Keep
 `PREBOOT=0`. `ci-host.sh check <host>` uses `net.sh check` to verify current network, firewall, and
-capacity state without changing them.
+capacity state without changing them. If `apply` encounters an existing or partially created
+chain, it stops; recovery and replacement must be reviewed with slots stopped.
 
 This mode has not been installed or activated on the Bot VPS. Before enabling any slots, validate
 the configured group and labels, confirm the firewall survives host restart, run a disposable job

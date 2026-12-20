@@ -1009,3 +1009,46 @@ ULTIMO_PASS: "Guard e slot Docker passaram nos testes locais anteriores, inclusi
 NEXT_CURSOR: "Obter identidade autorizada independente e acesso para revisão; investigar fila com GitHub Support; manter PR 7, proteção main e seletor desativado."
 FIXED_POINT: "PENDENTE: revisão, CI/OSV, homologação real, capacidade, publicação e prova funcional."
 ```
+
+### Continuidade C16 — firewall fail-closed e fila compartilhada (2026-12-20)
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-C09-ANTECIPAR-20261220"
+FINDING_ID: "CD-BOT-FIREWALL-FLUSH-001"
+DATA_ISO: "2026-12-20T00:58:25Z"
+AGENTE: "OpenCode (VPS Contabo)"
+OWNER: "scripts/ci-runners/net.sh; docs/ci-runners.md; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "a9dc2d0ef24bdb759dd5402a72f717a5a7def082"
+BLOB_SHA: "054294a1ebb4baeb586eb0486a782075897ab712"
+ARQUIVO: "scripts/ci-runners/net.sh; docs/ci-runners.md; docs/centraldark-installer.md"
+LINHA: "net.sh backend docker modo apply; API de runs da organização"
+DESCOBERTA: "O apply anterior esvaziava chains existentes antes de reconstruí-las, podendo suspender a filtragem enquanto slots estivessem ativos. API da organização retornou 987 runs queued no repositório CentralDark e 8 no Bot; amostra de quatro runs ativos do CentralDark mostrou jobs GitHub-hosted e um job no runner principal."
+HIPOTESE: "Recusar substituição não atômica preserva regras existentes; backlog compartilhado pode contribuir para a espera hosted, sem provar saturação de cota ou causa raiz."
+CAUSA: "Atualização incremental da firewall chain não era segura para execução ativa; múltiplos workflows da organização competem por capacidade hosted."
+BASELINE_T0: "PR 7 aberto em a9dc2d0e; group 4 vazio; CI_SELF_HOSTED ausente; CODEOWNERS herdado sem revisor independente comprovado; backend Docker ainda sem homologação real."
+MENOR_DELTA: "Recusar apply se qualquer chain dedicada já existir; não esvaziar chains; documentar recuperação com slots parados. Não cancelar runs de outros projetos, não ativar runner nem alterar proteção."
+TESTE: "Em mocks isolados, chain existente causou recusa e zero comandos mutantes; chains novas passaram e não houve flush. bash -n e git diff --check PASS. API de runs em todos os 20 repositórios retornou contagens, sem mutação."
+RESULTADO_T1: "Refinamento fail-closed em revisão; fila compartilhada medida; hipótese de concorrência ainda não comprovada. A capacidade real, persistência de firewall, ordem das regras e ciclo JIT real continuam sem PASS."
+CONTRAPROVA: "987 é contagem de runs queued, não slots usados; amostra mostrou jobs hosted efetivamente ativos. Não há demonstração de causa da fila do Bot. Nenhum serviço, firewall host, runner principal ou execução de outro projeto foi alterado."
+EVIDENCIA_SHA256: "1de13be1967689e8f162e5321a382b02b5b0aac04a88f8dc213b70de0428c0d0"
+RECIBO: "/tmp/opencode/runner-existing-chain-result.log; API repos/ServerVpss/CentralDark/actions/runs e actions/runs/50561175541; PR 7."
+STATUS: "FIREWALL_FLUSH_CORRIGIDO_LOCAL; MOCK_PASS; FILA_ORG_DIAGNOSTICO_PARCIAL; REVISAO_E_HOMOLOGACAO_REAL_PENDENTES"
+DEPENDENCIAS: "Revisor CentralDark independente e elegível; diagnóstico da fila sem alterar projetos alheios; homologação real da rede e capacidade; CI e OSV; publicação original e teste funcional."
+ULTIMO_PASS: "Mock de recusa de chain existente sem mutação; mock de criação inicial sem flush; bash -n e diff --check."
+NEXT_CURSOR: "Revisar segurança do backend incluindo ordem das regras e falhas parciais; preparar diagnóstico para GitHub Support; obter identidade autorizada independente; não ativar até gates."
+FIXED_POINT: "PENDENTE: revisão, CI/OSV, rede e ciclo JIT real, capacidade, publicação e funcionamento não comprovados."
+```
+
+**Minuta para diagnóstico da fila GitHub Actions:** organização `ServerVpss`, repositório público
+`Centraldark-OS-Bot`; OSV run `50561175541`, job `156011865037`, solicitou `ubuntu-latest` e ficou
+queued sem runner e com duração faturável zero; CI run `50561175455` ficou pending sem jobs.
+Actions estava habilitado (`allowed_actions=all`). Em 2026-12-20, a API listou 987 runs queued
+em `ServerVpss/CentralDark` e uma amostra desse repositório mostrou jobs hosted em execução.
+Solicitar confirmação dos limites efetivos de concorrência, posição e motivo da fila, e eventuais
+restrições de alocação da organização; não presumir causa nem solicitar cancelamento de trabalhos
+de outros projetos. O chamado ainda não foi enviado.
