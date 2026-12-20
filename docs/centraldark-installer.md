@@ -1469,3 +1469,37 @@ ULTIMO_PASS: "API releu checks estritos app 15368 e preservação da revisão; 1
 NEXT_CURSOR: "Submeter delta agrupado na PR 7; manter AUTO_MERGE=false; validar dry-run/reavaliação no GitHub quando disponível e revisar casos sem PR associado; obter revisão e homologar JIT com job."
 FIXED_POINT: "PENDENTE: revisão, CI/OSV no GitHub, persistência de boot real, job JIT, capacidade e publicação."
 ```
+
+### Continuidade C29 — nota de lançamento e dry-run read-only
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-C09-RELEASE-DRYRUN-20261220"
+FINDING_ID: "CD-BOT-RELEASE-NOTES-IMAGE-001"
+DATA_ISO: "2026-12-20T02:24:26Z"
+AGENTE: "OpenCode (coordenador)"
+OWNER: "changelog.d; .github/workflows/centraldark-auto-merge.yml; scripts/ci-runners; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "44886c008cb402d5749d1b5850e300fecca3e989"
+BLOB_SHA: "ef897ea6b0b06c8be7dc5b7974842e853fe00941"
+ARQUIVO: "changelog.d/centraldark-runner-guard-routing-reconcile-20261220.md; docs/centraldark-installer.md"
+LINHA: "Release notes job 156032754434; OSV run 50567869464; dry-run local"
+DESCOBERTA: "OSV-Scanner no GitHub concluiu success no HEAD 44886c0 usando GitHub-hosted; Release notes falhou por falta de fragmento. A imagem aprovada centraldark-os-bot-runner:dependencias-c57ec3d601 e o digest dacecc6d não estão mais no daemon local; causa da remoção não medida."
+HIPOTESE: "Fragmento de release documenta a opção operacional visível sem usar no-changelog; executar o corpo real do dry-run com barreira read-only contra APIs reais testa falha fechada sem exigir integração na MAIN."
+CAUSA: "PR não tinha changelog.d exigido; implementação do dry-run ainda está na PR, não na MAIN; tag e digest da imagem anterior não estão disponíveis localmente."
+BASELINE_T0: "C28 em 44886c0; OSV success nesse SHA; CI detect queued; Release notes failure; AUTO_MERGE=false; group 4 vazio."
+MENOR_DELTA: "Adicionar fragmento no padrão docs/RELEASING.md; não usar no-changelog. Executar corpo do workflow localmente com gh limitado a GET/pr view; não recriar imagem nem acionar merge, runner ou dispatch."
+TESTE: "Log do Release notes confirmou fragmento ausente; bun 1.4.2 preexistente validou fragmento com scripts/check-release-notes.ts --fragments PASS. Dry-run local contra API real retornou erro esperado de CI pendente e barreira confirmou zero chamadas mutantes. API confirmou OSV run 50567869464 success e head_sha 44886c0."
+RESULTADO_T1: "Fragmento preparado e validado; dry-run local real-API fail-closed PASS para CI pendente. Imagem não está disponível por tag nem digest; dry-run GitHub e testes do novo HEAD continuam pendentes."
+CONTRAPROVA: "A execução local não é um workflow_dispatch GitHub e usou contexto simulado de MAIN. OSV aprovado pertence ao SHA anterior ao novo fragmento; não transferir PASS ao novo HEAD. Nenhuma imagem foi reconstruída ou removida nesta rodada; executor principal segue ONLINE."
+EVIDENCIA_SHA256: "d5c1b44712837461b8e61eab0c3d171ea52e7412dc94da4f459825ef48762f22"
+RECIBO: "Run https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50567869464 ; Release notes run 50567869445; /tmp/opencode/c29-real-api-dryrun/result.log e gh-calls.log."
+STATUS: "OSV_HEAD_448_PASS; RELEASE_NOTES_LOCAL_PASS; DRYRUN_REAL_API_FAIL_CLOSED_PASS; IMAGEM_AUSENTE; C09_PENDENTE"
+DEPENDENCIAS: "Restaurar por origem comprovada a imagem idêntica sem reinstalação; revisão independente; checks do novo HEAD; validação dry-run GitHub após integração autorizada; persistência e capacidade CI."
+ULTIMO_PASS: "OSV GitHub success em 44886c0; validador original de fragmento com Bun PASS; dry-run read-only recusou CI pendente."
+NEXT_CURSOR: "Preservar imagem e evidências; localizar cópia comprovada ou obter responsável para restauração; publicar fragmento e C29 agrupados; verificar checks do novo SHA sem declarar equivalência."
+FIXED_POINT: "PENDENTE: imagem indisponível, revisão, CI/OSV do novo HEAD, job JIT, persistência/capacidade e publicação."
+```
