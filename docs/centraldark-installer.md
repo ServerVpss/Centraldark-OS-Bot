@@ -1299,3 +1299,37 @@ ULTIMO_PASS: "JIT real ONLINE e cleanup sem job no C22; parser local expandiu CI
 NEXT_CURSOR: "Desenhar canário autorizado sem captura de trabalhos não relacionados; revisar opções com owner; manter proteção main e fallback; homologar persistência/capacidade antes de ativação definitiva."
 FIXED_POINT: "PENDENTE: JIT com job, persistência, capacidade CI, revisão, CI/OSV e publicação."
 ```
+
+### Continuidade C24 — proposta de canário JIT por despacho explícito
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-C09-JIT-CANARY-20261220"
+FINDING_ID: "CD-BOT-JIT-SELECTOR-GLOBAL-001"
+DATA_ISO: "2026-12-20T01:40:52Z"
+AGENTE: "OpenCode (coordenador)"
+OWNER: ".github/workflows/vulnerability-scan.yml; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "149398d33993d74276e5fa04fd507003625e70a7"
+BLOB_SHA: "9fe9b4a8fcb53a550bca5ace375716b78b940870"
+ARQUIVO: ".github/workflows/vulnerability-scan.yml; docs/centraldark-installer.md"
+LINHA: "workflow_dispatch.inputs.isolated_jit_canary; jobs.osv-scanner.runs-on"
+DESCOBERTA: "A MAIN só permite selecionar openbot-ci pela variável global, afetando outros workflows. Proposto input booleano false por padrão para workflow_dispatch do OSV na MAIN do Bot, com label exclusivo cd-bot-jit-isolated-c22, sem usar variável global."
+HIPOTESE: "Após revisão, validação GitHub e publicação aprovada na MAIN, um despacho explícito poderá testar o mesmo scanner por JIT sem direcionar outros trabalhos. A restrição do grupo 4 e o guard continuam necessários."
+CAUSA: "O label isolado de C22 não é solicitado pelo workflow atual e o seletor global cria risco de capturar outros jobs."
+BASELINE_T0: "C23 em 149398d339; CI_SELF_HOSTED ausente; group 4 vazio; JIT C22 online e descartado sem job; PR 7 ainda não aprovada."
+MENOR_DELTA: "Somente no PR, acrescentar input opcional false e seleção explícita restrita a repository Bot, refs/heads/main e workflow_dispatch; manter demais seletores, job, etapas e permissões."
+TESTE: "Parse YAML PASS; comparação estrutural com HEAD confirmou que etapas, permissões e demais propriedades do workflow permanecem idênticas. Tabela local com tradução Python da expressão PASS 8 casos: default hosted, opt-in main, fork, branch, PR, schedule e seletores anteriores push/manual."
+RESULTADO_T1: "Proposta isolada preparada no PR; teste local indica fallback hosted preservado e canário restrito. Expressão ainda não foi validada pelo motor GitHub; JIT com job não executado."
+CONTRAPROVA: "Tradução Python não é o avaliador GitHub; nenhuma variável, runner, grupo, MAIN ou produção foi alterado. O grupo 4 autoriza workflow somente @refs/heads/main; a proposta no PR não autoriza canário real antes de revisão e merge."
+EVIDENCIA_SHA256: "4edde260c0f7a7301e6c34f90e5e58f6ec58633a46491c54c837409d6846410e"
+RECIBO: "Tabela local de oito cenários e comparação YAML executadas em 2026-12-20; PR 7; group 4 e lista de variáveis lidos via API."
+STATUS: "CANARY_ROUTING_LOCAL_PASS; VALIDACAO_GITHUB_E_REVISAO_PENDENTES; NENHUM_JOB_JIT"
+DEPENDENCIAS: "Revisão independente e validação GitHub da expressão; persistência e capacidade adequadas; supervisor com guard e label exclusivo; gate OSV original; CI/OSV do SHA publicado."
+ULTIMO_PASS: "Oito cenários de roteamento passaram em tradução local; scanner, permissões e demais propriedades estruturalmente preservados."
+NEXT_CURSOR: "Submeter delta na PR 7; aguardar validação e revisão; após gates, despachar opt-in na MAIN com slot exclusivo, registrar job/cleanup e não ativar CI_SELF_HOSTED global."
+FIXED_POINT: "PENDENTE: revisão, validação GitHub, JIT com job, persistência, capacidade CI, CI/OSV e publicação."
+```
