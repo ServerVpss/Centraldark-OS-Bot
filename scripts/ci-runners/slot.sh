@@ -54,6 +54,7 @@ if [ "$EXECUTOR_BACKEND" = docker ]; then
   DOCKER_GUARD_PATH=${DOCKER_GUARD_PATH:-/opt/openbot-ci/job-guard.sh}
   DOCKER_PIDS_LIMIT=${DOCKER_PIDS_LIMIT:-4096}
   [ -r "$DOCKER_GUARD_PATH" ] || { echo "Docker runner guard is missing: $DOCKER_GUARD_PATH" >&2; exit 1; }
+  /opt/openbot-ci/net.sh check
   [ "$(docker info --format '{{.CgroupDriver}}')" = systemd ] \
     || { echo "Docker cgroup driver must be systemd" >&2; exit 1; }
   RUNNER_IMAGE_ID=$(docker image inspect --format '{{.Id}}' "$RUNNER_IMAGE")

@@ -1163,3 +1163,37 @@ mais recente do título precisa produzir resultado, inclusive para `edited` no m
 que gates, artefatos e workflows dependentes não perdem resultados necessários. Não aplicar essa
 política a `push`, `workflow_run`, publicação ou outros workflows sem análise própria. Proposta
 não aplicada; o owner do outro repositório precisa revisá-la.
+
+### Continuidade C20 — ordem efetiva do firewall antes do JIT
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-C09-FIREWALL-ORDER-20261220"
+FINDING_ID: "CD-BOT-FIREWALL-ORDER-001"
+DATA_ISO: "2026-12-20T01:16:07Z"
+AGENTE: "OpenCode (VPS Contabo)"
+OWNER: "scripts/ci-runners/net.sh; scripts/ci-runners/slot.sh; docs/ci-runners.md; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "660e1f769915424a40bf0d678aa6b85c8a1a2f8f"
+BLOB_SHA: "19d9269a5cb3d1b0da0698b8f8eeced67b5948a8"
+ARQUIVO: "scripts/ci-runners/net.sh; scripts/ci-runners/slot.sh; docs/ci-runners.md"
+LINHA: "net.sh check docker; slot.sh antes de register_runner"
+DESCOBERTA: "O preflight anterior verificava presença das regras, mas não sua ordem, permitindo falso PASS se um RETURN ou ACCEPT anterior neutralizasse o bloqueio. Também não verificava novamente a rede antes de cada JIT."
+HIPOTESE: "Exigir chains dedicadas exatas em ordem e hooks como primeira regra, e repetir o check read-only antes de registrar cada runner, reduz risco de registrar JIT após alteração de firewall."
+CAUSA: "iptables -C comprova existência da regra, não precedência nem ausência de regras adicionais."
+BASELINE_T0: "C19 em 660e1f7699; runner group 4 vazio; CI_SELF_HOSTED ausente; rede cd-bot-runner-net presente sem endpoints; backend Docker não instalado."
+MENOR_DELTA: "net.sh check compara regras ordenadas e primeiro hook; slot Docker chama check antes de solicitar JIT; caminho VM mantido."
+TESTE: "Mocks isolados: chain esperada PASS; RETURN antecipado recusado PASS; ACCEPT anterior ao hook recusado PASS; falha de preflight no slot impediu chamada JIT PASS; bash -n e diff --check PASS. Estado real lido: bridge IPv6 false, 172.30.0.0/24, endpoints zero; Docker cgroup systemd/v2; 9.2 GiB disponíveis sem swap."
+RESULTADO_T1: "Verificação de ordem e preflight por slot implementados e testados em mocks. Não houve registro JIT ou trabalho real; capacidade sob carga e persistência continuam pendentes."
+CONTRAPROVA: "A VPS não possui /etc/openbot-ci/config e openbot-ci-net.service está inactive; portanto o supervisor proposto não está configurado/ativo. Nenhum firewall, serviço, runner principal ou variável de roteamento foi alterado."
+EVIDENCIA_SHA256: "b3313c036302c0b5bd357e431f5ede52197f21c48e7b7236aeb54e9ad81e0966"
+RECIBO: "/tmp/opencode/c20-firewall-order/bad-order.log; bad-hook.log; slot-preflight.log; API grupo 4 e inspeção Docker somente leitura."
+STATUS: "ORDEM_FIREWALL_MOCK_PASS; CHECK_ANTES_JIT_MOCK_PASS; SUPERVISOR_NAO_CONFIGURADO; HOMOLOGACAO_REAL_PENDENTE"
+DEPENDENCIAS: "Configuração Bot revisada para supervisor, credencial de gerenciamento fora dos jobs, capacidade e persistência comprovadas; revisão independente; JIT descartável controlado; CI/OSV e publicação."
+ULTIMO_PASS: "Chain correta aceita e regras/precedência inseguras recusadas; preflight falho impede JIT em mock."
+NEXT_CURSOR: "Revisar e testar configuração real com isolamento e orçamento sem registrar runner; validar ordem após reinício e credenciais de controle; então executar ciclo JIT autorizado sem expor credenciais administrativas aos jobs."
+FIXED_POINT: "PENDENTE: preflight real integrado, JIT, capacidade sob carga, revisão, CI/OSV e publicação."
+```

@@ -56,17 +56,27 @@ if [ "$EXECUTOR_BACKEND" = docker ]; then
   public_ip=$(ip -4 -o addr show "$WAN" | awk '{split($4, a, "/"); print a[1]; exit}')
   [ -n "$public_ip" ] || { echo "Could not determine the host IPv4 address on $WAN" >&2; exit 1; }
   if [ "$MODE" = check ]; then
-    iptables -C DOCKER-USER -s "$DOCKER_SUBNET" -j "$EGRESS_CHAIN"
-    iptables -C INPUT -s "$DOCKER_SUBNET" -j "$INGRESS_CHAIN"
-    iptables -C "$EGRESS_CHAIN" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-    for cidr in 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 \
-      169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/3; do
-      iptables -C "$EGRESS_CHAIN" -d "$cidr" -j DROP
-    done
-    iptables -C "$EGRESS_CHAIN" -d "$public_ip" -j DROP
-    iptables -C "$EGRESS_CHAIN" -j RETURN
-    iptables -C "$INGRESS_CHAIN" -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
-    iptables -C "$INGRESS_CHAIN" -j DROP
+    first_egress_hook=$(iptables -S DOCKER-USER | grep -m1 '^-A DOCKER-USER ' || true)
+    first_ingress_hook=$(iptables -S INPUT | grep -m1 '^-A INPUT ' || true)
+    [ "$first_egress_hook" = "-A DOCKER-USER -s $DOCKER_SUBNET -j $EGRESS_CHAIN" ] \
+      || { echo "Docker egress hook is not the first DOCKER-USER rule" >&2; exit 1; }
+    [ "$first_ingress_hook" = "-A INPUT -s $DOCKER_SUBNET -j $INGRESS_CHAIN" ] \
+      || { echo "Docker ingress hook is not the first INPUT rule" >&2; exit 1; }
+    expected_egress=$(
+      printf '%s\n' "-N $EGRESS_CHAIN" "-A $EGRESS_CHAIN -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT"
+      for cidr in 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 \
+        169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/3; do
+        printf '%s\n' "-A $EGRESS_CHAIN -d $cidr -j DROP"
+      done
+      printf '%s\n' "-A $EGRESS_CHAIN -d $public_ip/32 -j DROP" "-A $EGRESS_CHAIN -j RETURN"
+    )
+    expected_ingress=$(printf '%s\n' "-N $INGRESS_CHAIN" \
+      "-A $INGRESS_CHAIN -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN" \
+      "-A $INGRESS_CHAIN -j DROP")
+    [ "$(iptables -S "$EGRESS_CHAIN")" = "$expected_egress" ] \
+      || { echo "Docker egress chain differs from the expected ordered rules" >&2; exit 1; }
+    [ "$(iptables -S "$INGRESS_CHAIN")" = "$expected_ingress" ] \
+      || { echo "Docker ingress chain differs from the expected ordered rules" >&2; exit 1; }
     actual_memory_max=$(systemctl show -p MemoryMax --value openbot-ci.slice)
     expected_memory_max=$(numfmt --from=iec "$SLICE_MEMORY_MAX")
     [ "$actual_memory_max" = "$expected_memory_max" ] \

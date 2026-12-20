@@ -68,7 +68,9 @@ existing chains instead of flushing live rules. It blocks private ranges, metada
 responses and public egress. If the pre-existing network has the wrong driver/subnet, or Docker
 filtering is unavailable, the network unit fails and systemd does not start slots. Keep
 `PREBOOT=0`. `ci-host.sh check <host>` uses `net.sh check` to verify current network, firewall, and
-capacity state without changing them. If `apply` encounters an existing or partially created
+capacity state without changing them. Each Docker slot repeats this read-only preflight before
+requesting a JIT configuration; exact dedicated-chain order and the first hook in each shared
+chain are required, so earlier broad accepts cannot bypass it. If `apply` encounters an existing or partially created
 chain, it stops; recovery and replacement must be reviewed with slots stopped.
 
 This mode has not been installed or activated on the Bot VPS. Before enabling any slots, validate
