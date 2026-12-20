@@ -78,8 +78,31 @@ jobs:
           sha=$(jq -r '.head.sha' <<< "$pr")
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || fail "Invalid HEAD"
           [[ -z "$EVENT_SHA" || "$sha" == "$EVENT_SHA" ]] || skip "HEAD changed after event"
+          # A successful scan/CI of another commit, a skipped job or a same-named
+          # check from another workflow must not authorize this PR.
+          checks=$(gh pr view "$PR" --repo "$REPO" --json headRefOid,statusCheckRollup) || fail "Cannot read PR checks"
+          jq -e --arg sha "$sha" '.headRefOid == $sha' <<< "$checks" >/dev/null || fail "PR HEAD changed while reading checks"
+          gate_run() {
+            local workflow=$1 name=$2 path=$3 url run_id workflow_id run
+            url=$(jq -er --arg workflow "$workflow" --arg name "$name" '
+              [.statusCheckRollup[]? | select(.__typename == "CheckRun" and .workflowName == $workflow and .name == $name)]
+              | sort_by(.startedAt) | last
+              | select(.status == "COMPLETED" and .conclusion == "SUCCESS") | .detailsUrl
+            ' <<< "$checks") || return 1
+            [[ "$url" =~ ^https://github\.com/${REPO}/actions/runs/([0-9]+)(/job/[0-9]+)?$ ]] || return 1
+            run_id=${BASH_REMATCH[1]}
+            workflow_id=$(gh api "repos/$REPO/actions/workflows/$path" --jq '.id') || return 1
+            run=$(gh api "repos/$REPO/actions/runs/$run_id") || return 1
+            jq -e --argjson workflow_id "$workflow_id" --arg sha "$sha" --argjson pr "$PR" '
+              .workflow_id == $workflow_id and .head_sha == $sha and .event == "pull_request" and
+              .status == "completed" and .conclusion == "success" and
+              any(.pull_requests[]?; .number == $pr)
+            ' <<< "$run" >/dev/null
+          }
+          gate_run "CI" "All required checks pass" "ci.yml" || fail "Current PR CI gate is missing, pending, failed, or unverified"
+          gate_run "Vulnerability scan" "OSV-Scanner" "vulnerability-scan.yml" || fail "Current PR OSV gate is missing, pending, failed, or unverified"
           if [[ "$DRY_RUN" == true ]]; then
-            printf 'DRY_RUN: eligible PR #%s HEAD %s; no merge\n' "$PR" "$sha" | tee -a "$GITHUB_STEP_SUMMARY"
+            printf 'DRY_RUN: eligible PR #%s HEAD %s; CI and OSV verified; no merge\n' "$PR" "$sha" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           # No admin bypass, force push, branch deletion, or fabricated check.

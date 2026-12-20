@@ -1401,3 +1401,37 @@ ULTIMO_PASS: "Readback da variável false e preservação da proteção de revis
 NEXT_CURSOR: "Projetar e testar fail-closed para gates atuais e reavaliação após conclusão, sem bypass e sem mudança de produção; preservar pausa até revisão e aprovação."
 FIXED_POINT: "PENDENTE: governança pré-merge, revisão independente, CI/OSV, JIT com job, persistência, capacidade e publicação."
 ```
+
+### Continuidade C27 — supervisor persistente e gates pré-merge candidatos
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-C09-PERSISTENT-PREGATE-20261220"
+FINDING_ID: "CD-BOT-SUPERVISOR-PREGATE-001"
+DATA_ISO: "2026-12-20T01:53:16Z"
+AGENTE: "OpenCode (coordenador)"
+OWNER: "scripts/ci-runners; .github/workflows/centraldark-auto-merge.yml; .github/workflows/vulnerability-scan.yml; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "52873baab04d664750ae1aa9c4e65bc506de45d6"
+BLOB_SHA: "c04f6df825ec285993cdf7f317f8826d03aeb349"
+ARQUIVO: "scripts/ci-runners/net.sh; systemd units openbot-ci; .github/workflows/centraldark-auto-merge.yml; vulnerability-scan.yml"
+LINHA: "net.sh apply/check; auto-merge após validação do HEAD; OSV trigger pull_request"
+DESCOBERTA: "O net.sh instalado em C22 divergia do PR; a unit de rede não existia no host. Auto-Merge anterior solicita merge antes de gates; OSV em PR usava paths que não geravam check em alterações documentais."
+HIPOTESE: "Unit de rede habilitada com firewall validado e cap persistente prepara recuperação sem habilitar slots. Gate candidato pode exigir sucesso de CI e OSV associados ao HEAD, workflow e PR antes de solicitar merge."
+CAUSA: "Ensaio C22 era reversível e sem persistência de units; política anterior considerava CI/OSV após merge como informativos e OSV filtrava mudanças."
+BASELINE_T0: "C26 em 52873baa; AUTO_MERGE=false; main sem status checks obrigatórios; unit de rede ausente; slot sem credencial e desabilitado; group 4 vazio."
+MENOR_DELTA: "Backup root-only do net.sh C22, instalar candidato atual e units originais; habilitar somente unit de rede e manter slot disabled. No PR, gate candidato consulta checks/run/workflow/HEAD e falha fechado; retirar somente filtro paths de pull_request do OSV sem alterar scanner, push, permissões ou testes."
+TESTE: "Unit de rede real enabled/active, reinício Result=success e ExecMainStatus=0; iptables antes/depois SHA256 idêntico 1274bfae5556ec48b8bf65b7017e6677ac1adf54d777364c0f7883e75362e5af; slice MemoryMax=1073741824 e drop-in também em /etc; slot disabled; Gateway 200. Script efetivo do Auto-Merge em mocks PASS 16 cenários, incluindo gates ausentes/pendentes/falhos/skipped, HEAD, URL, workflow, evento e PR divergentes. Parse YAML confirmou somente remoção do filtro PR no OSV."
+RESULTADO_T1: "Rede e cap preparados para persistência e restart controlado PASS; reboot não testado. Gate pré-merge candidato passa matriz mock, não foi executado pelo GitHub nem aprovado; AUTO_MERGE continua false."
+CONTRAPROVA: "Nenhum reboot, job JIT, mudança CI_SELF_HOSTED ou runner principal. A proteção main continua sem required_status_checks; o gate candidato por si só não substitui proteção atômica. O workflow atual não reavalia automaticamente ao concluírem checks após sua execução; não reativar AUTO_MERGE até corrigir e homologar isso."
+EVIDENCIA_SHA256: "ac8412e2f9fcd7819132e8fdbea8ff5db8e87fefcd744db1be6f9bf66a480ce2"
+RECIBO: "/tmp/opencode/c27-automerge-tests/workflow-run.sh e fixtures; /tmp/opencode/c27-persistence/firewall-before.txt e firewall-after.txt; backup /srv/centraldarkbot/logs/runner-dependencias-SB2GVJSL/c27-net-c22-backup.sh."
+STATUS: "NET_UNIT_PERSISTENCE_PREPARED; RESTART_WITHOUT_FIREWALL_CHANGE_PASS; PREMERGE_GATE_MOCK_PASS; AUTO_MERGE_FALSE"
+DEPENDENCIAS: "Validar reavaliação após conclusão de checks, concorrência/races e proteção obrigatória GitHub; revisão independente; teste real de reboot em staging; job JIT, capacidade e CI/OSV."
+ULTIMO_PASS: "Unit de rede real reiniciada sem mudança nas regras; slice 1GiB lido; 16 cenários mock rejeitaram gates inválidos e aceitaram apenas CI/OSV comprovados no cenário positivo."
+NEXT_CURSOR: "Revisar gate e estratégia de reavaliação segura; manter AUTO_MERGE=false e slot desabilitado; testar boot em staging; após revisão e gates, executar canário JIT explícito e medir lanes."
+FIXED_POINT: "PENDENTE: reboot, reavaliação automática e proteção atômica de gates, revisão, job JIT, capacidade CI, CI/OSV e publicação."
+```
