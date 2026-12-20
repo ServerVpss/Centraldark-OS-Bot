@@ -975,3 +975,37 @@ ULTIMO_PASS: "Mock do ciclo completo e cleanup/backoff passou; net.sh check/appl
 NEXT_CURSOR: "Submeter delta C14 à revisão do PR; só após aprovação e CI/OSV verdes, configurar preflight read-only no host; validar capacidade real sem iniciar slot; pedir autorização operacional para primeiro JIT."
 FIXED_POINT: "PENDENTE: novo backend ainda sem execução real; CI/OSV, revisão, capacidade, publicação e prova funcional não concluídos."
 ```
+
+### Continuidade C15 — governança e fila hosted (2026-12-20)
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-GOVERNANCA-20261220"
+FINDING_ID: "CD-BOT-REVIEWER-HOSTED-001"
+DATA_ISO: "2026-12-20T00:55:41Z"
+AGENTE: "OpenCode (VPS Contabo)"
+OWNER: ".github/CODEOWNERS; scripts/ci-runners; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "b587b5fc3845b9e723e72f5f309ec1ec0a43c9bc"
+BLOB_SHA: "8c37e10b82a74a472a74a894fb2c0a9b09f2fdff"
+ARQUIVO: ".github/CODEOWNERS; docs/centraldark-installer.md; PR 7"
+LINHA: "CODEOWNERS linha 1; branch protection main; runners grupo 4"
+DESCOBERTA: "API listou segredounlock como único membro e colaborador, também autor do PR 7. CODEOWNERS ainda aponta aos três owners herdados; pedido de revisão anterior recebeu HTTP 422 por não serem colaboradores elegíveis. Grupo 4 tem zero runners e é restrito a ci.yml e vulnerability-scan.yml na main."
+HIPOTESE: "Um responsável CentralDark independente, identificado e autorizado pelo administrador, com acesso adequado e inscrito como CODEOWNER, é necessário para obter revisão genuína sem reduzir a proteção."
+CAUSA: "CODEOWNERS herdado não corresponde aos colaboradores elegíveis do fork; não foi comprovada segunda identidade independente na organização ou repositório. A causa da fila hosted não foi determinada."
+BASELINE_T0: "PR 7 aberto em b587b5fc; main com CODEOWNER review e uma aprovação obrigatória, last-push approval e enforce admins; CI_SELF_HOSTED ausente."
+MENOR_DELTA: "Não alterar CODEOWNERS sem identidade independente autorizada; não convidar terceiros, contornar revisão ou alterar proteção. Registrar diagnóstico no PR existente."
+TESTE: "Leitura das APIs membros, colaboradores, branch protection, runner group, variáveis Actions e jobs: OSV 50561175541 solicita ubuntu-latest e está queued sem runner; CI 50561175455 está pending sem jobs; Actions enabled/all. API de billing exibiu uso Actions descontado e netAmount zero nas entradas retornadas; isso não prova causa ou disponibilidade da fila."
+RESULTADO_T1: "Identidade de revisor independente UNKNOWN; PR permanece REVIEW_REQUIRED; grupo 4 sem runners; seletor próprio desligado; fila hosted permanece bloqueada. CODEOWNERS e proteção main não alterados."
+CONTRAPROVA: "Grupo 4 autoriza apenas os dois workflows @refs/heads/main; usá-lo para o PR contrariaria a restrição e o guard. Canário OSV do SHA anterior não homologa o backend automático nem capacidade CI atual."
+EVIDENCIA_SHA256: "889644060f218e245d7f266adc524940b9f5d850e358949c1939af20af35227f"
+RECIBO: "PR https://github.com/ServerVpss/Centraldark-OS-Bot/pull/7 ; runs 50561175541 e 50561175455; APIs orgs/ServerVpss/members, repos/ServerVpss/Centraldark-OS-Bot/collaborators e actions/runner-groups/4."
+STATUS: "GOVERNANCA_DIAGNOSTICADA; REVISOR_INDEPENDENTE_UNKNOWN; FILA_HOSTED_PENDENTE; EXECUTOR_AUTOMATICO_NAO_HOMOLOGADO; PUBLICACAO_BLOQUEADA"
+DEPENDENCIAS: "Administrador indicar revisor CentralDark independente autorizado e prover acesso adequado; reconciliar CODEOWNERS em fluxo revisado; diagnóstico GitHub Support para fila; CI/OSV completos; homologação real e capacidade antes da ativação e publicação."
+ULTIMO_PASS: "Guard e slot Docker passaram nos testes locais anteriores, inclusive mocks de isolamento e cleanup; isso não é PASS de produção."
+NEXT_CURSOR: "Obter identidade autorizada independente e acesso para revisão; investigar fila com GitHub Support; manter PR 7, proteção main e seletor desativado."
+FIXED_POINT: "PENDENTE: revisão, CI/OSV, homologação real, capacidade, publicação e prova funcional."
+```
