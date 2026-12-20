@@ -1197,3 +1197,37 @@ ULTIMO_PASS: "Chain correta aceita e regras/precedência inseguras recusadas; pr
 NEXT_CURSOR: "Revisar e testar configuração real com isolamento e orçamento sem registrar runner; validar ordem após reinício e credenciais de controle; então executar ciclo JIT autorizado sem expor credenciais administrativas aos jobs."
 FIXED_POINT: "PENDENTE: preflight real integrado, JIT, capacidade sob carga, revisão, CI/OSV e publicação."
 ```
+
+### Continuidade C21 — preflight real e carga limitada
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-C09-REAL-PREFLIGHT-20261220"
+FINDING_ID: "CD-BOT-SLICE-UNCONFIGURED-001"
+DATA_ISO: "2026-12-20T01:26:24Z"
+AGENTE: "OpenCode (VPS Contabo)"
+OWNER: "scripts/ci-runners/net.sh; scripts/ci-runners/slot.sh; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "fedbcc1000af11f19d0dbbd00731a2518d6a20b7"
+BLOB_SHA: "9f142cf1785137de6739f24d667012dfaa336350"
+ARQUIVO: "scripts/ci-runners/net.sh; configuração temporária /tmp/opencode/c21-supervisor-preflight/config"
+LINHA: "net.sh check docker; openbot-ci.slice MemoryMax"
+DESCOBERTA: "A rede dedicada existe e tem zero endpoints; cgroup driver systemd/v2; /etc/openbot-ci/config ausente, openbot-ci-net.service inativo e openbot-ci.slice sem cap: MemoryMax=infinity."
+HIPOTESE: "Configuração separada e orçamento explícito podem habilitar um ensaio JIT controlado após revisão dos limites, credenciais e política de recuperação; um microteste não comprova capacidade de CI integral."
+CAUSA: "Supervisor candidato ainda não foi instalado ou configurado no host; cgroup dedicado não possui limite aplicado."
+BASELINE_T0: "C20 fedbcc1000; grupo 4 vazio; CI_SELF_HOSTED ausente; 8 CPUs, 23 GiB RAM, 9.2 GiB disponíveis, sem swap; firewall e produção existentes preservados."
+MENOR_DELTA: "Preparar config temporária não instalada com um slot, CPU 1, memória 512 MiB e slice 1 GiB; executar somente net.sh check adaptando apenas o caminho da config; executar carga curta em container isolado sem registrar runner."
+TESTE: "net.sh check real verificou rede e ordem de firewall e rejeitou MemoryMax=infinity em vez de 1073741824 bytes, exit 1. Container descartável network none, cap-drop ALL, no-new-privileges, UID 1001, CPU 1 e limite 512 MiB executou carga de memória 128 MiB por 3 s: memory.max=536870912, memory.current=153518080 e VmHWM=143876 kB."
+RESULTADO_T1: "Preflight real fail-closed PASS para slice sem cap; limite de memória do microteste PASS. Supervisor não configurado, persistência após reboot, JIT real e capacidade das lanes permanecem UNKNOWN."
+CONTRAPROVA: "A config de teste ficou em /tmp/opencode, não em /etc; check não alterou host; teste de carga não executou workflow, não usou credenciais, socket, rede de produção ou runner principal. Não equivale a teste sob carga CI."
+EVIDENCIA_SHA256: "e44ea5075f2b54e6e31168603174800b92fee6e1c825647f4a9cee26b5f9ade2"
+RECIBO: "/tmp/opencode/c21-supervisor-preflight/result.log; load.log sha256 6ef0b89accb9c73014384b88ae6ca92b8ac3d8a9274ea38029053a1abad6acf1; APIs grupo 4 e variáveis Actions."
+STATUS: "PREFLIGHT_REAL_FAIL_CLOSED_PASS; CARGA_MICRO_PASS; SUPERVISOR_CONFIG_PENDENTE; JIT_REAL_PENDENTE"
+DEPENDENCIAS: "Provisionar controladamente apenas o owner existente com limites, guard e credenciais gerenciais protegidas; provar persistência, recuperação, orçamento e execução JIT antes de ativar; revisão independente e CI/OSV."
+ULTIMO_PASS: "Preflight real recusou slice sem MemoryMax; container descartável observou memory.max de 512 MiB sob carga limitada."
+NEXT_CURSOR: "Revisar preparação reversível do supervisor sem alterar executor principal; aplicar cap somente ao slice dedicado e validar por leitura; planejar JIT de label exclusivo sem jobs em fila e sem credencial administrativa no job; não confundir disponibilidade com execução de job."
+FIXED_POINT: "PENDENTE: persistência, ciclo JIT com trabalho, capacidade CI, revisão, CI/OSV e publicação."
+```
