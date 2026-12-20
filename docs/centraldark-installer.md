@@ -1086,3 +1086,37 @@ ULTIMO_PASS: "Falha parcial simulada detectada; repetição recusada sem mutaç�
 NEXT_CURSOR: "Reconciliar runs com IDs de PR/evento e dependências antes de propor qualquer cancelamento; corrigir verificação de ordem efetiva de regras e provar persistência; obter revisão independente."
 FIXED_POINT: "PENDENTE: não há homologação real de slot, CI/OSV completos, revisão ou publicação aprovada."
 ```
+
+### Continuidade C18 — validação conservadora da fila
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-C09-QUEUE-VALIDATION-20261220"
+FINDING_ID: "CD-BOT-QUEUE-EXACT-PR-001"
+DATA_ISO: "2026-12-20T01:10:52Z"
+AGENTE: "OpenCode (VPS Contabo)"
+OWNER: "ServerVpss/CentralDark/.github/workflows; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "c41bd87ad82dbd2b051ec31cd5eed78bfcf0698d"
+BLOB_SHA: "6c15a31ce2cf8c2806f01d5fcf52276025bba57b"
+ARQUIVO: "docs/centraldark-installer.md; inventário local centraldark-queue-classification-c18.csv"
+LINHA: "C17; API runs e pulls do repositório CentralDark"
+DESCOBERTA: "Amostra posterior capturou 987 runs queued, não os 989 da coleta anterior. Dos eventos pull_request, 706 não trazem ID de PR pela API, 144 trazem PR aberto com SHA diferente e 70 PR aberto com SHA atual; 67 são push ou workflow_run. Dos 706 sem associação, somente 7 corresponderam unicamente ao head atual de um PR fechado por branch/SHA/repositório; isso não comprova associação ao evento."
+HIPOTESE: "Runs antigos ligados por ID a PR aberto podem ser candidatos a obsolescência, mas evento, efeito lateral e dependências precisam ser validados individualmente; uma configuração de concorrência específica por PR pode prevenir acúmulo em workflows compatíveis sem remover gates."
+CAUSA: "Causa raiz da fila permanece UNKNOWN. Observou-se workflow PR Title Contract com eventos opened/edited/reopened/synchronize e sem concurrency declarada no binding atual; Autonomia reage ao término de oito workflows e possui concurrency própria. Esses fatos não demonstram por si só saturação ou que runs possam ser cancelados."
+BASELINE_T0: "C17 em c41bd87a; 989 runs em coleta anterior, classificação por branch apenas; PR 7 REVIEW_REQUIRED; nenhum cancelamento autorizado."
+MENOR_DELTA: "Coleta paginada read-only e manifesto por run; preservar PR atual e todos os eventos não classificados; preparar proposta preventiva para revisão do owner, sem modificar workflows de outro projeto."
+TESTE: "Correlacionados 987 runs com 1444 PRs pela associação explícita da API; consulta individual amostral e check suite de run sem associação também retornaram pull_requests vazio; examinados bindings PR Title Contract, Autonomia e CI review comment. Manifesto CSV registra classificação e cancellation_authorized=NO por run."
+RESULTADO_T1: "144 candidatos de SHA antigo requerem revisão individual; 70 runs ligados ao head atual preservados; 706 sem ID exato UNKNOWN, inclusive 7 com head fechado coincidente; 67 push/workflow_run preservados. Lista de cancelamento comprovado tem zero itens."
+CONTRAPROVA: "SHA do run não identifica necessariamente o evento edited nem dependências downstream. Não há classificação definitiva das 709 antigas nem prova de causa/efeito da limpeza. Nenhum run foi cancelado, nenhum workflow do CentralDark foi alterado."
+EVIDENCIA_SHA256: "a6150a6d8d7f2d4aba6e48437234150eaa74f29b92a54d5eb733200ef0052041"
+RECIBO: "/tmp/opencode/centraldark-queue-classification-c18.csv; /tmp/opencode/centraldark-queued-validation-c18.json; /tmp/opencode/centraldark-prs-validation-c18.json; API check suite 136473059048."
+STATUS: "INVENTARIO_POR_RUN; CANCELAMENTO_NAO_AUTORIZADO; CAUSA_RAIZ_UNKNOWN; GATES_CI_OSV_PENDENTES"
+DEPENDENCIAS: "Dados que comprovem PR/evento para runs sem associação; avaliação do owner CentralDark de efeitos e dependências; autorização explícita antes de cancelar; diagnóstico hosted; revisão independente e homologação Docker."
+ULTIMO_PASS: "Manifesto de 987 itens gerado com zero cancelamentos autorizados; coleta e análise read-only."
+NEXT_CURSOR: "Revalidar estado de cada candidato e impacto em checks/artefatos/workflow_run; revisar proposta de concurrency por PR com owner; apresentar somente lista comprovada e solicitar autorização."
+FIXED_POINT: "PENDENTE: associação exata de 706 runs, classificação de eventos não-PR, prevenção aprovada, CI/OSV e publicação."
+```
