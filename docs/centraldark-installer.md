@@ -1052,3 +1052,37 @@ em `ServerVpss/CentralDark` e uma amostra desse repositório mostrou jobs hosted
 Solicitar confirmação dos limites efetivos de concorrência, posição e motivo da fila, e eventuais
 restrições de alocação da organização; não presumir causa nem solicitar cancelamento de trabalhos
 de outros projetos. O chamado ainda não foi enviado.
+
+### Continuidade C17 — classificação conservadora e recuperação simulada
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-C09-QUEUE-RECOVERY-20261220"
+FINDING_ID: "CD-BOT-QUEUE-CLASSIFICATION-001"
+DATA_ISO: "2026-12-20T01:01:39Z"
+AGENTE: "OpenCode (VPS Contabo)"
+OWNER: "scripts/ci-runners/net.sh; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "4b00693a8246ab12f2fd552c4dcea58c77fa12dc"
+BLOB_SHA: "2d7b9c746f75618fdae8fd71e43ea9ab8c181e60"
+ARQUIVO: "docs/centraldark-installer.md; scripts/ci-runners/net.sh"
+LINHA: "C16; coleta Actions de ServerVpss/CentralDark; net.sh apply"
+DESCOBERTA: "Coleta paginada capturou 989 runs queued e 1444 PRs do CentralDark. Cruzamento por branch: 709 candidatos a obsoletos em branches de PRs fechados, 152 candidatos em PR aberto com SHA diferente, 62 candidatos potencialmente necessários em PR aberto com SHA atual e 66 não-PR não classificados. Sete grupos compartilham workflow, evento, branch e SHA, com 58 repetições aparentes; 53 são workflow_run e podem ter origens distintas."
+HIPOTESE: "Cada run candidato requer inspeção da associação exata ao PR, evento, dependências e política do owner antes de ser considerado cancelável; falha parcial de firewall deve impedir nova aplicação automática."
+CAUSA: "Backlog compartilhado contém muitos runs ligados a branches históricas, mas ordenação, limites e causa da fila do Bot continuam desconhecidos."
+BASELINE_T0: "C16 em 4b00693a; group 4 vazio; CI_SELF_HOSTED ausente; firewall apply recusa chains existentes; nenhum revisor independente comprovado."
+MENOR_DELTA: "Coletar metadados read-only sem cancelar; testar falha parcial de firewall com docker/iptables/systemctl falsos em container isolado; preservar produção e checkpoint anterior."
+TESTE: "Paginação de runs e PRs; agrupamento por workflow/evento/branch/SHA e cruzamento conservador por branch. Mock injetou falha na primeira escrita da chain: primeira execução falhou, segunda recusou chain parcial e executou zero comandos iptables mutantes."
+RESULTADO_T1: "Classificação apenas indicativa documentada; recuperação simulada fail-closed PASS. Persistência após reboot, JIT real, isolamento real, ordem efetiva das regras e capacidade sob carga permanecem UNKNOWN."
+CONTRAPROVA: "Branches podem ser reutilizadas e workflow_run pode representar eventos distintos; não se presume duplicidade real, obsolescência definitiva nem autorização de cancelamento. Nenhum run foi cancelado; nenhuma chamada JIT, mudança no firewall host ou reinício foi realizado."
+EVIDENCIA_SHA256: "98f7324aa02159bab0e3870e2905c26b09cba67a1e2e8973bfb33831c6b6dd98"
+RECIBO: "/tmp/opencode/centraldark-queued-c16.tsv; /tmp/opencode/centraldark-prs-c16.tsv; /tmp/opencode/docker-slot-recovery-c17/state/iptables.log sha256 a6a8b56764ba6242e104b5c178d154bfe8a3d7c2a9313ae5734d27571080d2cf."
+STATUS: "FILA_CLASSIFICACAO_CANDIDATA; RECUPERACAO_MOCK_PASS; REVISOR_INDEPENDENTE_UNKNOWN; HOMOLOGACAO_REAL_PENDENTE"
+DEPENDENCIAS: "Inspeção caso a caso com owner do CentralDark; revisor CentralDark independente elegível; diagnóstico hosted; validação real controlada de rede, persistência, recursos e JIT; gates CI/OSV."
+ULTIMO_PASS: "Falha parcial simulada detectada; repetição recusada sem mutação; PR e slot principal preservados."
+NEXT_CURSOR: "Reconciliar runs com IDs de PR/evento e dependências antes de propor qualquer cancelamento; corrigir verificação de ordem efetiva de regras e provar persistência; obter revisão independente."
+FIXED_POINT: "PENDENTE: não há homologação real de slot, CI/OSV completos, revisão ou publicação aprovada."
+```
