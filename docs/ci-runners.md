@@ -63,15 +63,16 @@ memory fits in the slice cap, the cap fits current `MemAvailable`, and aggregate
 budget while leaving at least one host CPU unallocated; it also requires Docker's systemd cgroup
 driver so the slice limit applies to runner containers. The network must already exist:
 `net.sh` never creates, deletes, or changes the Docker network in Docker mode. It creates two
-dedicated firewall chains and inserts rules scoped to `DOCKER_SUBNET`; it refuses to replace
-existing chains instead of flushing live rules. It blocks private ranges, metadata, and the host address while allowing established
+dedicated firewall chains and inserts rules scoped to `DOCKER_SUBNET`; it never flushes existing
+chains and reuses them only after a read-only check of their exact rules and hook order. It blocks private ranges, metadata, and the host address while allowing established
 responses and public egress. If the pre-existing network has the wrong driver/subnet, or Docker
 filtering is unavailable, the network unit fails and systemd does not start slots. Keep
 `PREBOOT=0`. `ci-host.sh check <host>` uses `net.sh check` to verify current network, firewall, and
 capacity state without changing them. Each Docker slot repeats this read-only preflight before
 requesting a JIT configuration; exact dedicated-chain order and the first hook in each shared
 chain are required, so earlier broad accepts cannot bypass it. If `apply` encounters an existing or partially created
-chain, it stops; recovery and replacement must be reviewed with slots stopped.
+chain, it accepts only a complete valid configuration; recovery and replacement of a partial
+configuration must be reviewed with slots stopped.
 
 This mode has not been installed or activated on the Bot VPS. Before enabling any slots, validate
 the configured group and labels, confirm the firewall survives host restart, run a disposable job

@@ -84,8 +84,10 @@ if [ "$EXECUTOR_BACKEND" = docker ]; then
     echo "Docker runner isolation and capacity preflight passed without changes"
   else
     if iptables -S "$EGRESS_CHAIN" >/dev/null 2>&1 || iptables -S "$INGRESS_CHAIN" >/dev/null 2>&1; then
-      echo "Docker runner firewall chains already exist; refusing non-atomic replacement. Use check mode and keep slots stopped until reviewed." >&2
-      exit 1
+      # Never flush live chains. Reuse them only if the complete read-only
+      # preflight accepts their exact rules and hook ordering.
+      systemctl set-property openbot-ci.slice MemoryMax="$SLICE_MEMORY_MAX"
+      exec "$0" check
     fi
     iptables -N "$EGRESS_CHAIN"
     iptables -A "$EGRESS_CHAIN" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT

@@ -1231,3 +1231,37 @@ ULTIMO_PASS: "Preflight real recusou slice sem MemoryMax; container descartável
 NEXT_CURSOR: "Revisar preparação reversível do supervisor sem alterar executor principal; aplicar cap somente ao slice dedicado e validar por leitura; planejar JIT de label exclusivo sem jobs em fila e sem credencial administrativa no job; não confundir disponibilidade com execução de job."
 FIXED_POINT: "PENDENTE: persistência, ciclo JIT com trabalho, capacidade CI, revisão, CI/OSV e publicação."
 ```
+
+### Continuidade C22 — JIT real com rótulo exclusivo
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-C09-JIT-REAL-20261220"
+FINDING_ID: "CD-BOT-JIT-WORKFOLDER-001"
+DATA_ISO: "2026-12-20T01:34:09Z"
+AGENTE: "OpenCode (VPS Contabo)"
+OWNER: "scripts/ci-runners/slot.sh; slot-lib.sh; net.sh; docs/ci-runners.md; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "21a76f322b083efc75c237c94cb63771b428828a"
+BLOB_SHA: "2333937ddd850e58fddad74be44cd27c6276c63e"
+ARQUIVO: "scripts/ci-runners/slot.sh; slot-lib.sh; net.sh; docs/ci-runners.md"
+LINHA: "register_runner work_folder; slot Docker; net.sh apply/check"
+DESCOBERTA: "Runner Docker vive em /home/runner e precisa de _work, ao contrário da VM. Configuração reversível do owner foi preparada em /etc/openbot-ci e /opt/openbot-ci, com credencial temporária restrita ao controlador. Slice exclusivo recebeu MemoryMax=1GiB em /run; supervisor registrou JIT 591 no grupo 4 e ficou ONLINE com label exclusivo cd-bot-jit-isolated-c22."
+HIPOTESE: "O supervisor pode registrar, iniciar e descartar um JIT por slot preservando imagem e rede existentes; ciclo completo com trabalho e persistência continuam precisando de homologação."
+CAUSA: "Backend VM usava ../work; no container isso apontaria fora de /home/runner. net.sh apply também recusava chains válidas preexistentes, impedindo reutilização segura sem flush."
+BASELINE_T0: "C21 em 21a76f322b; /etc/openbot-ci e /opt/openbot-ci ausentes; group 4 vazio; CI_SELF_HOSTED ausente; slice inativo e sem limite."
+MENOR_DELTA: "Usar _work apenas no backend Docker; preservar ../work VM; aceitar chains existentes apenas após check exato e sem flush; configurar um slot de teste 1 CPU/512MiB/128 PIDs com label exclusivo e timeout 90s; credencial no host root-only e temporária."
+TESTE: "Preflight real PASS; MemoryMax lido 1073741824 bytes; JIT API ONLINE group 4 com label único; container privileged=false, UID 1001, capdrop ALL, no-new-privileges, mount guard read-only e sem socket. Runner reportou WorkFolder _work, Ephemeral true e Listening for Jobs. Após timeout 124, remoção API HTTP 204; registro, container e token temporário ausentes; contador de falhas 1. Em mock net apply reutilizou chains válidas e recusou inválidas/parciais sem flush."
+RESULTADO_T1: "Registro, conexão, restrições e cleanup após timeout sem job PASS. Não houve job no JIT; persistência após reboot, ciclo com job, capacidade CI e publicação permanecem pendentes."
+CONTRAPROVA: "Label exclusivo não consta nos workflows existentes; nenhum job foi dirigido ao executor. Group 4 voltou a zero, rede voltou a zero endpoints, variável CI_SELF_HOSTED segue ausente; runner principal permaneceu ONLINE e Gateway HTTP 200. Slice configurado somente em /run, não persistente após reboot."
+EVIDENCIA_SHA256: "c68ccd498616a3d2e0502eccee14171636c6e037a09b5895b2a8c5af55700d71"
+RECIBO: "/srv/centraldarkbot/logs/runner-dependencias-SB2GVJSL/c22-jit-no-job.log modo 600; /tmp/opencode/c22-real-preflight.log sha256 8000eb1f96fa1def07e11ab789a0c7b37087d4235d181c23b265017ec88e0cac; API runner group 4."
+STATUS: "JIT_ONLINE_TIMEOUT_CLEANUP_PASS; SEM_JOB; PERSISTENCIA_E_CAPACIDADE_CI_PENDENTES; ATIVACAO_DEFINITIVA_BLOQUEADA"
+DEPENDENCIAS: "Credencial dedicada de controlador e configuração persistente revisadas; prova de reinício sem afetar produção; job autorizado com guard integrado; capacidade por lane; revisão independente e CI/OSV."
+ULTIMO_PASS: "JIT real ficou ONLINE e foi removido por cleanup após timeout; credencial temporária removida; preflight e limites confirmados."
+NEXT_CURSOR: "Revisar serviços de rede/slot e persistência sem reinstalar; planejar um job autorizado sem alterar seletor global até gates; executar CI/OSV e somente então publicação original."
+FIXED_POINT: "PENDENTE: JIT com job, persistência, capacidade CI, revisão independente, CI/OSV e publicação."
+```

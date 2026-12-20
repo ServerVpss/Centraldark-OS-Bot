@@ -35,7 +35,8 @@ register_runner() {
   local name=$1 request response code
   TOKEN=$(/opt/openbot-ci/github-token.sh) || return 1
   request=$(jq -nc --arg name "$name" --argjson labels "$LABELS" --argjson group "$RUNNER_GROUP_ID" \
-    '{name: $name, runner_group_id: $group, labels: $labels, work_folder: "../work"}') || return 1
+    --arg work "${RUNNER_WORK_FOLDER:-../work}" \
+    '{name: $name, runner_group_id: $group, labels: $labels, work_folder: $work}') || return 1
   response=$(api_raw -w '\n%{http_code}' -X POST "https://api.github.com/orgs/$ORG/actions/runners/generate-jitconfig" -d "$request") || return 1
   code=${response##*$'\n'}
   response=${response%$'\n'*}

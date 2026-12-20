@@ -63,6 +63,7 @@ if [ "$EXECUTOR_BACKEND" = docker ]; then
     --format '{{.Driver}}|{{range .IPAM.Config}}{{.Subnet}},{{end}}|{{.EnableIPv6}}')
   [ "$network" = "bridge|$DOCKER_SUBNET,|false" ] \
     || { echo "Docker runner network mismatch: $network" >&2; exit 1; }
+  RUNNER_WORK_FOLDER=_work
   register_runner "$NAME"
   T_JIT=$(date +%s.%2N)
   echo "docker slot: runner=$NAME network=$DOCKER_NETWORK cpus=$DOCKER_CPU_LIMIT memory=${VM_MEMORY_MB}m pids=$DOCKER_PIDS_LIMIT"
