@@ -907,3 +907,37 @@ ULTIMO_PASS: "OSV-Scanner success no runner próprio; isolamento e privilégios 
 NEXT_CURSOR: "Investigar por que jobs ubuntu-latest ficam queued sem runner; concluir CI integral; consolidar regras Docker e docs; validar candidatos de roteamento/guardião; publicar produto."
 FIXED_POINT: "PENDENTE: CI integral, publicação do produto e homologação final não concluídos."
 ```
+
+### Continuidade C13 — revisão de gates e capacidade (2026-12-20)
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-RUNNER-GATES-CAPACITY-20261220"
+FINDING_ID: "CD-BOT-RUNNER-HOSTED-QUEUE-001"
+DATA_ISO: "2026-12-20T00:16:00+00:00"
+AGENTE: "OpenCode (VPS Contabo)"
+OWNER: "scripts/ci-runners; .github/workflows/ci.yml; .github/workflows/vulnerability-scan.yml; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "main"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+BLOB_SHA: "65431108f0303312fb6180b3e17de7eb3770d4eb"
+ARQUIVO: "docs/centraldark-installer.md; scripts/ci-runners/slot.sh; scripts/ci-runners/preboot-slot.sh; scripts/ci-runners/ci-host.sh; scripts/ci-runners/job-guard.sh; workflows CI e OSV"
+LINHA: "checkpoint C12; fila Actions runs 50557703717 e 50558056268; proteção main"
+DESCOBERTA: "Checkpoint C12 recuperado no commit 892e81b62007eb2260f194fd413bb03983b05325. O supervisor e instalador de slots atuais dependem de KVM/QEMU; não existe backend Docker automático no owner. O runner group 4 está restrito a workflows selecionados, mas tem zero runners. Run CI 50557703717 permanece pending e OSV hosted run 50558056268 queued, ambos sem início comprovado. A organização não expõe o endpoint de GitHub-hosted runners; configuração Actions do repo está enabled e allowed_actions=all. VPS medida com 8 CPUs, 23 GiB RAM, 10 GiB disponíveis, sem swap e pressão de CPU presente. Patches candidatos reconciliados localmente: guard agora só permite repo Bot + refs/heads/main + push/workflow_dispatch; CI/OSV selecionam self-hosted somente para esses eventos quando CI_SELF_HOSTED=true; detect e Changelog continuam hosted."
+HIPOTESE: "Só é seguro ativar o híbrido após fornecer supervisor descartável no owner existente, passar guard para eventos/ref permitidos, comprovar capacidades de todos os jobs destinados ao runner e liberar a fila hosted."
+CAUSA: "Backend do owner é KVM-only; não há runner do Bot no grupo; alocação GitHub-hosted permanece queued sem motivo acionável pela API disponível; capacidade livre da VPS não sustenta múltiplos slots grandes sem afetar produção."
+BASELINE_T0: "MAIN 892e81b6; grupo 4 zero runners; CI_SELF_HOSTED ausente; CI e OSV sem execução atribuída; main bloqueava force-push/exclusão, mas não exigia revisão."
+MENOR_DELTA: "Não ativar runner nem alterar executor principal. Exigir revisão CODEOWNER na main; manter variável híbrida desligada; restringir guard/roteamento a main confiável; pedir diagnóstico à GitHub Support para a alocação hosted."
+TESTE: "Readback GitHub Actions: enabled=true, allowed_actions=all; OSV job labels ubuntu-latest, queued, duration_ms=0; CI status pending sem jobs atribuídos; API de hosted runners da org retorna 'not supported'; recursos medidos localmente; proteção da main lida por API após atualização; guard real testado em 7 cenários; bun run check:ci-shards e hook original passaram dentro da imagem existente."
+RESULTADO_T1: "Proteção main agora exige PR, uma aprovação CODEOWNER, descarta aprovações obsoletas, exige aprovação após último push e aplica a administradores; force-push e exclusão seguem proibidos. Guard e roteamento local reconciliados; CI/OSV atuais e slot automático continuam pendentes."
+CONTRAPROVA: "Não houve runner registrado no grupo 4, não houve alteração de CI_SELF_HOSTED, instalação, rede, canário ou executor principal; container/network existentes não foram removidos nem reiniciados. Alterações guard/workflows permanecem apenas locais, sem publicação ou ativação."
+EVIDENCIA_SHA256: "85affe4ee101875fa83891dad1a0e4bef7d7da61b58157b07b61f51ebc25607f"
+RECIBO: "Checkpoint C12 no commit 892e81b62007eb2260f194fd413bb03983b05325; runs https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50557703717 e https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/50558056268; API branch protection; API actions/permissions; leitura dos owners ci-runners e workflows."
+STATUS: "CHECKPOINT_RECUPERADO; PROTECAO_CODEOWNER_PASS; GUARD_ROTEAMENTO_RECONCILIADOS_LOCAL; CI_HOSTED_PENDENTE; OSV_HOSTED_PENDENTE; SLOT_DOCKER_AUTOMATICO_NAO_IMPLEMENTADO; ATIVACAO_BLOQUEADA"
+DEPENDENCIAS: "Diagnóstico/recuperação de alocação GitHub-hosted; especificação e homologação do ciclo Docker dentro do owner, com guard instalado antes de job; prova de capacidade e job CI integral; gates OSV; publicação pelo mecanismo original e teste funcional."
+ULTIMO_PASS: "Guard local passou 7/7; bun run check:ci-shards passou para 5 jobs; hook original passou. OSV run 50556649721 success no runner próprio em SHA anterior; isolamento/restrição de privilégios permanecem evidências anteriores, não repetidas."
+NEXT_CURSOR: "Abrir solicitação GitHub Support com IDs e duração zero; desenhar e homologar ciclo descartável no slot.sh sem substituir backend VM; configurar somente os dois workflows autorizados; não ativar até gates e capacidade PASS."
+FIXED_POINT: "PENDENTE: alocação hosted sem resolução, CI/OSV atuais sem PASS, ciclo automático e capacidade não homologados, produto não publicado nem verificado."
+```

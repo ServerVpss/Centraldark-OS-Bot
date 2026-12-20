@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      CI_RUNNER: ${{ vars.CI_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')) && 'openbot-ci' || 'ubuntu-latest' }}
+      CI_RUNNER: ${{ vars.CI_SELF_HOSTED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'openbot-ci' || 'ubuntu-latest' }}
     permissions:
       contents: read
       actions: read
