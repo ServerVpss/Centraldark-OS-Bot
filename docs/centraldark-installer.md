@@ -941,3 +941,37 @@ ULTIMO_PASS: "Guard local passou 7/7; bun run check:ci-shards passou para 5 jobs
 NEXT_CURSOR: "Abrir solicitação GitHub Support com IDs e duração zero; desenhar e homologar ciclo descartável no slot.sh sem substituir backend VM; configurar somente os dois workflows autorizados; não ativar até gates e capacidade PASS."
 FIXED_POINT: "PENDENTE: alocação hosted sem resolução, CI/OSV atuais sem PASS, ciclo automático e capacidade não homologados, produto não publicado nem verificado."
 ```
+
+### Continuidade C14 — slot Docker opcional no owner original (2026-12-20)
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-RUNNER-DOCKER-SLOT-OWNER-20261220"
+FINDING_ID: "CD-BOT-RUNNER-SLOT-AUTOMATION-001"
+DATA_ISO: "2026-12-20T00:45:00+00:00"
+AGENTE: "OpenCode (VPS Contabo)"
+OWNER: "scripts/ci-runners/slot.sh; scripts/ci-runners/net.sh; scripts/ci-runners/ci-host.sh; docs/ci-runners.md; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "7e19093f15fb4afe3cf70cb3e2f2ad1ed826cbdf"
+BLOB_SHA: "954f9ed9bd1d3d84f0d4e244f626bc3c63f78aea"
+ARQUIVO: "scripts/ci-runners/config; scripts/ci-runners/slot.sh; scripts/ci-runners/net.sh; scripts/ci-runners/ci-host.sh; scripts/ci-runners/openbot-ci.slice; docs/ci-runners.md; docs/centraldark-installer.md"
+LINHA: "slot.sh: backend docker opcional; net.sh: apply/check; ci-host.sh: check por backend"
+DESCOBERTA: "O supervisor systemd existente pode reutilizar o registro JIT e backoff do slot-lib sem um escalonador paralelo. Adicionado backend Docker opcional ao slot.sh, mantendo vm como padrão; um container novo recebe um JIT por trabalho e é removido ao sair. net.sh valida a rede preexistente, limita CPU/memória, aplica regras em chains próprias e oferece check somente leitura; ci-host.sh check reconhece os dois backends."
+HIPOTESE: "O ciclo pode ser operacionalizado com imagem local fixada por image ID, um job por container, sem socket Docker nem privilégios, desde que os dois workflows autorizados, rede, cgroup, capacidade e guard estejam válidos."
+CAUSA: "O owner anterior era KVM/QEMU-only; o canário Docker foi manual, sem ciclo de slots; regras de rede e orçamento precisavam de preflight no owner original."
+BASELINE_T0: "Branch PR em 7e19093f; VM é backend default; rede cd-bot-runner-net existente não foi recriada; grupo 4 sem runners; variável CI_SELF_HOSTED ausente."
+MENOR_DELTA: "Estender slot.sh/net.sh e ci-host.sh no mesmo owner; não alterar modo VM padrão; não instalar nada; não criar/remover rede; não iniciar serviço nem runner."
+TESTE: "bash -n em slot.sh/net.sh/ci-host.sh PASS. Mock isolado PASS para JIT somente em stdin, image ID local com --pull=never, guard read-only, cap-drop ALL, no-new-privileges, user 1001, sysctl IPv6 off, límites de CPU/memória/PIDs e cgroup-parent. Timeout remove container/runner e incrementa backoff. net.sh apply/check PASS em mock; check não altera firewall/cgroup; apply só cria/reconstrói chains próprias e regras do prefixo; sem docker network create. Rejeitou firewall ausente, CPU budget excessivo, MemAvailable insuficiente, rede/subnet/IPv6 incorreta, driver cgroupfs e guard ausente. Evidência completa na validação mock."
+RESULTADO_T1: "Automação opcional consolidada no owner e validada por mocks; backend VM preservado. Preflight de rede/capacidade e caminho de cleanup estão implementados. Homologação real do JIT no grupo 4, capacidade de produção, CI/OSV e publicação continuam pendentes."
+CONTRAPROVA: "Toda validação do novo backend usou comandos Docker/iptables/systemctl falsos em ambiente de teste; nenhuma chamada à API GitHub, criação de container/rede real, alteração do firewall do host, registro de runner ou ativação de serviço ocorreu. A imagem aprovada não foi reconstruída e o executor principal permaneceu intacto."
+EVIDENCIA_SHA256: "889644060f218e245d7f266adc524940b9f5d850e358949c1939af20af35227f"
+RECIBO: "/srv/centraldarkbot/logs/runner-dependencias-SB2GVJSL/docker-slot-validation2-20261220.log; branch do PR #7; cgroup Docker local systemd/v2; testes sintáticos e mocks."
+STATUS: "DOCKER_SLOT_OWNER_MOCK_PASS; VM_BACKEND_PRESERVADO; REDE_NAO_RECRIADA; HOMOLOGACAO_REAL_PENDENTE; ATIVACAO_BLOQUEADA"
+DEPENDENCIAS: "CODEOWNER válido e CI/OSV do PR; resolver fila GitHub-hosted com GitHub Support; obter config Bot revisada para grupo 4/imagem/rede/orçamento; executar ci-host check real; provar reinício, JIT e trabalho descartável; medir capacidade de cada lane; publicar produto pelo mecanismo original e testar."
+ULTIMO_PASS: "Mock do ciclo completo e cleanup/backoff passou; net.sh check/apply e fail-closed passaram; guard 7/7 e check-ci-shards 5/5 permanecem evidências anteriores."
+NEXT_CURSOR: "Submeter delta C14 à revisão do PR; só após aprovação e CI/OSV verdes, configurar preflight read-only no host; validar capacidade real sem iniciar slot; pedir autorização operacional para primeiro JIT."
+FIXED_POINT: "PENDENTE: novo backend ainda sem execução real; CI/OSV, revisão, capacidade, publicação e prova funcional não concluídos."
+```

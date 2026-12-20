@@ -36,6 +36,47 @@ The `openbot-ci` runners have only the label `openbot-ci`. They do not have `sel
 NorbiAI review (`runs-on: [self-hosted]`) never runs on them, and the CI jobs never run on the
 Macs.
 
+## Optional Docker slots
+
+`slot.sh` also supports `EXECUTOR_BACKEND=docker`; the default remains `vm`, and `PREBOOT=1` is
+VM-only. The existing systemd slot unit still owns the lifecycle: one start requests one JIT
+configuration, starts one runner container, then exits so systemd starts a fresh slot. JIT runners
+accept at most one job; `docker run --rm` discards the complete writable container after that job.
+The image must already exist locally. No image installation or Docker daemon socket is exposed to
+the job, and the container runs as UID/GID 1001 with all capabilities dropped, `no-new-privileges`,
+CPU, memory, and PID limits, and a read-only mount of `job-guard.sh`.
+
+The Docker backend is **not equivalent to a VM**: it shares the host kernel and is only suitable for
+workloads explicitly approved for that threat model. Do not select it for untrusted PRs, deploy
+jobs, or jobs requiring a Docker daemon. Keep the runner group limited to its authorized workflows.
+The current Bot guard permits only `ServerVpss/Centraldark-OS-Bot`, `main`, and `push` /
+`workflow_dispatch`; the workflow selector must remain false until the full gates and capacity are
+approved.
+
+For Docker mode, configure the existing `/etc/openbot-ci/config` with the Bot organization, runner
+group, labels, prefix, slot counts, and these fields: `EXECUTOR_BACKEND=docker`, `RUNNER_IMAGE`,
+`DOCKER_NETWORK`, and `DOCKER_SUBNET`. Optionally set `DOCKER_EGRESS_CHAIN`,
+`DOCKER_INGRESS_CHAIN`, `DOCKER_PIDS_LIMIT`, and `DOCKER_GUARD_PATH`. `DOCKER_CPU_LIMIT`,
+`DOCKER_CPU_BUDGET`, `SLOTS`, slot memory sizes, and `SLICE_MEMORY_MAX` must also be explicitly
+sized. Before marking the network unit active, `net.sh` verifies the aggregate configured slot
+memory fits in the slice cap, the cap fits current `MemAvailable`, and aggregate slot CPUs fit the
+budget while leaving at least one host CPU unallocated; it also requires Docker's systemd cgroup
+driver so the slice limit applies to runner containers. The network must already exist:
+`net.sh` never creates, deletes, or changes the Docker network in Docker mode. It rebuilds only the
+two dedicated firewall chains and inserts rules scoped to `DOCKER_SUBNET`; it does not flush shared
+chains. It blocks private ranges, metadata, and the host address while allowing established
+responses and public egress. If the pre-existing network has the wrong driver/subnet, or Docker
+filtering is unavailable, the network unit fails and systemd does not start slots. Keep
+`PREBOOT=0`. `ci-host.sh check <host>` uses `net.sh check` to verify current network, firewall, and
+capacity state without changing them.
+
+This mode has not been installed or activated on the Bot VPS. Before enabling any slots, validate
+the configured group and labels, confirm the firewall survives host restart, run a disposable job
+with the installed guard, and measure resource use for each selected CI lane. A passing OSV canary
+does not establish VM equivalence or full-CI capacity. `ci-host.sh check <host>` supports both
+backends; `ci-host.sh install` remains the existing KVM provisioning path and must not be used to
+provision the Docker backend.
+
 ## Speed
 
 - **Shards.** CI runs only the crucial paths (see

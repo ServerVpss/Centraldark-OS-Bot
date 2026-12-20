@@ -1,7 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 source /etc/openbot-ci/config
-[ "${PREBOOT:-0}" = 1 ] && exec /opt/openbot-ci/preboot-slot.sh "$@"
+EXECUTOR_BACKEND=${EXECUTOR_BACKEND:-vm}
+if [ "${PREBOOT:-0}" = 1 ]; then
+  [ "$EXECUTOR_BACKEND" = vm ] || { echo "PREBOOT is supported only by the VM backend" >&2; exit 64; }
+  exec /opt/openbot-ci/preboot-slot.sh "$@"
+fi
 source /opt/openbot-ci/slot-lib.sh
 SLOT=$1
 if [ "$SLOT" -gt "$SLOTS" ]; then
@@ -29,6 +33,9 @@ record_result() {
 cleanup() {
   local status=$?
   rm -f "$OVERLAY" "$ENVFILE" "$RESULT_FILE"
+  if [ "$EXECUTOR_BACKEND" = docker ]; then
+    docker rm -f "$NAME" >/dev/null 2>&1 || true
+  fi
   delete_runner "$VM_RAN"
   record_result "$status"
 }
@@ -38,6 +45,47 @@ trap 'exit 143' TERM INT
 [ "$FAILURES" -gt 0 ] && wait_after_failures
 T_START=$(date +%s.%2N)
 slot_size
+
+if [ "$EXECUTOR_BACKEND" = docker ]; then
+  : "${RUNNER_IMAGE:?RUNNER_IMAGE is required for the Docker executor}"
+  : "${DOCKER_NETWORK:?DOCKER_NETWORK is required for the Docker executor}"
+  : "${DOCKER_SUBNET:?DOCKER_SUBNET is required for the Docker executor}"
+  : "${DOCKER_CPU_LIMIT:?DOCKER_CPU_LIMIT is required for the Docker executor}"
+  DOCKER_GUARD_PATH=${DOCKER_GUARD_PATH:-/opt/openbot-ci/job-guard.sh}
+  DOCKER_PIDS_LIMIT=${DOCKER_PIDS_LIMIT:-4096}
+  [ -r "$DOCKER_GUARD_PATH" ] || { echo "Docker runner guard is missing: $DOCKER_GUARD_PATH" >&2; exit 1; }
+  [ "$(docker info --format '{{.CgroupDriver}}')" = systemd ] \
+    || { echo "Docker cgroup driver must be systemd" >&2; exit 1; }
+  RUNNER_IMAGE_ID=$(docker image inspect --format '{{.Id}}' "$RUNNER_IMAGE")
+  [[ "$RUNNER_IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "Invalid local runner image ID" >&2; exit 1; }
+  network=$(docker network inspect "$DOCKER_NETWORK" \
+    --format '{{.Driver}}|{{range .IPAM.Config}}{{.Subnet}},{{end}}|{{.EnableIPv6}}')
+  [ "$network" = "bridge|$DOCKER_SUBNET,|false" ] \
+    || { echo "Docker runner network mismatch: $network" >&2; exit 1; }
+  register_runner "$NAME"
+  T_JIT=$(date +%s.%2N)
+  echo "docker slot: runner=$NAME network=$DOCKER_NETWORK cpus=$DOCKER_CPU_LIMIT memory=${VM_MEMORY_MB}m pids=$DOCKER_PIDS_LIMIT"
+  set +e
+  printf '%s\n' "$JIT" | timeout "$JOB_TIMEOUT" docker run --rm --init --interactive --pull=never \
+    --name "$NAME" --network "$DOCKER_NETWORK" \
+    --cpus "$DOCKER_CPU_LIMIT" --memory "${VM_MEMORY_MB}m" --pids-limit "$DOCKER_PIDS_LIMIT" \
+    --cgroup-parent=openbot-ci.slice \
+    --cap-drop ALL --security-opt no-new-privileges --user 1001:1001 \
+    --sysctl net.ipv6.conf.all.disable_ipv6=1 \
+    --mount "type=bind,src=$DOCKER_GUARD_PATH,dst=/usr/local/sbin/openbot-ci-job-guard.sh,readonly" \
+    --env ACTIONS_RUNNER_HOOK_JOB_STARTED=/usr/local/sbin/openbot-ci-job-guard.sh \
+    --entrypoint /bin/bash "$RUNNER_IMAGE_ID" \
+    -c 'IFS= read -r JIT_CONFIG || exit 64; exec ./run.sh --jitconfig "$JIT_CONFIG"'
+  STATUS=$?
+  set -e
+  unset JIT
+  T_END=$(date +%s.%2N)
+  [ "$STATUS" -eq 0 ] && VM_RAN=1
+  echo "docker stats: runner=$NAME lifetime=$(awk -v a="$T_START" -v b="$T_END" 'BEGIN { printf "%.1f", b-a }')s exit=$STATUS"
+  exit "$STATUS"
+fi
+
+[ "$EXECUTOR_BACKEND" = vm ] || { echo "Unknown EXECUTOR_BACKEND=$EXECUTOR_BACKEND" >&2; exit 64; }
 register_runner "$NAME"
 T_JIT=$(date +%s.%2N)
 

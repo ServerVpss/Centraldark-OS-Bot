@@ -17,6 +17,16 @@ DNS="1.1.1.1 8.8.8.8"
 APT_MIRROR=http://mirror.hetzner.com/ubuntu/packages
 APT_SECURITY_MIRROR=http://mirror.hetzner.com/ubuntu/security
 PREBOOT=0
+# Optional execution backend. The existing VM path remains the default.
+EXECUTOR_BACKEND=vm
+RUNNER_IMAGE=
+DOCKER_NETWORK=
+DOCKER_SUBNET=
+DOCKER_EGRESS_CHAIN=
+DOCKER_INGRESS_CHAIN=
+DOCKER_CPU_LIMIT=
+DOCKER_CPU_BUDGET=
+DOCKER_PIDS_LIMIT=4096
 APP_ID=
 APP_INSTALLATION_ID=
 STATE=/var/lib/openbot-ci

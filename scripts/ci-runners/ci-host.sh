@@ -17,18 +17,45 @@ fail=0
 ok() { printf "ok    %s\n" "$1"; }
 bad() { printf "FAIL  %s\n" "$1"; fail=1; }
 warn() { printf "warn  %s\n" "$1"; }
-[ -c /dev/kvm ] && ok "/dev/kvm" || bad "/dev/kvm is missing: the host needs KVM (bare metal or nested virtualization)"
 [ "$(sshd -T 2>/dev/null | awk '$1 == "passwordauthentication" {print $2}')" = no ] && ok "SSH key login only" || bad "SSH allows password login"
 [ -r /etc/openbot-ci/config ] && . /etc/openbot-ci/config || { bad "no /etc/openbot-ci/config"; exit 1; }
-for name in RUNNER_PREFIX SLOTS BIG_SLOTS SLICE_MEMORY_MAX APP_ID APP_INSTALLATION_ID; do
+backend=${EXECUTOR_BACKEND:-vm}
+case "$backend" in
+  vm)
+    [ -c /dev/kvm ] && ok "/dev/kvm" || bad "/dev/kvm is missing: the VM backend needs KVM"
+    ;;
+  docker)
+    command -v docker >/dev/null && docker info >/dev/null 2>&1 \
+      && ok "Docker daemon is available" || bad "Docker daemon is unavailable"
+    for name in RUNNER_IMAGE DOCKER_NETWORK DOCKER_SUBNET DOCKER_CPU_LIMIT DOCKER_CPU_BUDGET; do
+      [ -n "${!name:-}" ] && ok "$name=${!name}" || bad "$name is not set"
+    done
+    image_id=$(docker image inspect --format '{{.Id}}' "${RUNNER_IMAGE:-missing}" 2>/dev/null || true)
+    [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]] && ok "runner image $image_id is present" || bad "runner image is missing"
+    if output=$(/opt/openbot-ci/net.sh check 2>&1); then
+      printf '%s\n' "$output"
+      ok "Docker network and capacity preflight"
+    else
+      printf '%s\n' "$output"
+      bad "Docker network or capacity preflight failed"
+    fi
+    [ "${PREBOOT:-0}" != 1 ] && ok "PREBOOT disabled for Docker backend" || bad "PREBOOT is VM-only"
+    ;;
+  *) bad "unknown EXECUTOR_BACKEND=$backend" ;;
+esac
+for name in ORG RUNNER_GROUP_ID LABEL RUNNER_PREFIX SLOTS BIG_SLOTS SLICE_MEMORY_MAX APP_ID APP_INSTALLATION_ID; do
   [ -n "${!name:-}" ] && ok "$name=${!name}" || bad "$name is not set"
 done
 [ "$(stat -c %a /etc/openbot-ci/github-app.pem 2>/dev/null)" = 600 ] && ok "App key, mode 600" || bad "no App key with mode 600"
 token=$(/opt/openbot-ci/github-token.sh 2>/dev/null) || true
 [ "${token:0:4}" = ghs_ ] && ok "App installation token" || bad "no App installation token"
-[ -e "$STATE/images/base.qcow2" ] && ok "image $(basename "$(readlink -f "$STATE/images/base.qcow2")")" || bad "no base image"
+if [ "$backend" = vm ]; then
+  [ -e "$STATE/images/base.qcow2" ] && ok "image $(basename "$(readlink -f "$STATE/images/base.qcow2")")" || bad "no base image"
+fi
 systemctl is-active -q openbot-ci-net.service && ok "openbot-ci-net active" || bad "openbot-ci-net is not active"
-systemctl is-enabled -q openbot-ci-image.timer && ok "weekly image timer" || bad "image timer is not enabled"
+if [ "$backend" = vm ]; then
+  systemctl is-enabled -q openbot-ci-image.timer && ok "weekly image timer" || bad "image timer is not enabled"
+fi
 active=0
 for i in $(seq 1 "$SLOTS"); do systemctl is-active -q "openbot-ci-runner@$i" && active=$((active + 1)); done
 [ "$active" -eq "$SLOTS" ] && ok "$active of $SLOTS slots active" || bad "$active of $SLOTS slots active"
