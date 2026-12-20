@@ -1435,3 +1435,37 @@ ULTIMO_PASS: "Unit de rede real reiniciada sem mudança nas regras; slice 1GiB l
 NEXT_CURSOR: "Revisar gate e estratégia de reavaliação segura; manter AUTO_MERGE=false e slot desabilitado; testar boot em staging; após revisão e gates, executar canário JIT explícito e medir lanes."
 FIXED_POINT: "PENDENTE: reboot, reavaliação automática e proteção atômica de gates, revisão, job JIT, capacidade CI, CI/OSV e publicação."
 ```
+
+### Continuidade C28 — checks obrigatórios e recuperação isolada
+
+```yaml
+MISSION_ID: "CD-BOT-PR3-MENU"
+CHECKPOINT_ID: "CD-BOT-PR3-MENU-CHECKPOINT"
+DELTA_ID: "CD-BOT-C09-RECHECK-BOOT-20261220"
+FINDING_ID: "CD-BOT-AUTOMERGE-RECHECK-001"
+DATA_ISO: "2026-12-20T01:59:09Z"
+AGENTE: "OpenCode (coordenador)"
+OWNER: ".github/workflows/centraldark-auto-merge.yml; branch protection main; scripts/ci-runners/net.sh; docs/centraldark-installer.md"
+REPO: "ServerVpss/Centraldark-OS-Bot"
+BRANCH: "centraldark/runner-guard-routing-reconcile-20261220"
+MAIN_SHA: "892e81b62007eb2260f194fd413bb03983b05325"
+HEAD_SHA: "389d9bc524712e62f892d84138f465595610859b"
+BLOB_SHA: "3ba17bdd0a32ff3112ea31fd9ba6b3f439355803"
+ARQUIVO: ".github/workflows/centraldark-auto-merge.yml; branch protection main; scripts/ci-runners/net.sh"
+LINHA: "workflow_run completed, job integrate if, PR/EVENT_SHA; required_status_checks"
+DESCOBERTA: "C27 não reavaliava após checks e bloqueava dry-run com AUTO_MERGE=false. Proteção main não exigia checks, apesar de CODEOWNER/admins ativos."
+HIPOTESE: "Dry-run manual explícito na MAIN pode ser testado com automação pausada; reavaliação apenas de workflow_run de CI/OSV bem-sucedidos, evento pull_request interno e um PR associado evita loop pós-merge e mantém autorização por ator, autor, HEAD e gates."
+CAUSA: "Triggers anteriores eram pull_request e manual apenas; condição global exigia AUTO_MERGE=true inclusive em dry-run. Checks de status não estavam configurados na branch."
+BASELINE_T0: "C27 em 389d9bc5; AUTO_MERGE=false; required_status_checks=null; CODEOWNER e enforce_admins ativos; unit rede enabled e slice 1GiB."
+MENOR_DELTA: "No PR, permitir somente dry_run=true manual com AUTO_MERGE=false e preparar workflow_run completed restrito; preservar validações originais. Na MAIN exigir checks estritos All required checks pass e OSV-Scanner vinculados ao app GitHub Actions 15368, mantendo revisão e demais opções."
+TESTE: "Tabela local de 11 cenários de condição PASS em tradução Python, não motor GitHub; 4 cenários novos do script real em mocks PASS, incluindo evento stale e ausência de SHA. Em dois namespaces novos, net.sh real e iptables real reconstruíram firewall vazio, reaplicaram sem mudança e passaram check; systemctl e IP foram simulados. Hash das regras host antes/depois idêntico. API branch protection confirmou strict=true e dois checks app 15368; revisão CODEOWNER/admins mantida."
+RESULTADO_T1: "Proteção main exige os dois checks e revisão; AUTO_MERGE permanece false. Reavaliação e dry-run são candidatos na PR; reconstrução em namespace PASS. Reboot real, execução GitHub e job JIT seguem UNKNOWN."
+CONTRAPROVA: "Checks obrigatórios podem bloquear PRs cujo workflow OSV atual da MAIN não gere check por filtro; PR contém remoção do filtro para PRs e requer revisão. GitHub pode omitir associação workflow_run.pull_requests; nesses casos reavaliação falha fechado/skip, não é PASS. Namespaces não simulam boot integral, Docker daemon ou rede real. Nenhum reboot, job JIT ou merge."
+EVIDENCIA_SHA256: "9be85f9030d90b6faae07c63447a6fe4f80b5ddcb0122ff1a5ce70dcb3f85a12"
+RECIBO: "/srv/centraldarkbot/logs/runner-dependencias-SB2GVJSL/c28-netns-rebuild.log; c28-protection-before.json e c28-protection-after.json; c28-trigger-tests.log; /tmp/opencode/c28-auto/."
+STATUS: "CHECKS_MAIN_STRICT_CONFIGURADOS; DRYRUN_RECHECK_LOCAL_PASS; NETNS_REBUILD_PASS; BOOT_REAL_E_GITHUB_PENDING"
+DEPENDENCIAS: "Revisão independente, execução real dos checks e confirmação de associação workflow_run; teste de persistência em ambiente descartável completo; capacidade, canário JIT com job e CI/OSV."
+ULTIMO_PASS: "API releu checks estritos app 15368 e preservação da revisão; 11 cenários locais e 4 novos cenários mock passaram; namespace reconstruiu firewall sem alterar host."
+NEXT_CURSOR: "Submeter delta agrupado na PR 7; manter AUTO_MERGE=false; validar dry-run/reavaliação no GitHub quando disponível e revisar casos sem PR associado; obter revisão e homologar JIT com job."
+FIXED_POINT: "PENDENTE: revisão, CI/OSV no GitHub, persistência de boot real, job JIT, capacidade e publicação."
+```
