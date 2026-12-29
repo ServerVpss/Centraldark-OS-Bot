@@ -224,6 +224,8 @@ windows, its OS dialogs or its native notifications.
 
 ## Shared UI
 
+For CentralDark visual identity work, consult the [canonical visual-shell contract](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md#centraldark-casca-visual-motor-preservado) before editing the UI.
+
 `packages/ui` (`@openbot/ui`) owns shared SolidJS controls and feature components used by
 desktop, public web, and Storybook. Reuse these components before adding UI. Import primitives
 from `@openbot/ui` and feature components from explicit subpaths such as
