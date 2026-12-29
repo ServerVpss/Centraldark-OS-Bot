@@ -1,6 +1,5 @@
 import { type MobilePlatformLogoVariant, PlatformLogo } from "@openbot/brand";
 import type { AppVariant } from "@openbot/contracts/ipc";
-import { PRODUCT_NAME } from "@openbot/contracts/product-name";
 import type { AppTextKey } from "@openbot/i18n";
 import { Button } from "@openbot/ui";
 import { AccountBrand } from "@openbot/ui/features/account/AccountBrand";

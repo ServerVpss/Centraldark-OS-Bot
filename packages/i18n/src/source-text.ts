@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@openbot/contracts/product-name";
 import { source as en } from "./messages/en/source";
 import type { SourceMessages } from "./source-english";
 import { sourceMatcher } from "./source-matcher";
@@ -21,7 +22,10 @@ export function matchingSourceKeys(text: string): readonly string[] {
 const templates: Readonly<Record<string, string | Readonly<Record<string, string>>>> = en;
 
 export function isFixedSourceText(text: string): boolean {
-  return matchingSourceKeys(text).some((key) => templates[key] === text);
+  return matchingSourceKeys(text).some((key) => {
+    const template = templates[key];
+    return typeof template === "string" && template.replaceAll("{productName}", PRODUCT_NAME) === text;
+  });
 }
 
 export function isPoolSignInText(text: string): boolean {

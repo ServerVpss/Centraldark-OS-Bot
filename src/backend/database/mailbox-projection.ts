@@ -97,6 +97,10 @@ export class MailboxProjection {
     this.#core = options.core;
   }
 
+  close(): void {
+    this.#statements = null;
+  }
+
   replaceMailboxState(
     commandId: string,
     state: MailboxProjectionState,

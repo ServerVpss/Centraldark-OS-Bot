@@ -4,7 +4,11 @@ import { TRANSLATED_LOCALES, type TranslatedLocale } from "@openbot/i18n";
 import { type AppMobileMessages, mobileTranslateFor } from "@openbot/i18n/mobile";
 
 type KeyOfEnglishText = {
-  readonly [Key in keyof AppMobileMessages as AppMobileMessages[Key] & string]?: Key;
+  readonly [Key in keyof AppMobileMessages as AppMobileMessages[Key] extends string
+    ? AppMobileMessages[Key] extends `${infer Prefix}{productName}${infer Suffix}`
+      ? `${Prefix}OpenBot${Suffix}`
+      : AppMobileMessages[Key]
+    : never]?: Key;
 };
 
 export const NATIVE_NAMES = {

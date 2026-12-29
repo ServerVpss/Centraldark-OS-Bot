@@ -147,6 +147,7 @@ export class OpenBotDatabase {
   }
 
   close(): void {
+    this.#mailbox.close();
     this.#core.close();
   }
 

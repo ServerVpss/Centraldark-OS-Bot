@@ -37,7 +37,8 @@ export function addedFoldersFound(folders: readonly string[]): Promise<boolean[]
 }
 
 export async function realFolder(path: string): Promise<string> {
-  return realpath(path).catch(() => resolve(path));
+  const folder = await realpath(path).catch(() => resolve(path));
+  return process.platform === "win32" && /^[A-Za-z]:$/u.test(folder) ? `${folder}\\` : folder;
 }
 
 async function subfolders(folder: string): Promise<string[] | null> {

@@ -1,5 +1,4 @@
 import type { AppVariant } from "@openbot/contracts/ipc";
-import { PRODUCT_NAME } from "@openbot/contracts/product-name";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { Button } from "@openbot/ui";
 import { AccountBrand } from "@openbot/ui/features/account/AccountBrand";

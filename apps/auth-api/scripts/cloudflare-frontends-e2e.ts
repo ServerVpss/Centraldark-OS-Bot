@@ -68,7 +68,7 @@ const site = createTestHarness({
     { configPath: "apps/landing/dist/server/wrangler.json" },
     {
       configPath: "apps/auth-api/dist/server/wrangler.json",
-      bindingOverrides: { EMAIL_RELAY: "openbot-auth-api", MEDIA_GATEWAY: "openbot-auth-api" },
+      bindingOverrides: { EMAIL_RELAY: "centraldarkbot-auth-api", MEDIA_GATEWAY: "centraldarkbot-auth-api" },
       secrets: {
         EMAIL_SMTP_PASSWORD: "test",
         SKILLS_ADMIN_TOKEN: "test",
@@ -95,7 +95,7 @@ try {
       assert.ok(body === file, `The static page did not reach the client at ${path}.`);
     }
   }
-  const account = site.getWorker("openbot-auth-api");
+  const account = site.getWorker("centraldarkbot-auth-api");
   const hosts: D1Database = (await account.getEnv()).HOST_DB;
   const migrations = join(root, "apps/auth-api/migrations-hosts");
   for (const file of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {

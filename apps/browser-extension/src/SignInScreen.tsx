@@ -1,6 +1,5 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { CentralAuthState } from "@openbot/contracts/ipc";
-import { PRODUCT_NAME } from "@openbot/contracts/product-name";
 import { Button, Input } from "@openbot/ui";
 import { AccountBrand } from "@openbot/ui/features/account/AccountBrand";
 import { AccountLogin } from "@openbot/ui/features/account/AccountLogin";

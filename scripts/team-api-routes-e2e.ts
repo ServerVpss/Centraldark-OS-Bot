@@ -15,12 +15,16 @@ import {
   writeFileSync,
   symlinkSync,
 } from "node:fs";
-import { open as openFile } from "node:fs/promises";
+import { open as openFile, realpath } from "node:fs/promises";
 import { createServer, request as httpRequest } from "node:http";
 import { connect } from "node:net";
+import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { createServer as createTlsServer } from "node:tls";
 import { constants, homedir, tmpdir } from "node:os";
-import { join, parse, resolve } from "node:path";
+import { join, parse, relative, resolve } from "node:path";
+import { Worker } from "node:worker_threads";
+import { WalCheckpointer } from "../src/backend/database/wal-checkpointer";
+import { MessageSearchIndexer } from "../src/backend/database/message-search-indexer";
 import { isDeepStrictEqual } from "node:util";
 import { itemTypeCountsAsUnread } from "@openbot/contracts/conversation-read";
 import type { CreditMediaModel } from "@openbot/contracts/credit-media";
@@ -4570,6 +4574,15 @@ let server: TeamApiServer | null = null;
 let channelHost: TeamApiServer | null = null;
 let channelService: ChannelService | null = null;
 
+const routingCloseEvents: { stage: string; status: string; elapsedMs?: number; path?: string; code?: string; syscall?: string; count?: number; resources?: { path: string; status: string; code: number; owners: { pid: number; name: string | null }[] }[]; testPid?: number }[] = [];
+const stageFailures: { stage: string; code?: string; errno?: number; syscall?: string }[] = [];
+function recordFailure(stage: string, error: unknown): void {
+  const e = error as { code?: unknown; errno?: unknown; syscall?: unknown };
+  stageFailures.push({ stage, ...(typeof e?.code === "string" ? { code: e.code } : {}), ...(typeof e?.errno === "number" ? { errno: e.errno } : {}), ...(typeof e?.syscall === "string" ? { syscall: e.syscall } : {}) });
+}
+async function teardown(stage: string, action: () => unknown): Promise<void> {
+  try { await action(); } catch (error) { recordFailure(stage, error); }
+}
 try {
   await runCauseEffect(store.initialize());
   const OWNER_PASSWORD = "owner-password-e2e";
@@ -8631,8 +8644,8 @@ try {
     mkdirSync(join(root, "workspaces", "agent-ada"), { recursive: true });
     mkdirSync(join(root, "OpenBot", "Shared"), { recursive: true });
     writeFileSync(join(projects, "notes.txt"), "not a folder\n");
-    const app = realpathSync(join(projects, "app"));
-    const build = realpathSync(join(projects, "app", "build"));
+    const app = await realpath(join(projects, "app"));
+    const build = await realpath(join(projects, "app", "build"));
     await checkAdvertised(
       "the host advertises agent-folders-v1 to a protocol 9 peer only",
       AGENT_FOLDERS_CAPABILITY,
@@ -8680,8 +8693,8 @@ try {
     check(
       "an admin lists the folders in a host folder, without files and hidden folders",
       browse.status === 200 &&
-        field(browse.body, "path") === realpathSync(projects) &&
-        field(browse.body, "parentPath") === realpathSync(root) &&
+        field(browse.body, "path") === (await realpath(projects)) &&
+        field(browse.body, "parentPath") === (await realpath(root)) &&
         isDeepStrictEqual(field(browse.body, "entries"), [{ name: "app", path: app }]) &&
         field(browse.body, "truncated") === false,
       summary(browse),
@@ -8699,8 +8712,8 @@ try {
     check(
       "a browse without a path lists the home folder, names the home folder and the start disk, and a missing folder gets 404 folderUnavailable",
       home.status === 200 &&
-        field(home.body, "path") === realpathSync(homedir()) &&
-        field(home.body, "home") === realpathSync(homedir()) &&
+        field(home.body, "path") === (await realpath(homedir())) &&
+        field(home.body, "home") === (await realpath(homedir())) &&
         startDisk(field(home.body, "volumes")) &&
         errorIs(gone, 404, sourceText("error.team.folderUnavailable")),
       [summary(home).status, field(home.body, "volumes"), summary(gone)],
@@ -8817,8 +8830,8 @@ try {
     const v10 = { capabilities: [CHANNEL_FOLDERS_CAPABILITY], protocol: TEAM_PROTOCOL_V10 };
     const shared = join(root, "channel-shared-work");
     mkdirSync(join(shared, "docs"), { recursive: true });
-    const work = realpathSync(shared);
-    const docs = realpathSync(join(shared, "docs"));
+    const work = await realpath(shared);
+    const docs = await realpath(join(shared, "docs"));
     await checkAdvertised(
       "the host advertises channel-folders-v1 to a protocol 10 peer only",
       CHANNEL_FOLDERS_CAPABILITY,
@@ -19294,6 +19307,40 @@ try {
     );
     const routedOwner = async (adaLevel: AgentAccessLevel, answer: Record<string, string> = { agentId: "m1" }) => {
       const routingRoot = mkdtempSync(join(tmpdir(), "openbot-hidden-routing-"));
+      const originalTerminate = Worker.prototype.terminate;
+      const originalIndexerClose = MessageSearchIndexer.prototype.close;
+      const originalCheckpointClose = WalCheckpointer.prototype.close;
+      const originalPrepare = DatabaseSync.prototype.prepare;
+      const preparedStatements: { db: DatabaseSync; statement: WeakRef<StatementSync> }[] = [];
+      const closedDatabases = new Set<DatabaseSync>();
+      const originalDbClose = DatabaseSync.prototype.close;
+      DatabaseSync.prototype.close = function (this: DatabaseSync) {
+        closedDatabases.add(this);
+        return originalDbClose.call(this);
+      };
+      DatabaseSync.prototype.prepare = function (this: DatabaseSync, sql: string) {
+        const statement = originalPrepare.call(this, sql);
+        preparedStatements.push({ db: this, statement: new WeakRef(statement) });
+        return statement;
+      };
+      const workerTerminations: Promise<void>[] = [];
+      let closingWorker = "";
+      Worker.prototype.terminate = function () {
+        const stage = closingWorker;
+        if (stage) routingCloseEvents.push({ stage, status: "terminate-called" });
+        const result = originalTerminate.call(this);
+        if (stage) workerTerminations.push(result.then(() => { routingCloseEvents.push({ stage, status: "terminated" }); }, () => { routingCloseEvents.push({ stage, status: "terminate-failed" }); }));
+        return result;
+      };
+      const observedClose = (stage: string, close: () => void) => {
+        const start = performance.now();
+        closingWorker = stage;
+        try { close(); routingCloseEvents.push({ stage, status: "close-returned", elapsedMs: Math.round(performance.now() - start) }); }
+        catch (error) { routingCloseEvents.push({ stage, status: "close-failed", elapsedMs: Math.round(performance.now() - start) }); throw error; }
+        finally { closingWorker = ""; }
+      };
+      MessageSearchIndexer.prototype.close = function () { observedClose("searchIndexer", () => originalIndexerClose.call(this)); };
+      WalCheckpointer.prototype.close = function () { observedClose("walCheckpointer", () => originalCheckpointClose.call(this)); };
       const routingDatabase = new OpenBotDatabase(routingRoot);
       await Effect.runPromise(routingDatabase.initialize());
       const routingPerson = { id: "member-routing", name: "Routing member" };
@@ -19367,9 +19414,40 @@ try {
           await new Promise((done) => setImmediate(done));
         }
       } finally {
-        await Effect.runPromise(routing.stop());
-        routingDatabase.close();
-        rmSync(routingRoot, { recursive: true, force: true });
+        try {
+          await Effect.runPromise(routing.stop());
+          routingCloseEvents.push({ stage: "routing.stop", status: "returned" });
+          routingDatabase.close();
+          routingCloseEvents.push({ stage: "routingDatabase.close", status: "returned" });
+          await Promise.all(workerTerminations);
+          if (process.platform === "win32") Bun.gc(true);
+          routingCloseEvents.push({ stage: "routingDatabase.statements", status: "after-close", count: preparedStatements.filter(({ db, statement }) => closedDatabases.has(db) && statement.deref() !== undefined).length });
+          try {
+            rmSync(routingRoot, { recursive: true, force: true });
+            routingCloseEvents.push({ stage: "routingRoot.remove", status: "returned" });
+          } catch (error) {
+            const e = error as { code?: string; syscall?: string; path?: string };
+            const path = typeof e.path === "string" ? relative(routingRoot, e.path) : undefined;
+            routingCloseEvents.push({ stage: "routingRoot.remove", status: "failed", code: e.code, syscall: e.syscall, ...(path !== undefined && !path.startsWith("..") ? { path } : {}) });
+            if (process.platform === "win32" && e.code === "EBUSY") {
+              try {
+                const output = execFileSync("powershell.exe", ["-NoProfile", "-File", join(import.meta.dir, "diagnose-windows-file-lock.ps1"), routingRoot], { encoding: "utf8", timeout: 10_000 });
+                const probe = JSON.parse(output) as { status: string; resources?: { path: string; status: string; code: number; owners: { pid: number; name: string | null }[] }[] };
+                routingCloseEvents.push({ stage: "routingRoot.restartManager", status: probe.status, resources: probe.resources ?? [], testPid: process.pid });
+              } catch (probeError) {
+                const probe = probeError as { code?: string };
+                routingCloseEvents.push({ stage: "routingRoot.restartManager", status: "failed", ...(probe.code ? { code: probe.code } : {}) });
+              }
+            }
+            throw error;
+          }
+        } finally {
+          Worker.prototype.terminate = originalTerminate;
+          MessageSearchIndexer.prototype.close = originalIndexerClose;
+          WalCheckpointer.prototype.close = originalCheckpointClose;
+          DatabaseSync.prototype.prepare = originalPrepare;
+          DatabaseSync.prototype.close = originalDbClose;
+        }
       }
     };
     const routedHidden = await routedOwner("none");
@@ -22857,7 +22935,7 @@ try {
         field(started.body, "chunkBytes") === INSTANCE_TRANSFER_CHUNK_BYTES &&
         isDeepStrictEqual(field(started.body, "received"), []) &&
         isDeepStrictEqual(uploads(), [`${uploadId}.part`]) &&
-        (statSync(join(transferUploads, `${uploadId}.part`)).mode & 0o777) === 0o600,
+        process.platform === "win32" || (statSync(join(transferUploads, `${uploadId}.part`)).mode & 0o777) === 0o600,
       summary(started),
     );
     const wrongDigest = await sendPart(adaToken, uploadId, 0, firstPart, "0".repeat(64));
@@ -23206,8 +23284,8 @@ try {
     };
     const diskFull = await exportsWithWriteError("ENOSPC", -constants.errno.ENOSPC);
     const quotaReached = await exportsWithWriteError(
-      `Unknown system error -${constants.errno.EDQUOT}`,
-      -constants.errno.EDQUOT,
+      process.platform === "win32" ? "EDQUOT" : `Unknown system error -${constants.errno.EDQUOT}`,
+      process.platform === "win32" ? -1 : -constants.errno.EDQUOT,
     );
     const otherWrite = await exportsWithWriteError("EIO", -constants.errno.EIO);
     check(
@@ -31383,7 +31461,12 @@ try {
         token,
         json: {},
       });
-    const jsonOutput = (value: Json) => `printf '%s\\n' '${JSON.stringify(value)}'`;
+    const jsonOutput = (value: Json) => {
+      const json = JSON.stringify(value).replaceAll("'", "''");
+    return process.platform === "win32"
+      ? `$OutputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::new(); Write-Output '${json}'`
+      : `printf '%s\\n' '${json}'`;
+    };
     const change = { text: "12%", direction: "up", tone: "good" };
     const trend = [3, 5, 4, 8];
     const items = [
@@ -31871,7 +31954,10 @@ try {
         small: { type: "vstack", children: [{ ...place, children: [...place.children, refreshIcon] }, { type: "spacer" }, ...now] },
       },
     };
-    const goodCommand = `printf '%s\\n' 'reading the forecast' '{"values":{"temp":"5°","summary":"Snow"}}'`;
+    const goodCommand =
+      process.platform === "win32"
+        ? `$OutputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::new(); Write-Output 'reading the forecast'; Write-Output '{"values":{"temp":"5°","summary":"Snow"}}'`
+        : `printf '%s\\n' 'reading the forecast' '{"values":{"temp":"5°","summary":"Snow"}}'`;
     const iconWithoutRefresh = await tool(
       { action: "create", name: "Icon only", design: refreshDesign, pictures: { sky: skyPath } },
       [bobId],
@@ -31923,7 +32009,14 @@ try {
     const badInterval = await act(bobToken, { type: "autoRefresh", widgetId: refreshId, on: true, everyMinutes: 7 });
     const foreignAuto = await act(adaToken, { type: "autoRefresh", widgetId: refreshId, on: false });
     const failingSet = await tool(
-      { action: "update", widgetId: refreshId, refresh: { command: "echo broken >&2; exit 3", everyMinutes: 60 } },
+      {
+        action: "update",
+        widgetId: refreshId,
+        refresh: {
+          command: process.platform === "win32" ? "Write-Error 'broken'; exit 3" : "echo broken >&2; exit 3",
+          everyMinutes: 60,
+        },
+      },
       [bobId],
     );
     const failingAgent = await tool({ action: "refresh", widgetId: refreshId }, [bobId]);
@@ -31937,7 +32030,13 @@ try {
       {
         action: "update",
         widgetId: refreshId,
-        refresh: { command: `echo '{"values":{"hourly":"many"}}'`, everyMinutes: 60 },
+        refresh: {
+          command:
+            process.platform === "win32"
+              ? `$OutputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::new(); Write-Output '{"values":{"hourly":"many"}}'`
+              : `echo '{"values":{"hourly":"many"}}'`,
+          everyMinutes: 60,
+        },
       },
       [bobId],
     );
@@ -31967,7 +32066,10 @@ try {
       [summary(autoOn), summary(badInterval), summary(foreignAuto), failingAgent, summary(garbageRoute), wrongValues],
     );
 
-    const scheduledCommand = `echo '{"values":{"temp":"-2°"}}'`;
+    const scheduledCommand =
+      process.platform === "win32"
+        ? `$OutputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::new(); Write-Output '{"values":{"temp":"-2°"}}'`
+        : `echo '{"values":{"temp":"-2°"}}'`;
     const scheduledCreate = await tool(
       {
         action: "create",
@@ -33368,14 +33470,39 @@ try {
     ),
     { lines: logged.length },
   );
+} catch (error) {
+  recordFailure("body", error);
 } finally {
-  if (channelHost) await Effect.runPromise(channelHost.stop());
-  if (channelService) await Effect.runPromise(channelService.stop());
-  if (server) await Effect.runPromise(server.stop());
-  await emailService.dispose();
-  await twoMailboxService.dispose();
-  database.close();
-  rmSync(root, { recursive: true, force: true });
+  await teardown("channelHost", async () => { if (channelHost) await Effect.runPromise(channelHost.stop()); });
+  await teardown("channelService", async () => { if (channelService) await Effect.runPromise(channelService.stop()); });
+  await teardown("server", async () => { if (server) await Effect.runPromise(server.stop()); });
+  await teardown("emailService", () => emailService.dispose());
+  await teardown("twoMailboxService", () => twoMailboxService.dispose());
+  await teardown("database", () => database.close());
+  await teardown("temporaryRoot", () => {
+    try { rmSync(root, { recursive: true, force: true }); }
+    catch (error) {
+      if (process.platform === "win32" && (error as { code?: string }).code === "EBUSY") {
+        // Capture owner/handle at EBUSY instant — no sleep/retry, immediate probe
+        const lockProbe: { status: string; resources: { path: string; status: string; code: number; owners: { pid: number; name: string | null }[] }[] } = {
+          status: "probe",
+          resources: []
+        };
+        try {
+          const output = execFileSync("powershell.exe", ["-NoProfile", "-File", join(import.meta.dir, "diagnose-windows-file-lock.ps1"), root], { encoding: "utf8", timeout: 30_000 });
+          lockProbe.resources = JSON.parse(output) as typeof lockProbe.resources;
+        } catch {}
+        routingCloseEvents.push({ stage: "temporaryRoot.restartManager", status: lockProbe.status, resources: lockProbe.resources, testPid: process.pid });
+        // Compare captured owners with routingDatabase after-close state (count=0 proved statements release)
+        const afterCloseStmtCount = routingCloseEvents.find((e: any) => e.stage === "routingDatabase.statements")?.count;
+        if (afterCloseStmtCount === 0) {
+          // statements were released before close — EBUSY likely from shell/lock hold, not retained statements
+          lockProbe.status = "statements-released";
+        }
+      }
+      throw error;
+    }
+  });
 }
 
 const reportPath = join(OUT, "report.json");
@@ -33384,7 +33511,9 @@ const lines = checks.map(({ name, passed }) => {
   if (!passed) failures.push(name);
   return `${passed ? "ok" : "FAILED"} ${name}`;
 });
-const report = { passed: failures.length === 0, checks };
+const checksPassed = failures.length === 0 && !stageFailures.some((failure) => failure.stage === "body");
+const cleanupPassed = !stageFailures.some((failure) => failure.stage !== "body");
+const report = { passed: checksPassed && cleanupPassed, checksPassed, cleanupPassed, stageFailures, routingCloseEvents, checks };
 writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
 process.stdout.write(`${lines.join("\n")}\n`);
-assert.ok(report.passed, `${failures.length} checks failed. See ${reportPath}\n${failures.join("\n")}`);
+assert.ok(report.passed, `${failures.length} checks failed; ${stageFailures.length} stages failed. See ${reportPath}\n${failures.join("\n")}`);

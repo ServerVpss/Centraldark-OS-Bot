@@ -242,7 +242,7 @@ function SourceState(props: { crm: CrmViewModel; source: CrmSource; onBack: () =
         open={disconnecting()}
         tone="destructive"
         title={t("crm.source.disconnectTitle", { source: name() })}
-        description={t("crm.source.disconnectBody", { source: name() })}
+        description={t("crm.source.disconnectBody")}
         confirmLabel={t("crm.source.disconnect")}
         onCancel={() => setDisconnecting(false)}
         onConfirm={async () => {
