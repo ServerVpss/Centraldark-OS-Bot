@@ -29,7 +29,7 @@ import { listenOnLoopback } from "./electron-fixture";
 import { answerMcp, json, mcpServerConfig, parsedOAuthStorage, rpcRequest } from "./mcp-e2e-support";
 
 const out = resolve(import.meta.dirname, "../.openbot-build/mcp-sign-in-client-metadata-document-e2e");
-const CLIENT_METADATA_URL = "https://openbot.run/oauth/mcp-client.json";
+const CLIENT_METADATA_URL = "https://app.centralldark.com/oauth/mcp-client.json";
 const REDIRECT_URL = "http://127.0.0.1:28417/mcp-auth";
 const OTHER_REDIRECT_URL = "http://127.0.0.1:28418/mcp-auth";
 const ACCESS_TOKEN = "e2e-access-token";

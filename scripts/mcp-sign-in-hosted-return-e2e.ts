@@ -34,7 +34,7 @@ const LOOPBACK = "http://127.0.0.1:28417/mcp-auth";
 const TOOLS = ["search_profiles", "read_posts"];
 const POLL_MS = 50;
 const PAGE_TIMEOUT_MS = 60_000;
-const CLIENT_DOCUMENT_URL = "https://openbot.run/oauth/mcp-client.json";
+const CLIENT_DOCUMENT_URL = "https://app.centralldark.com/oauth/mcp-client.json";
 
 type ClientSupport = "registration" | "document" | "refused-registration";
 type ServedDocument = "current" | "loopback-only" | "unreachable";

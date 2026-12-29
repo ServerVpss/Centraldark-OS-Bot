@@ -516,7 +516,7 @@ async function newRelicCase(
         registrations.push(asked.token_endpoint_auth_method ?? null);
         redirects.push(`register ${asked.redirect_uris.join(" ")}`);
         const refused = [
-          ...(hostedRefused ? ["https://openbot.run/mcp-sign-in/"] : []),
+          ...(hostedRefused ? ["https://app.centralldark.com/mcp-sign-in/"] : []),
           ...(localhostRefused ? ["http://localhost"] : []),
         ];
         if (asked.redirect_uris.some((address) => refused.some((start) => address.startsWith(start))))
@@ -742,7 +742,7 @@ async function listenerCase(): Promise<ListenerCase> {
 
 const HEYGEN_MCP_URL = "https://mcp.heygen.com/mcp/v1/";
 const HEYGEN_ISSUER = "https://api2.heygen.com";
-const CLIENT_DOCUMENT_URL = "https://openbot.run/oauth/mcp-client.json";
+const CLIENT_DOCUMENT_URL = "https://app.centralldark.com/oauth/mcp-client.json";
 const HEYGEN_CLIENTS = { shared: "e2e-heygen-shared-client", app: "e2e-heygen-sign-in-app" } as const;
 
 async function heyGenCase(

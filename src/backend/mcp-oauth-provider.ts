@@ -74,7 +74,7 @@ import {
 } from "./network-address";
 import { withTimeout } from "./with-timeout";
 
-const MCP_CLIENT_METADATA_URL = "https://openbot.run/oauth/mcp-client.json";
+const MCP_CLIENT_METADATA_URL = "https://app.centralldark.com/oauth/mcp-client.json";
 
 const CLIENT_DOCUMENT_TIMEOUT_MS = 3_000;
 
@@ -82,7 +82,7 @@ const clientDocumentSchema = z.object({ redirect_uris: z.array(z.string()) });
 
 const MCP_CLIENT_NAME = "OpenBot";
 
-export const MCP_OAUTH_RELAY_URL = "https://openbot.run/oauth/mcp-callback";
+export const MCP_OAUTH_RELAY_URL = "https://app.centralldark.com/oauth/mcp-callback";
 
 export const MCP_OAUTH_REDIRECT_PORT = 28_417;
 
@@ -1294,8 +1294,8 @@ class McpOAuthClientProvider implements OAuthClientProvider {
     const methods = this.#discoveryState?.authorizationServerMetadata?.token_endpoint_auth_methods_supported;
     return {
       client_name: MCP_CLIENT_NAME,
-      client_uri: "https://openbot.run",
-      logo_uri: "https://openbot.run/icon-512x512.png",
+      client_uri: "https://app.centralldark.com",
+      logo_uri: "https://app.centralldark.com/icon-512x512.png",
       redirect_uris: [this.#renewed?.redirectUrl ?? this.#retryRedirectUrl ?? this.#firstRedirectUrl()],
       application_type: "native",
       grant_types: ["authorization_code", "refresh_token"],
