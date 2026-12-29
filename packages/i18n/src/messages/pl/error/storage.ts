@@ -4,5 +4,6 @@ import type { messages as source } from "../../en/error/storage";
 export const messages = {
   "error.storage.unsupported": "Ten serwer nie obsługuje magazynu.",
   "error.storage.agentMissing": "Agent nie istnieje.",
-  "error.storage.unreadableFile": "OpenBot nie może odczytać pliku {path}. Plik jest uszkodzony.",
+  "error.storage.unreadableFile": "{productName} nie może odczytać pliku {path}. Plik jest uszkodzony.",
+  "error.storage.studioToolsInUse": "App Studio używa teraz swoich narzędzi. Spróbuj ponownie, gdy skończy.",
 } as const satisfies PartialTranslation<typeof source>;

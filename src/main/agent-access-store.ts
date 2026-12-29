@@ -50,6 +50,19 @@ export function agentAccessLevel(
   return level;
 }
 
+export function otherMembersAgentIds(state: AgentAccessState | "closed", memberId: string): string[] {
+  if (state === "closed") return [];
+  const mine = new Set<string>();
+  const others = new Set<string>();
+  for (const role of state.roles) {
+    const target = role.memberIds.includes(memberId) ? mine : role.memberIds.length > 0 ? others : null;
+    if (!target) continue;
+    for (const [agentId, level] of Object.entries(role.agents))
+      if (agentAccessRank(level) >= agentAccessRank("chat")) target.add(agentId);
+  }
+  return [...others].filter((agentId) => !mine.has(agentId));
+}
+
 export function agentAccessSnapshot(
   state: AgentAccessState | "closed",
   member: Pick<TeamMemberSummary, "id" | "role">,
@@ -62,15 +75,7 @@ export function agentAccessSnapshot(
   }
   const stored = state === "closed" ? EMPTY : state;
   if (member.role === "member") return { revision: stored.revision, mine };
-  const visible = new Set(shown);
-  const only = (levels: AgentAccessLevels) =>
-    Object.fromEntries(Object.entries(levels).filter(([agentId]) => visible.has(agentId)));
-  return {
-    revision: stored.revision,
-    mine,
-    everyone: only(stored.everyone),
-    roles: stored.roles.map((role) => ({ ...role, agents: only(role.agents), memberIds: [...role.memberIds] })),
-  };
+  return { mine, ...onlyAgents(stored, new Set(shown)) };
 }
 
 function mergeShown(
@@ -215,6 +220,18 @@ export class AgentAccessStore {
       const changed =
         everyone !== state.everyone || roles.some((role, index) => role.agents !== state.roles[index]?.agents);
       return changed ? { everyone, roles } : "unchanged";
+    });
+  }).bind(this);
+
+  readonly copyServer = Effect.fn("AgentAccessStore.copyServer")(function* (
+    this: AgentAccessStore,
+    sourceServerId: string,
+    serverId: string,
+  ) {
+    yield* this.#replace(serverId, () => {
+      const source = this.#servers.get(sourceServerId);
+      if (this.#closed || !source) return "unchanged";
+      return { everyone: source.everyone, roles: source.roles.map((role) => ({ ...role, memberIds: [] })) };
     });
   }).bind(this);
 

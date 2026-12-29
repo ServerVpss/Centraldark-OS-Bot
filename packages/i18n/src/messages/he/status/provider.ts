@@ -11,19 +11,22 @@ export const messages = {
   "status.provider.retryServerError": "השרת של {provider} עמוס או שיש בו שגיאה. ניסיון {attempt} מתוך {maxAttempts}.",
   "status.provider.retryUnreachableAgain": "{provider} לא מצליח להתחבר לשרת שלו ומנסה שוב.",
   "status.provider.retryServerErrorAgain": "השרת של {provider} עמוס או שיש בו שגיאה. {provider} מנסה שוב.",
+  "status.provider.retryNow": "מנסה שוב את {provider}…",
+  "status.provider.retryEmptyAnswer": "המודל שלח ל-{provider} תשובה ריקה. ניסיון {attempt} מתוך {maxAttempts}.",
+  "status.provider.retryEmptyAnswerAgain": "המודל שלח ל-{provider} תשובה ריקה. {provider} מנסה שוב.",
   "status.provider.modelRetryUnreachable": "{provider} לא מצליח להתחבר לספק המודל. מנסה שוב: ניסיון {attempt}.",
   "status.provider.modelRetryServerError": "ספק המודל עמוס או שיש בו שגיאה. {provider} מנסה שוב: ניסיון {attempt}.",
   "status.provider.modelRetryOutOfMemory":
     "לשרת המודל נגמר הזיכרון עבור השיחה הזו. {provider} מנסה שוב: ניסיון {attempt}. שיחה חדשה צריכה פחות זיכרון.",
   "status.provider.modelRetryRateLimited": "ספק המודל מגביל את מספר הבקשות. {provider} מנסה שוב: ניסיון {attempt}.",
   "status.provider.endpointRetryNotFound":
-    "OpenBot לא מוצא את {host}, הכתובת של ״{provider}״. מנסה שוב: ניסיון {attempt}.",
+    "{productName} לא מוצא את {host}, הכתובת של ״{provider}״. מנסה שוב: ניסיון {attempt}.",
   "status.provider.endpointRetryRefused":
-    "״{provider}״ בכתובת {host} לא מקבל את החיבור. OpenBot מנסה שוב: ניסיון {attempt}.",
+    "״{provider}״ בכתובת {host} לא מקבל את החיבור. {productName} מנסה שוב: ניסיון {attempt}.",
   "status.provider.endpointRetryCertificate":
-    "אישור האבטחה של ״{provider}״ בכתובת {host} אינו מהימן. OpenBot מנסה שוב: ניסיון {attempt}.",
+    "אישור האבטחה של ״{provider}״ בכתובת {host} אינו מהימן. {productName} מנסה שוב: ניסיון {attempt}.",
   "status.provider.endpointRetryUnreachable":
-    "OpenBot לא מצליח להתחבר אל ״{provider}״ בכתובת {host}. מנסה שוב: ניסיון {attempt}.",
+    "{productName} לא מצליח להתחבר אל ״{provider}״ בכתובת {host}. מנסה שוב: ניסיון {attempt}.",
   "status.provider.modelRetryRecovered": "ספק המודל עונה שוב.",
   "status.provider.modelAttemptRetried": "המודל נעצר לפני שסיים. {provider} ניסה שוב.",
   "status.provider.retryRecovered": "{provider} מקבל שוב תשובות מהשרת שלו.",
@@ -39,7 +42,16 @@ export const messages = {
   "status.provider.claudeFastModeUnavailable":
     "Claude ענה במהירות הרגילה. Claude Code לא הצליח להשתמש במצב המהיר בתור הזה.",
   "status.provider.claudeOwnApiKey":
-    "Claude Code מוגדר להשתמש במפתח API של Anthropic. Anthropic מחייבת כל בקשה מקרדיט ה-API של המפתח, ולא מתוכנית Claude שלך. כדי להשתמש בתוכנית שלך, הסר את המפתח מההגדרות של Claude Code או ממשתני הסביבה, ואז הפעל מחדש את OpenBot.",
+    "Claude Code מוגדר להשתמש במפתח API של Anthropic. Anthropic מחייבת כל בקשה מקרדיט ה-API של המפתח, ולא מתוכנית Claude שלך. כדי להשתמש בתוכנית שלך, הסר את המפתח מההגדרות של Claude Code או ממשתני הסביבה, ואז הפעל מחדש את {productName}.",
+  "status.provider.claudeCustomApiHost":
+    "Claude Code שולח את הבקשות של החשבון הזה אל {host}, לא אל Anthropic. ההגדרות של Claude Code או משתני הסביבה קובעים את הכתובת הזו.",
+  "status.provider.codexAccountShared":
+    "חשבון {provider} הזה מחובר גם בשורה אחרת ({account}), ולכן שתי השורות משתמשות באותן מגבלות של התוכנית. כדי להשתמש כאן בחשבון אחר, יש לבחור ב״ניתוק״, להתנתק מ-chatgpt.com בדפדפן ואז לבחור ב״התחברות מחדש״.",
   "status.provider.accountRemovesAfterTurn":
-    "OpenBot מסיר את החשבון הזה כשהתורות הפעילים מסתיימים. אז הסוכנים שלו משתמשים בחשבונות אחרים.",
+    "{productName} מסיר את החשבון הזה כשהתורות הפעילים מסתיימים. אז הסוכנים שלו משתמשים בחשבונות אחרים.",
+  "status.provider.usageNoConnection":
+    "אין חיבור אל {provider}. יש לבדוק את החיבור לאינטרנט ואת ה-VPN במחשב שמריץ את {productName}.",
+  "status.provider.usageRateLimited":
+    "{provider} מגביל את התדירות שבה אפשר לקרוא את השימוש. {productName} ינסה שוב מאוחר יותר.",
+  "status.provider.usageRefused": "{provider} סירב לשלוח את נתוני השימוש שלך. {productName} ינסה שוב מאוחר יותר.",
 } as const satisfies PartialTranslation<typeof source>;

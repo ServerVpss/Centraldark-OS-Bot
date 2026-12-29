@@ -7,6 +7,7 @@ export const messages = {
   "skill.detailsDescription": "{name} の詳細",
   "skill.assignedDescription": "{name} に割り当てられたスキル",
   "skill.addFromMarketplace": "マーケットプレイスから追加",
+  "skill.showLocal": "ローカルスキルを表示",
   "skill.limitReached":
     "このエージェントはスキルの上限（{limit} 個）に達しました。別のスキルを追加する前に、スキルを 1 つ削除してください。",
   "skill.managedOnHost": "このエージェントのスキルはホストで管理されています。",
@@ -15,7 +16,7 @@ export const messages = {
   "skill.emptyEnabled": "このエージェントには有効なスキルがありません。",
   "skill.emptyAssigned": "このエージェントにはまだスキルが割り当てられていません。",
   "skill.folderSkill":
-    "このスキルは OpenBot がインストールしたものではありません。{location} で編集または削除してください。",
+    "このスキルは {productName} がインストールしたものではありません。{location} で編集または削除してください。",
   "skill.moreFor": "{name} のその他の操作",
   "skill.update": "更新",
   "skill.updateName": "{name} を更新",
@@ -38,7 +39,7 @@ export const messages = {
     "このスキルを更新すると、ローカルのファイルが最新のスキルパッケージに置き換えられます。このスキルフォルダーでの編集は失われます。",
   "skill.confirm.removeModifiedBody":
     "このスキルにはエージェントのワークスペースにローカルの変更があります。削除するとそれらのファイルも削除されます。元のチャットメッセージは残ります。",
-  "skill.confirm.removeBody": "OpenBot はこのスキルをエージェントから削除します。チャット履歴は残ります。",
+  "skill.confirm.removeBody": "{productName} はこのスキルをエージェントから削除します。チャット履歴は残ります。",
   "skill.confirm.replace": "スキルを置き換える",
   "skill.confirm.remove": "スキルを削除",
 
@@ -64,9 +65,11 @@ export const messages = {
   "skill.local.add": "スキルを追加",
   "skill.local.loading": "ローカルスキルを読み込んでいます…",
   "skill.local.empty": "まだローカルスキルはありません。",
+  "skill.local.deleteDescription":
+    "スキルをスキルライブラリと、このスキルを持つすべてのエージェントから、ローカルの変更も含めて削除します。元に戻せません。",
+  "skill.local.deleteFailed": "スキルを削除できませんでした。もう一度お試しください。",
 
   "skill.preview.label": "{name} のプレビュー",
-  "skill.preview.creator": "作成者: {name}",
   "skill.preview.examplePrompt": "このスキルの使い方を手伝ってください。",
   "skill.preview.try": "スキルを試す",
   "skill.preview.linkFailed": "リンクを開けませんでした。",
@@ -76,5 +79,5 @@ export const messages = {
   "skill.marketplace.undone": "{name} の変更を元に戻しました。",
   "skill.marketplace.confirmAgents": "エージェント: {agents}。",
   "skill.marketplace.limitReason": "エージェントに追加できるスキルは {limit} 個までです。",
-  "skill.marketplace.cannotRemove": "組み込みのスキルと、OpenBot がインストールしていないスキルは削除できません。",
+  "skill.marketplace.cannotRemove": "組み込みのスキルと、{productName} がインストールしていないスキルは削除できません。",
 } as const satisfies PartialTranslation<typeof source>;

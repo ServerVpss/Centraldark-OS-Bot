@@ -33,8 +33,7 @@ export const messages = {
   "webClient.notice.findingHosts": "กำลังค้นหาเซิร์ฟเวอร์ของคุณ",
   "webClient.notice.hostsFailed": "โหลดเซิร์ฟเวอร์ของคุณไม่สำเร็จ",
   "webClient.notice.connectComputer": "เชื่อมต่อเซิร์ฟเวอร์",
-  "webClient.connect.description":
-    "เรียกใช้ {productName} บนคอมพิวเตอร์เพื่อแชทกับเอเจนต์จากเบราว์เซอร์นี้ หรือเข้าร่วมเซิร์ฟเวอร์ด้วยคำเชิญก็ได้",
+  "webClient.connect.description": "เรียกใช้ {productName} บนคอมพิวเตอร์เพื่อแชทกับเอเจนต์จากเบราว์เซอร์นี้ หรือเข้าร่วมเซิร์ฟเวอร์ด้วยคำเชิญก็ได้",
   "webClient.connect.descriptionHosted":
     "สร้างเซิร์ฟเวอร์โฮสต์เพื่อแชทกับเอเจนต์จากเบราว์เซอร์นี้ หรือเรียกใช้ {productName} บนคอมพิวเตอร์ หรือเข้าร่วมเซิร์ฟเวอร์ด้วยคำเชิญก็ได้",
   "webClient.connect.stepInstall": "ติดตั้งและเปิด {productName} บนคอมพิวเตอร์",
@@ -47,6 +46,11 @@ export const messages = {
   "webClient.otherTab.title": "{name} เปิดอยู่ในแท็บอื่น",
   "webClient.otherTab.description": "{productName} ใช้เซิร์ฟเวอร์ได้ครั้งละหนึ่งแท็บ",
   "webClient.otherTab.useHere": "ใช้ที่นี่",
+  "webClient.identityChanged.title": "{name} มีตัวตนใหม่",
+  "webClient.identityChanged.description":
+    "เบราว์เซอร์นี้รู้จักตัวตนอื่นของ {name} ซึ่งเป็นเรื่องปกติเมื่อเจ้าของตั้งค่าเซิร์ฟเวอร์ใหม่ โปรดถามเจ้าของก่อนเชื่อถือตัวตนใหม่",
+  "webClient.identityChanged.code": "รหัสตัวตนใหม่: {code}",
+  "webClient.identityChanged.trust": "เชื่อถือตัวตนใหม่",
   "webClient.agent.modelsFailed": "โหลดโมเดลของเซิร์ฟเวอร์ไม่สำเร็จ",
   "webClient.agent.refreshFailed": "สร้างเอเจนต์แล้ว แต่รีเฟรชเวิร์กสเปซไม่สำเร็จ โหลดหน้าใหม่ก่อนลองอีกครั้ง",
   "webClient.agent.unconfirmed": "ยังไม่ได้ยืนยันผลลัพธ์ ปิดฟอร์มนี้และตรวจสอบเซิร์ฟเวอร์ก่อนลองอีกครั้ง",
@@ -56,6 +60,7 @@ export const messages = {
     "เซิร์ฟเวอร์นี้ยังไม่ได้ตั้งค่าการรู้จำเสียงพูด เจ้าของหรือผู้ดูแลเลือกโมเดลได้ใน การตั้งค่าเซิร์ฟเวอร์ → เอเจนต์ → การรู้จำเสียงพูด",
   "webClient.voice.notUnderstood":
     "{productName} ฟังการบันทึกนี้ไม่เข้าใจ พูดอีกครั้ง หากเกิดขึ้นซ้ำ เจ้าของหรือผู้ดูแลเซิร์ฟเวอร์นี้เลือกโมเดลอื่นได้ใน การตั้งค่าเซิร์ฟเวอร์ → เอเจนต์ → การรู้จำเสียงพูด",
+  "webClient.voice.liveTimedOut": "เสียงสดของ Codex เริ่มไม่ทันเวลา ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง",
   "webClient.settings.preferences.title": "การกำหนดลักษณะ",
   "webClient.settings.preferences.description": "เลือกภาษาและเสียงของ {productName} ในเบราว์เซอร์นี้",
   "webClient.error.checkConversation": "ตรวจสอบบทสนทนาก่อนส่งอีกครั้ง",
@@ -89,8 +94,7 @@ export const messages = {
   "webClient.error.uploadCancelled": "ยกเลิกการอัปโหลดไฟล์แนบแล้ว",
   "webClient.error.duplication": "เซิร์ฟเวอร์นี้ไม่รองรับการทำสำเนาเอเจนต์",
   "webClient.error.connectServerFirst": "เชื่อมต่อกับเซิร์ฟเวอร์นี้ก่อน",
-  "webClient.error.agentInstallNotAllowed":
-    "เฉพาะเจ้าของหรือผู้ดูแลเท่านั้นที่เพิ่มเอเจนต์ที่นี่ได้ และเซิร์ฟเวอร์ต้องใช้ {productName} รุ่นปัจจุบัน",
+  "webClient.error.agentInstallNotAllowed": "เฉพาะเจ้าของหรือผู้ดูแลเท่านั้นที่เพิ่มเอเจนต์ที่นี่ได้ และเซิร์ฟเวอร์ต้องใช้ {productName} รุ่นปัจจุบัน",
   "webClient.error.linkDesktopOnly": "ลิงก์นี้เปิดได้เฉพาะในแอปเดสก์ท็อป",
   "webClient.error.saveEndpointOffline": "เชื่อมต่อกับเซิร์ฟเวอร์เพื่อบันทึกเอ็นด์พอยต์",
   "webClient.error.removeEndpointOffline": "เชื่อมต่อกับเซิร์ฟเวอร์เพื่อนำเอ็นด์พอยต์ออก",

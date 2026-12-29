@@ -7,18 +7,27 @@ export const messages = {
   "notification.needsApproval": "需要你的批准。",
   "notification.needsBrowserStep": "需要你在瀏覽器中完成一步。",
   "notification.waitsForSignIn": "正在等待登入 {provider}。",
+  "notification.requestReminder.one": "仍在等你：{request}",
+  "notification.requestReminder.many": {
+    other: "{count} 個請求仍在等你。",
+  },
+  "notification.requestReminder.agents": {
+    other: "{count} 個助手在等你",
+  },
   "notification.needsApprovalFor": "需要你的批准：{action}",
   "notification.finished": "已完成工作。",
   "notification.workflowApproval": "一個步驟正在等待你批准。",
   "notification.workflowOutput": "一個工作流有了新結果。",
+  "notification.workflowFailed": "工作流執行失敗。開啟它檢視原因。",
   "notification.failed": "因出錯而停止。",
+  "notification.workStopped": "任務在完成前停止了。請繼續或重新分派。",
   "notification.subagentFailed": "一個子助手因錯誤而停止。",
   "notification.subagentFailedFor": "一個子助手因錯誤而停止：{task}",
   "notification.channelTitle": "{agent} 在 {channel}",
   "notification.channelMessage": "發來了一條訊息。",
   "notification.usageLimit.title": "{provider} 帳戶已達到額度上限",
   "notification.usageLimit.body": {
-    other: "{count} 個助手在等待。OpenBot 稍後會重試。",
+    other: "{count} 個助手在等待。{productName} 稍後會重試。",
   },
   "notification.usageLimit.bodyResets": {
     other: "{count} 個助手在等待。{reset} 重置。",
@@ -28,7 +37,7 @@ export const messages = {
   "notification.machineAlert.cpu": "{server}：CPU 佔用 {percent}",
   "notification.machineAlert.body": "已超過 {level} 的警報閾值。請檢視「伺服器設定 > 儲存」。",
   "notification.test": "通知正常工作。",
-  "notification.welcome": "助手需要你時，OpenBot 會在這裡告訴你。",
+  "notification.welcome": "助手需要你時，{productName} 會在這裡告訴你。",
   "notification.toast.region": "通知提醒",
   "notification.toast.close": "關掉通知",
 } as const satisfies PartialTranslation<typeof source>;

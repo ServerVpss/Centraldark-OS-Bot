@@ -7,6 +7,7 @@ export const messages = {
   "skill.detailsDescription": "Detalles de {name}",
   "skill.assignedDescription": "Habilidades asignadas a {name}",
   "skill.addFromMarketplace": "Añadir desde el marketplace",
+  "skill.showLocal": "Ver habilidades locales",
   "skill.limitReached":
     "Este agente ha alcanzado el límite de {limit} habilidades. Elimina una habilidad antes de añadir otra.",
   "skill.managedOnHost": "Las habilidades de este agente se gestionan en el host.",
@@ -14,7 +15,7 @@ export const messages = {
   "skill.loadingDetails": "Cargando detalles…",
   "skill.emptyEnabled": "Este agente no tiene habilidades activadas.",
   "skill.emptyAssigned": "Este agente todavía no tiene habilidades asignadas.",
-  "skill.folderSkill": "OpenBot no instaló esta habilidad. Edítala o elimínala en {location}.",
+  "skill.folderSkill": "{productName} no instaló esta habilidad. Edítala o elimínala en {location}.",
   "skill.moreFor": "Más opciones para {name}",
   "skill.update": "Actualizar",
   "skill.updateName": "Actualizar {name}",
@@ -35,7 +36,7 @@ export const messages = {
     "Al actualizar esta habilidad, se reemplazan los archivos locales con el paquete más reciente. Se perderán tus cambios en la carpeta de esta habilidad.",
   "skill.confirm.removeModifiedBody":
     "Esta habilidad tiene cambios locales en el espacio de trabajo del agente. Eliminar borra esos archivos. Los mensajes originales del chat se conservan.",
-  "skill.confirm.removeBody": "OpenBot eliminará esta habilidad del agente. Se conserva el historial de chats.",
+  "skill.confirm.removeBody": "{productName} eliminará esta habilidad del agente. Se conserva el historial de chats.",
   "skill.confirm.replace": "Reemplazar habilidad",
   "skill.confirm.remove": "Eliminar habilidad",
   "skill.unavailable.readOnly": "Las habilidades remotas son de solo lectura.",
@@ -58,8 +59,10 @@ export const messages = {
   "skill.local.add": "Añadir habilidad",
   "skill.local.loading": "Cargando habilidades locales…",
   "skill.local.empty": "Todavía no hay habilidades locales.",
+  "skill.local.deleteDescription":
+    "Esto elimina la habilidad de la biblioteca de habilidades y de cada agente que la tiene, con sus cambios locales. No se puede deshacer.",
+  "skill.local.deleteFailed": "No se pudo eliminar la habilidad. Inténtalo de nuevo.",
   "skill.preview.label": "Vista previa de {name}",
-  "skill.preview.creator": "Por {name}",
   "skill.preview.examplePrompt": "Ayúdame a usar esta habilidad.",
   "skill.preview.try": "Probar habilidad",
   "skill.preview.linkFailed": "No se pudo abrir el enlace.",
@@ -72,5 +75,5 @@ export const messages = {
   "skill.marketplace.undone": "Se deshizo el cambio en {name}.",
   "skill.marketplace.confirmAgents": "Agentes: {agents}.",
   "skill.marketplace.limitReason": "Un agente puede tener hasta {limit} habilidades.",
-  "skill.marketplace.cannotRemove": "OpenBot no puede eliminar una habilidad integrada ni una que no instaló.",
+  "skill.marketplace.cannotRemove": "{productName} no puede eliminar una habilidad integrada ni una que no instaló.",
 } as const satisfies PartialTranslation<typeof source>;

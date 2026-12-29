@@ -24,7 +24,7 @@ export const messages = {
   "mobile.workspace.error.removeOwnedServerOnly": "Удалить этот сервер может только владелец.",
   "mobile.workspace.error.agentNotOnHost": "Этого агента нет на этом хосте.",
   "mobile.workspace.error.filesUnsupported":
-    "Управление файлами на этом хосте не поддерживается. Обновите OpenBot на хосте.",
+    "Управление файлами на этом хосте не поддерживается. Обновите {productName} на хосте.",
   "mobile.workspace.error.agentUnavailableOnHost": "На этом хосте агент недоступен.",
   "mobile.workspace.error.agentUnavailable": "Агент сейчас недоступен.",
   "mobile.workspace.error.formUnavailable": "Эта форма уже недоступна.",
@@ -44,6 +44,5 @@ export const messages = {
   "mobile.workspace.alert.serverOrderTitle": "Порядок серверов сохранить не удалось",
   "mobile.workspace.alert.serverOrderBody": "Прежний порядок сохранён. Попробуйте ещё раз.",
   "mobile.workspace.error.connectFailed": "Подключиться к серверу не удалось.",
-  "mobile.workspace.error.disconnectFailed": "Сервер отключился с ошибкой.",
   "mobile.workspace.error.queueEditRejected": "Хост не принял эту правку.",
 } as const satisfies PartialTranslation<typeof source>;

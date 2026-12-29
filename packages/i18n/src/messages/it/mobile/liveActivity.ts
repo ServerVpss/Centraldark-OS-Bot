@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/liveActivity";
 
 export const messages = {
-  "mobile.liveActivity.appName": "OpenBot",
+  "mobile.liveActivity.appName": "{productName}",
   "mobile.liveActivity.badge.working": "In lavorazione",
   "mobile.liveActivity.badge.message": "Messaggio",
   "mobile.liveActivity.badge.question": "Domande",
@@ -31,13 +31,11 @@ export const messages = {
   "mobile.liveActivity.button.approve": "Consenti",
   "mobile.liveActivity.button.openDetails": "Mostra i dettagli",
   "mobile.liveActivity.stale.label": "Dati non aggiornati",
-  "mobile.liveActivity.stale.detail": "Apri OpenBot per vedere lo stato aggiornato.",
+  "mobile.liveActivity.stale.detail": "Apri {productName} per vedere lo stato aggiornato.",
   "mobile.liveActivity.confirm.title": "Vuoi approvare questo comando?",
   "mobile.liveActivity.confirm.cancel": "Annulla",
   "mobile.liveActivity.confirm.approve": "Consenti",
   "mobile.liveActivity.requestChanged": "La richiesta è cambiata. Apri la chat per rivederla.",
-  "mobile.liveActivity.error.openChat": "Non è stato possibile aprire la chat",
-  "mobile.liveActivity.error.openChatFallback": "Prova di nuovo.",
   "mobile.liveActivity.error.clearFailure": "Impossibile cancellare l’attività non riuscita",
   "mobile.liveActivity.error.clearFailureFallback": "Apri la chat e prova di nuovo.",
   "mobile.liveActivity.error.answer": "Non è stato possibile inviare la risposta",
@@ -46,7 +44,7 @@ export const messages = {
   "mobile.liveActivity.error.decisionFallback": "Apri la richiesta dal desktop.",
   "mobile.liveActivity.island.taskWorking": "Lavoro sulla tua richiesta",
   "mobile.liveActivity.island.questionHeader": "Una domanda del tuo agente",
-  "mobile.liveActivity.island.questionText": "Per rispondere a questa domanda, apri OpenBot.",
+  "mobile.liveActivity.island.questionText": "Per rispondere a questa domanda, apri {productName}.",
   "mobile.liveActivity.island.optionFallback": "Scelta {number}",
   "mobile.liveActivity.island.takeoverTitle": "Un passaggio nel browser richiede te",
   "mobile.liveActivity.island.takeoverDetail": "Completa l’accesso, la verifica o il consenso nel browser.",

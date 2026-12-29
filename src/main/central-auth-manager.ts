@@ -18,8 +18,9 @@ import {
   type ExtensionSignInSnooze,
   extensionSignInRequestPath,
 } from "@openbot/contracts/extension-sign-in";
+import type { FollowUpPreferences } from "@openbot/contracts/follow-up-preferences";
 import type { HostKeyHandover } from "@openbot/contracts/host-key-handover";
-import { parseHostedServerClaim } from "@openbot/contracts/hosted-servers";
+import { parseHostedServerClaim, type RedeemHostedServerClaimInput } from "@openbot/contracts/hosted-servers";
 import type {
   AvatarColor,
   AvatarImageInput,
@@ -84,6 +85,11 @@ import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { AccountAccessTokens, isAccountAccessTokenExpired } from "@openbot/team-client/account-access-token";
 import { ListedOwnerTransfers } from "@openbot/team-client/listed-owner-transfers";
+import {
+  inviteEmailRateLimitedText,
+  parseRetryAfterSeconds,
+  type RemoteTeamInvite,
+} from "@openbot/team-client/remote-directory";
 import { referenceFrom, safeReference } from "@openbot/user-errors";
 import { Deferred, Duration, Effect, Exit, type Layer, Result, Schema, Semaphore } from "effect";
 import { createLocalJWKSet, type JWTPayload, jwtVerify } from "jose";
@@ -113,7 +119,6 @@ import {
   type RegisteredRemoteHost,
   type RemoteHostSummary,
   type RemoteInvitePreview,
-  type RemoteInviteRecord,
   type RemoteMemberRecord,
 } from "./central-auth-records";
 import { awaitCompanySignIn, type CompanySignInBrowser, CompanySignInBrowserError } from "./company-sign-in-browser";
@@ -122,6 +127,7 @@ import type { WatchWearPush, WatchWidgetPush } from "./watch-widget-push";
 
 interface CentralAuthEvents {
   changed: [state: CentralAuthState];
+  hostCredentialChanged: [];
   ownerTransfersListed: [];
   extensionSignInRequestsChanged: [];
 }
@@ -140,15 +146,22 @@ interface CentralAuthManagerOptions {
   startupRetryWindowMs?: number;
   startupRequestTimeoutMs?: number;
   startupRetryDelaysMs?: readonly number[];
-  emailCodeRequestTimeoutMs?: number;
   companySignInBrowser?: CompanySignInBrowser | null;
   confirmSessionAtStart?: boolean;
+  keepsSessionInMemory?: boolean;
 }
 
 interface StoredMobileConnectLink {
   host: MobileConnectHostBinding;
   token: string;
   createdAt: number;
+}
+
+export interface AccountSessionRecord {
+  sessionToken: string;
+  user: CentralAuthUser;
+  teamHostTokens: Record<string, string>;
+  mobileConnectLinks: StoredMobileConnectLink[];
 }
 
 const MOBILE_CONNECT_LINK_TOKEN = /^[A-Za-z0-9_-]{32,128}$/u;
@@ -206,8 +219,6 @@ const UNCERTAIN_EMAIL_CODE_REQUEST_FAILURES = new Set([
 const remoteTicketJwksSchema = z.object({
   keys: z.array(z.object({ kty: z.string() }).loose()).min(1),
 });
-
-export type RemoteConnectionBootstrap = RemoteSessionTicket;
 
 export type RelayCaller = { kind: "server"; hostId: string } | { kind: "personal" };
 
@@ -305,10 +316,11 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
       startupRetryWindowMs: options.startupRetryWindowMs ?? STARTUP_RETRY_WINDOW_MS,
       startupRequestTimeoutMs: options.startupRequestTimeoutMs ?? STARTUP_REQUEST_TIMEOUT_MS,
       startupRetryDelaysMs: options.startupRetryDelaysMs ?? STARTUP_RETRY_DELAYS_MS,
-      emailCodeRequestTimeoutMs: options.emailCodeRequestTimeoutMs ?? EMAIL_CODE_REQUEST_TIMEOUT_MS,
       companySignInBrowser: options.companySignInBrowser ?? null,
       confirmSessionAtStart: options.confirmSessionAtStart ?? false,
+      keepsSessionInMemory: options.keepsSessionInMemory ?? false,
     };
+    if (this.#options.keepsSessionInMemory) this.#state = { status: "signed_out" };
   }
 
   readonly #pending = new Set<Deferred.Deferred<void>>();
@@ -395,7 +407,8 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
         resolved.email === state.user.email &&
         resolved.avatarUrl === state.user.avatarUrl &&
         resolved.analyticsEnabled === state.user.analyticsEnabled &&
-        resolved.chatColor === state.user.chatColor
+        resolved.chatColor === state.user.chatColor &&
+        resolved.followUpPreferences?.revision === state.user.followUpPreferences?.revision
       )
         return this.getState();
       return this.#setState({ status: "signed_in", user: resolved });
@@ -536,13 +549,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
 
   getMobileConnectLink(host: MobileConnectHostBinding | null): MobileConnectLink | null {
     const stored = host && this.#mobileConnectLinks.get(host.hostId);
-    if (
-      !stored ||
-      !host ||
-      this.#state.status !== "signed_in" ||
-      stored.host.hostId !== host.hostId ||
-      stored.host.fingerprint !== host.fingerprint
-    )
+    if (!stored || !host || this.#state.status !== "signed_in" || stored.host.fingerprint !== host.fingerprint)
       return null;
     return this.#mobileConnectLinkView(stored);
   }
@@ -625,6 +632,18 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     (operation) => this.#owned(operation),
   ).bind(this);
 
+  readonly accountHasPhone = Effect.fn("CentralAuth.accountHasPhone")(
+    function* (this: CentralAuthManager): Effect.fn.Return<boolean, CentralAuthOperationError, CentralAuthTransport> {
+      const result = yield* this.#authorizedRequestEffect(
+        "/v1/mobile-auth/devices",
+        { method: "GET" },
+        decodeMobileConnectedDevices,
+      );
+      return result.devices.some((device) => device.platform === "ios" || device.platform === "android");
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
   readonly listAccountSessions = Effect.fn("CentralAuth.listAccountSessions")(
     function* (this: CentralAuthManager) {
       const result = yield* this.#authorizedRequestEffect(
@@ -642,6 +661,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
                   connectedAt: z.number().finite(),
                   lastActiveAt: z.number().finite(),
                   hostedServer: z.boolean().exactOptional(),
+                  revocable: z.boolean().exactOptional(),
                 }),
               ),
             })
@@ -721,7 +741,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
           cause: new Error(sourceText("error.auth.accountChangedDuringRegister")),
         });
       }
-      if (result.machineToken) this.#teamHostTokens.set(input.hostId.toLowerCase(), result.machineToken);
+      if (result.machineToken) this.useHostCredential(input.hostId, result.machineToken);
       yield* this.#writeStoredSession();
       return result;
     },
@@ -761,8 +781,11 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
   ).bind(this);
 
   useHostCredential(hostId: string, machineToken: string | null): void {
-    if (machineToken === null) this.#teamHostTokens.delete(hostId.toLowerCase());
-    else this.#teamHostTokens.set(hostId.toLowerCase(), machineToken);
+    const key = hostId.toLowerCase();
+    if ((this.#teamHostTokens.get(key) ?? null) === machineToken) return;
+    if (machineToken === null) this.#teamHostTokens.delete(key);
+    else this.#teamHostTokens.set(key, machineToken);
+    this.emit("hostCredentialChanged");
   }
 
   hostSiteCredential(hostId: string): { hostId: string; machineToken: string } | null {
@@ -861,7 +884,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
       this: CentralAuthManager,
       hostId: string,
       home?: RemoteHostTicketHome,
-    ): Effect.fn.Return<RemoteConnectionBootstrap, CentralAuthOperationError, CentralAuthTransport> {
+    ): Effect.fn.Return<RemoteSessionTicket, CentralAuthOperationError, CentralAuthTransport> {
       const machineToken = yield* this.#hostMachineToken(hostId);
       const body = home
         ? {
@@ -870,8 +893,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
             ...(home.failedSignalUrl === undefined ? {} : { failedSignalUrl: home.failedSignalUrl }),
             ...(home.preferredSignalHome ? { preferredSignalHome: home.preferredSignalHome } : {}),
           }
-        : // `false` keeps the stored home: the host peer of this build still connects to it.
-          { machineToken, signalHome: false };
+        : { machineToken, signalHome: false };
       return yield* this.#requestEffect(
         `/v2/remote/hosts/${encodeURIComponent(hostId)}/ticket`,
         { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
@@ -984,16 +1006,22 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     function* (
       this: CentralAuthManager,
       hostId: string,
-      githubToken: string,
+      githubTokens: readonly string[],
       repositories: readonly string[],
     ): Effect.fn.Return<GitHubRouteTicket, CentralAuthOperationError, CentralAuthTransport> {
       const machineToken = yield* this.#hostMachineToken(hostId);
+      const [githubToken, ...otherTokens] = githubTokens;
       return yield* this.#requestEffect(
         `/v2/remote/hosts/${encodeURIComponent(hostId)}/github-route`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ machineToken, githubToken, repositories }),
+          body: JSON.stringify({
+            machineToken,
+            githubToken,
+            repositories,
+            ...(otherTokens.length ? { githubTokens: otherTokens } : {}),
+          }),
         },
         decodeGitHubRouteTicket,
       );
@@ -1374,7 +1402,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
       this: CentralAuthManager,
       sessionId: string,
       clientPublicKey: string,
-    ): Effect.fn.Return<RemoteConnectionBootstrap, CentralAuthOperationError, CentralAuthTransport> {
+    ): Effect.fn.Return<RemoteSessionTicket, CentralAuthOperationError, CentralAuthTransport> {
       return yield* this.#authorizedRequestEffect(
         `/v2/remote/sessions/${encodeURIComponent(sessionId)}/ticket`,
         {
@@ -1549,7 +1577,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     function* (
       this: CentralAuthManager,
       hostId: string,
-    ): Effect.fn.Return<RemoteInviteRecord[], CentralAuthOperationError, CentralAuthTransport> {
+    ): Effect.fn.Return<RemoteTeamInvite[], CentralAuthOperationError, CentralAuthTransport> {
       return yield* this.#authorizedRequestEffect(
         `/v2/remote/hosts/${encodeURIComponent(hostId)}/invites`,
         { method: "GET" },
@@ -1961,7 +1989,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
           body: JSON.stringify(input),
         },
         decodeVoid,
-      );
+      ).pipe(Effect.mapError(inviteEmailFailure));
     },
     (operation) => this.#owned(operation),
   ).bind(this);
@@ -2056,9 +2084,11 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
   ): Effect.fn.Return<CentralAuthState, CentralAuthOperationError, CentralAuthTransport> {
     this.#setState({ status: "loading" });
     let keyringChanged = false;
-    if (this.#options.canPersist()) {
+    if (this.#options.keepsSessionInMemory) {
+      logger.info("The account session of this sign-in is kept in memory only.");
+    } else if (this.#options.canPersist()) {
       let stage: StoredSessionStage = "read";
-      const attempt4 = yield* Effect.gen({ self: this }, function* () {
+      const restored = yield* Effect.gen({ self: this }, function* () {
         const encrypted = Buffer.from(yield* authCall(() => readFile(this.#options.storagePath, "utf8")), "base64");
         stage = "decrypt";
         const value = yield* authDecode(() => this.#options.decrypt(encrypted));
@@ -2066,8 +2096,8 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
         yield* authDecode(() => this.#restoreStoredSession(value));
         this.#storedSessionToken = this.#sessionToken;
       }).pipe(Effect.result);
-      if (Result.isFailure(attempt4)) {
-        const error = attempt4.failure.cause;
+      if (Result.isFailure(restored)) {
+        const error = restored.failure.cause;
         if (!isMissingFileError(error)) {
           this.#forgetSession();
           const failure = storedSessionFailure(stage, error);
@@ -2173,7 +2203,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
           body: JSON.stringify({ email: request.email }),
         },
         decodeEmailChallenge,
-        this.#options.emailCodeRequestTimeoutMs,
+        EMAIL_CODE_REQUEST_TIMEOUT_MS,
       );
       if (!result.challengeId || !Number.isFinite(result.expiresAt)) {
         return yield* new CentralAuthOperationError({
@@ -2189,35 +2219,32 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
         resendAvailableAt: result.resendAt ?? Math.min(result.expiresAt, Date.now() + RESEND_FALLBACK_DELAY_MS),
         ...(result.developmentCode ? { developmentCode: result.developmentCode } : {}),
       });
-    })
-      .pipe(
-        Effect.catch(({ cause: error }) =>
-          Effect.sync(() => {
-            if (error instanceof AuthApiError && error.code === "company_sign_in_required") {
-              if (this.#emailCodeRequest === request) this.#emailCodeRequest = null;
-              return this.#startCompanySignIn(request.email);
-            }
-            if (isDefinitiveEmailCodeRequestFailure(error) && this.#emailCodeRequest === request) {
-              this.#emailCodeRequest = null;
-            }
-            const issue = emailCodeRequestIssue(error, this.#options.apiUrl);
-            if (existingChallenge && !UNCERTAIN_EMAIL_CODE_REQUEST_FAILURES.has(issue.code)) {
-              return this.#setState({ ...existingChallenge, issue });
-            }
-            return this.#setState({
-              status: "error",
-              issue,
-            });
-          }),
-        ),
-      )
-      .pipe(
-        Effect.ensuring(
-          Effect.sync(() => {
-            if (this.#emailCodeRequest === request) request.pending = null;
-          }).pipe(Effect.orDie),
-        ),
-      );
+    }).pipe(
+      Effect.catch(({ cause: error }) =>
+        Effect.sync(() => {
+          if (error instanceof AuthApiError && error.code === "company_sign_in_required") {
+            if (this.#emailCodeRequest === request) this.#emailCodeRequest = null;
+            return this.#startCompanySignIn(request.email);
+          }
+          if (isDefinitiveEmailCodeRequestFailure(error) && this.#emailCodeRequest === request) {
+            this.#emailCodeRequest = null;
+          }
+          const issue = emailCodeRequestIssue(error, this.#options.apiUrl);
+          if (existingChallenge && !UNCERTAIN_EMAIL_CODE_REQUEST_FAILURES.has(issue.code)) {
+            return this.#setState({ ...existingChallenge, issue });
+          }
+          return this.#setState({
+            status: "error",
+            issue,
+          });
+        }),
+      ),
+      Effect.ensuring(
+        Effect.sync(() => {
+          if (this.#emailCodeRequest === request) request.pending = null;
+        }),
+      ),
+    );
   });
 
   readonly verifyEmailCode = Effect.fn("CentralAuth.verifyEmailCode")(
@@ -2438,11 +2465,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
         { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled }) },
         decodeVoid,
       );
-      return yield* this.#authorizedRequestEffect(
-        companySignInPath(hostId),
-        { method: "GET" },
-        decodeCompanySignInSettings,
-      );
+      return yield* this.companySignInSettings(hostId);
     },
     (operation) => this.#owned(operation),
   ).bind(this);
@@ -2450,11 +2473,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
   readonly removeCompanySignIn = Effect.fn("CentralAuth.removeCompanySignIn")(
     function* (this: CentralAuthManager, hostId: string) {
       yield* this.#authorizedRequestEffect(companySignInPath(hostId), { method: "DELETE" }, decodeVoid);
-      return yield* this.#authorizedRequestEffect(
-        companySignInPath(hostId),
-        { method: "GET" },
-        decodeCompanySignInSettings,
-      );
+      return yield* this.companySignInSettings(hostId);
     },
     (operation) => this.#owned(operation),
   ).bind(this);
@@ -2479,11 +2498,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
       hostId: string,
     ): Effect.fn.Return<CompanySignInSettings, CentralAuthOperationError, CentralAuthTransport> {
       yield* this.#authorizedRequestEffect(`${companySignInPath(hostId)}/scim-token`, { method: "DELETE" }, decodeVoid);
-      return yield* this.#authorizedRequestEffect(
-        companySignInPath(hostId),
-        { method: "GET" },
-        decodeCompanySignInSettings,
-      );
+      return yield* this.companySignInSettings(hostId);
     },
     (operation) => this.#owned(operation),
   ).bind(this);
@@ -2505,9 +2520,10 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
       CentralAuthOperationError,
       CentralAuthTransport
     > {
+      const input: RedeemHostedServerClaimInput = { claim, acceptsAnyServerName: true };
       const redeemed = yield* this.#requestEffect(
         "/v2/hosting/claims/redeem",
-        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ claim }) },
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) },
         (value) => {
           const parsed = parseHostedServerClaim(value);
           if (!parsed) throw new Error("Invalid hosted server claim.");
@@ -2562,6 +2578,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
         },
         decodeSessionResponse,
       ).pipe(
+        Effect.flatMap((session) => authDecode(() => ({ ...session, user: this.#resolveUserAvatar(session.user) }))),
         Effect.catch((error) =>
           error.cause instanceof AuthApiError && error.cause.status === 404 ? Effect.succeed(null) : Effect.fail(error),
         ),
@@ -2602,6 +2619,99 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     (operation) => this.#owned(operation),
   ).bind(this);
 
+  heldSession(): AccountSessionRecord | null {
+    if (this.#state.status !== "signed_in" || !this.#sessionToken) return null;
+    return structuredClone({
+      sessionToken: this.#sessionToken,
+      user: this.#state.user,
+      teamHostTokens: Object.fromEntries(this.#teamHostTokens),
+      mobileConnectLinks: [...this.#mobileConnectLinks.values()],
+    });
+  }
+
+  readonly adoptSession = Effect.fn("CentralAuth.adoptSession")(
+    function* (
+      this: CentralAuthManager,
+      record: AccountSessionRecord,
+    ): Effect.fn.Return<CentralAuthState, CentralAuthOperationError, CentralAuthTransport> {
+      const previousState = this.#state;
+      const previousToken = this.#sessionToken;
+      const previousHostTokens = new Map(this.#teamHostTokens);
+      const previousLinks = this.#mobileConnectLinks;
+      const previousUserJson = this.#storedUserJson;
+      const user = this.#resolveUserAvatar(record.user);
+      this.stopProfileRefresh();
+      this.#cancelUnavailableRetry();
+      this.#emailCodeRequest = null;
+      this.#endCompanySignIn();
+      this.#endCompanySignInTest();
+      this.#holdSession(
+        record.sessionToken,
+        new Map(Object.entries(record.teamHostTokens)),
+        new Map(record.mobileConnectLinks.map((link) => [link.host.hostId, link])),
+      );
+      this.#storedUserJson = JSON.stringify(user);
+      const state = this.#setState({ status: "signed_in", user });
+      const stored = yield* this.#writeStoredSession({ required: this.#options.canPersist() }).pipe(Effect.result);
+      if (Result.isFailure(stored)) {
+        if (this.#sessionToken === record.sessionToken) {
+          this.#holdSession(previousToken, previousHostTokens, previousLinks);
+          this.#storedUserJson = previousUserJson;
+          this.#setState(previousState);
+        }
+        return yield* stored.failure;
+      }
+      if (previousToken && previousToken !== record.sessionToken) this.#accessTokens.forget(previousToken);
+      return state;
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
+  #holdSession(
+    sessionToken: string | null,
+    teamHostTokens: ReadonlyMap<string, string>,
+    mobileConnectLinks: Map<string, StoredMobileConnectLink>,
+  ): void {
+    this.#sessionToken = sessionToken;
+    this.#sessionUser = null;
+    this.#teamHostTokens.clear();
+    for (const [hostId, token] of teamHostTokens) this.#teamHostTokens.set(hostId, token);
+    this.#mobileConnectLinks = mobileConnectLinks;
+    this.#mobileTicket = null;
+    this.#listedTransfers.clear();
+    this.#listedTransfersToken = null;
+  }
+
+  readonly checkSession = Effect.fn("CentralAuth.checkSession")(
+    function* (
+      this: CentralAuthManager,
+      sessionToken: string,
+    ): Effect.fn.Return<CentralAuthUser, CentralAuthOperationError, CentralAuthTransport> {
+      const user = yield* this.#requestEffect(
+        "/v1/me",
+        { method: "GET", headers: { Authorization: `Bearer ${sessionToken}` } },
+        decodeCentralAuthUser,
+        this.#options.startupRequestTimeoutMs,
+      );
+      return this.#resolveUserAvatar(user);
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
+  readonly endSession = Effect.fn("CentralAuth.endSession")(
+    function* (
+      this: CentralAuthManager,
+      sessionToken: string,
+    ): Effect.fn.Return<void, CentralAuthOperationError, CentralAuthTransport> {
+      yield* this.#requestEffect(
+        "/v1/auth/logout",
+        { method: "POST", headers: { Authorization: `Bearer ${sessionToken}` } },
+        decodeVoid,
+      ).pipe(Effect.ignore);
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
   readonly #applyClaimedSession = Effect.fn("CentralAuth.applyClaimedSession")(function* (
     this: CentralAuthManager,
     session: { sessionToken: string; user: CentralAuthUser },
@@ -2635,11 +2745,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
       this.#endCompanySignInTest();
       if (this.#sessionToken) {
         yield* this.#revokeHostCredentials(this.#sessionToken);
-        const attempt8 = yield* Effect.gen({ self: this }, function* () {
-          yield* this.#authorizedRequestEffect("/v1/auth/logout", { method: "POST" }, decodeVoid);
-        }).pipe(Effect.result);
-        if (Result.isFailure(attempt8)) {
-        }
+        yield* this.#authorizedRequestEffect("/v1/auth/logout", { method: "POST" }, decodeVoid).pipe(Effect.ignore);
       }
       yield* this.#clearStoredSessionEffect();
       return this.#setState({ status: "signed_out" });
@@ -2736,6 +2842,55 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
       return this.#setState({
         status: "signed_in",
         user: { ...this.#state.user, analyticsEnabled: user.analyticsEnabled ?? null },
+      });
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
+  readonly updateFollowUpPreferences = Effect.fn("CentralAuth.updateFollowUpPreferences")(
+    function* (
+      this: CentralAuthManager,
+      preferences: FollowUpPreferences,
+    ): Effect.fn.Return<CentralAuthState, CentralAuthOperationError, CentralAuthTransport> {
+      const sessionToken = this.#sessionToken;
+      if (!sessionToken || this.#state.status !== "signed_in")
+        return yield* new CentralAuthOperationError({
+          cause: new AuthApiError(401, "unauthorized", sourceText("error.auth.signInRequired")),
+        });
+      const user = yield* this.#authorizedRequestEffect(
+        "/v1/me/follow-ups",
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ preferences }),
+        },
+        decodeCentralAuthUser,
+      ).pipe(
+        Effect.catch((error) => {
+          if (!(error.cause instanceof AuthApiError) || error.cause.status !== 409) return Effect.fail(error);
+          return this.refreshProfile().pipe(
+            Effect.andThen(
+              Effect.fail(
+                new CentralAuthOperationError({
+                  cause: new AuthApiError(409, "follow_ups_stale", sourceText("error.agent.followUpsStale")),
+                }),
+              ),
+            ),
+          );
+        }),
+      );
+      if (
+        this.#sessionToken !== sessionToken ||
+        this.#state.status !== "signed_in" ||
+        user.id !== this.#state.user.id ||
+        !user.followUpPreferences
+      )
+        return yield* new CentralAuthOperationError({ cause: new Error(sourceText("error.agent.followUpsChange")) });
+      if ((this.#state.user.followUpPreferences?.revision ?? 0) > user.followUpPreferences.revision)
+        return this.getState();
+      return this.#setState({
+        status: "signed_in",
+        user: { ...this.#state.user, followUpPreferences: user.followUpPreferences },
       });
     },
     (operation) => this.#owned(operation),
@@ -2970,7 +3125,10 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     };
   }
 
-  #writeStoredSession(options: { required?: boolean } = {}) {
+  #writeStoredSession(
+    options: { required?: boolean } = {},
+  ): Effect.Effect<void, CentralAuthOperationError, CentralAuthTransport> {
+    if (this.#options.keepsSessionInMemory) return Effect.void;
     return this.#sessionWrites
       .withPermit(this.#writeStoredSessionNow(options.required === true))
       .pipe(Effect.uninterruptible);
@@ -3021,6 +3179,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     this: CentralAuthManager,
   ): Effect.fn.Return<void, CentralAuthOperationError, CentralAuthTransport> {
     this.#forgetSession();
+    if (this.#options.keepsSessionInMemory) return;
     yield* this.#sessionWrites
       .withPermit(authCall(() => rm(this.#options.storagePath, { force: true })))
       .pipe(Effect.uninterruptible);
@@ -3049,7 +3208,13 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
           },
           decodeVoid,
           HOST_CREDENTIAL_REVOKE_TIMEOUT_MS,
-        ).pipe(Effect.ignore),
+        ).pipe(
+          Effect.catch(({ cause }) =>
+            Effect.sync(() =>
+              logger.warn("The server credential was not revoked at sign-out.", { hostId, error: toLogValue(cause) }),
+            ),
+          ),
+        ),
       { concurrency: "unbounded", discard: true },
     );
   }
@@ -3082,13 +3247,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     }
     this.#sessionToken = stored.sessionToken;
     this.#teamHostTokens.clear();
-    if (isDynamicRecord(stored.teamHostTokens)) {
-      for (const [serverId, token] of Object.entries(stored.teamHostTokens)) {
-        if (/^[0-9a-f-]{36}$/iu.test(serverId) && isString(token) && /^[A-Za-z0-9_-]{32,128}$/u.test(token)) {
-          this.#teamHostTokens.set(serverId.toLowerCase(), token);
-        }
-      }
-    }
+    for (const [hostId, token] of restoreTeamHostTokens(stored.teamHostTokens)) this.#teamHostTokens.set(hostId, token);
     this.#mobileConnectLinks = new Map();
     for (const value of Array.isArray(stored.mobileConnectLinks)
       ? stored.mobileConnectLinks
@@ -3157,7 +3316,7 @@ function serverClockOffsetMs(dateHeader: string | null, requestedAt: number, rec
   return 0;
 }
 
-export function readCentralAuthApiUrl(value: string | undefined, fallback = "http://127.0.0.1:3100"): string {
+export function readCentralAuthApiUrl(value: string | undefined, fallback: string): string {
   const url = new URL(value ?? fallback);
   const loopback = url.hostname === "127.0.0.1" || url.hostname === "localhost";
   if ((url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) || url.pathname !== "/") {
@@ -3201,7 +3360,7 @@ function isMissingRoute(error: unknown): boolean {
   );
 }
 
-class AuthApiError extends Schema.TaggedError<AuthApiError>()("AuthApiError", {
+export class AuthApiError extends Schema.TaggedError<AuthApiError>()("AuthApiError", {
   status: Schema.Number,
   code: Schema.String,
   message: Schema.String,
@@ -3394,17 +3553,18 @@ function isDefinitiveEmailCodeRequestFailure(error: unknown): boolean {
   return DEFINITIVE_EMAIL_CODE_REQUEST_FAILURES.has(error.code);
 }
 
-function parseRetryAfterSeconds(value: string | null): number | undefined {
-  if (value === null) return undefined;
-  const trimmed = value.trim();
-  if (/^\d+$/u.test(trimmed)) {
-    const seconds = Number.parseInt(trimmed, 10);
-    return seconds > 0 ? seconds : undefined;
-  }
-  const retryAt = Date.parse(trimmed);
-  if (!Number.isFinite(retryAt)) return undefined;
-  const seconds = Math.ceil((retryAt - Date.now()) / 1_000);
-  return seconds > 0 ? seconds : undefined;
+function inviteEmailFailure(error: CentralAuthOperationError): CentralAuthOperationError {
+  const cause = error.cause;
+  if (!(cause instanceof AuthApiError) || cause.code !== "email_delivery_rate_limited") return error;
+  return new CentralAuthOperationError({
+    cause: new AuthApiError(
+      cause.status,
+      cause.code,
+      inviteEmailRateLimitedText(cause.retryAfterSeconds),
+      cause.retryAfterSeconds,
+      cause.reference,
+    ),
+  });
 }
 
 function errorMessage(error: unknown, fallback: string): string {
@@ -3414,6 +3574,35 @@ function errorMessage(error: unknown, fallback: string): string {
 function isTransientStartupError(error: unknown): boolean {
   if (error instanceof NetworkBlockedError) return false;
   return !(error instanceof AuthApiError) || error.status >= 500;
+}
+
+function restoreTeamHostTokens(value: unknown): [hostId: string, token: string][] {
+  if (!isDynamicRecord(value)) return [];
+  return Object.entries(value).flatMap(([hostId, token]): [string, string][] =>
+    /^[0-9a-f-]{36}$/iu.test(hostId) && isString(token) && /^[A-Za-z0-9_-]{32,128}$/u.test(token)
+      ? [[hostId.toLowerCase(), token]]
+      : [],
+  );
+}
+
+export function restoreAccountSessionRecord(value: unknown): AccountSessionRecord | null {
+  if (!isDynamicRecord(value) || !isString(value.sessionToken) || !value.sessionToken) return null;
+  try {
+    return {
+      sessionToken: value.sessionToken,
+      user: decodeCentralAuthUser(value.user),
+      teamHostTokens: Object.fromEntries(restoreTeamHostTokens(value.teamHostTokens)),
+      mobileConnectLinks: (Array.isArray(value.mobileConnectLinks) ? value.mobileConnectLinks : []).flatMap(
+        (link) => restoreMobileConnectLink(link) ?? [],
+      ),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function isSessionRefused(error: unknown): boolean {
+  return error instanceof AuthApiError && error.status === 401;
 }
 
 function restoreMobileConnectLink(value: unknown): StoredMobileConnectLink | null {

@@ -3,8 +3,8 @@ import type { messages as source } from "../../en/error/import";
 
 export const messages = {
   "error.import.manifestNotJson": "{manifest} אינו JSON תקין.",
-  "error.import.notAgentExport": "{manifest} אינו ייצוא סוכנים של OpenBot.",
-  "error.import.newerExportSkill": "הייצוא הזה נוצר על ידי מיומנות ייצוא חדשה יותר. יש לעדכן את OpenBot ולנסות שוב.",
+  "error.import.notAgentExport": "{manifest} אינו ייצוא סוכנים של {productName}.",
+  "error.import.newerExportSkill": "הייצוא הזה נוצר על ידי מיומנות ייצוא חדשה יותר. יש לעדכן את {productName} ולנסות שוב.",
   "error.import.noAgents": "הייצוא אינו מכיל סוכנים.",
   "error.import.tooManyAgents": "הייצוא מכיל יותר מ-{limit} סוכנים.",
   "error.import.tooManyChannels": "הייצוא מכיל יותר מ-{limit} ערוצים.",
@@ -13,8 +13,14 @@ export const messages = {
   "error.import.leadNotMember": "{name}: המוביל אינו חבר, ולכן לערוץ אין מוביל.",
   "error.import.routineLimit": "{name}: רק {limit} השגרות הראשונות מיובאות.",
   "error.import.routineInvalid": '{name}: השגרה "{routine}" מדולגת כי השם, הטקסט או לוח הזמנים שלה אינם תקינים.',
-  "error.import.memoriesSkipped": "{name}: {skipped} זיכרונות מדולגים כי הם ריקים או ארוכים מ-{limit} תווים.",
+  "error.import.memoriesSkipped": {
+    one: "{name}: זיכרון אחד מדולג כי הוא ריק או ארוך מ-{limit} תווים.",
+    two: "{name}: שני זיכרונות מדולגים כי הם ריקים או ארוכים מ-{limit} תווים.",
+    other: "{name}: {count} זיכרונות מדולגים כי הם ריקים או ארוכים מ-{limit} תווים.",
+  },
   "error.import.memoryLimit": "{name}: רק {limit} הזיכרונות הראשונים מיובאים.",
+  "error.import.memoryInclusionReset":
+    "{name}: {productName} לא הצליח לשחזר אילו זיכרונות משמשים בכל צ׳אט, ולכן בחר אותם מחדש.",
   "error.import.manifestMissing": "הייצוא חייב להכיל את {manifest}.",
   "error.import.skillFolderMissing": "{name}: בתיקיית המיומנות {skill} אין SKILL.md.",
   "error.import.avatarSkipped": "{name}: האווטאר מדולג כי אינו PNG, JPEG או WebP קטן מ-512 KB.",
@@ -36,14 +42,44 @@ export const messages = {
   "error.import.remoteExpandedTooLarge": "הייצוא חייב להתרחב לפחות מ-500 MB ומ-{limit} קבצים.",
   "error.import.zipInvalid": "הקובץ שנבחר אינו .zip תקין. אם Grok Bot עדיין שומר אותו, יש להמתין ולבחור אותו שוב.",
   "error.import.entryDamaged": "הקובץ פגום בייצוא.",
-  "error.import.foldersSkipped": "{number} קבצים בתיקיות .git ו-node_modules לא נכללים. כלי יכול ליצור אותם מחדש.",
+  "error.import.foldersSkipped": {
+    one: "קובץ אחד בתיקיות .git ו-node_modules לא נכלל. כלי יכול ליצור אותו מחדש.",
+    two: "שני קבצים בתיקיות .git ו-node_modules לא נכללים. כלי יכול ליצור אותם מחדש.",
+    other: "{count} קבצים בתיקיות .git ו-node_modules לא נכללים. כלי יכול ליצור אותם מחדש.",
+  },
+  "error.import.fullPathsSkipped": {
+    one: "קובץ אחד לא נכלל כי השם שלו הוא נתיב מלא במחשב.",
+    two: "שני קבצים לא נכללים כי השמות שלהם הם נתיבים מלאים במחשב.",
+    other: "{count} קבצים לא נכללים כי השמות שלהם הם נתיבים מלאים במחשב.",
+  },
+  "error.import.fullPathSkillsSkipped": {
+    one: "{name}: מיומנות אחת לא נכללת כי שם התיקייה שלה הוא נתיב מלא במחשב.",
+    two: "{name}: שתי מיומנויות לא נכללות כי שמות התיקיות שלהן הם נתיבים מלאים במחשב.",
+    other: "{name}: {count} מיומנויות לא נכללות כי שמות התיקיות שלהן הם נתיבים מלאים במחשב.",
+  },
+  "error.import.agentsWithoutItems": {
+    one: "לסוכן אחד אין מיומנויות ואין שגרות בייצוא ({names}). אם היו לו, צרו ייצוא חדש וייבאו את הקובץ החדש במקום. כל ייבוא מוסיף עותק חדש של סוכן.",
+    two: "לשני סוכנים אין מיומנויות ואין שגרות בייצוא ({names}). אם היו להם, צרו ייצוא חדש וייבאו את הקובץ החדש במקום. כל ייבוא מוסיף עותק חדש של סוכן.",
+    other:
+      "ל-{count} סוכנים אין מיומנויות ואין שגרות בייצוא ({names}). אם היו להם, צרו ייצוא חדש וייבאו את הקובץ החדש במקום. כל ייבוא מוסיף עותק חדש של סוכן.",
+  },
+  "error.import.unlistedSkillsSkipped": {
+    one: "מיומנות אחת לא נכללת כי היא לא מופיעה ברשימה שבייצוא (סוכנים: {names}). כדי לקבל אותה, צרו ייצוא חדש וייבאו את הקובץ החדש במקום.",
+    two: "שתי מיומנויות לא נכללות כי הן לא מופיעות ברשימה שבייצוא (סוכנים: {names}). כדי לקבל אותן, צרו ייצוא חדש וייבאו את הקובץ החדש במקום.",
+    other:
+      "{count} מיומנויות לא נכללות כי הן לא מופיעות ברשימה שבייצוא (סוכנים: {names}). כדי לקבל אותן, צרו ייצוא חדש וייבאו את הקובץ החדש במקום.",
+  },
+  "error.import.onlyFullPaths":
+    "כל שמות הקבצים בייצוא הם נתיבים מלאים במחשב, לכן אי אפשר לייבא דבר. צרו את הייצוא מחדש עם סוכן הייצוא של {productName}.",
+  "error.import.transferChannelThreadsLeftOut": "השרשורים של {name} לא מועברים, רק הצ'אט הראשי.",
+  "error.import.transferFoldersLeftOut": "תיקיות כמו node_modules, .venv ו-.git לא נכללות בקבצי סביבת העבודה.",
   "error.import.empty": "הייצוא ריק.",
   "error.import.remoteZipTooLarge": "כדי לייבא לשרת שהצטרפת אליו, הייצוא חייב להיות קובץ .zip קטן מ-100 MB.",
   "error.import.hostBusy": "השרת קורא ייצואים אחרים. יש לנסות שוב בעוד כמה דקות.",
   "error.import.uploadDiskSpace":
     "הייצוא צריך {size} GB של מקום פנוי בדיסק של השרת, ויש {free} GB פנויים. יש לפנות מקום בשרת, ואז לבחור שוב את הייצוא.",
   "error.import.remoteZipTooLargeOldHost":
-    "השרת הזה מקבל ייצוא של עד 100 MB. יש לעדכן את OpenBot בשרת כדי לייבא ייצוא גדול יותר.",
+    "השרת הזה מקבל ייצוא של עד 100 MB. יש לעדכן את {productName} בשרת כדי לייבא ייצוא גדול יותר.",
   "error.import.skillKept": '{name}: בשרת כבר יש את המיומנות "{skill}", ולכן הסוכן משתמש בה. יש לבקש ממנהל לעדכן אותה.',
   "error.import.skillRenamed":
     '{name}: השם של המיומנות "{skill}" דומה מדי לשם של מיומנות אחרת, ולכן היא נשמרת בשם "{renamed}".',
@@ -56,11 +92,11 @@ export const messages = {
   "error.import.hermesSkillSkipped": '{name}: המיומנות "{skill}" מדולגת. {reason}',
   "error.import.hermesSkillCodeAdded": "נוסף אליה קוד שלא היה בה כשהפרופילים נקראו. יש לקרוא אותם שוב כדי לאפשר זאת.",
   "error.import.hermesLinkNotSaved":
-    "{name}: OpenBot לא הצליח לשמור איזה סוכן הגיע מהפרופיל הזה, ולכן הייבוא הבא יוסיף אותו כסוכן חדש.",
+    "{name}: {productName} לא הצליח לשמור איזה סוכן הגיע מהפרופיל הזה, ולכן הייבוא הבא יוסיף אותו כסוכן חדש.",
   "error.import.transferRemoteTooLarge":
     "קובץ העברה לשרת שהצטרפת אליו חייב להיות קטן מ-100 MB. יש לכבות את קובצי סביבת העבודה, או לייצא פחות סוכנים.",
-  "error.import.transferNotFile": "הקובץ הזה אינו קובץ העברה של OpenBot.",
-  "error.import.transferNewer": "גרסה חדשה יותר של OpenBot יצרה את הקובץ הזה. יש לעדכן את OpenBot ולנסות שוב.",
+  "error.import.transferNotFile": "הקובץ הזה אינו קובץ העברה של {productName}.",
+  "error.import.transferNewer": "גרסה חדשה יותר של {productName} יצרה את הקובץ הזה. יש לעדכן את {productName} ולנסות שוב.",
   "error.import.transferEmpty": "הקובץ אינו מכיל סוכנים ואינו מכיל הגדרות.",
   "error.import.transferTooLarge":
     "קובץ העברה חייב להיות קטן מ-2 GB ומ-50,000 קבצים. יש לכבות את קובצי סביבת העבודה, או לייצא פחות סוכנים.",
@@ -68,13 +104,20 @@ export const messages = {
     "קובץ העברה חייב להיות קטן מ-64 GB ומ-500,000 קבצים. יש לכבות את קובצי סביבת העבודה, או לייצא פחות סוכנים.",
   "error.import.transferHostUpdate":
     "שרת זה מקבל קובצי העברה קטנים מ-2 GB ומ-50,000 קבצים. יש לעדכן את השרת כדי לשלוח קובץ גדול יותר.",
+  "error.import.transferMessagesHostUpdate":
+    "בשרת הזה פועלת גרסה ישנה יותר של {productName} שלא יכולה לייבא הודעות של צ'אטים וערוצים. כדי לשמור אותן, יש לעדכן את השרת לפני ייבוא הקובץ הזה.",
   "error.import.transferAgentInvalid": "סוכן {number} בקובץ אינו תקין, ולכן הוא מדולג.",
   "error.import.transferSettingsInvalid": "הגדרות האפליקציה בקובץ אינן תקינות, ולכן הן לא מיובאות.",
   "error.import.transferModelMissing":
     '{name}: המודל "{model}" עדיין אינו זמין כאן, ולכן הסוכן משתמש במודל ברירת המחדל. יש לבחור את המודל שוב כשהספק שלו יהיה מוכן.',
+  "error.import.transferModelWaits": '{name}: הסוכן שומר על המודל "{model}". יש לחבר את {provider} כדי להשתמש בסוכן.',
   "error.import.transferSettingSkipped": "{name} לא מיובא. {reason}",
+  "error.import.transferRoutineModelMissing":
+    '{name}: המודל "{model}" של השגרה "{routine}" עדיין לא זמין כאן, ולכן השגרה משתמשת במודל של הסוכן.',
   "error.import.transferRunsSkipped": '{name}: היסטוריית הריצות של השגרה "{routine}" לא מיובאת.',
   "error.import.transferSharedSkillsSkipped": "לא ניתן לקרוא את המיומנויות המשותפות, ולכן הן לא בקובץ.",
+  "error.import.transferThreadModelMissing":
+    '{name}: המודל "{model}" של השרשור "{thread}" עדיין לא זמין כאן, ולכן השרשור משתמש במודל של הסוכן.',
   "error.import.transferSharedSkillsNotAdded": "לא ניתן להוסיף לשרת הזה את המיומנויות המשותפות שבקובץ.",
   "error.import.transferMemberPreferencesSkipped": {
     one: "לא ניתן לשמור את הבחירות של חבר אחד.",
@@ -90,9 +133,22 @@ export const messages = {
   "error.import.transferRoutineFlowSkipped": "הייבוא השמיט זרימת שגרה. {reason}",
   "error.import.transferCustomAgentCommand":
     '{name}: סוכנים מותאמים אישית אינם מיובאים, כי הם מריצים פקודה. יש לבדוק את הפקודה "{command}" ולהוסיף את הסוכן שוב בהגדרות.',
+  "error.import.transferOlderSkillLimit":
+    "גרסה ישנה יותר של {productName} מייבאת רק את {limit} המיומנויות הראשונות של כל סוכן.",
   "error.import.transferSkillLimit":
     "{name}: רק {limit} המיומנויות הראשונות מתוך {total} שלו נמצאות בקובץ, כי לסוכן יכולות להיות {limit} מיומנויות.",
-  "error.import.transferFilesGone": "{number} קבצים נמחקו בזמן הייצוא, ולכן הם אינם בקובץ.",
+  "error.import.transferFilesGone": {
+    one: "קובץ אחד נמחק בזמן הייצוא, ולכן הוא אינו בקובץ.",
+    two: "שני קבצים נמחקו בזמן הייצוא, ולכן הם אינם בקובץ.",
+    other: "{count} קבצים נמחקו בזמן הייצוא, ולכן הם אינם בקובץ.",
+  },
+  "error.import.transferFileBusy":
+    "תוכנה אחרת משתמשת ב-״{item}״, ולכן הייצוא לא יכול לקרוא אותו. יש לסגור את התוכנה ולנסות שוב.",
+  "error.import.transferFileNoAccess": "ל-{productName} אין הרשאה לקרוא את ״{item}״. יש לשנות את ההרשאות ולנסות שוב.",
+  "error.import.transferFilePathLong":
+    "הנתיב של ״{item}״ ארוך מדי, ולכן הייצוא לא יכול לקרוא אותו. יש להעביר או לשנות את השם כדי לקצר את הנתיב, ולנסות שוב.",
+  "error.import.transferFileUnreadable":
+    "הייצוא לא יכול לקרוא את ״{item}״. יש לסגור את התוכנות שמשתמשות בו או להעביר אותו מהתיקייה הזו, ולנסות שוב.",
   "error.import.transferProviderKey": "{name}: יש להזין שוב את מפתח ה-API שלו בהגדרות.",
   "error.import.transferAgentEnv": "{name}: יש להזין שוב את הערכים של {names} בהגדרות.",
   "error.import.transferMcpValues":
@@ -101,7 +157,16 @@ export const messages = {
     "{name}: האפליקציה נוספה במצב כבוי. יש לחבר אותה שוב ולהפעיל אותה בחנות, אפליקציות.",
   "error.import.transferValuesCleared":
     "{name}: ערכים שעשויים להכיל סוד הוסרו מהארגומנטים או מהכתובת שלו. יש להזין אותם שוב בהגדרות.",
-  "error.import.transferSharedKept": "{number} קבצים בתיקייה Shared כבר נמצאים כאן, ולכן הם נשמרים כפי שהם.",
+  "error.import.transferSharedKept": {
+    one: "קובץ אחד בתיקייה Shared כבר נמצא כאן, ולכן הוא נשמר כפי שהוא.",
+    two: "שני קבצים בתיקייה Shared כבר נמצאים כאן, ולכן הם נשמרים כפי שהם.",
+    other: "{count} קבצים בתיקייה Shared כבר נמצאים כאן, ולכן הם נשמרים כפי שהם.",
+  },
   "error.import.transferPartSkipped":
     "לא ניתן היה לייבא חלקים מהקובץ. החלקים האחרים נמצאים בשרת הזה, לכן אל תייבאו את הקובץ שוב.",
+  "error.import.transferStalled": "ההעלאה נעצרה כי השרת לא ענה. בדוק את החיבור ונסה שוב.",
+  "error.import.transferDiskFull": "אין מספיק מקום פנוי בדיסק של השרת עבור קובץ ההעברה. פנו מקום בשרת ואז נסו שוב.",
+  "error.import.transferQuotaReached":
+    "השרת הגיע למגבלת האחסון שלו ולכן אינו יכול לשמור את קובץ ההעברה. פנו מקום בשרת ואז נסו שוב.",
+  "error.import.transferStillPreparing": "השרת עדיין מכין את הקובץ. המתינו כמה דקות ואז נסו שוב עם אותן בחירות.",
 } as const satisfies PartialTranslation<typeof source>;

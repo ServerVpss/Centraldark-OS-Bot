@@ -3,33 +3,40 @@ import type { messages as source } from "../../en/error/auth";
 
 export const messages = {
   "error.auth.serviceUnavailable":
-    "OpenBot hesap hizmetine ulaşamadı. API'nin çalıştığından emin olun ve tekrar deneyin.",
+    "{productName} hesap hizmetine ulaşamadı. API'nin çalıştığından emin olun ve tekrar deneyin.",
   "error.auth.sessionTimeout":
-    "OpenBot zamanında yanıt vermedi. İnternet bağlantınızı kontrol edin, ardından yeniden deneyin.",
+    "{productName} zamanında yanıt vermedi. İnternet bağlantınızı kontrol edin, ardından yeniden deneyin.",
   "error.auth.networkBlocked":
-    "Bu ağdaki bir güvenlik duvarı veya proxy, OpenBot'un {host} adresine ulaşmasını engelledi. Ağ yöneticinizden {host} adresine izin vermesini isteyin, ardından tekrar deneyin.",
-  "error.auth.signInFirst": "Önce OpenBot'a giriş yapın.",
+    "Bu ağdaki bir güvenlik duvarı veya proxy, {productName}'un {host} adresine ulaşmasını engelledi. Ağ yöneticinizden {host} adresine izin vermesini isteyin, ardından tekrar deneyin.",
+  "error.auth.signInFirst": "Önce {productName}'a giriş yapın.",
   "error.auth.signInRequired": "Oturum açmak gerekiyor.",
+  "error.auth.accountNotSaved": "{productName} bu hesabı kaydedemedi. Yeniden oturum açmayı deneyin.",
   "error.auth.chatColorUnavailable": "Hesap hizmeti henüz sohbet renklerini desteklemiyor. Daha sonra yeniden deneyin.",
   "error.auth.accountChangedDuringRegister": "Bu sunucu kaydedilirken oturum açılan hesap değişti.",
   "error.auth.hostCredentialUnavailable":
     "Uzak ana makine kimlik bilgisi kullanılamıyor. Ana makineyi yeniden kaydedin.",
   "error.auth.codeNotVerified": "Oturum açma kodu doğrulanamadı.",
+  "error.auth.earlierCodeExpired": "Bu kodun süresi doldu. En yeni e-postanızdaki kodu kullanın.",
   "error.auth.serviceError": "Hesap hizmeti bir hata döndürdü.",
   "error.auth.serviceUnreachable":
-    "OpenBot hesap hizmetine ulaşamadı. Bağlantınızı kontrol edin, ardından tekrar deneyin.",
+    "{productName} hesap hizmetine ulaşamadı. Bağlantınızı kontrol edin, ardından tekrar deneyin.",
   "error.auth.serviceTimeout": "Hesap hizmeti zamanında yanıt vermedi. Tekrar deneyin.",
   "error.auth.serviceStatus": "Hesap hizmeti bir hata döndürdü ({status}). Daha sonra tekrar deneyin.",
   "error.auth.invalidHostedServer": "Hesap hizmeti geçersiz bir barındırılan sunucu döndürdü.",
   "error.auth.invalidServerClaim": "Hesap hizmeti geçersiz bir sunucu kodu döndürdü.",
   "error.auth.invalidAccountDeletion": "Hesap hizmeti geçersiz bir hesap silme durumu döndürdü.",
-  "error.auth.codeNotSent": "OpenBot oturum açma kodunu gönderemedi.",
+  "error.auth.codeNotSent": "{productName} oturum açma kodunu gönderemedi.",
+  "error.auth.computerLinkLimit": "Bu e-postayı çok fazla istediniz. Daha sonra yeniden deneyin.",
+  "error.auth.computerLinkUnavailable": "Bu hesap hizmeti e-posta gönderemiyor.",
+  "error.auth.computerLinkFailed": "{productName} e-postayı gönderemedi. Daha sonra yeniden deneyin.",
   "error.auth.emailUndeliverable":
     "Bu adrese gönderilen e-posta geri döndü. Adresi kontrol edin veya başka bir e-posta kullanın.",
+  "error.auth.hostedServerSessionProtected":
+    "Bu sunucunun oturumunun bağlantısı kesilemez. Sunucuyu silmek için Faturalama’yı açın.",
   "error.auth.deliveryTimeout":
-    "OpenBot teslimatı zamanında doğrulayamadı. Kod yine de gelebilir; yeniden göndermeden önce teslimatı kontrol edin.",
+    "{productName} teslimatı zamanında doğrulayamadı. Kod yine de gelebilir; yeniden göndermeden önce teslimatı kontrol edin.",
   "error.auth.deliveryInterrupted":
-    "OpenBot teslimatı doğrulamadan bağlantı sona erdi. Başka bir kod göndermemek için teslimatı kontrol edin.",
+    "{productName} teslimatı doğrulamadan bağlantı sona erdi. Başka bir kod göndermemek için teslimatı kontrol edin.",
   "error.auth.deliveryUnknown":
-    "OpenBot oturum açma kodunun gönderilip gönderilmediğini doğrulayamadı. Yeniden göndermeden önce teslimatı kontrol edin.",
+    "{productName} oturum açma kodunun gönderilip gönderilmediğini doğrulayamadı. Yeniden göndermeden önce teslimatı kontrol edin.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/liveActivity";
 
 export const messages = {
-  "mobile.liveActivity.appName": "OpenBot",
+  "mobile.liveActivity.appName": "{productName}",
   "mobile.liveActivity.badge.working": "กำลังทำงาน",
   "mobile.liveActivity.badge.message": "ข้อความ",
   "mobile.liveActivity.badge.question": "คำถาม",
@@ -22,13 +22,11 @@ export const messages = {
   "mobile.liveActivity.button.approve": "อนุมัติ",
   "mobile.liveActivity.button.openDetails": "เปิดรายละเอียด",
   "mobile.liveActivity.stale.label": "ไม่เป็นปัจจุบัน",
-  "mobile.liveActivity.stale.detail": "เปิด OpenBot เพื่อดูสถานะปัจจุบัน",
+  "mobile.liveActivity.stale.detail": "เปิด {productName} เพื่อดูสถานะปัจจุบัน",
   "mobile.liveActivity.confirm.title": "อนุมัติคำสั่งนี้ไหม",
   "mobile.liveActivity.confirm.cancel": "ยกเลิก",
   "mobile.liveActivity.confirm.approve": "อนุมัติ",
   "mobile.liveActivity.requestChanged": "คำขอเปลี่ยนไปแล้ว เปิดแชทเพื่อตรวจสอบ",
-  "mobile.liveActivity.error.openChat": "เปิดแชทไม่ได้",
-  "mobile.liveActivity.error.openChatFallback": "ลองอีกครั้ง",
   "mobile.liveActivity.error.clearFailure": "ล้างงานที่ล้มเหลวไม่ได้",
   "mobile.liveActivity.error.clearFailureFallback": "เปิดแชทแล้วลองอีกครั้ง",
   "mobile.liveActivity.error.answer": "ส่งคำตอบไม่ได้",
@@ -37,7 +35,7 @@ export const messages = {
   "mobile.liveActivity.error.decisionFallback": "เปิดคำขอบนเดสก์ท็อป",
   "mobile.liveActivity.island.taskWorking": "กำลังทำตามคำขอของคุณ",
   "mobile.liveActivity.island.questionHeader": "คำถามจากเอเจนต์ของคุณ",
-  "mobile.liveActivity.island.questionText": "เปิด OpenBot เพื่อตอบคำถามนี้",
+  "mobile.liveActivity.island.questionText": "เปิด {productName} เพื่อตอบคำถามนี้",
   "mobile.liveActivity.island.optionFallback": "ตัวเลือก {number}",
   "mobile.liveActivity.island.takeoverTitle": "ขั้นตอนในเบราว์เซอร์ต้องการคุณ",
   "mobile.liveActivity.island.takeoverDetail": "ลงชื่อเข้าใช้ ยืนยันตัวตน หรือให้ความยินยอมในเบราว์เซอร์ให้เสร็จ",

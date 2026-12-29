@@ -10,10 +10,10 @@ export const messages = {
   "mcp.connect.useKey": "Usa invece una chiave API",
   "mcp.connect.useSignIn": "Accedi invece",
   "mcp.connect.keyDescription":
-    "Incolla una credenziale dal tuo account {name}. OpenBot si connette con essa e la conserva su {host}.",
+    "Incolla la credenziale per {name}. {productName} si connette con essa e la conserva su {host}.",
   "mcp.connect.thisComputer": "questo computer",
   "mcp.connect.noCredentialDescription":
-    "{name} non richiede nessuna credenziale. OpenBot si connette una volta per vedere quali strumenti offre.",
+    "{name} non richiede nessuna credenziale. {productName} si connette una volta per vedere quali strumenti offre.",
   "mcp.connect.connect": "Connetti",
   "mcp.connect.required": "Campo obbligatorio.",
   "mcp.connect.keptOn": "Resta salvata su {host}.",
@@ -24,12 +24,14 @@ export const messages = {
   "mcp.local.address": "Indirizzo",
   "mcp.local.docs": "Istruzioni di configurazione",
   "mcp.signIn.description":
-    "Accedi al tuo account {name}. OpenBot ottiene gli strumenti che quell'account può raggiungere, e nessuna password.",
+    "Accedi al tuo account {name}. {productName} ottiene gli strumenti che quell'account può raggiungere, e nessuna password.",
   "mcp.signIn.waiting": "Attendo il browser…",
   "mcp.signIn.continue": "Prosegui su {name}",
+  "mcp.signIn.connectAgain": "Ricollega",
   "mcp.signIn.pageDescription": "Questa pagina è aperta nel browser su {host}. Accedi da lì.",
   "mcp.signIn.copyHint": "Se la pagina non si carica, copia il link e aprilo in un altro browser.",
   "mcp.signIn.copyLink": "Copia link",
+  "mcp.signIn.otherDevice": "Accesso da un altro dispositivo?",
   "mcp.signIn.pasteHint":
     "Se accedi da un altro dispositivo, copia l'indirizzo che il suo browser mostra alla fine e incollalo qui.",
   "mcp.test.connected": {
@@ -52,7 +54,7 @@ export const messages = {
   "mcp.status.didNotStart": "Non partito",
   "mcp.status.unreachable": "Non raggiungibile",
   "mcp.server.providerLimitNote":
-    "Solo Claude e Codex: un server con una cartella di lavoro non viene fornito agli altri provider.",
+    "Alcuni provider non ricevono questo server, perché non possono avviarlo in una cartella di lavoro.",
   "mcp.server.runtimeDownloading":
     "Download del runtime con cui si avvia un server STDIO. Alcuni potrebbero non avviarsi finché non finisce.",
   "mcp.server.runtimeDownloadingProgress":
@@ -65,7 +67,7 @@ export const messages = {
   "mcp.panel.editTitle": "Modifica il server MCP",
   "mcp.panel.enable": "Abilita {name}",
   "mcp.panel.detailsTitle": "Dettagli",
-  "mcp.panel.detailsDescription": "Assegna un nome a questo server e scegli in che modo OpenBot lo raggiunge.",
+  "mcp.panel.detailsDescription": "Assegna un nome a questo server e scegli in che modo {productName} lo raggiunge.",
   "mcp.panel.transport": "Tipo di trasporto",
   "mcp.panel.name": "Nome",
   "mcp.panel.namePlaceholder": "Come si chiama il server MCP",
@@ -90,7 +92,7 @@ export const messages = {
   "mcp.panel.removePassthroughVariable": "Rimuovi variabile passata {position}",
   "mcp.panel.workingDirectory": "Directory di lavoro",
   "mcp.panel.workingDirectoryDescription":
-    "Gli agenti Claude e Codex e il test di connessione avviano il server qui. Lasciala vuota per dare questo server a ogni provider: gli altri provider non possono impostare una cartella, quindi saltano un server che ne indica una.",
+    "Gli agenti e il test di connessione avviano il server qui. Lasciala vuota per dare questo server a ogni provider: alcuni provider non possono impostare una cartella, quindi saltano un server che ne indica una.",
   "mcp.panel.endpointTitle": "Endpoint",
   "mcp.panel.endpointDescription": "Tutti i provider possono usare un server MCP HTTP.",
   "mcp.panel.serverUrl": "Indirizzo del server",
@@ -108,23 +110,28 @@ export const messages = {
   "mcp.panel.notTested": "Non ancora verificato.",
   "mcp.panel.signIn": "Accedi",
   "mcp.panel.signOut": "Esci dall’account",
+  "mcp.panel.alreadySignedIn":
+    "{productName} ha già effettuato l’accesso a {name}. Per accedere di nuovo, scegli «Esci dall’account» e poi «Accedi».",
   "mcp.panel.cancelSignIn": "Annulla l'accesso",
   "mcp.panel.useAddress": "Usa questo indirizzo",
   "mcp.panel.signInTo": "Accedi con {name}",
   "mcp.panel.noSignInNeeded": "{name} non richiede l’accesso. Funziona già.",
+  "mcp.panel.signInAppNeeded":
+    "Il server di accesso non può registrare {productName} come app. Per accedere, aggiungi un’app di accesso nella sezione App per l’accesso.",
+  "mcp.panel.signInAppNeededTools": {
+    one: "Il server risponde e ha {count} tool. Il suo server di accesso non può registrare {productName} come app. Per accedere, aggiungi un’app di accesso nella sezione App per l’accesso.",
+    other:
+      "Il server risponde e ha {count} tool. Il suo server di accesso non può registrare {productName} come app. Per accedere, aggiungi un’app di accesso nella sezione App per l’accesso.",
+  },
   "mcp.panel.signInWaiting": {
-    one: "Completa l’accesso nel browser. OpenBot smette di aspettare dopo {count} minuto.",
-    many: "Completa l’accesso nel browser. OpenBot smette di aspettare dopo {count} di minuti.",
-    other: "Completa l’accesso nel browser. OpenBot smette di aspettare dopo {count} minuti.",
+    one: "Completa l’accesso nel browser. {productName} smette di aspettare dopo {count} minuto.",
+    many: "Completa l’accesso nel browser. {productName} smette di aspettare dopo {count} di minuti.",
+    other: "Completa l’accesso nel browser. {productName} smette di aspettare dopo {count} minuti.",
   },
-  "mcp.panel.signInWaitingOn": {
-    one: "Sto aprendo la pagina di accesso su {host}. OpenBot smette di attendere dopo {count} minuto.",
-    many: "Sto aprendo la pagina di accesso su {host}. OpenBot smette di attendere dopo {count} di minuti.",
-    other: "Sto aprendo la pagina di accesso su {host}. OpenBot smette di attendere dopo {count} minuti.",
-  },
+  "mcp.panel.addSignInApp": "Aggiungi un'app di accesso",
   "mcp.panel.appTitle": "App per l’accesso",
   "mcp.panel.appDescription":
-    "Usa un'app OAuth che hai registrato presso il provider del server. OpenBot la usa quando il server non può registrare OpenBot da solo. Lasciala vuota per far registrare OpenBot.",
+    "Usa un'app OAuth che hai registrato presso il provider del server. {productName} la usa quando il server non può registrare {productName} da solo. Lasciala vuota per far registrare {productName}.",
   "mcp.panel.appSaveFirst": "Salva prima questo server. Poi potrai aggiungere un'app di accesso.",
   "mcp.panel.appUrlChanged": "Salva prima il nuovo URL del server. L'app di accesso appartiene all'URL salvato.",
   "mcp.panel.appLoadFailed": "Impossibile leggere l’app di accesso.",
@@ -146,18 +153,36 @@ export const messages = {
   "mcp.panel.removeApp": "Rimuovi app",
   "mcp.panel.appSaved": "L’app è stata salvata. Accedi per iniziare a usarla.",
   "mcp.panel.appRemoved": "L’app è stata rimossa.",
-  "mcp.signIn.relayDescription": "Accedi su {page} nel browser. Quando hai finito, OpenBot invia l'accesso a {host}.",
+  "mcp.signIn.relayDescription": "Accedi su {page} nel browser. Quando hai finito, {productName} invia l'accesso a {host}.",
   "mcp.signIn.relayOpenDescription":
-    "Accedi su {page} nel tuo browser. Quando hai finito, incolla qui l’indirizzo che il browser mostra. OpenBot poi invia l’accesso a {host}.",
+    "Accedi su {page} nel tuo browser. Quando hai finito, incolla qui l’indirizzo che il browser mostra. {productName} poi invia l’accesso a {host}.",
   "mcp.signIn.relayDeviceDescription":
     "Accedi su {page} nel tuo browser e completa l’accesso lì. {host} rileva l’accesso da solo.",
   "mcp.signIn.relayOpen": "Vai alla pagina di accesso",
   "mcp.signIn.relayCopy": "Copia link",
-  "mcp.signIn.relayPasteHint": "Se il browser non torna a OpenBot, copia l’indirizzo che mostra e incollalo qui.",
+  "mcp.signIn.relayPasteHint": "Se il browser non torna a {productName}, copia l’indirizzo che mostra e incollalo qui.",
   "mcp.signIn.relayPasteRequired":
-    "OpenBot non riesce a ottenere l'accesso dal browser da solo. Quando hai finito, copia l'indirizzo che mostra il browser e incollalo qui.",
+    "{productName} non riesce a ottenere l'accesso dal browser da solo. Quando hai finito, copia l'indirizzo che mostra il browser e incollalo qui.",
   "mcp.signIn.relayAddress": "Indirizzo mostrato dal browser",
   "mcp.signIn.relaySend": "Manda",
   "mcp.panel.callbackUrlRelayed":
-    "La pagina di accesso si apre nel browser, e OpenBot sul tuo computer invia l'accesso a {host}. Aggiungi questo URL esatto agli URL di reindirizzamento consentiti dell'app.",
+    "La pagina di accesso si apre nel browser, e {productName} sul tuo computer invia l'accesso a {host}. Aggiungi questo URL esatto agli URL di reindirizzamento consentiti dell'app.",
+  "mcp.installLink.title": "Aggiungi un server MCP da un link",
+  "mcp.installLink.refusedTitle": "{productName} non può usare questo link MCP",
+  "mcp.installLink.description":
+    "Un’app esterna a {productName} ha inviato questo link. {productName} compila il modulo. Non salva nulla finché non controlli i valori e scegli Salva.",
+  "mcp.installLink.noServer":
+    "Non puoi aggiungere server MCP sui tuoi server {productName}. Chiedi l’accesso a un admin del server.",
+  "mcp.installLink.server": "Server a cui aggiungerlo",
+  "mcp.installLink.noticeTitle": "Questi valori vengono da un link",
+  "mcp.installLink.notice":
+    "Un’app esterna a {productName} ha inviato questo nome e questo indirizzo. Controllali prima di salvare. Aggiungi solo server di cui ti fidi.",
+  "mcp.installLink.refused.config": "Il link è danneggiato o incompleto.",
+  "mcp.installLink.refused.name": "Il nome nel link manca, è troppo lungo o {productName} lo usa già.",
+  "mcp.installLink.refused.stdio":
+    "Il link chiede a {productName} di eseguire un comando. {productName} aggiunge da un link solo server MCP HTTP.",
+  "mcp.installLink.refused.transport": "Il server usa SSE. {productName} si connette solo a server MCP Streamable HTTP.",
+  "mcp.installLink.refused.credentials":
+    "Il link contiene header o variabili d’ambiente. {productName} non accetta chiavi da un link. Il server deve usare l’accesso.",
+  "mcp.installLink.refused.url": "L’indirizzo del server nel link non è un indirizzo http o https valido.",
 } as const satisfies PartialTranslation<typeof source>;

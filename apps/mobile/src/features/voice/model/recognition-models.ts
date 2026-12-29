@@ -1,4 +1,6 @@
 import {
+  LOMASUB_OPEN_MODEL_DIRECTORY,
+  LOMASUB_OPEN_MODEL_FILES,
   PARAKEET_MODEL_DIRECTORY,
   PARAKEET_MODEL_FILES,
   PARAKEET_ULTRA_MODEL_DIRECTORY,
@@ -19,7 +21,7 @@ import { createModelDownload, type ModelDownload } from "./model-download";
 import { speechNative } from "./speech-native";
 
 const unload = async () => {
-  await speechNative?.unloadRecognizer?.();
+  await speechNative?.unloadRecognizer();
 };
 
 const parakeetModel = createModelDownload({
@@ -58,16 +60,17 @@ const zipformerThaiModel = createModelDownload({
   unload,
 });
 
+const lomasubOpenModel = createModelDownload({
+  directory: LOMASUB_OPEN_MODEL_DIRECTORY,
+  files: LOMASUB_OPEN_MODEL_FILES,
+  unload,
+});
+
 const senseVoiceModel = createModelDownload({
   directory: SENSE_VOICE_MODEL_DIRECTORY,
   files: SENSE_VOICE_MODEL_FILES,
   unload,
 });
-
-export const useParakeetModel = parakeetModel.useModel;
-export const useParakeetUnifiedModel = parakeetUnifiedModel.useModel;
-export const useQwenModel = qwenModel.useModel;
-export const useWhisperModel = whisperModel.useModel;
 
 export type LocalRecognition =
   | "parakeet"
@@ -76,6 +79,7 @@ export type LocalRecognition =
   | "whisper-turbo"
   | "parakeet-ultra"
   | "zipformer-thai"
+  | "lomasub-open"
   | "sense-voice";
 
 const MODELS: Record<LocalRecognition, ModelDownload> = {
@@ -85,6 +89,7 @@ const MODELS: Record<LocalRecognition, ModelDownload> = {
   "whisper-turbo": whisperModel,
   "parakeet-ultra": parakeetUltraModel,
   "zipformer-thai": zipformerThaiModel,
+  "lomasub-open": lomasubOpenModel,
   "sense-voice": senseVoiceModel,
 };
 
@@ -110,6 +115,7 @@ function loaderOf(engine: LocalRecognition) {
     case "qwen3-asr":
       return speechNative?.loadQwenRecognizer;
     case "whisper-turbo":
+    case "lomasub-open":
       return speechNative?.loadWhisperRecognizer;
     case "zipformer-thai":
       return speechNative?.loadZipformerRecognizer;
@@ -120,10 +126,8 @@ function loaderOf(engine: LocalRecognition) {
   }
 }
 
-export const localRecognitionInBinary = (engine: LocalRecognition): boolean => typeof loaderOf(engine) === "function";
-
 export function localRecognitionSupported(engine: LocalRecognition): boolean {
-  if (!localRecognitionInBinary(engine)) return false;
+  if (!speechNative) return false;
   const minimum = engine === "whisper-turbo" ? WHISPER_MINIMUM_MEMORY_BYTES : LOCAL_MODEL_MINIMUM_MEMORY_BYTES;
   return Device.totalMemory === null || Device.totalMemory >= minimum;
 }

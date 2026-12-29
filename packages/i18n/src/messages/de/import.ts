@@ -71,6 +71,8 @@ export const messages = {
   "import.review.selected": "{selected} von {total} ausgewählt",
   "import.review.importItem": "{name} importieren",
   "import.review.importing": "Wird importiert…",
+  "import.review.waitForResult":
+    "Agenten können erscheinen, bevor {productName} Dateien, Fähigkeiten, Erinnerungen und Kanäle vollständig importiert hat. Warte auf das Ergebnis. Starte den Import nicht erneut.",
   "import.review.channelNeedsMember": "Wähle mindestens einen seiner Agenten aus, um ihn zu importieren.",
   "import.review.channelWithout": "Wird ohne {names} importiert.",
   "import.review.nameExists": "Ein Agent namens {name} existiert bereits. Der Import fügt einen weiteren hinzu.",
@@ -88,11 +90,13 @@ export const messages = {
   "import.result.channel": "Kanal",
   "import.result.notImportedTitle": "Nicht importiert",
   "import.result.warnings": "Einige Elemente wurden nicht übertragen",
-  "import.source.ledeServer": "OpenBot kopiert sie auf den Server. Du siehst jedes Element, bevor sich etwas ändert.",
+  "import.source.ledeServer": "{productName} kopiert sie auf den Server. Du siehst jedes Element, bevor sich etwas ändert.",
   "import.source.hermesNoteServer":
     "Lies den Hermes-Ordner auf dem Server, oder exportiere eine .zip-Datei aus Hermes.",
   "import.source.hermesNoteExport": "Exportiere eine .zip-Datei aus Hermes.",
+  "import.hermes.waitForResult":
+    "Agenten können erscheinen, bevor {productName} Fähigkeiten und Erinnerungen vollständig importiert hat. Warte auf das Ergebnis. Starte den Import nicht erneut.",
   "import.hermes.notFoundServer": "Keine Hermes-Profile auf diesem Server",
   "import.hermes.notFoundServerNote":
-    "OpenBot liest den Hermes-Ordner des Servers. Um Hermes von diesem Computer zu importieren, exportiere eine .zip-Datei aus Hermes.",
+    "{productName} liest den Hermes-Ordner des Servers. Um Hermes von diesem Computer zu importieren, exportiere eine .zip-Datei aus Hermes.",
 } as const satisfies PartialTranslation<typeof source>;

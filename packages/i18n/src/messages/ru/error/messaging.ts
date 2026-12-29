@@ -5,21 +5,21 @@ export const messages = {
   "error.messaging.notConnected": "Эта рабочая область Slack не подключена.",
   "error.messaging.unsupported": "Подключить Slack на этом компьютере нельзя.",
   "error.messaging.relayUnavailable":
-    "OpenBot не может получать события Slack на этом компьютере. Войдите в аккаунт, дайте компьютеру имя и повторите попытку.",
+    "{productName} не может получать события Slack на этом компьютере. Войдите в аккаунт, дайте компьютеру имя и повторите попытку.",
   "error.messaging.discordNotConnected": "Сервер Discord ещё не подключён.",
   "error.messaging.discordUnsupported": "Подключить Discord на этом компьютере нельзя.",
   "error.messaging.discordRelayUnavailable":
-    "OpenBot не может получать события Discord на этом компьютере. Войдите в аккаунт, дайте компьютеру имя и повторите попытку.",
-  "error.messaging.discordRolesUnsupported": "OpenBot пока не может показать роли Discord. Повторите попытку позже.",
+    "{productName} не может получать события Discord на этом компьютере. Войдите в аккаунт, дайте компьютеру имя и повторите попытку.",
+  "error.messaging.discordRolesUnsupported": "{productName} пока не может показать роли Discord. Повторите попытку позже.",
   "error.messaging.telegramNotConnected": "Этот чат Telegram не подключён.",
   "error.messaging.telegramUnsupported": "Этот компьютер не может подключиться к Telegram.",
   "error.messaging.telegramRelayUnavailable":
-    "OpenBot не может связаться с Telegram на этом компьютере. Войдите в аккаунт, задайте компьютеру имя и повторите попытку.",
+    "{productName} не может связаться с Telegram на этом компьютере. Войдите в аккаунт, задайте компьютеру имя и повторите попытку.",
   "error.messaging.telegramRelayUnreachable":
-    "OpenBot не может подключиться к своему сервису с этого компьютера. Проверьте подключение к интернету, VPN, прокси или брандмауэр и повторите попытку.",
+    "{productName} не может подключиться к своему сервису с этого компьютера. Проверьте подключение к интернету, VPN, прокси или брандмауэр и повторите попытку.",
   "error.messaging.telegramRelayCertificate":
-    "OpenBot не может установить защищённое соединение со своим сервисом с этого компьютера. Причиной может быть защитная программа, которая проверяет HTTPS-трафик, или неверные дата и время на этом компьютере. Проверьте их и повторите попытку.",
-  "error.messaging.telegramServiceUnavailable": "OpenBot сейчас не может подключить Telegram. Повторите попытку позже.",
+    "{productName} не может установить защищённое соединение со своим сервисом с этого компьютера. Причиной может быть защитная программа, которая проверяет HTTPS-трафик, или неверные дата и время на этом компьютере. Проверьте их и повторите попытку.",
+  "error.messaging.telegramServiceUnavailable": "{productName} сейчас не может подключить Telegram. Повторите попытку позже.",
   "error.messaging.whatsappNotConnected": "Этот номер WhatsApp не подключён.",
   "error.messaging.whatsappUnsupported": "Этот компьютер не может подключиться к WhatsApp.",
   "error.messaging.whatsappTooManySenders": "Номер WhatsApp может разрешить не более 200 контактов и групп.",

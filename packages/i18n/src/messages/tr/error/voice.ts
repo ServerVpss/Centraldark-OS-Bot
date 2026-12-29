@@ -15,10 +15,12 @@ export const messages = {
   "error.voice.modelUnavailable": "Ses modeli şu anda kullanılamıyor.",
   "error.voice.transcriptionTimedOut": "Ses yazıya dökme zaman aşımına uğradı.",
   "error.voice.prepareRequired":
-    "Yerel ses yazıya dökme kullanılamıyor. `bun run voice:prepare` komutunu çalıştırıp OpenBot'u yeniden başlatın.",
-  "error.voice.transcriptionFailed": "OpenBot bu kaydı yazıya dökemedi.",
+    "Yerel ses yazıya dökme kullanılamıyor. `bun run voice:prepare` komutunu çalıştırıp {productName}'u yeniden başlatın.",
+  "error.voice.runtimeLoadFailed":
+    "Yerel ses yazıya dökme başlatılamadı. {productName}'u güncelleyin veya Ayarlar → Ses bölümünde bir bulut dikte modeli ya da bir ses sunucusu seçin.",
+  "error.voice.transcriptionFailed": "{productName} bu kaydı yazıya dökemedi.",
   "error.voice.notUnderstood":
-    "OpenBot bu kaydı anlayamadı. Yeniden konuşun veya Ayarlar → Ses bölümünde dili ve konuşma tanıma modelini kontrol edin.",
+    "{productName} bu kaydı anlayamadı. Yeniden konuşun veya Ayarlar → Ses bölümünde dili ve konuşma tanıma modelini kontrol edin.",
   "error.voice.videoModelMissing": "Ayarlar → Ses bölümünde kayıtlar için bir konuşma tanıma modeli ayarlanmamış.",
   "error.voice.videoModelMissingServer":
     "Bu sunucuda bir konuşma tanıma modeli ayarlanmamış. Bir sahip veya yönetici, sunucu ayarlarındaki Konuşma tanıma bölümünden bir model ayarlayabilir.",
@@ -34,23 +36,28 @@ export const messages = {
   "error.voice.speech.runtimeUnavailable": "Yerel konuşma sentezi bu platformda kullanılamıyor.",
   "error.voice.speech.modelRequired": "Konuşma modelini Ayarlar → Ses bölümünden indirin.",
   "error.voice.speech.timedOut": "Yanıtı sesli okuma zaman aşımına uğradı.",
-  "error.voice.speech.failed": "OpenBot yanıtı sesli okuyamadı.",
+  "error.voice.speech.failed": "{productName} yanıtı sesli okuyamadı.",
   "error.voice.speech.providerRefused": "{provider} sesi oluşturmayı reddetti: {reason}",
-  "error.voice.recordingNotKept": "OpenBot ses kaydını saklayamadı.",
-  "error.voice.live.timedOut": "Codex canlı ses zamanında başlamadı. Tekrar dene.",
+  "error.voice.recordingNotKept": "{productName} ses kaydını saklayamadı.",
+  "error.voice.live.timedOut":
+    "Codex canlı ses zamanında başlamadı. İnternet bağlantısını kontrol edip tekrar deneyin veya sesle konuşmak için Ayarlar'dan canlı sesi kapatın.",
   "error.voice.live.failed": "Canlı ses durdu: {reason}",
   "error.voice.live.disconnected": "Canlı ses bağlantısı kesildi.",
   "error.voice.live.connectionLost": "Canlı ses bağlantısı koptu. Yeniden başlatmak için mikrofonun sesini açın.",
   "error.voice.live.startFailed":
     "Canlı ses başlatılamadı. Daha sonra yeniden deneyin veya sesle konuşmak için Ayarlar'dan canlı sesi kapatın. Neden: {reason}",
   "error.voice.live.hostFailed":
-    "Sunucu canlı sesi başlatamadı. Sunucu eski bir OpenBot sürümü kullanıyorsa, sahibinden o bilgisayardaki OpenBot'u güncellemesini isteyin, sonra yeniden deneyin. Ya da sesle konuşmak için Ayarlar'dan canlı sesi kapatın.",
+    "Sunucu canlı sesi başlatamadı. Sunucu eski bir {productName} sürümü kullanıyorsa, sahibinden o bilgisayardaki {productName}'u güncellemesini isteyin, sonra yeniden deneyin. Ya da sesle konuşmak için Ayarlar'dan canlı sesi kapatın.",
   "error.voice.live.signIn": "Canlı sesi kullanmak için ChatGPT hesabınızla Codex'e giriş yapın.",
   "error.voice.live.chooseAccount":
     "Bu ChatGPT hesabı canlı sesi kullanamaz. Ayarlar → Ses bölümünde planı sesi içeren bir hesap seçin.",
   "error.voice.live.unavailable": "OpenAI canlı sesi başlatamadı. Sorun OpenAI tarafında. Daha sonra yeniden deneyin.",
   "error.voice.live.refused":
     "OpenAI canlı sesi başlatmayı reddetti. Daha sonra yeniden deneyin veya sesle konuşmak için Ayarlar'dan canlı sesi kapatın.",
+  "error.voice.live.signInRefused":
+    "Canlı ses, Codex girişini kabul etmedi. Codex'e yeniden giriş yapın ve ChatGPT planının sesi içerdiğini kontrol edin veya sesle konuşmak için Ayarlar'dan canlı sesi kapatın.",
+  "error.voice.live.limited":
+    "Canlı ses bir sınıra ulaştı. Daha sonra yeniden deneyin veya sesle konuşmak için Ayarlar'dan canlı sesi kapatın.",
   "error.voice.live.off": "Codex canlı ses kapalı. Ayarlar → Ses bölümünden açın.",
   "error.voice.geminiLive.off": "Gemini canlı ses kapalı. Ayarlar → Ses bölümünden açın.",
   "error.voice.geminiLive.serverKeyRequired":
@@ -59,9 +66,14 @@ export const messages = {
     "Google bu sunucunun Gemini API anahtarını kabul etmedi. Sahibi veya bir yönetici, Sunucu ayarları → Ajan varsayılanları bölümünden değiştirir.",
   "error.voice.geminiLive.unavailable": "Bu Gemini API anahtarı Gemini 4 Live'ı kullanamıyor.",
   "error.voice.geminiLive.failed": "Gemini canlı ses başlatılamadı: {reason}",
-  "error.voice.geminiLive.badAnswer": "Google, OpenBot'un okuyamadığı bir yanıt gönderdi. Tekrar deneyin.",
+  "error.voice.geminiLive.badAnswer": "Google, {productName}'un okuyamadığı bir yanıt gönderdi. Tekrar deneyin.",
   "error.voice.geminiLive.connectionLost":
     "Gemini canlı ses bağlantısı koptu. Yeniden başlatmak için mikrofonun sesini açın.",
   "error.voice.server.modelUnsupported":
     "{host}, {model} ile yazıya dökemiyor. Ayarlar → Ses bölümünde ses sunucusu için başka bir dikte modeli seçin.",
+  "error.voice.server.speechModelUnsupported":
+    "{host}, {model} ile yanıtları sesli okuyamıyor. Ayarlar → Ses bölümünde ses sunucusu için başka bir sesli yanıt modeli seçin.",
+  "error.voice.server.noModels": "{host} dikte veya sesli yanıtlar için model sunmuyor. Adresi kontrol edin.",
+  "error.voice.server.httpsRequired":
+    "iOS, {host} ile http:// bağlantısına izin vermiyor. Bir https:// adresi kullanın.",
 } as const satisfies PartialTranslation<typeof source>;

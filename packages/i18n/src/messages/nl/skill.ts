@@ -7,6 +7,7 @@ export const messages = {
   "skill.detailsDescription": "Details van {name}",
   "skill.assignedDescription": "Toegewezen vaardigheden voor {name}",
   "skill.addFromMarketplace": "Toevoegen uit marktplaats",
+  "skill.showLocal": "Lokale vaardigheden tonen",
   "skill.limitReached":
     "Deze agent heeft de limiet van {limit} vaardigheden bereikt. Verwijder een vaardigheid voordat je een nieuwe toevoegt.",
   "skill.managedOnHost": "De vaardigheden van deze agent worden op de host beheerd.",
@@ -14,7 +15,7 @@ export const messages = {
   "skill.loadingDetails": "Details laden…",
   "skill.emptyEnabled": "Deze agent heeft geen ingeschakelde vaardigheden.",
   "skill.emptyAssigned": "Deze agent heeft nog geen toegewezen vaardigheden.",
-  "skill.folderSkill": "OpenBot heeft deze vaardigheid niet geïnstalleerd. Bewerk of verwijder hem in {location}.",
+  "skill.folderSkill": "{productName} heeft deze vaardigheid niet geïnstalleerd. Bewerk of verwijder hem in {location}.",
   "skill.moreFor": "Meer voor {name}",
   "skill.update": "Bijwerken",
   "skill.updateName": "{name} bijwerken",
@@ -35,7 +36,7 @@ export const messages = {
     "Als je deze vaardigheid bijwerkt, worden de lokale bestanden vervangen door het nieuwste vaardigheidspakket. Je wijzigingen in deze vaardigheidsmap gaan verloren.",
   "skill.confirm.removeModifiedBody":
     "Deze vaardigheid heeft lokale wijzigingen in de agentwerkruimte. Verwijderen wist die bestanden. De oorspronkelijke chatberichten blijven staan.",
-  "skill.confirm.removeBody": "OpenBot verwijdert deze vaardigheid van de agent. De chatgeschiedenis blijft staan.",
+  "skill.confirm.removeBody": "{productName} verwijdert deze vaardigheid van de agent. De chatgeschiedenis blijft staan.",
   "skill.confirm.replace": "Vaardigheid vervangen",
   "skill.confirm.remove": "Vaardigheid verwijderen",
   "skill.unavailable.readOnly": "Externe vaardigheden zijn alleen-lezen.",
@@ -58,8 +59,10 @@ export const messages = {
   "skill.local.add": "Vaardigheid toevoegen",
   "skill.local.loading": "Lokale vaardigheden laden…",
   "skill.local.empty": "Nog geen lokale vaardigheden.",
+  "skill.local.deleteDescription":
+    "De vaardigheid wordt uit de vaardighedenbibliotheek en van elke agent die haar heeft verwijderd, met haar lokale wijzigingen. Dit kun je niet ongedaan maken.",
+  "skill.local.deleteFailed": "Kan de vaardigheid niet verwijderen. Probeer het opnieuw.",
   "skill.preview.label": "Voorvertoning van {name}",
-  "skill.preview.creator": "Door {name}",
   "skill.preview.examplePrompt": "Help me deze vaardigheid te gebruiken.",
   "skill.preview.try": "Vaardigheid proberen",
   "skill.preview.linkFailed": "Kan de link niet openen.",
@@ -76,5 +79,5 @@ export const messages = {
   "skill.marketplace.confirmAgents": "Agents: {agents}.",
   "skill.marketplace.limitReason": "Een agent kan tot {limit} vaardigheden hebben.",
   "skill.marketplace.cannotRemove":
-    "OpenBot kan geen ingebouwde vaardigheid verwijderen, en ook geen vaardigheid die het niet heeft geïnstalleerd.",
+    "{productName} kan geen ingebouwde vaardigheid verwijderen, en ook geen vaardigheid die het niet heeft geïnstalleerd.",
 } as const satisfies PartialTranslation<typeof source>;

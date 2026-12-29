@@ -21,19 +21,21 @@ export const messages = {
   "error.billing.licensePaymentFailed":
     "Оплата за добавленных пользователей не прошла. Обновите способ оплаты и попробуйте снова.",
   "error.billing.licenseUnavailable": "Лицензии сейчас недоступны.",
-  "error.billing.googleAppsHostRequired": "Покупать вызовы приложений Google может только сервер OpenBot.",
+  "error.billing.googleAppsHostRequired": "Покупать вызовы приложений Google может только сервер {productName}.",
   "error.billing.googleAppsRequestInvalid": "Запрос на вызовы приложений Google недействителен.",
   "error.billing.googleAppsMonthInvalid": "Вызовы приложений Google можно купить только на этот или прошлый месяц.",
   "error.billing.googleAppsBlockReleased":
     "Эта покупка вызовов приложений Google остановлена. Отправьте её снова с новым ID запроса.",
   "error.billing.mediaContentRefused":
     "Проверка безопасности модели отклонила запрос или изображения. Она часто отклоняет реальных людей, известных персонажей, бренды, насилие и контент для взрослых. Измените их и попробуйте снова. Кредиты не списаны.",
+  "error.billing.mediaResultInvalid":
+    "Модель вернула файл, который не является изображением или видео. Попробуйте другую модель.",
   "error.billing.licenseOneUser":
     "Эта лицензия рассчитана на 1 пользователя. Перейдите на Team, чтобы добавить пользователей.",
   "error.billing.licensePlanChange": "Эту лицензию нельзя перевести на этот тариф. Отмените её и купите новый тариф.",
   "error.billing.noLicense": "У этого аккаунта нет лицензии.",
   "error.billing.countryRequired":
-    "Укажите страну для счёта перед оплатой. Обновите OpenBot, чтобы это сделать, и повторите попытку.",
+    "Укажите страну для счёта перед оплатой. Обновите {productName}, чтобы это сделать, и повторите попытку.",
   "error.billing.detailsInvalid": "Проверьте страну и номер НДС. Номер НДС должен относиться к выбранной стране.",
   "error.billing.vatIdInvalid":
     "Система НДС ЕС не знает этот номер НДС. Проверьте номер или продолжите без номера НДС.",

@@ -291,6 +291,10 @@ export const messages = {
   "crm.review.noMatch": "Aucune suggestion ne correspond",
   "crm.review.reject": "Refuser",
   "crm.review.approve": "Approuver",
+  "crm.review.approveAll": "Tout approuver",
+  "crm.review.approveAllTitle": { one: "Approuver {count} suggestion ?", other: "Approuver {count} suggestions ?" },
+  "crm.review.approveAllBody":
+    "Le CRM les applique une par une, de la plus ancienne à la plus récente. Il s'arrête à une suggestion qu'il ne peut pas appliquer, et les autres restent dans la liste.",
   "crm.review.suggests": "{agent} suggère : {change}",
   "crm.access.button": { one: "{count} agent", other: "{count} agents" },
   "crm.access.title": "Agents qui peuvent lire le CRM et suggérer des modifications",
@@ -338,7 +342,7 @@ export const messages = {
   "crm.source.keyPlaceholder": "rk_live_…",
   "crm.source.createKey": "Créer une clé dans {source}",
   "crm.source.stripeKeyHelp":
-    "Stripe ouvre une clé en lecture seule, prête à être créée. Créez-la, puis copiez la clé et collez-la ici. OpenBot ne fait que lire dans Stripe.",
+    "Stripe ouvre une clé en lecture seule, prête à être créée. Créez-la, puis copiez la clé et collez-la ici. {productName} ne fait que lire dans Stripe.",
   "crm.source.connect": "Connecter",
   "crm.source.account": "Compte",
   "crm.source.testMode": "Mode test",
@@ -353,19 +357,18 @@ export const messages = {
   "crm.source.errorPermission":
     "La clé ne peut pas lire tout ce dont la synchronisation a besoin. Donnez-lui l'accès en lecture dans {source}.",
   "crm.source.errorRateLimited": "{source} a reçu trop de requêtes. La prochaine synchronisation réessaiera.",
-  "crm.source.errorNetwork": "OpenBot ne peut pas se connecter à {source}. La prochaine synchronisation réessaiera.",
+  "crm.source.errorNetwork": "{productName} ne peut pas se connecter à {source}. La prochaine synchronisation réessaiera.",
   "crm.source.errorFailed":
-    "{source} a envoyé une réponse qu'OpenBot ne peut pas lire. La prochaine synchronisation réessaiera.",
+    "{source} a envoyé une réponse qu'{productName} ne peut pas lire. La prochaine synchronisation réessaiera.",
   "crm.source.skipped": "Non importé",
   "crm.source.skippedCurrency": "Autre devise : {rows}",
   "crm.source.skippedInterval": "Autre intervalle de facturation : {rows}",
   "crm.source.skippedLimit": "Au-delà d'une limite du CRM : {rows}",
   "crm.source.syncNow": "Synchroniser",
   "crm.connectors.title": "Connecteurs",
-  "crm.connectors.search": "Rechercher des connecteurs",
   "crm.connectors.synced": "Synchronisé {time}",
   "crm.source.disconnect": "Déconnecter",
   "crm.source.disconnectTitle": "Déconnecter {source} ?",
   "crm.source.disconnectBody":
-    "OpenBot arrête la synchronisation et supprime la clé. Les lignes importées restent, et vous pouvez les modifier.",
+    "{productName} arrête la synchronisation et supprime la clé. Les lignes importées restent, et vous pouvez les modifier.",
 } as const satisfies PartialTranslation<typeof source>;

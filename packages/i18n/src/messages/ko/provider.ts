@@ -32,7 +32,7 @@ export const messages = {
   "provider.status.checking": "확인 중",
   "provider.status.off": "꺼짐",
   "provider.gemini.hostSignIn":
-    "Gemini를 연결하려면 호스트에서 OpenBot을 열고 서버 설정 > 제공자에서 연결을 선택하세요. Google 로그인에는 해당 호스트의 브라우저가 필요해요. 원격 로그인은 지원하지 않아요.",
+    "Gemini를 연결하려면 호스트에서 {productName}을 열고 서버 설정 > 제공자에서 연결을 선택하세요. Google 로그인에는 해당 호스트의 브라우저가 필요해요. 원격 로그인은 지원하지 않아요.",
 
   "provider.key.free": "무료",
 
@@ -68,14 +68,14 @@ export const messages = {
   "provider.aria.cancelSignIn": "{name} 로그인 취소",
   "provider.aria.apiKey": "{name} API 키",
   "provider.connecting.browserHint": "브라우저 페이지가 열리면 로그인을 마치세요.",
-  "provider.connecting.cancelFailed": "OpenBot이 {name} 로그인을 취소하지 못했어요. 다시 시도해 주세요.",
+  "provider.connecting.cancelFailed": "{productName}이 {name} 로그인을 취소하지 못했어요. 다시 시도해 주세요.",
   "provider.aria.install": "{name} 설치",
   "provider.aria.signIn": "{name}에 로그인",
   "provider.aria.codeFallback": "코드로 {name}에 로그인",
   "provider.aria.addressFallback": "{name} 로그인 주소 붙여넣기",
   "provider.aria.moreActions": "{name} 추가 작업",
 
-  "provider.aria.use": "OpenBot에서 {name} 사용",
+  "provider.aria.use": "{productName}에서 {name} 사용",
   "provider.use.inUseOne":
     "{agent}이(가) {name}을(를) 사용 중이에요. 이 에이전트의 모델을 변경한 후 {name}을(를) 끄세요.",
   "provider.use.inUse": {
@@ -83,7 +83,7 @@ export const messages = {
   },
 
   "provider.codeLogin.title": "코드로 {name}에 로그인",
-  "provider.codeLogin.description": "휴대폰이나 다른 브라우저에서 마치세요. OpenBot은 여기서 기다려요.",
+  "provider.codeLogin.description": "휴대폰이나 다른 브라우저에서 마치세요. {productName}은 여기서 기다려요.",
   "provider.codeLogin.starting": "{name}에서 코드를 받는 중…",
   "provider.codeLogin.qrLabel": "{name} 로그인 페이지 QR 코드",
   "provider.codeLogin.open": "열기",
@@ -105,15 +105,15 @@ export const messages = {
   "provider.codeLogin.pageDescription": "이 페이지는 {host}의 브라우저에서 열려 있어요. 여기서 로그인하세요.",
   "provider.codeLogin.relayStarting": "{host}에서 {name} 로그인을 시작하는 중…",
   "provider.codeLogin.pageOpening": "{host}에서 {name} 로그인 페이지를 여는 중…",
-  "provider.codeLogin.linkStep": "{name}에 로그인하세요. OpenBot이 알아서 이어서 진행해요.",
-  "provider.codeLogin.thisComputerDescription": "이 컴퓨터의 브라우저에서 이 링크를 여세요. OpenBot이 여기서 기다려요.",
+  "provider.codeLogin.linkStep": "{name}에 로그인하세요. {productName}이 알아서 이어서 진행해요.",
+  "provider.codeLogin.thisComputerDescription": "이 컴퓨터의 브라우저에서 이 링크를 여세요. {productName}이 여기서 기다려요.",
   "provider.codeLogin.copyLink": "링크 복사",
   "provider.codeLogin.chatgptDeviceSetting":
     "컴퓨터의 ChatGPT에서 보안 설정을 열고 Codex용 기기 코드 로그인을 켜세요. 회사 계정은 워크스페이스 관리자가 켜요.",
 
-  "provider.useApp.title": "OpenBot 앱에서 {name} 연결",
+  "provider.useApp.title": "{productName} 앱에서 {name} 연결",
   "provider.useApp.description":
-    "{name} 로그인은 시작한 컴퓨터로 돌아오는데, 브라우저 탭은 이를 받을 수 없어요. OpenBot 앱에서 {name}을(를) 연결하세요. 앱이 로그인을 알아서 마무리해요.",
+    "{name} 로그인은 시작한 컴퓨터로 돌아오는데, 브라우저 탭은 이를 받을 수 없어요. {productName} 앱에서 {name}을(를) 연결하세요. 앱이 로그인을 알아서 마무리해요.",
   "provider.useApp.download": "앱 받기",
   "provider.region.title": "{name} 계정은 어느 사이트에 있나요?",
   "provider.region.description": "{name} 계정을 만든 사이트를 선택하세요.",
@@ -124,11 +124,14 @@ export const messages = {
   "provider.picker.customCounts": "{endpoints} · {agents}",
   "provider.picker.agentModel": "에이전트 모델",
   "provider.picker.model": "모델",
+  "provider.picker.threadModel": "스레드 모델",
+  "provider.picker.threadOnly": "이 스레드만",
+  "provider.picker.sameAsAgent": "에이전트와 동일",
   "provider.picker.title": "에이전트 모델 선택",
   "provider.picker.providers": "모델 제공자",
   "provider.picker.downloading": "{percent} 다운로드 중",
   "provider.picker.unavailable": "{name}을(를) 사용할 수 없어요.",
-  "provider.picker.updateToUse": "{name}을(를) 사용하려면 OpenBot을 업데이트하세요",
+  "provider.picker.updateToUse": "{name}을(를) 사용하려면 {productName}을 업데이트하세요",
   "provider.picker.models": "{name} 모델",
   "provider.picker.addProvider": "제공자 추가",
   "provider.picker.download": "{name} 다운로드",
@@ -146,7 +149,7 @@ export const messages = {
     "{name}에서 사용자 지정 엔드포인트를 실행해요. 해당 모델은 사용자 지정 탭에 있어요.",
   "provider.picker.showCustomModels": "모델 보기",
   "provider.picker.museNoModels":
-    "Muse가 이 계정에 모델을 보내지 않았어요. 이 에이전트가 실행되는 국가에서는 Muse를 사용할 수 없을 수 있어요. 다른 제공자의 모델을 선택하세요.",
+    "Muse Code가 이 계정에 모델을 보내지 않았어요. 이 에이전트가 실행되는 국가에서는 Muse Code를 사용할 수 없을 수 있어요. 다른 제공자의 모델을 선택하세요.",
   "provider.picker.customEmpty":
     "OpenAI 호환 엔드포인트를 추가하세요. 이 컴퓨터의 모델 서버나 기본 URL과 키가 있는 서비스면 돼요.",
   "provider.picker.customPending":
@@ -159,6 +162,7 @@ export const messages = {
   "provider.picker.usageLimitResets": "{limit} · {time} 초기화",
   "provider.picker.usageLimitLabel": "{name}, 사용 한도에 도달했어요",
   "provider.picker.usageLimitResetsLabel": "{name}, 사용 한도에 도달했어요, {time} 초기화",
+  "provider.picker.thinking": "사고",
   "provider.picker.effort": "강도",
   "provider.picker.effortLabel": "에이전트 추론 강도",
   "provider.picker.effortFixed": "{effort} ({provider}에서 고정)",
@@ -189,8 +193,8 @@ export const messages = {
   "provider.effort.ultra": "울트라",
   "provider.effort.persistent": "지속",
 
-  "provider.museKey.title": "Muse용 Meta API 키",
-  "provider.museKey.description": "호스트에 Meta API 키를 저장하거나 Muse CLI로 로그인하세요.",
+  "provider.museKey.title": "Muse Code용 Meta API 키",
+  "provider.museKey.description": "호스트에 Meta API 키를 저장하거나 Muse Code CLI로 로그인하세요.",
   "provider.museKey.label": "Meta API 키",
   "provider.geminiKey.title": "Gemini API 키",
   "provider.geminiKey.description":
@@ -200,7 +204,7 @@ export const messages = {
   "provider.geminiKey.label": "Gemini API 키",
   "provider.claudeKey.title": "Anthropic API 키",
   "provider.claudeKey.description":
-    "호스트에 Anthropic API 키를 저장하세요. Anthropic이 각 요청을 Claude 플랜이 아닌 키의 API 크레딧으로 청구해요. 에이전트에서 사용하려면 에이전트의 모델 메뉴에서 'API 키' 계정을 선택하세요. Claude에 로그인하지 않은 경우 모든 에이전트가 키를 사용해요.",
+    "호스트에 Anthropic API 키를 저장하세요. Anthropic이 각 요청을 Claude 플랜이 아닌 키의 API 크레딧으로 청구해요. 에이전트에서 사용하려면 에이전트의 모델 메뉴에서 'API 키' 계정을 선택하세요. Claude에 로그인한 적이 없거나 Claude 연결을 해제하면 모든 에이전트가 키를 사용해요. Claude 로그인이 만료되면 해당 계정의 에이전트는 다시 로그인할 때까지 멈춰요.",
   "provider.claudeKey.label": "Anthropic API 키",
   "provider.codexAccountKey.description":
     "Codex는 이 계정 전용으로 키를 이 컴퓨터에 저장해요. OpenAI는 각 요청을 ChatGPT 요금제가 아닌 키에 청구해요. 다른 계정은 바뀌지 않아요.",
@@ -220,23 +224,28 @@ export const messages = {
   "provider.cursorKey.descriptionHost":
     "두 번째부터의 Cursor 계정은 API 키를 사용해요. Cursor 대시보드의 Integrations에서 키를 만들어 여기에 붙여넣으세요. 키는 호스트에 저장돼요.",
   "provider.cursorKey.label": "Cursor API 키",
+  "provider.openCodeAccountKey.title": "OpenCode Go 계정 추가",
+  "provider.openCodeAccountKey.description":
+    "첫 번째 이후의 각 OpenCode 계정은 OpenCode Go 키를 사용합니다. OpenCode 콘솔에서 키를 만들어 여기에 붙여 넣으세요. 키는 이 컴퓨터에 저장됩니다.",
+  "provider.openCodeAccountKey.descriptionHost":
+    "첫 번째 이후의 각 OpenCode 계정은 OpenCode Go 키를 사용합니다. OpenCode 콘솔에서 키를 만들어 여기에 붙여 넣으세요. 키는 호스트에 저장됩니다.",
   "provider.inceptionKey.title": "Inception API 키",
   "provider.inceptionKey.description":
-    "Mercury 모델을 사용하려면 이 컴퓨터에 Inception API 키를 저장하세요. OpenBot은 다운로드한 Pi CLI에서 모델을 실행해요.",
+    "Mercury 모델을 사용하려면 이 컴퓨터에 Inception API 키를 저장하세요. {productName}은 다운로드한 Pi CLI에서 모델을 실행해요.",
   "provider.inceptionKey.descriptionHost":
-    "Mercury 모델을 사용하려면 호스트에 Inception API 키를 저장하세요. OpenBot은 다운로드한 Pi CLI에서 모델을 실행해요.",
+    "Mercury 모델을 사용하려면 호스트에 Inception API 키를 저장하세요. {productName}은 다운로드한 Pi CLI에서 모델을 실행해요.",
   "provider.inceptionKey.label": "Inception API 키",
   "provider.deepseekKey.title": "DeepSeek API 키",
   "provider.deepseekKey.description":
-    "DeepSeek 모델을 사용하려면 이 컴퓨터에 DeepSeek API 키를 저장하세요. OpenBot은 다운로드한 Pi CLI에서 모델을 실행해요.",
+    "DeepSeek 모델을 사용하려면 이 컴퓨터에 DeepSeek API 키를 저장하세요. {productName}은 다운로드한 Pi CLI에서 모델을 실행해요.",
   "provider.deepseekKey.descriptionHost":
-    "DeepSeek 모델을 사용하려면 호스트에 DeepSeek API 키를 저장하세요. OpenBot은 다운로드한 Pi CLI에서 모델을 실행해요.",
+    "DeepSeek 모델을 사용하려면 호스트에 DeepSeek API 키를 저장하세요. {productName}은 다운로드한 Pi CLI에서 모델을 실행해요.",
   "provider.deepseekKey.label": "DeepSeek API 키",
   "provider.openrouterKey.title": "OpenRouter API 키",
   "provider.openrouterKey.description":
-    "OpenRouter 모델을 사용하려면 이 컴퓨터에 OpenRouter API 키를 저장하세요. OpenBot은 다운로드한 Pi CLI에서 모델을 실행해요.",
+    "OpenRouter 모델을 사용하려면 이 컴퓨터에 OpenRouter API 키를 저장하세요. {productName}은 다운로드한 Pi CLI에서 모델을 실행해요.",
   "provider.openrouterKey.descriptionHost":
-    "OpenRouter 모델을 사용하려면 호스트에 OpenRouter API 키를 저장하세요. OpenBot은 다운로드한 Pi CLI에서 모델을 실행해요.",
+    "OpenRouter 모델을 사용하려면 호스트에 OpenRouter API 키를 저장하세요. {productName}은 다운로드한 Pi CLI에서 모델을 실행해요.",
   "provider.openrouterKey.label": "OpenRouter API 키",
 
   "provider.openCodeKey.title": "OpenCode Go에 로그인",
@@ -266,7 +275,6 @@ export const messages = {
   "provider.account.moreActions": "{name} 추가 작업",
   "provider.account.renameLabel": "{name}의 이름",
   "provider.account.signInAgain": "다시 로그인",
-  "provider.account.cancelSignIn": "로그인 취소",
   "provider.account.finishSignIn": "브라우저에서 로그인을 마치세요.",
   "provider.account.remove": "계정 제거",
   "provider.account.disconnect": "연결 해제",
@@ -307,6 +315,9 @@ export const messages = {
   "provider.settings.noMatch": '"{query}"와(과) 일치하는 제공자가 없어요.',
   "provider.settings.noConnectedMatch": '"{query}"와(과) 일치하는 연결된 제공자가 없어요.',
   "provider.settings.defaultHint": "새 에이전트는 이 제공자로 시작해요.",
+  "provider.settings.defaultModel": "기본 모델",
+  "provider.settings.defaultModelHint": "새 에이전트는 이 모델로 시작해요.",
+  "provider.settings.useRecommended": "추천 모델 사용",
   "provider.settings.accountsWaiting": {
     other: "{accounts} · {count}개 로그인 필요",
   },
@@ -324,12 +335,14 @@ export const messages = {
   "provider.settings.removeTitle": "{name}을(를) 제거할까요?",
   "provider.settings.removeMoves": "{agents}이(가) {name}을(를) 사용하게 돼요.",
   "provider.settings.removeUnused": "이 계정을 사용하는 에이전트가 없어요.",
-  "provider.settings.removeCredentials": "OpenBot이 이 컴퓨터에서 이 계정의 로그인 정보를 삭제해요.",
+  "provider.settings.removeCredentials": "{productName}이 이 컴퓨터에서 이 계정의 로그인 정보를 삭제해요.",
   "provider.settings.disconnectTitle": "{name} 연결을 해제할까요?",
   "provider.settings.disconnectOthers": "{provider}을(를) 다시 연결할 때까지 다른 {provider} 계정은 대기합니다.",
+  "provider.settings.disconnectBackup":
+    "{agents}은(는) 준비된 백업 모델이 있으면 그 모델을 사용합니다. 없으면 다시 로그인할 때까지 실행할 수 없습니다.",
   "provider.settings.disconnectLocal":
-    "OpenBot이 이 컴퓨터에서 {provider}에서 로그아웃합니다. 터미널의 {provider} CLI도 로그아웃됩니다.",
-  "provider.settings.disconnectHost": "OpenBot이 서버에서 {provider}에서 로그아웃합니다.",
+    "{productName}이 이 컴퓨터에서 {provider}에서 로그아웃합니다. 터미널의 {provider} CLI도 로그아웃됩니다.",
+  "provider.settings.disconnectHost": "{productName}이 서버에서 {provider}에서 로그아웃합니다.",
   "provider.settings.usageLow": "{percent} 남음 · {window}",
   "provider.settings.usageOf": "{name} 사용량",
   "provider.settings.signIn": "로그인",
@@ -343,21 +356,24 @@ export const messages = {
   "provider.settings.geminiKeyReplacesAccount":
     "저장된 Gemini API 키가 Google 로그인 대신 사용돼요. Google 요금제와 그 모델을 사용하려면 키를 삭제하세요.",
   "provider.settings.claudeKeyInUse":
-    "Anthropic은 Claude 플랜이 아닌 키의 API 크레딧으로 청구해요. 에이전트의 모델 메뉴에서 'API 키' 계정을 선택하세요. Claude에 로그인하지 않은 경우 모든 에이전트가 키를 사용해요.",
-  "provider.settings.museKeyInUse": "Muse는 로그인이 아닌 이 키를 사용해요. 로그인을 사용하려면 키를 제거하세요.",
+    "Anthropic은 Claude 플랜이 아닌 키의 API 크레딧으로 청구해요. 에이전트의 모델 메뉴에서 'API 키' 계정을 선택하세요. Claude에 로그인한 적이 없거나 Claude 연결을 해제하면 모든 에이전트가 키를 사용해요. Claude 로그인이 만료되면 해당 계정의 에이전트는 다시 로그인할 때까지 멈춰요.",
+  "provider.settings.claudeKeyAlternative":
+    "또는 Anthropic API 키를 사용하세요. Claude 요금제 없이도 작동하며, Anthropic이 각 요청을 키에 청구합니다.",
+  "provider.settings.claudePlanHint": "Claude 로그인에는 Claude Code가 포함된 Claude 요금제가 필요합니다.",
+  "provider.settings.museKeyInUse": "Muse Code는 로그인이 아닌 이 키를 사용해요. 로그인을 사용하려면 키를 제거하세요.",
   "provider.settings.addKey": "키 추가",
   "provider.settings.changeKey": "키 변경",
   "provider.settings.runtime": "런타임",
   "provider.settings.version": "버전",
   "provider.settings.versionAvailable": "{installed} · {available} 사용 가능",
   "provider.settings.versionInstalledByUser": "{version} · 직접 설치함",
-  "provider.settings.versionDownloaded": "{version} · OpenBot이 다운로드함",
+  "provider.settings.versionDownloaded": "{version} · {productName}이 다운로드함",
   "provider.settings.otherVersionInstalledByUser": "사용 안 함: {version} · 직접 설치함",
-  "provider.settings.otherVersionDownloaded": "사용 안 함: {version} · OpenBot이 다운로드함",
+  "provider.settings.otherVersionDownloaded": "사용 안 함: {version} · {productName}이 다운로드함",
   "provider.settings.installedVersionIncomplete":
-    "일부 모델에는 이 버전에 없는 구성 요소가 필요합니다. 사용하려면 OpenBot 버전을 다운로드하세요.",
+    "일부 모델에는 이 버전에 없는 구성 요소가 필요합니다. 사용하려면 {productName} 버전을 다운로드하세요.",
   "provider.settings.useInstalledVersion": "설치한 버전 사용",
-  "provider.settings.useDownloadedVersion": "OpenBot 버전 사용",
+  "provider.settings.useDownloadedVersion": "{productName} 버전 사용",
   "provider.settings.update": "업데이트",
   "provider.settings.downloadLabel": "{name} 다운로드",
   "provider.settings.diagnostics": "진단",
@@ -383,7 +399,7 @@ export const messages = {
   "provider.settings.compactWindowDescription":
     "채팅이 이 크기에 도달하면 Claude Code가 이전 턴을 요약해요. 낮으면 턴이 빠르고 저렴해요. 높으면 더 많은 세부 정보가 남아요. 창이 더 작은 모델은 자체 한도에서 압축해요.",
   "provider.settings.compactWindowOpenBotDescription":
-    "채팅이 이 크기에 도달하면 OpenBot가 이전 턴을 요약해요. 낮으면 턴이 빠르고 저렴해요. 높으면 더 많은 세부 정보가 남아요. 창이 더 작은 모델은 자체 한도에서 압축해요.",
+    "채팅이 이 크기에 도달하면 {productName}가 이전 턴을 요약해요. 낮으면 턴이 빠르고 저렴해요. 높으면 더 많은 세부 정보가 남아요. 창이 더 작은 모델은 자체 한도에서 압축해요.",
   "provider.settings.compactWindowDefault": "Claude Code 기본값",
   "provider.settings.compactWindowModelLimit": "모델 한도",
   "provider.settings.compactWindowTokens": "토큰 {size}",
@@ -428,14 +444,13 @@ export const messages = {
   "provider.settings.makeDefault": "기본으로 지정",
   "provider.settings.useTitle": "{name} 사용",
   "provider.settings.deleteTitle": "{name} 삭제",
-  "provider.settings.deleteOn": "{name}을 끄고 OpenBot이 다운로드한 CLI를 삭제해요. 계정, 로그인, 에이전트는 유지돼요.",
-  "provider.settings.deleteOff":
-    "OpenBot이 {name}용으로 다운로드한 CLI({size})를 삭제해요. 계정, 로그인, 에이전트는 유지돼요.",
+  "provider.settings.deleteOn": "{name}을 끄고 {productName}이 다운로드한 CLI를 삭제해요. 계정, 로그인, 에이전트는 유지돼요.",
+  "provider.settings.deleteOff": "{productName}이 다운로드한 CLI({size})를 삭제해요. 계정, 로그인, 에이전트는 유지돼요.",
   "provider.settings.removeDownloadFailed": "다운로드를 삭제하지 못했어요.",
   "provider.settings.endpoints": "엔드포인트",
   "provider.settings.noEndpoints": "엔드포인트가 없어요.",
   "provider.settings.endpointModels": { other: "{url} · 모델 {count}개" },
   "provider.settings.disconnectLocalOnly":
-    "OpenBot이 이 컴퓨터에서 {provider} 로그아웃을 해요. 터미널의 {provider} CLI는 로그인 상태를 유지해요.",
+    "{productName}이 이 컴퓨터에서 {provider} 로그아웃을 해요. 터미널의 {provider} CLI는 로그인 상태를 유지해요.",
   "provider.settings.updateAll": "모두 업데이트",
 } as const satisfies PartialTranslation<typeof source>;

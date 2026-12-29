@@ -4,6 +4,7 @@ export interface SettingsPort {
   getAgentDefaults: OpenBotDesktopApi["getAgentDefaults"];
   getAgentMemoryLimitPreference: OpenBotDesktopApi["getAgentMemoryLimitPreference"];
   getAnalyticsPreference: OpenBotDesktopApi["getAnalyticsPreference"];
+  getAppInfo: OpenBotDesktopApi["getAppInfo"];
   getAppBehaviorPreference: OpenBotDesktopApi["getAppBehaviorPreference"];
   getApprovalAutomation: OpenBotDesktopApi["getApprovalAutomation"];
   getBusyMessageModePreference: OpenBotDesktopApi["getBusyMessageModePreference"];
@@ -17,12 +18,14 @@ export interface SettingsPort {
   onAnalyticsPreference: OpenBotDesktopApi["onAnalyticsPreference"];
   onApprovalAutomation: OpenBotDesktopApi["onApprovalAutomation"];
   onOpenSettings: OpenBotDesktopApi["onOpenSettings"];
+  onTelemetryPreference: OpenBotDesktopApi["onTelemetryPreference"];
   onOpenUpdateSettings: OpenBotDesktopApi["onOpenUpdateSettings"];
   setAnalyticsPreference: OpenBotDesktopApi["setAnalyticsPreference"];
   setAppBehaviorPreference: OpenBotDesktopApi["setAppBehaviorPreference"];
   setExternalLinkPreference: OpenBotDesktopApi["setExternalLinkPreference"];
   setRemoteNetworkRoute: OpenBotDesktopApi["setRemoteNetworkRoute"];
   setRemoteSessionReusePreference: OpenBotDesktopApi["setRemoteSessionReusePreference"];
+  setTelemetryPreference: OpenBotDesktopApi["setTelemetryPreference"];
   agent: Pick<
     OpenBotDesktopApi["agent"],
     | "listAgents"
@@ -42,7 +45,7 @@ export interface SettingsPort {
     "getBuiltInDisplayGeometry" | "getPreference" | "onPreference" | "setPreference" | "setXWayland"
   >;
   notifications: Pick<OpenBotDesktopApi["notifications"], "getPreference" | "openSettings" | "setPreference" | "test">;
-  update: Pick<OpenBotDesktopApi["update"], "getPreference" | "onPreference" | "setPreference">;
+  update: Pick<OpenBotDesktopApi["update"], "getPreference" | "getStatus" | "onPreference" | "setPreference">;
 }
 
 export function settingsPort(): SettingsPort {

@@ -331,6 +331,15 @@ export const messages = {
   "crm.review.noMatch": "Żadna sugestia nie pasuje",
   "crm.review.reject": "Odrzuć",
   "crm.review.approve": "Zatwierdź",
+  "crm.review.approveAll": "Zatwierdź wszystkie",
+  "crm.review.approveAllTitle": {
+    one: "Zatwierdzić {count} sugestię?",
+    few: "Zatwierdzić {count} sugestie?",
+    many: "Zatwierdzić {count} sugestii?",
+    other: "Zatwierdzić {count} sugestii?",
+  },
+  "crm.review.approveAllBody":
+    "CRM stosuje je po kolei, od najstarszej. Zatrzymuje się na sugestii, której nie może zastosować, a pozostałe zostają na liście.",
   "crm.review.suggests": "{agent} sugeruje: {change}",
   "crm.access.button": {
     one: "{count} agent",
@@ -385,7 +394,7 @@ export const messages = {
   "crm.source.keyPlaceholder": "rk_live_…",
   "crm.source.createKey": "Utwórz klucz w {source}",
   "crm.source.stripeKeyHelp":
-    "Stripe otwiera klucz tylko do odczytu, gotowy do utworzenia. Utwórz go, a potem skopiuj klucz i wklej go tutaj. OpenBot tylko czyta dane ze Stripe.",
+    "Stripe otwiera klucz tylko do odczytu, gotowy do utworzenia. Utwórz go, a potem skopiuj klucz i wklej go tutaj. {productName} tylko czyta dane ze Stripe.",
   "crm.source.connect": "Połącz",
   "crm.source.account": "Konto",
   "crm.source.testMode": "Tryb testowy",
@@ -399,19 +408,18 @@ export const messages = {
   "crm.source.errorPermission":
     "Klucz nie może odczytać wszystkiego, czego potrzebuje synchronizacja. Nadaj mu dostęp do odczytu w {source}.",
   "crm.source.errorRateLimited": "{source} dostał zbyt wiele żądań. Następna synchronizacja spróbuje ponownie.",
-  "crm.source.errorNetwork": "OpenBot nie może połączyć się z {source}. Następna synchronizacja spróbuje ponownie.",
+  "crm.source.errorNetwork": "{productName} nie może połączyć się z {source}. Następna synchronizacja spróbuje ponownie.",
   "crm.source.errorFailed":
-    "{source} wysłał odpowiedź, której OpenBot nie może odczytać. Następna synchronizacja spróbuje ponownie.",
+    "{source} wysłał odpowiedź, której {productName} nie może odczytać. Następna synchronizacja spróbuje ponownie.",
   "crm.source.skipped": "Nie zaimportowano",
   "crm.source.skippedCurrency": "Inna waluta: {rows}",
   "crm.source.skippedInterval": "Inny okres rozliczeniowy: {rows}",
   "crm.source.skippedLimit": "Powyżej limitu CRM: {rows}",
   "crm.source.syncNow": "Synchronizuj teraz",
   "crm.connectors.title": "Połączenia",
-  "crm.connectors.search": "Szukaj połączeń",
   "crm.connectors.synced": "Zsynchronizowano {time}",
   "crm.source.disconnect": "Rozłącz",
   "crm.source.disconnectTitle": "Rozłączyć {source}?",
   "crm.source.disconnectBody":
-    "OpenBot zatrzymuje synchronizację i usuwa klucz. Zaimportowane wiersze zostają i możesz je zmieniać.",
+    "{productName} zatrzymuje synchronizację i usuwa klucz. Zaimportowane wiersze zostają i możesz je zmieniać.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/liveActivity";
 
 export const messages = {
-  "mobile.liveActivity.appName": "OpenBot",
+  "mobile.liveActivity.appName": "{productName}",
   "mobile.liveActivity.badge.working": "In Arbeit",
   "mobile.liveActivity.badge.message": "Nachricht",
   "mobile.liveActivity.badge.question": "Fragen",
@@ -29,13 +29,11 @@ export const messages = {
   "mobile.liveActivity.button.approve": "Genehmigen",
   "mobile.liveActivity.button.openDetails": "Details öffnen",
   "mobile.liveActivity.stale.label": "Nicht aktuell",
-  "mobile.liveActivity.stale.detail": "Öffne OpenBot, um den aktuellen Status zu sehen.",
+  "mobile.liveActivity.stale.detail": "Öffne {productName}, um den aktuellen Status zu sehen.",
   "mobile.liveActivity.confirm.title": "Diesen Befehl genehmigen?",
   "mobile.liveActivity.confirm.cancel": "Abbrechen",
   "mobile.liveActivity.confirm.approve": "Genehmigen",
   "mobile.liveActivity.requestChanged": "Die Anfrage hat sich geändert. Öffne den Chat, um sie zu prüfen.",
-  "mobile.liveActivity.error.openChat": "Der Chat konnte nicht geöffnet werden",
-  "mobile.liveActivity.error.openChatFallback": "Versuche es erneut.",
   "mobile.liveActivity.error.clearFailure": "Die fehlgeschlagene Aufgabe konnte nicht entfernt werden",
   "mobile.liveActivity.error.clearFailureFallback": "Öffne den Chat und versuche es erneut.",
   "mobile.liveActivity.error.answer": "Die Antwort konnte nicht gesendet werden",
@@ -44,7 +42,7 @@ export const messages = {
   "mobile.liveActivity.error.decisionFallback": "Öffne die Anfrage auf dem Desktop.",
   "mobile.liveActivity.island.taskWorking": "Deine Anfrage wird bearbeitet",
   "mobile.liveActivity.island.questionHeader": "Frage von deinem Agenten",
-  "mobile.liveActivity.island.questionText": "Öffne OpenBot, um diese Frage zu beantworten.",
+  "mobile.liveActivity.island.questionText": "Öffne {productName}, um diese Frage zu beantworten.",
   "mobile.liveActivity.island.optionFallback": "Option {number}",
   "mobile.liveActivity.island.takeoverTitle": "Browserschritt braucht dich",
   "mobile.liveActivity.island.takeoverDetail": "Schließe die Anmeldung, Verifizierung oder Zustimmung im Browser ab.",

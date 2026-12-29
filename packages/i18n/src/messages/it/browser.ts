@@ -58,10 +58,10 @@ export const messages = {
   "browser.pip.reattach": "Riporta il browser nella barra laterale destra",
   "browser.pip.reattachTitle": "Riporta il browser",
   "browser.pip.close": "Chiudi la finestra popup del browser",
-  "browser.pip.reattachFailed": "OpenBot non è riuscito a riagganciare il browser.",
-  "browser.pip.closeFailed": "OpenBot non è riuscito a chiudere il popup del browser.",
+  "browser.pip.reattachFailed": "{productName} non è riuscito a riagganciare il browser.",
+  "browser.pip.closeFailed": "{productName} non è riuscito a chiudere il popup del browser.",
   "browser.window.open": "Apri il browser in una nuova finestra",
-  "browser.window.openFailed": "OpenBot non è riuscito ad aprire la finestra del browser.",
+  "browser.window.openFailed": "{productName} non è riuscito ad aprire la finestra del browser.",
   "browser.popupBlocked.title": "Popup bloccato dal browser",
   "browser.popupBlocked.dismiss": "Nascondi l’avviso sul popup",
   "browser.liveView.label": "Vista in diretta della pagina sul server",
@@ -77,6 +77,10 @@ export const messages = {
   "browser.liveView.dialog.page": "Questa pagina dice",
   "browser.liveView.dialog.waiting": "La pagina attende la tua risposta.",
   "browser.liveView.dialog.ok": "OK",
+  "browser.liveView.files.site": "Carica su {site}",
+  "browser.liveView.files.page": "Carica su questa pagina",
+  "browser.liveView.files.choose": "Scegli da questo computer…",
+  "browser.liveView.files.failed": "Impossibile aggiungere i file a questa pagina. Riprova.",
   "browser.previews.label": "Anteprime nel browser",
   "browser.previews.resize": "Cambia la larghezza del pannello destro",
   "browser.previews.empty": "Nessuna scheda aperta",
@@ -95,6 +99,7 @@ export const messages = {
   "browser.secret.submitOnce": "Invia una volta sola a {origin}",
   "browser.secret.notAddedToChat": "Questo valore non finisce nella chat.",
   "browser.secret.codeLength": "Codice a {digits} cifre",
+  "browser.secret.codeCharacters": "Codice di {digits} caratteri",
   "browser.secret.password": "Password",
   "browser.secret.signInPage": "Pagina per l’accesso",
   "browser.secret.openSignInPage": "Apri nel browser la pagina di accesso",
@@ -105,17 +110,17 @@ export const messages = {
   "browser.secret.failed": "La richiesta non è andata a buon fine. Verifica la connessione e riprova.",
   "browser.secret.ended": "Questa richiesta di accesso è terminata. Chiedi all’agente di riprovare.",
   "browser.secret.vaultSkip.agentScript":
-    "OpenBot non ha usato le tue credenziali salvate perché un agente ha eseguito uno script su questo sito. Per usarle, chiudi le altre schede di questo sito, poi chiedi all’agente di ricaricare la pagina e riprovare.",
+    "{productName} non ha usato le tue credenziali salvate perché un agente ha eseguito uno script su questo sito. Per usarle, chiudi le altre schede di questo sito, poi chiedi all’agente di ricaricare la pagina e riprovare.",
   "browser.secret.vaultSkip.fieldKind":
-    "OpenBot non ha usato le tue credenziali salvate perché l’agente ha scelto il campo sbagliato nella pagina.",
+    "{productName} non ha usato le tue credenziali salvate perché l’agente ha scelto il campo sbagliato nella pagina.",
   "browser.secret.vaultSkip.loginChoice":
-    "OpenBot non ha usato credenziali salvate perché l’agente non ha scelto nessuna delle credenziali salvate per questo sito. Di’ all’agente quale account usare.",
+    "{productName} non ha usato credenziali salvate perché l’agente non ha scelto nessuna delle credenziali salvate per questo sito. Di’ all’agente quale account usare.",
   "browser.secret.vaultSkip.noPassword":
-    "OpenBot non ha usato le tue credenziali salvate perché non contengono una password per questo sito.",
+    "{productName} non ha usato le tue credenziali salvate perché non contengono una password per questo sito.",
   "browser.secret.vaultSkip.noAuthenticatorKey":
-    "OpenBot non ha usato le tue credenziali salvate perché non contengono una chiave dell’autenticatore.",
+    "{productName} non ha usato le tue credenziali salvate perché non contengono una chiave dell’autenticatore.",
   "browser.secret.vaultSkip.vaultUnreadable":
-    "OpenBot non ha usato credenziali salvate perché non è riuscito a leggere il tuo gestore di password.",
+    "{productName} non ha usato credenziali salvate perché non è riuscito a leggere il tuo gestore di password.",
   "browser.error.openAddress": "Impossibile aprire l’indirizzo in questa scheda.",
   "browser.error.channelNoBrowserMember": "Nessun membro può aprire una nuova scheda in questo canale.",
   "browser.error.closeTab": "La scheda del browser non è stata chiusa.",
@@ -159,6 +164,12 @@ export const messages = {
   "browser.dock.held.sending": "Attendi l’invio dell’ultimo messaggio. Poi invia di nuovo.",
   "browser.tab.newRight": "Nuova scheda a destra",
   "browser.tab.duplicate": "Duplica",
+  "browser.siteData.action": "Cancella dati del sito",
+  "browser.siteData.title": "Cancellare i dati di {site}?",
+  "browser.siteData.description":
+    "Questa azione esegue la disconnessione da {site} ed elimina i suoi cookie e i dati salvati in questo profilo del browser. Gli altri siti restano connessi. Le pagine aperte di {site} si ricaricano.",
+  "browser.siteData.confirm": "Cancella dati",
+  "browser.siteData.failed": "{productName} non è riuscito a cancellare i dati del sito.",
   "browser.tab.moveLeft": "Sposta a sinistra",
   "browser.tab.moveRight": "Sposta a destra",
   "browser.tab.close": "Chiudi scheda",
@@ -182,25 +193,28 @@ export const messages = {
   "browser.signIn.local": "Accedi su questo computer",
   "browser.signIn.title": "Accedi a {site}",
   "browser.signIn.description":
-    "Alcuni siti rifiutano un accesso da un server. Accedi su questo computer e OpenBot invia l’accesso a {site} a {server}. Tutti gli agenti e i membri di {server} potranno usarlo nel browser.",
+    "Alcuni siti rifiutano un accesso da un server. Accedi su questo computer e {productName} invia l’accesso a {site} a {server}. Tutti gli agenti e i membri di {server} potranno usarlo nel browser.",
   "browser.signIn.windowOpen":
     "Accedi nella finestra che si è aperta e completa tutti i passaggi, come un codice di verifica. Poi seleziona Fine.",
   "browser.signIn.windowClosed":
     "La finestra di accesso è chiusa. Seleziona Fine per inviare l’accesso, o apri di nuovo la finestra.",
   "browser.signIn.reopen": "Apri la finestra di accesso",
+  "browser.signIn.restart": "Ricomincia",
   "browser.signIn.sending": "Invio a {server}…",
   "browser.signIn.sent": "Accesso a {site} inviato a {server}",
-  "browser.signIn.notFound": "OpenBot non ha trovato un accesso per {site}. Accedi nella finestra, poi seleziona Fine.",
-  "browser.signIn.failed": "OpenBot non è riuscito a inviare l’accesso.",
+  "browser.signIn.notFound": "{productName} non ha trovato un accesso per {site}. Accedi nella finestra, poi seleziona Fine.",
+  "browser.signIn.failed": "{productName} non è riuscito a inviare l’accesso.",
   "browser.httpSignIn.title": "Accedi a {site}",
   "browser.httpSignIn.description": "Questo sito chiede un proprio nome utente e una propria password.",
+  "browser.httpSignIn.notSecure":
+    "Questo sito chiede un proprio nome utente e una propria password su una connessione non sicura. Accedi solo a un dispositivo della tua rete.",
   "browser.httpSignIn.refused": "Il sito non ha accettato questo nome utente o questa password.",
   "browser.httpSignIn.username": "Nome utente",
   "browser.httpSignIn.password": "Password",
   "browser.httpSignIn.submit": "Accedi",
   "browser.profiles.title": "Profili del browser",
   "browser.profiles.subtitle":
-    "Ogni profilo mantiene accessi, cookie e dati dei siti propri sul computer su cui gira OpenBot.",
+    "Ogni profilo mantiene accessi, cookie e dati dei siti propri sul computer su cui gira {productName}.",
   "browser.profiles.label": "Profili del browser",
   "browser.profiles.newName": "Nome del profilo",
   "browser.profiles.create": "Aggiungi",
@@ -219,8 +233,8 @@ export const messages = {
   "browser.profiles.deleteDescription":
     "Questa azione elimina gli accessi, i cookie e i dati dei siti del profilo. Le sue schede aperte si chiudono.",
   "browser.profiles.deleteAgents": "Questi agenti passano al profilo condiviso: {agents}.",
-  "browser.profiles.failed": "OpenBot non è riuscito a modificare i profili del browser.",
-  "browser.profiles.loadFailed": "OpenBot non è riuscito a caricare i profili del browser.",
+  "browser.profiles.failed": "{productName} non è riuscito a modificare i profili del browser.",
+  "browser.profiles.loadFailed": "{productName} non è riuscito a caricare i profili del browser.",
   "browser.profiles.tabLabel": "Profilo: {name}",
   "browser.profiles.tabLabelProxy": "Profilo: {name} · Proxy: {proxy}",
   "browser.profiles.agentTabLabel": "Profilo proprio dell’agente",
@@ -235,7 +249,7 @@ export const messages = {
   "browser.proxies.addTitle": "Aggiungi proxy",
   "browser.proxies.editTitle": "Modifica {name}",
   "browser.proxies.dialogDescription":
-    "Usa socks5, http o https. Nome utente e password sono facoltativi per ogni tipo. La password resta cifrata sul computer su cui gira OpenBot.",
+    "Usa socks5, http o https. Nome utente e password sono facoltativi per ogni tipo. La password resta cifrata sul computer su cui gira {productName}.",
   "browser.proxies.address": "Indirizzo",
   "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
   "browser.proxies.deleteUsed": {
@@ -245,7 +259,7 @@ export const messages = {
   "browser.proxies.deleteUnused": "Nessun profilo usa questo proxy.",
   "browser.proxies.failing": "{name} non risponde",
   "browser.proxies.signInRefused": "{name} ha rifiutato l’accesso",
-  "browser.proxies.unsupported": "Questo server non può usare proxy. Aggiorna OpenBot su quel server.",
+  "browser.proxies.unsupported": "Questo server non può usare proxy. Aggiorna {productName} su quel server.",
   "browser.proxies.yourComputer": "Il tuo computer",
   "browser.proxies.memberComputer": "Computer di {name}",
   "browser.proxies.unknownComputer": "Computer di un membro",
@@ -256,7 +270,7 @@ export const messages = {
   "browser.proxies.offlineBadge": "{name} è offline",
   "browser.proxies.shareTitle": "Condividere la connessione di questo computer?",
   "browser.proxies.shareDescription":
-    "I profili che usano il tuo computer aprono i siti pubblici tramite la connessione internet di questo computer. Funziona solo mentre OpenBot è aperto qui. Il server non può aprire indirizzi della tua rete locale.",
+    "I profili che usano il tuo computer aprono i siti pubblici tramite la connessione internet di questo computer. Funziona solo mentre {productName} è aperto qui. Il server non può aprire indirizzi della tua rete locale.",
   "browser.proxies.share": "Condividi",
   "browser.proxies.stopSharing": "Interrompi condivisione",
   "browser.proxies.closesTabs": {
@@ -270,7 +284,12 @@ export const messages = {
   "browser.location.block": "Blocca",
   "browser.location.allow": "Consenti",
   "browser.location.allowAlways": "Consenti sempre",
-  "browser.location.unavailable": "Impossibile ottenere la posizione di questo dispositivo.",
+  "browser.location.retry":
+    "Impossibile ottenere la posizione di questo dispositivo. Fai clic su Consenti per riprovare, oppure su Blocca.",
+  "browser.location.denied":
+    "Questo dispositivo non ha condiviso la sua posizione. Attiva la posizione per {productName} nelle impostazioni di questo dispositivo o del browser, poi fai di nuovo clic su Consenti. Per fermare la richiesta, fai clic su Blocca.",
+  "browser.location.deniedMac":
+    "Questo Mac non ha condiviso la sua posizione. Apri Impostazioni di Sistema > Privacy e sicurezza > Localizzazione, attiva la localizzazione e {productName}, poi fai di nuovo clic su Consenti. Per fermare la richiesta, fai clic su Blocca.",
   "browser.location.answerFailed": "Impossibile rispondere alla richiesta di posizione.",
   "browser.elementNotes.pick": "Commenta elementi",
   "browser.elementNotes.list": "Note sugli elementi della pagina",

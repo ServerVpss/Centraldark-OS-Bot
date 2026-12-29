@@ -2,11 +2,19 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/vault";
 
 export const messages = {
+  "vault.cardLimit.payment": "1 回の支払いの上限 (USD)",
+  "vault.cardLimit.day": "1 日の上限 (USD)",
+  "vault.cardLimit.overDay": "1 日の上限を超えています。",
+  "vault.cardLimit.underPayment": "この支払いの金額より少なくなっています。",
+  "vault.cardPayment.title": "{site} に {amount} を支払いますか?",
+  "vault.cardPayment.noAmount": "{site} に支払いますか?",
+  "vault.cardPayment.alwaysBody":
+    "エージェントはこれらの上限まで、{site} とその他の承認済みサイトで確認なしに {card} を使用します。その他の支払いは引き続きチャットで確認します。",
   "vault.near.tab": "暗号資産",
   "vault.near.name": "暗号資産ウォレット",
   "vault.near.open": "暗号資産ウォレットを開く",
   "vault.near.connect": "接続",
-  "vault.near.signedOut": "暗号資産ウォレットを設定するには OpenBot にサインインしてください。",
+  "vault.near.signedOut": "暗号資産ウォレットを設定するには {productName} にサインインしてください。",
   "vault.near.paused": "一時停止中",
   "vault.near.failed": "暗号資産ウォレットを変更できませんでした。",
   "vault.near.waiting": "ブラウザーで署名を待っています…",
@@ -14,7 +22,7 @@ export const messages = {
   "vault.near.openAgain": "もう一度開く",
   "vault.near.signature.label": "ブラウザーでの署名",
   "vault.near.signature.register": "パスキーを作成",
-  "vault.near.signature.registerDetail": "あなたのデバイスにのみ保存されます。OpenBot が保持することはありません。",
+  "vault.near.signature.registerDetail": "あなたのデバイスにのみ保存されます。{productName} が保持することはありません。",
   "vault.near.signature.create": "新しいウォレットを承認",
   "vault.near.signature.createDetail":
     "すべてのエージェントが 1 日あたり最大 {amount} まで支払えます。あとで変更できます。",
@@ -39,7 +47,7 @@ export const messages = {
     "このパスキーにバックアップがあるかどうか、ブラウザーから情報がありませんでした。パスキー管理ツールで同期されていることを確認してください。",
   "vault.near.backup.notChecked": "バックアップ未確認",
   "vault.near.backup.noCopy":
-    "OpenBot はパスキーのコピーを保持しません。このウォレットに署名できるのはあなただけです。",
+    "{productName} はパスキーのコピーを保持しません。このウォレットに署名できるのはあなただけです。",
   "vault.near.backup.checked": "{date} に確認済み",
   "vault.near.backup.check": "バックアップを確認",
   "vault.near.backup.checkAgain": "再確認",
@@ -108,7 +116,7 @@ export const messages = {
   "vault.near.disconnect": "接続を解除",
   "vault.near.disconnectTitle": "暗号資産ウォレットの接続を解除しますか?",
   "vault.near.disconnectDescription":
-    "エージェントはこのウォレットから支払えなくなり、OpenBot はこのウォレットの情報を消去します。資金は NEAR Intents 上のウォレットに残ります。",
+    "エージェントはこのウォレットから支払えなくなり、{productName} はこのウォレットの情報を消去します。資金は NEAR Intents 上のウォレットに残ります。",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "1 日の上限を超えています",
   "vault.near.approve": "承認",

@@ -59,10 +59,10 @@ export const messages = {
   "browser.pip.reattach": "Закрепить браузер обратно в правой боковой панели",
   "browser.pip.reattachTitle": "Закрепить браузер",
   "browser.pip.close": "Закрыть всплывающий браузер",
-  "browser.pip.reattachFailed": "OpenBot не удалось вернуть браузер в боковую панель.",
-  "browser.pip.closeFailed": "OpenBot не удалось закрыть окно браузера.",
+  "browser.pip.reattachFailed": "{productName} не удалось вернуть браузер в боковую панель.",
+  "browser.pip.closeFailed": "{productName} не удалось закрыть окно браузера.",
   "browser.window.open": "Открыть браузер в новом окне",
-  "browser.window.openFailed": "OpenBot не удалось открыть окно браузера.",
+  "browser.window.openFailed": "{productName} не удалось открыть окно браузера.",
   "browser.popupBlocked.title": "Всплывающее окно было заблокировано",
   "browser.popupBlocked.dismiss": "Закрыть сообщение о всплывающем окне",
   "browser.liveView.label": "Страница на сервере в реальном времени",
@@ -78,6 +78,10 @@ export const messages = {
   "browser.liveView.dialog.page": "Сообщение от страницы",
   "browser.liveView.dialog.waiting": "Страница ждёт вашего ответа.",
   "browser.liveView.dialog.ok": "ОК",
+  "browser.liveView.files.site": "Загрузка на {site}",
+  "browser.liveView.files.page": "Загрузка на эту страницу",
+  "browser.liveView.files.choose": "Выбрать на этом компьютере…",
+  "browser.liveView.files.failed": "Не удалось добавить файлы на эту страницу. Повторите попытку.",
   "browser.previews.label": "Предпросмотр браузера",
   "browser.previews.resize": "Изменить ширину правой панели",
   "browser.previews.empty": "Вкладок браузера нет",
@@ -96,6 +100,7 @@ export const messages = {
   "browser.secret.submitOnce": "Единожды отправить на {origin}",
   "browser.secret.notAddedToChat": "Это значение не попадает в чат.",
   "browser.secret.codeLength": "{digits}-значный код",
+  "browser.secret.codeCharacters": "Код из {digits} символов",
   "browser.secret.password": "Пароль",
   "browser.secret.signInPage": "Страница авторизации",
   "browser.secret.openSignInPage": "Показать страницу входа в браузере",
@@ -106,17 +111,17 @@ export const messages = {
   "browser.secret.failed": "Не удалось выполнить запрос. Проверьте подключение и повторите попытку.",
   "browser.secret.ended": "Этот запрос на вход завершён. Попросите агента повторить попытку.",
   "browser.secret.vaultSkip.agentScript":
-    "OpenBot не использовал ваши сохранённые учётные данные, потому что агент запустил скрипт на этом сайте. Чтобы их использовать, закройте другие вкладки этого сайта, а затем попросите агента перезагрузить страницу и попробовать снова.",
+    "{productName} не использовал ваши сохранённые учётные данные, потому что агент запустил скрипт на этом сайте. Чтобы их использовать, закройте другие вкладки этого сайта, а затем попросите агента перезагрузить страницу и попробовать снова.",
   "browser.secret.vaultSkip.fieldKind":
-    "OpenBot не использовал ваши сохранённые учётные данные, потому что агент выбрал не то поле на странице.",
+    "{productName} не использовал ваши сохранённые учётные данные, потому что агент выбрал не то поле на странице.",
   "browser.secret.vaultSkip.loginChoice":
-    "OpenBot не использовал сохранённые учётные данные, потому что агент не выбрал ни одни из учётных данных, сохранённых для этого сайта. Скажите агенту, какой аккаунт использовать.",
+    "{productName} не использовал сохранённые учётные данные, потому что агент не выбрал ни одни из учётных данных, сохранённых для этого сайта. Скажите агенту, какой аккаунт использовать.",
   "browser.secret.vaultSkip.noPassword":
-    "OpenBot не использовал ваши сохранённые учётные данные, потому что в них нет пароля для этого сайта.",
+    "{productName} не использовал ваши сохранённые учётные данные, потому что в них нет пароля для этого сайта.",
   "browser.secret.vaultSkip.noAuthenticatorKey":
-    "OpenBot не использовал ваши сохранённые учётные данные, потому что в них нет ключа аутентификатора.",
+    "{productName} не использовал ваши сохранённые учётные данные, потому что в них нет ключа аутентификатора.",
   "browser.secret.vaultSkip.vaultUnreadable":
-    "OpenBot не использовал сохранённые учётные данные, потому что не смог прочитать ваш менеджер паролей.",
+    "{productName} не использовал сохранённые учётные данные, потому что не смог прочитать ваш менеджер паролей.",
   "browser.error.openAddress": "Адрес не удалось открыть в этой вкладке.",
   "browser.error.channelNoBrowserMember": "Ни один участник не может открыть новую вкладку в этом канале.",
   "browser.error.closeTab": "Вкладку браузера не удалось закрыть.",
@@ -159,6 +164,12 @@ export const messages = {
   "browser.dock.held.sending": "Дождитесь отправки последнего сообщения. Затем отправьте снова.",
   "browser.tab.newRight": "Новая вкладка справа",
   "browser.tab.duplicate": "Дублировать",
+  "browser.siteData.action": "Очистить данные сайта",
+  "browser.siteData.title": "Очистить данные {site}?",
+  "browser.siteData.description":
+    "Это действие выполнит выход из {site} и удалит его файлы cookie и сохранённые данные в этом профиле браузера. Другие сайты останутся с выполненным входом. Открытые страницы {site} загрузятся заново.",
+  "browser.siteData.confirm": "Очистить данные",
+  "browser.siteData.failed": "{productName} не удалось очистить данные сайта.",
   "browser.tab.moveLeft": "Переместить влево",
   "browser.tab.moveRight": "Переместить вправо",
   "browser.tab.close": "Закрыть вкладку",
@@ -186,25 +197,28 @@ export const messages = {
   "browser.signIn.local": "Войти на этом компьютере",
   "browser.signIn.title": "Вход в {site}",
   "browser.signIn.description":
-    "Некоторые сайты отклоняют вход с сервера. Войдите на этом компьютере, и OpenBot отправит вход в {site} на {server}. Все агенты и участники на {server} смогут использовать его в браузере.",
+    "Некоторые сайты отклоняют вход с сервера. Войдите на этом компьютере, и {productName} отправит вход в {site} на {server}. Все агенты и участники на {server} смогут использовать его в браузере.",
   "browser.signIn.windowOpen":
     "Войдите в открывшемся окне и пройдите все шаги, например код подтверждения. Затем выберите «Готово».",
   "browser.signIn.windowClosed":
     "Окно входа закрыто. Выберите «Готово», чтобы отправить вход, или откройте окно снова.",
   "browser.signIn.reopen": "Открыть окно входа",
+  "browser.signIn.restart": "Начать заново",
   "browser.signIn.sending": "Отправка на {server}…",
   "browser.signIn.sent": "Вход в {site} отправлен на {server}",
-  "browser.signIn.notFound": "OpenBot не нашёл вход в {site}. Войдите в окне, затем выберите «Готово».",
-  "browser.signIn.failed": "OpenBot не удалось отправить вход.",
+  "browser.signIn.notFound": "{productName} не нашёл вход в {site}. Войдите в окне, затем выберите «Готово».",
+  "browser.signIn.failed": "{productName} не удалось отправить вход.",
   "browser.httpSignIn.title": "Вход в {site}",
   "browser.httpSignIn.description": "Этот сайт запрашивает собственное имя пользователя и пароль.",
+  "browser.httpSignIn.notSecure":
+    "Этот сайт запрашивает собственное имя пользователя и пароль по незащищённому соединению. Входите только на устройство в своей сети.",
   "browser.httpSignIn.refused": "Сайт не принял это имя пользователя или пароль.",
   "browser.httpSignIn.username": "Имя пользователя",
   "browser.httpSignIn.password": "Пароль",
   "browser.httpSignIn.submit": "Войти",
   "browser.profiles.title": "Профили браузера",
   "browser.profiles.subtitle":
-    "Каждый профиль хранит свои входы в аккаунты, cookie и данные сайтов на компьютере, где работает OpenBot.",
+    "Каждый профиль хранит свои входы в аккаунты, cookie и данные сайтов на компьютере, где работает {productName}.",
   "browser.profiles.label": "Профили браузера",
   "browser.profiles.newName": "Имя профиля",
   "browser.profiles.create": "Добавить",
@@ -233,8 +247,8 @@ export const messages = {
   "browser.profiles.deleteDescription":
     "Это удалит входы в аккаунты, cookie и данные сайтов этого профиля. Его открытые вкладки закроются.",
   "browser.profiles.deleteAgents": "Эти агенты перейдут на общий профиль: {agents}.",
-  "browser.profiles.failed": "OpenBot не удалось изменить профили браузера.",
-  "browser.profiles.loadFailed": "OpenBot не удалось загрузить профили браузера.",
+  "browser.profiles.failed": "{productName} не удалось изменить профили браузера.",
+  "browser.profiles.loadFailed": "{productName} не удалось загрузить профили браузера.",
   "browser.profiles.tabLabel": "Профиль: {name}",
   "browser.profiles.tabLabelProxy": "Профиль: {name} · Прокси: {proxy}",
   "browser.profiles.agentTabLabel": "Собственный профиль агента",
@@ -254,7 +268,7 @@ export const messages = {
   "browser.proxies.addTitle": "Добавить прокси",
   "browser.proxies.editTitle": "Изменить «{name}»",
   "browser.proxies.dialogDescription":
-    "Используйте socks5, http или https. Имя пользователя и пароль необязательны для любого типа. Пароль хранится в зашифрованном виде на компьютере, где работает OpenBot.",
+    "Используйте socks5, http или https. Имя пользователя и пароль необязательны для любого типа. Пароль хранится в зашифрованном виде на компьютере, где работает {productName}.",
   "browser.proxies.address": "Адрес",
   "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
   "browser.proxies.deleteUsed": {
@@ -266,7 +280,7 @@ export const messages = {
   "browser.proxies.deleteUnused": "Ни один профиль не использует этот прокси.",
   "browser.proxies.failing": "{name} не отвечает",
   "browser.proxies.signInRefused": "{name} отклонил вход",
-  "browser.proxies.unsupported": "Этот сервер не может использовать прокси. Обновите OpenBot на этом сервере.",
+  "browser.proxies.unsupported": "Этот сервер не может использовать прокси. Обновите {productName} на этом сервере.",
   "browser.proxies.yourComputer": "Ваш компьютер",
   "browser.proxies.memberComputer": "Компьютер участника {name}",
   "browser.proxies.unknownComputer": "Компьютер участника",
@@ -277,7 +291,7 @@ export const messages = {
   "browser.proxies.offlineBadge": "{name} не в сети",
   "browser.proxies.shareTitle": "Поделиться подключением этого компьютера?",
   "browser.proxies.shareDescription":
-    "Профили, которые используют ваш компьютер, открывают общедоступные сайты через интернет-подключение этого компьютера. Это работает, только пока OpenBot открыт здесь. Сервер не может открывать адреса в вашей локальной сети.",
+    "Профили, которые используют ваш компьютер, открывают общедоступные сайты через интернет-подключение этого компьютера. Это работает, только пока {productName} открыт здесь. Сервер не может открывать адреса в вашей локальной сети.",
   "browser.proxies.share": "Поделиться",
   "browser.proxies.stopSharing": "Перестать делиться",
   "browser.proxies.closesTabs": {
@@ -293,7 +307,12 @@ export const messages = {
   "browser.location.block": "Блокировать",
   "browser.location.allow": "Разрешить",
   "browser.location.allowAlways": "Разрешать всегда",
-  "browser.location.unavailable": "Не удалось получить местоположение этого устройства.",
+  "browser.location.retry":
+    "Не удалось получить местоположение этого устройства. Нажмите «Разрешить», чтобы попробовать снова, или «Блокировать».",
+  "browser.location.denied":
+    "Это устройство не передало своё местоположение. Включите геолокацию для {productName} в настройках этого устройства или браузера, затем снова нажмите «Разрешить». Чтобы остановить запрос, нажмите «Блокировать».",
+  "browser.location.deniedMac":
+    "Этот Mac не передал своё местоположение. Откройте Системные настройки > Конфиденциальность и безопасность > Службы геолокации, включите службы геолокации и {productName}, затем снова нажмите «Разрешить». Чтобы остановить запрос, нажмите «Блокировать».",
   "browser.location.answerFailed": "Не удалось ответить на запрос местоположения.",
   "browser.elementNotes.pick": "Комментировать элементы",
   "browser.elementNotes.list": "Заметки к элементам страницы",

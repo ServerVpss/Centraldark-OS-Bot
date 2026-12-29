@@ -291,6 +291,10 @@ export const messages = {
   "crm.review.noMatch": "Ninguna sugerencia coincide",
   "crm.review.reject": "Rechazar",
   "crm.review.approve": "Aprobar",
+  "crm.review.approveAll": "Aprobar todas",
+  "crm.review.approveAllTitle": { one: "¿Aprobar {count} sugerencia?", other: "¿Aprobar {count} sugerencias?" },
+  "crm.review.approveAllBody":
+    "El CRM las aplica una a una, de la más antigua a la más reciente. Se detiene en una sugerencia que no puede aplicar, y las demás quedan en la lista.",
   "crm.review.suggests": "{agent} sugiere: {change}",
   "crm.access.button": { one: "{count} agente", other: "{count} agentes" },
   "crm.access.title": "Agentes que pueden leer el CRM y sugerir cambios",
@@ -338,7 +342,7 @@ export const messages = {
   "crm.source.keyPlaceholder": "rk_live_…",
   "crm.source.createKey": "Crear clave en {source}",
   "crm.source.stripeKeyHelp":
-    "Stripe abre una clave de solo lectura, lista para crear. Créala, copia la clave y pégala aquí. OpenBot solo lee de Stripe.",
+    "Stripe abre una clave de solo lectura, lista para crear. Créala, copia la clave y pégala aquí. {productName} solo lee de Stripe.",
   "crm.source.connect": "Conectar",
   "crm.source.account": "Cuenta",
   "crm.source.testMode": "Modo de prueba",
@@ -353,19 +357,18 @@ export const messages = {
     "La clave no puede leer todo lo que necesita la sincronización. Dale acceso de lectura en {source}.",
   "crm.source.errorRateLimited":
     "{source} recibió demasiadas solicitudes. La próxima sincronización lo intentará de nuevo.",
-  "crm.source.errorNetwork": "OpenBot no puede conectarse a {source}. La próxima sincronización lo intentará de nuevo.",
+  "crm.source.errorNetwork": "{productName} no puede conectarse a {source}. La próxima sincronización lo intentará de nuevo.",
   "crm.source.errorFailed":
-    "{source} envió una respuesta que OpenBot no puede leer. La próxima sincronización lo intentará de nuevo.",
+    "{source} envió una respuesta que {productName} no puede leer. La próxima sincronización lo intentará de nuevo.",
   "crm.source.skipped": "No importado",
   "crm.source.skippedCurrency": "Otra moneda: {rows}",
   "crm.source.skippedInterval": "Otro intervalo de facturación: {rows}",
   "crm.source.skippedLimit": "Supera un límite del CRM: {rows}",
   "crm.source.syncNow": "Sincronizar ahora",
   "crm.connectors.title": "Conectores",
-  "crm.connectors.search": "Buscar conectores",
   "crm.connectors.synced": "Sincronizado {time}",
   "crm.source.disconnect": "Desconectar",
   "crm.source.disconnectTitle": "¿Desconectar {source}?",
   "crm.source.disconnectBody":
-    "OpenBot detiene la sincronización y elimina la clave. Las filas importadas se quedan y puedes cambiarlas.",
+    "{productName} detiene la sincronización y elimina la clave. Las filas importadas se quedan y puedes cambiarlas.",
 } as const satisfies PartialTranslation<typeof source>;

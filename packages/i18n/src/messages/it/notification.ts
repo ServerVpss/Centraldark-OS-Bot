@@ -6,19 +6,30 @@ export const messages = {
   "notification.needsApproval": "Serve la tua approvazione.",
   "notification.needsBrowserStep": "Ha bisogno che tu completi un passaggio nel browser.",
   "notification.waitsForSignIn": "Attende l’accesso a {provider}.",
+  "notification.requestReminder.one": "Ti sta ancora aspettando: {request}",
+  "notification.requestReminder.many": {
+    one: "{count} richiesta ti sta ancora aspettando.",
+    other: "{count} richieste ti stanno ancora aspettando.",
+  },
+  "notification.requestReminder.agents": {
+    one: "{count} agente ti aspetta",
+    other: "{count} agenti ti aspettano",
+  },
   "notification.needsApprovalFor": "Serve la tua approvazione: {action}",
   "notification.finished": "Lavoro terminato.",
   "notification.workflowApproval": "Un passaggio attende la tua approvazione.",
   "notification.workflowOutput": "Un flusso di lavoro ha un nuovo risultato.",
+  "notification.workflowFailed": "Il flusso di lavoro non è riuscito. Aprilo per vedere il motivo.",
   "notification.failed": "Si è fermato con un errore.",
+  "notification.workStopped": "Il lavoro si è interrotto prima di finire. Continualo o riassegnalo.",
   "notification.subagentFailed": "Un subagente si è fermato per un errore.",
   "notification.subagentFailedFor": "Un subagente si è fermato per un errore: {task}",
   "notification.channelTitle": "{agent} in {channel}",
   "notification.channelMessage": "Ha inviato un messaggio.",
   "notification.usageLimit.title": "L’account {provider} ha raggiunto il limite",
   "notification.usageLimit.body": {
-    one: "{count} agente aspetta. OpenBot riproverà più tardi.",
-    other: "{count} agenti aspettano. OpenBot riproverà più tardi.",
+    one: "{count} agente aspetta. {productName} riproverà più tardi.",
+    other: "{count} agenti aspettano. {productName} riproverà più tardi.",
   },
   "notification.usageLimit.bodyResets": {
     one: "{count} agente è in attesa. Si azzera {reset}.",
@@ -30,7 +41,7 @@ export const messages = {
   "notification.machineAlert.body":
     "Ha superato la soglia di avviso di {level}. Vedi Impostazioni server > Archiviazione.",
   "notification.test": "Le notifiche sono attive.",
-  "notification.welcome": "Quando un agente ha bisogno di te, OpenBot ti avvisa qui.",
+  "notification.welcome": "Quando un agente ha bisogno di te, {productName} ti avvisa qui.",
   "notification.toast.region": "Notifiche",
   "notification.toast.close": "Chiudi la notifica",
 } as const satisfies PartialTranslation<typeof source>;

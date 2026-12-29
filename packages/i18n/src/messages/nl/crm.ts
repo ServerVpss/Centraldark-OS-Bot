@@ -291,6 +291,10 @@ export const messages = {
   "crm.review.noMatch": "Geen suggesties gevonden",
   "crm.review.reject": "Afwijzen",
   "crm.review.approve": "Goedkeuren",
+  "crm.review.approveAll": "Alles goedkeuren",
+  "crm.review.approveAllTitle": { one: "{count} suggestie goedkeuren?", other: "{count} suggesties goedkeuren?" },
+  "crm.review.approveAllBody":
+    "Het CRM past ze één voor één toe, de oudste eerst. Het stopt bij een suggestie die het niet kan toepassen, en de andere blijven in de lijst.",
   "crm.review.suggests": "{agent} stelt voor: {change}",
   "crm.access.button": { one: "{count} agent", other: "{count} agents" },
   "crm.access.title": "Agents die het CRM kunnen lezen en wijzigingen kunnen voorstellen",
@@ -338,7 +342,7 @@ export const messages = {
   "crm.source.keyPlaceholder": "rk_live_…",
   "crm.source.createKey": "Sleutel maken in {source}",
   "crm.source.stripeKeyHelp":
-    "Stripe opent een sleutel met alleen leestoegang, klaar om te maken. Maak hem, kopieer dan de sleutel en plak hem hier. OpenBot leest alleen uit Stripe.",
+    "Stripe opent een sleutel met alleen leestoegang, klaar om te maken. Maak hem, kopieer dan de sleutel en plak hem hier. {productName} leest alleen uit Stripe.",
   "crm.source.connect": "Verbinden",
   "crm.source.account": "Account",
   "crm.source.testMode": "Testmodus",
@@ -354,19 +358,18 @@ export const messages = {
     "De sleutel kan niet alles lezen wat de synchronisatie nodig heeft. Geef hem leestoegang in {source}.",
   "crm.source.errorRateLimited": "{source} kreeg te veel verzoeken. De volgende synchronisatie probeert het opnieuw.",
   "crm.source.errorNetwork":
-    "OpenBot kan geen verbinding maken met {source}. De volgende synchronisatie probeert het opnieuw.",
+    "{productName} kan geen verbinding maken met {source}. De volgende synchronisatie probeert het opnieuw.",
   "crm.source.errorFailed":
-    "{source} stuurde een antwoord dat OpenBot niet kan lezen. De volgende synchronisatie probeert het opnieuw.",
+    "{source} stuurde een antwoord dat {productName} niet kan lezen. De volgende synchronisatie probeert het opnieuw.",
   "crm.source.skipped": "Niet geïmporteerd",
   "crm.source.skippedCurrency": "Andere valuta: {rows}",
   "crm.source.skippedInterval": "Ander factureringsinterval: {rows}",
   "crm.source.skippedLimit": "Boven een CRM-limiet: {rows}",
   "crm.source.syncNow": "Nu synchroniseren",
   "crm.connectors.title": "Connectors",
-  "crm.connectors.search": "Connectors zoeken",
   "crm.connectors.synced": "Gesynchroniseerd {time}",
   "crm.source.disconnect": "Verbinding verbreken",
   "crm.source.disconnectTitle": "Verbinding met {source} verbreken?",
   "crm.source.disconnectBody":
-    "OpenBot stopt de synchronisatie en verwijdert de sleutel. De geïmporteerde rijen blijven staan en je kunt ze wijzigen.",
+    "{productName} stopt de synchronisatie en verwijdert de sleutel. De geïmporteerde rijen blijven staan en je kunt ze wijzigen.",
 } as const satisfies PartialTranslation<typeof source>;

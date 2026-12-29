@@ -50,6 +50,7 @@ export const messages = {
   "sidebar.topbar.forward": "Vooruit",
   "sidebar.topbar.forwardTo": "Vooruit naar {name}",
   "sidebar.empty.noAgents": "Nog geen agents",
+  "sidebar.empty.notConnected": "Niet verbonden",
   "sidebar.empty.firstAgent": "Maak je eerste agent",
   "sidebar.section.layoutUnsupported": "Deze server ondersteunt geen wijzigingen in de indeling van de zijbalk.",
   "sidebar.section.actions": "Mapacties",
@@ -134,6 +135,11 @@ export const messages = {
   "sidebar.state.waitingDetail": "{state}: {detail}",
   "sidebar.waiting.title": "Heeft je nodig",
   "sidebar.waiting.label": { one: "Heeft je nodig, {count} chat", other: "Heeft je nodig, {count} chats" },
+  "sidebar.openRequests.title": "Open verzoeken",
+  "sidebar.openRequests.label": {
+    one: "Heeft je nodig, {count} open verzoek",
+    other: "Heeft je nodig, {count} open verzoeken",
+  },
   "sidebar.unread.title": "Ongelezen",
   "sidebar.unread.label": { one: "Ongelezen, {count} chat", other: "Ongelezen, {count} chats" },
   "sidebar.unread.actions": "Acties voor Ongelezen",
@@ -157,7 +163,9 @@ export const messages = {
   "sidebar.delete.pending": "Verwijderen…",
   "sidebar.delete.title": "{name} verwijderen?",
   "sidebar.delete.agentDescription":
-    "Hiermee verwijder je de agent en zijn OpenBot-gesprek uit de app. De wachtrij, herinneringen, routines en werkruimte worden verwijderd. Geschiedenis die de verbonden CLI-aanbieder apart bewaart, wordt niet verwijderd.",
+    "Hiermee verwijder je de agent en zijn {productName}-gesprek uit de app. De wachtrij, herinneringen, routines en werkruimte worden verwijderd. Geschiedenis die de verbonden CLI-aanbieder apart bewaart, wordt niet verwijderd.",
+  "sidebar.delete.agentDescriptionWithProviderHistory":
+    "Hiermee verwijder je de agent en zijn {productName}-gesprek uit de app. De wachtrij, herinneringen, routines en werkruimte worden verwijderd. De chatgeschiedenis die de verbonden CLI-aanbieder bewaart, wordt ook verwijderd. Codex archiveert zijn chats alleen, en een deel van de aanbiedersgeschiedenis kan blijven.",
   "sidebar.delete.channelDescription":
     "Hiermee stop je het kanaal. De geschiedenis blijft alleen ter inzage in Verwijderde kanalen. Je kunt het daar herstellen. Agents die lid zijn blijven bestaan.",
   "sidebar.delete.sectionDescription":
@@ -202,6 +210,6 @@ export const messages = {
   "sidebar.community.title": "Schuif aan.",
   "sidebar.community.body": "Er is een plek voor jou in de toekomst van AI. Word lid van de community op Discord en X.",
   "sidebar.community.joinDiscord": "Word lid van de Discord",
-  "sidebar.community.followX": "Volg OpenBot op X",
+  "sidebar.community.followX": "Volg {productName} op X",
   "sidebar.community.dismiss": "Community-uitnodiging sluiten",
 } as const satisfies PartialTranslation<typeof source>;

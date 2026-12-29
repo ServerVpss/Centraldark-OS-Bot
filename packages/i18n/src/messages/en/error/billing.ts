@@ -27,7 +27,7 @@ export const messages = defineMessages("error.billing", {
   "error.billing.creditsSpendNotEnough": "There are not enough credits for this generation.",
   "error.billing.creditsSpendMember": "You can use only the credits of a server that you are a member of.",
   "error.billing.creditsJobConflict": "This generation already uses other credits.",
-  "error.billing.googleAppsHostRequired": "Only an OpenBot server can buy Google app calls.",
+  "error.billing.googleAppsHostRequired": "Only an {productName} server can buy Google app calls.",
   "error.billing.googleAppsRequestInvalid": "The request for Google app calls is invalid.",
   "error.billing.googleAppsMonthInvalid": "You can buy Google app calls only for this month or the last month.",
   "error.billing.googleAppsBlockReleased":
@@ -47,12 +47,14 @@ export const messages = defineMessages("error.billing", {
   "error.billing.mediaBusy": "Generation is busy now. Try again in a moment.",
   "error.billing.mediaJobNotFound": "This generation was not found.",
   "error.billing.mediaResultUnavailable": "The result of this generation is not available now. Try again later.",
+  "error.billing.mediaResultInvalid":
+    "The model sent back a file that is not an image or a video. Try a different model.",
   "error.billing.mediaSignInRequired": "Sign in or use a server to generate with credits.",
   "error.billing.licenseOneUser": "This license is for 1 user. Change it to Team to add users.",
   "error.billing.licensePlanChange": "This license cannot change to that plan. Cancel it and buy the new plan.",
   "error.billing.noLicense": "This account has no license.",
   "error.billing.countryRequired":
-    "Give your billing country before you pay. Update OpenBot to do this, then try again.",
+    "Give your billing country before you pay. Update {productName} to do this, then try again.",
   "error.billing.detailsInvalid": "Check the country and the VAT ID. The VAT ID must be one of the selected country.",
   "error.billing.vatIdInvalid":
     "The EU VAT system does not know this VAT ID. Check the number, or continue without a VAT ID.",

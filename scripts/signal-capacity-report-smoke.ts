@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { createServer, type IncomingMessage, type Server } from "node:http";
+import { createServer, type IncomingMessage } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createOpenBotLogger } from "@openbot/logging";
 import { exportJWK } from "jose";
+import { listenOnLoopback } from "./electron-fixture";
+import { freePort } from "./free-port";
 
 const logger = createOpenBotLogger("signal-capacity-report-smoke");
 const root = resolve(import.meta.dirname, "..");
@@ -46,22 +48,6 @@ const networkRoutePath = join(networkDirectory, "route");
 const networkDevicePath = join(networkDirectory, "dev");
 writeFileSync(networkRoutePath, ROUTE_PAGE);
 writeFileSync(networkDevicePath, devicePage(NETWORK_BASE.received, NETWORK_BASE.sent));
-
-const listen = (server: Server) =>
-  new Promise<number>((done) =>
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      assert.ok(address && typeof address === "object");
-      done(address.port);
-    }),
-  );
-
-async function freePort() {
-  const server = createServer();
-  const port = await listen(server);
-  await new Promise((done) => server.close(done));
-  return port;
-}
 
 async function portIsFree(port: number) {
   const server = createServer();
@@ -156,8 +142,8 @@ async function webhookRequest(routeId: string, headers: Record<string, string>) 
 }
 
 const [turnPort, capturePort, signalPort, healthPort, controlPlanePort] = await Promise.all([
-  listen(turnServer),
-  listen(captureServer),
+  listenOnLoopback(turnServer),
+  listenOnLoopback(captureServer),
   freePort(),
   freePortRun(4),
   freePort(),
@@ -282,6 +268,7 @@ try {
       webhook_answers_415: 1,
       webhook_answers_429: 0,
       webhook_answers_503: 2,
+      webhook_answers_504: 0,
       webhook_waits: 0,
       webhook_slow_waits: 0,
     },
@@ -304,7 +291,7 @@ try {
       properties: {
         surface: "signal",
         environment: "production",
-        event_schema_version: 3,
+        event_schema_version: 4,
         turn_host: "turn.example.com",
         turn_allocations: 2669,
         turn_allocations_udp: 1343,

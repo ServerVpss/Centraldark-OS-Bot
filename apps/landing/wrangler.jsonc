@@ -7,7 +7,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
-  "services": [{ "binding": "ACCOUNT", "service": "openbot-auth-api" }],
+  "services": [{ "binding": "ACCOUNT", "service": "centraldarkbot-auth-api" }],
   "assets": { "html_handling": "drop-trailing-slash" },
   "routes": [
     { "pattern": "openbot.run/", "zone_id": "bac5e044ba951c390229f0e93673ebd3" },

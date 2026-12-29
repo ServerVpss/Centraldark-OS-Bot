@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/liveActivity";
 
 export const messages = {
-  "mobile.liveActivity.appName": "OpenBot",
+  "mobile.liveActivity.appName": "{productName}",
   "mobile.liveActivity.badge.working": "Trabajando",
   "mobile.liveActivity.badge.message": "Mensaje",
   "mobile.liveActivity.badge.question": "Preguntas",
@@ -29,13 +29,11 @@ export const messages = {
   "mobile.liveActivity.button.approve": "Aprobar",
   "mobile.liveActivity.button.openDetails": "Abrir detalles",
   "mobile.liveActivity.stale.label": "Sin actualizar",
-  "mobile.liveActivity.stale.detail": "Abre OpenBot para ver el estado actual.",
+  "mobile.liveActivity.stale.detail": "Abre {productName} para ver el estado actual.",
   "mobile.liveActivity.confirm.title": "¿Aprobar este comando?",
   "mobile.liveActivity.confirm.cancel": "Cancelar",
   "mobile.liveActivity.confirm.approve": "Aprobar",
   "mobile.liveActivity.requestChanged": "La solicitud cambió. Abre el chat para revisarla.",
-  "mobile.liveActivity.error.openChat": "No se pudo abrir el chat",
-  "mobile.liveActivity.error.openChatFallback": "Vuelve a intentarlo.",
   "mobile.liveActivity.error.clearFailure": "No se pudo descartar la tarea fallida",
   "mobile.liveActivity.error.clearFailureFallback": "Abre el chat y vuelve a intentarlo.",
   "mobile.liveActivity.error.answer": "No se pudo enviar la respuesta",
@@ -44,7 +42,7 @@ export const messages = {
   "mobile.liveActivity.error.decisionFallback": "Abre la solicitud en el escritorio.",
   "mobile.liveActivity.island.taskWorking": "Trabajando en tu solicitud",
   "mobile.liveActivity.island.questionHeader": "Pregunta de tu agente",
-  "mobile.liveActivity.island.questionText": "Abre OpenBot para responder a esta pregunta.",
+  "mobile.liveActivity.island.questionText": "Abre {productName} para responder a esta pregunta.",
   "mobile.liveActivity.island.optionFallback": "Opción {number}",
   "mobile.liveActivity.island.takeoverTitle": "El paso del navegador te necesita",
   "mobile.liveActivity.island.takeoverDetail":

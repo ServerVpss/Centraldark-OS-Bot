@@ -13,6 +13,10 @@ export const messages = {
     "Le serveur de {provider} est occupé ou en erreur. Nouvelle tentative {attempt} sur {maxAttempts}.",
   "status.provider.retryUnreachableAgain": "{provider} ne peut pas se connecter à son serveur et réessaie.",
   "status.provider.retryServerErrorAgain": "Le serveur de {provider} est occupé ou en erreur. {provider} réessaie.",
+  "status.provider.retryNow": "Nouvel essai avec {provider}…",
+  "status.provider.retryEmptyAnswer":
+    "Le modèle a envoyé une réponse vide à {provider}. Nouvelle tentative {attempt} sur {maxAttempts}.",
+  "status.provider.retryEmptyAnswerAgain": "Le modèle a envoyé une réponse vide à {provider}. {provider} réessaie.",
   "status.provider.modelRetryUnreachable":
     "{provider} ne peut pas se connecter au fournisseur du modèle. Nouvel essai : tentative {attempt}.",
   "status.provider.modelRetryServerError":
@@ -22,13 +26,13 @@ export const messages = {
   "status.provider.modelRetryRateLimited":
     "Le fournisseur du modèle limite le nombre de requêtes. {provider} réessaie : tentative {attempt}.",
   "status.provider.endpointRetryNotFound":
-    "OpenBot ne trouve pas {host}, l’adresse de « {provider} ». Nouvel essai : tentative {attempt}.",
+    "{productName} ne trouve pas {host}, l’adresse de « {provider} ». Nouvel essai : tentative {attempt}.",
   "status.provider.endpointRetryRefused":
-    "« {provider} » sur {host} n’accepte pas la connexion. OpenBot réessaie : tentative {attempt}.",
+    "« {provider} » sur {host} n’accepte pas la connexion. {productName} réessaie : tentative {attempt}.",
   "status.provider.endpointRetryCertificate":
-    "Le certificat de sécurité de « {provider} » sur {host} n’est pas approuvé. OpenBot réessaie : tentative {attempt}.",
+    "Le certificat de sécurité de « {provider} » sur {host} n’est pas approuvé. {productName} réessaie : tentative {attempt}.",
   "status.provider.endpointRetryUnreachable":
-    "OpenBot ne peut pas se connecter à « {provider} » sur {host}. Nouvel essai : tentative {attempt}.",
+    "{productName} ne peut pas se connecter à « {provider} » sur {host}. Nouvel essai : tentative {attempt}.",
   "status.provider.modelRetryRecovered": "Le fournisseur du modèle répond de nouveau.",
   "status.provider.modelAttemptRetried": "Le modèle s’est arrêté avant de terminer. {provider} a réessayé.",
   "status.provider.retryRecovered": "{provider} reçoit de nouveau des réponses de son serveur.",
@@ -45,7 +49,16 @@ export const messages = {
   "status.provider.claudeFastModeUnavailable":
     "Claude a répondu à la vitesse standard. Claude Code n’a pas pu utiliser le mode rapide pour ce tour.",
   "status.provider.claudeOwnApiKey":
-    "Claude Code est configuré pour utiliser une clé API Anthropic. Anthropic facture chaque requête sur le crédit API de la clé, et non sur votre forfait Claude. Pour utiliser votre forfait, retirez la clé des paramètres de Claude Code ou des variables d'environnement, puis redémarrez OpenBot.",
+    "Claude Code est configuré pour utiliser une clé API Anthropic. Anthropic facture chaque requête sur le crédit API de la clé, et non sur votre forfait Claude. Pour utiliser votre forfait, retirez la clé des paramètres de Claude Code ou des variables d'environnement, puis redémarrez {productName}.",
+  "status.provider.claudeCustomApiHost":
+    "Claude Code envoie les requêtes de ce compte à {host}, pas à Anthropic. Les réglages de Claude Code ou les variables d’environnement définissent cette adresse.",
+  "status.provider.codexAccountShared":
+    "Ce compte {provider} est aussi connecté sur une autre ligne ({account}) : les deux lignes utilisent donc les mêmes limites du forfait. Pour utiliser un autre compte ici, choisissez Déconnecter, déconnectez-vous de chatgpt.com dans votre navigateur, puis choisissez Se reconnecter.",
   "status.provider.accountRemovesAfterTurn":
-    "OpenBot retire ce compte à la fin des tours en cours. Ses agents utilisent alors d’autres comptes.",
+    "{productName} retire ce compte à la fin des tours en cours. Ses agents utilisent alors d’autres comptes.",
+  "status.provider.usageNoConnection":
+    "Aucune connexion à {provider}. Vérifiez la connexion internet et le VPN de l’ordinateur qui exécute {productName}.",
+  "status.provider.usageRateLimited":
+    "{provider} limite la fréquence de lecture de l’utilisation. {productName} réessaiera plus tard.",
+  "status.provider.usageRefused": "{provider} a refusé d’envoyer votre utilisation. {productName} réessaiera plus tard.",
 } as const satisfies PartialTranslation<typeof source>;

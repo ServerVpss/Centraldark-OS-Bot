@@ -23,19 +23,21 @@ export const messages = {
   "error.billing.licensePaymentFailed":
     "追加ユーザーの支払いに失敗しました。支払い方法を更新して、もう一度お試しください。",
   "error.billing.licenseUnavailable": "現在ライセンスは利用できません。",
-  "error.billing.googleAppsHostRequired": "Google アプリの呼び出しを購入できるのは OpenBot サーバーだけです。",
+  "error.billing.googleAppsHostRequired": "Google アプリの呼び出しを購入できるのは {productName} サーバーだけです。",
   "error.billing.googleAppsRequestInvalid": "Google アプリの呼び出しのリクエストが無効です。",
   "error.billing.googleAppsMonthInvalid": "Google アプリの呼び出しは今月または先月の分だけ購入できます。",
   "error.billing.googleAppsBlockReleased":
     "この Google アプリの呼び出しの購入は停止されました。新しいリクエスト ID でもう一度送信してください。",
   "error.billing.mediaContentRefused":
     "モデルの安全チェックがプロンプトまたは画像を拒否しました。実在の人物、有名なキャラクター、ブランド、暴力、成人向けの内容はよく拒否されます。内容を変更して、もう一度お試しください。クレジットは使用されていません。",
+  "error.billing.mediaResultInvalid":
+    "モデルが返したファイルは画像でも動画でもありません。別のモデルをお試しください。",
   "error.billing.licenseOneUser": "このライセンスは 1 ユーザー分です。ユーザーを追加するには Team に変更してください。",
   "error.billing.licensePlanChange":
     "このライセンスはそのプランに変更できません。解約してから新しいプランを購入してください。",
   "error.billing.noLicense": "このアカウントにはライセンスがありません。",
   "error.billing.countryRequired":
-    "お支払いの前に請求先の国を入力してください。OpenBot を更新してから、もう一度お試しください。",
+    "お支払いの前に請求先の国を入力してください。{productName} を更新してから、もう一度お試しください。",
   "error.billing.detailsInvalid": "国と VAT ID を確認してください。VAT ID は選択した国のものである必要があります。",
   "error.billing.vatIdInvalid":
     "EU の VAT システムにこの VAT ID がありません。番号を確認するか、VAT ID なしで続行してください。",

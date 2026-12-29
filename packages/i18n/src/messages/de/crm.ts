@@ -291,6 +291,10 @@ export const messages = {
   "crm.review.noMatch": "Keine passenden Vorschläge",
   "crm.review.reject": "Ablehnen",
   "crm.review.approve": "Genehmigen",
+  "crm.review.approveAll": "Alle genehmigen",
+  "crm.review.approveAllTitle": { one: "{count} Vorschlag genehmigen?", other: "{count} Vorschläge genehmigen?" },
+  "crm.review.approveAllBody":
+    "Das CRM übernimmt sie einzeln, die ältesten zuerst. Es hält bei einem Vorschlag an, den es nicht übernehmen kann, und die übrigen bleiben in der Liste.",
   "crm.review.suggests": "{agent} schlägt vor: {change}",
   "crm.access.button": { one: "{count} Agent", other: "{count} Agenten" },
   "crm.access.title": "Agenten, die das CRM lesen und Änderungen vorschlagen können",
@@ -338,7 +342,7 @@ export const messages = {
   "crm.source.keyPlaceholder": "rk_live_…",
   "crm.source.createKey": "Schlüssel in {source} erstellen",
   "crm.source.stripeKeyHelp":
-    "Stripe öffnet einen Schlüssel nur mit Lesezugriff, bereit zum Erstellen. Erstelle ihn, kopiere dann den Schlüssel und füge ihn hier ein. OpenBot liest nur aus Stripe.",
+    "Stripe öffnet einen Schlüssel nur mit Lesezugriff, bereit zum Erstellen. Erstelle ihn, kopiere dann den Schlüssel und füge ihn hier ein. {productName} liest nur aus Stripe.",
   "crm.source.connect": "Verbinden",
   "crm.source.account": "Konto",
   "crm.source.testMode": "Testmodus",
@@ -355,19 +359,18 @@ export const messages = {
   "crm.source.errorRateLimited":
     "{source} hat zu viele Anfragen erhalten. Die nächste Synchronisierung versucht es erneut.",
   "crm.source.errorNetwork":
-    "OpenBot kann keine Verbindung zu {source} herstellen. Die nächste Synchronisierung versucht es erneut.",
+    "{productName} kann keine Verbindung zu {source} herstellen. Die nächste Synchronisierung versucht es erneut.",
   "crm.source.errorFailed":
-    "{source} hat eine Antwort gesendet, die OpenBot nicht lesen kann. Die nächste Synchronisierung versucht es erneut.",
+    "{source} hat eine Antwort gesendet, die {productName} nicht lesen kann. Die nächste Synchronisierung versucht es erneut.",
   "crm.source.skipped": "Nicht importiert",
   "crm.source.skippedCurrency": "Andere Währung: {rows}",
   "crm.source.skippedInterval": "Anderes Abrechnungsintervall: {rows}",
   "crm.source.skippedLimit": "Über einem CRM-Limit: {rows}",
   "crm.source.syncNow": "Jetzt synchronisieren",
   "crm.connectors.title": "Connectors",
-  "crm.connectors.search": "Connectors suchen",
   "crm.connectors.synced": "Synchronisiert {time}",
   "crm.source.disconnect": "Trennen",
   "crm.source.disconnectTitle": "{source} trennen?",
   "crm.source.disconnectBody":
-    "OpenBot beendet die Synchronisierung und löscht den Schlüssel. Die importierten Zeilen bleiben, und du kannst sie ändern.",
+    "{productName} beendet die Synchronisierung und löscht den Schlüssel. Die importierten Zeilen bleiben, und du kannst sie ändern.",
 } as const satisfies PartialTranslation<typeof source>;

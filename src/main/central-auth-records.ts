@@ -1,4 +1,5 @@
 import { type CustomServerPlan, optionalCustomServerPayment } from "@openbot/contracts/custom-server-plans";
+import { decodeFollowUpPreferences } from "@openbot/contracts/follow-up-preferences";
 import { type HostKeyHandover, optionalHostKeyHandovers } from "@openbot/contracts/host-key-handover";
 import { inviteUseCount, isPermanentInvite } from "@openbot/contracts/invite-links";
 import {
@@ -13,6 +14,7 @@ import {
   optionalServerAppearanceField,
   type ServerAppearance,
 } from "@openbot/contracts/team-protocol/host-appearance-v1";
+import type { RemoteTeamInvite } from "@openbot/team-client/remote-directory";
 
 export interface RegisteredRemoteHost {
   hostId: string;
@@ -34,23 +36,13 @@ export interface RemoteHostSummary {
   role: "owner" | "admin" | "member";
   memberLimit?: number;
   licenseRaisesMemberLimit?: boolean;
+  planRaisesMemberLimit?: boolean;
   hosted?: boolean;
   restartAvailable?: boolean;
   storageGb?: number;
   paymentRequired?: true;
   customPlan?: CustomServerPlan;
   hidden?: true;
-}
-
-export interface RemoteInviteRecord {
-  inviteId: string;
-  email: string | null;
-  role: "admin" | "member";
-  expiresAt: number;
-  usedAt: number | null;
-  revokedAt: number | null;
-  permanent: boolean;
-  useCount: number;
 }
 
 export interface RemoteInvitePreview {
@@ -104,6 +96,7 @@ export function decodeCentralAuthUser(value: unknown): CentralAuthUser {
     name,
     avatarUrl,
     analyticsEnabled,
+    ...decodeFollowUpPreferences(record.followUpPreferences),
     ...optionalChatColor(record.chatColor),
   };
 }
@@ -213,6 +206,7 @@ export function decodeRemoteHosts(value: unknown): RemoteHostSummary[] {
       role: host.role,
       ...(validLimit ? { memberLimit } : {}),
       ...(isBoolean(host.licenseRaisesMemberLimit) ? { licenseRaisesMemberLimit: host.licenseRaisesMemberLimit } : {}),
+      ...(isBoolean(host.planRaisesMemberLimit) ? { planRaisesMemberLimit: host.planRaisesMemberLimit } : {}),
       ...(isBoolean(host.hosted) ? { hosted: host.hosted } : {}),
       ...(isBoolean(host.restartAvailable) ? { restartAvailable: host.restartAvailable } : {}),
       ...(validStorage ? { storageGb } : {}),
@@ -240,7 +234,7 @@ export function decodeCreatedRemoteInvite(value: unknown): {
   };
 }
 
-function decodeRemoteInvite(value: unknown): RemoteInviteRecord {
+function decodeRemoteInvite(value: unknown): RemoteTeamInvite {
   const record = decodeRecord(value, "remote invitation");
   if (record.role !== "admin" && record.role !== "member") throw new Error("Invalid remote invitation role.");
   if (!isNumber(record.expiresAt)) throw new Error("Invalid remote invitation expiration.");
@@ -260,7 +254,7 @@ function decodeRemoteInvite(value: unknown): RemoteInviteRecord {
   };
 }
 
-export function decodeRemoteInvites(value: unknown): RemoteInviteRecord[] {
+export function decodeRemoteInvites(value: unknown): RemoteTeamInvite[] {
   const record = decodeRecord(value, "remote invitation list");
   if (!Array.isArray(record.invites)) throw new Error("Invalid remote invitation list.");
   return record.invites.map(decodeRemoteInvite);

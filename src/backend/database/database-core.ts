@@ -8,12 +8,12 @@ import {
   applyOpenBotMigrations,
   assertQuickCheck,
   assertQuickCheckResult,
-  openBotDatabaseHasSchema,
-  openBotDatabaseNeedsMigration,
+  inspectOpenBotSchema,
 } from "../openbot-database-schema";
 import { storedIO, storedSync } from "../stored-state-effects";
 import { databaseRow, databaseRows, errorCode, requiredNumberColumn, requiredStringColumn } from "./database-rows";
-import { observeCommits, withTransaction } from "./sqlite-transaction";
+import { MessageSearchIndexer } from "./message-search-indexer";
+import { observeCommits, rollbackAbandonedTransaction, withTransaction } from "./sqlite-transaction";
 import { cachedStatement, forgetStatements } from "./statement-cache";
 import { registerTextFunctions } from "./text-functions";
 import { MAIN_THREAD_CHECKPOINT_PAGES, WalCheckpointer } from "./wal-checkpointer";
@@ -26,11 +26,10 @@ export interface OrchestrationEventInput {
   occurredAt?: string;
 }
 
-const SELECT_RECEIPT_SQL = "SELECT last_sequence, result_json FROM orchestration_command_receipts WHERE command_id = ?";
+const SELECT_RECEIPT_SQL = "SELECT result_json FROM orchestration_command_receipts WHERE command_id = ?";
 const RESERVED_SEQUENCE_BLOCK = 256;
 
 interface ReceiptRow {
-  last_sequence: number;
   result_json: string;
 }
 
@@ -45,6 +44,7 @@ export class DatabaseCore {
   readonly #checkIntegrity: DatabaseCoreOptions["checkIntegrity"];
   #db: DatabaseSync | null = null;
   #checkpointer: WalCheckpointer | null = null;
+  #searchIndexer: MessageSearchIndexer | null = null;
   #sequenceReservedThrough = 0;
   #lastReservedSequence = 0;
 
@@ -70,14 +70,17 @@ export class DatabaseCore {
           db.exec(`PRAGMA wal_autocheckpoint = ${MAIN_THREAD_CHECKPOINT_PAGES}`);
           registerTextFunctions(db);
         });
-        const hadSchema = yield* storedSync(() => openBotDatabaseHasSchema(db));
-        const needsMigration = yield* storedSync(() => openBotDatabaseNeedsMigration(db));
-        if (!closedCleanly && !needsMigration) yield* this.#assertIntact(db);
+        const inspection = yield* storedSync(() => inspectOpenBotSchema(db));
+        if (!closedCleanly && !inspection.needsMigration) yield* this.#assertIntact(db);
         const checkAfterMigration = yield* storedSync(() => {
           this.#db = db;
-          return applyOpenBotMigrations(db, { closedCleanly: closedCleanly || !needsMigration });
+          return applyOpenBotMigrations(db, {
+            closedCleanly: closedCleanly || !inspection.needsMigration,
+            inspection,
+          });
         });
-        if (checkAfterMigration) yield* hadSchema ? this.#assertIntact(db) : storedSync(() => assertQuickCheck(db));
+        if (checkAfterMigration)
+          yield* inspection.hasSchema ? this.#assertIntact(db) : storedSync(() => assertQuickCheck(db));
         yield* storedIO(() => chmod(this.path, 0o600));
         yield* storedSync(() => this.#checkpointOffMainThread(db));
       }),
@@ -103,11 +106,22 @@ export class DatabaseCore {
 
   #checkpointOffMainThread(db: DatabaseSync): void {
     const checkpointer = new WalCheckpointer({ path: this.path, connection: db });
+    const searchIndexer = new MessageSearchIndexer({ path: this.path, connection: db });
     this.#checkpointer = checkpointer;
-    observeCommits(db, () => checkpointer.noteCommit());
+    this.#searchIndexer = searchIndexer;
+    observeCommits(db, () => {
+      checkpointer.noteCommit();
+      searchIndexer.noteCommit();
+    });
+  }
+
+  messageSearchIndexed(): Promise<void> {
+    return this.#searchIndexer?.idle() ?? Promise.resolve();
   }
 
   close(): void {
+    this.#searchIndexer?.close();
+    this.#searchIndexer = null;
     this.#checkpointer?.close();
     this.#checkpointer = null;
     if (this.#db) forgetStatements(this.#db);
@@ -117,6 +131,7 @@ export class DatabaseCore {
 
   get connection(): DatabaseSync {
     if (!this.#db) throw new Error("OpenBot database is not initialized.");
+    rollbackAbandonedTransaction(this.#db);
     return this.#db;
   }
 
@@ -238,9 +253,22 @@ function decodeReceiptRow(value: unknown): ReceiptRow | null {
   const row = databaseRow(value);
   if (!row) return null;
   return {
-    last_sequence: requiredNumberColumn(row, "last_sequence"),
     result_json: requiredStringColumn(row, "result_json"),
   };
+}
+
+export function readCommandResults(db: DatabaseSync, commandIds: readonly string[]): ReadonlyMap<string, unknown> {
+  const results = new Map<string, unknown>();
+  if (!commandIds.length) return results;
+  const rows = cachedStatement(
+    db,
+    `SELECT command_id, result_json FROM orchestration_command_receipts
+     WHERE command_id IN (SELECT value FROM json_each(?))`,
+  ).all(JSON.stringify(commandIds));
+  for (const row of databaseRows(rows)) {
+    results.set(requiredStringColumn(row, "command_id"), JSON.parse(requiredStringColumn(row, "result_json")));
+  }
+  return results;
 }
 
 export function deleteReceiptsOf(db: DatabaseSync, commandIds: readonly string[]): void {
@@ -256,10 +284,10 @@ export function deleteReceiptsOf(db: DatabaseSync, commandIds: readonly string[]
 
 const SQLITE_IN_CHUNK_SIZE = 500;
 
-export function chunkValues<T>(values: readonly T[], size = SQLITE_IN_CHUNK_SIZE): T[][] {
+export function chunkValues<T>(values: readonly T[]): T[][] {
   const chunks: T[][] = [];
-  for (let offset = 0; offset < values.length; offset += size) {
-    chunks.push(values.slice(offset, offset + size));
+  for (let offset = 0; offset < values.length; offset += SQLITE_IN_CHUNK_SIZE) {
+    chunks.push(values.slice(offset, offset + SQLITE_IN_CHUNK_SIZE));
   }
   return chunks;
 }

@@ -33,8 +33,7 @@ export const messages = {
     "Crea un server ospitato per chattare con i tuoi agenti da questo browser. Puoi anche eseguire {productName} sul tuo computer o unirti a un server con un invito.",
   "webClient.connect.stepInstall": "Installa {productName} sul tuo computer e aprilo.",
   "webClient.connect.stepSignIn": "Accedi con il tuo indirizzo email.",
-  "webClient.connect.stepRemote":
-    "In {productName}, apri Impostazioni server > Membri e attiva Pubblica questo server.",
+  "webClient.connect.stepRemote": "In {productName}, apri Impostazioni server > Membri e attiva Pubblica questo server.",
   "webClient.notice.download": "Ottieni {productName}",
   "webClient.notice.createServer": "Crea un server ospitato",
   "webClient.notice.join": "Entra con un invito",
@@ -42,6 +41,11 @@ export const messages = {
   "webClient.otherTab.title": "{name} è aperto in un'altra scheda",
   "webClient.otherTab.description": "{productName} può usare un server in una sola scheda alla volta.",
   "webClient.otherTab.useHere": "Usa qui",
+  "webClient.identityChanged.title": "{name} ha una nuova identità",
+  "webClient.identityChanged.description":
+    "Questo browser conosce un'altra identità per {name}. È normale quando il proprietario configura di nuovo il server. Chiedi al proprietario prima di fidarti della nuova identità.",
+  "webClient.identityChanged.code": "Codice della nuova identità: {code}",
+  "webClient.identityChanged.trust": "Fidati della nuova identità",
   "webClient.agent.modelsFailed": "Impossibile caricare i modelli del server.",
   "webClient.agent.refreshFailed":
     "L’agente è stato creato, ma non è stato possibile aggiornare il workspace. Ricarica prima di riprovare.",
@@ -53,6 +57,8 @@ export const messages = {
     "Il riconoscimento vocale non è configurato su questo server. Il proprietario o un amministratore può scegliere un modello in Impostazioni server → Agenti → Riconoscimento vocale.",
   "webClient.voice.notUnderstood":
     "{productName} non ha capito questa registrazione. Parla di nuovo. Se succede ancora, il proprietario o un amministratore di questo server può scegliere un altro modello in Impostazioni server → Agenti → Riconoscimento vocale.",
+  "webClient.voice.liveTimedOut":
+    "La voce dal vivo di Codex non si è avviata in tempo. Controlla la connessione a internet e riprova.",
   "webClient.settings.preferences.title": "Preferenze",
   "webClient.settings.preferences.description": "Scegli la lingua e i suoni di {productName} per questo browser.",
   "webClient.error.checkConversation": "Prima di inviare di nuovo, controlla la conversazione.",

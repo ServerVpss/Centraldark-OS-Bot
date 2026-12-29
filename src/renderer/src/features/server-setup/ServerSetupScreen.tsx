@@ -1,10 +1,11 @@
-import { AppLogo } from "@openbot/brand";
 import type { AppVariant, CentralAuthIssue, CentralAuthState } from "@openbot/contracts/ipc";
 import { PRODUCT_NAME } from "@openbot/contracts/product-name";
 import { Button } from "@openbot/ui";
+import { AccountBrand } from "@openbot/ui/features/account/AccountBrand";
 import { AccountLogin } from "@openbot/ui/features/account/AccountLogin";
 import { useText } from "@openbot/ui/text";
 import { createEffect, createStore, onCleanup, onSettled, Show } from "solid-js";
+import { SignInScene } from "../onboarding/SignInScene";
 import {
   NO_ANSWER,
   number,
@@ -178,6 +179,7 @@ export function ServerSetupScreen() {
       fallback={
         <AccountLogin
           variant={variant}
+          scene={() => <SignInScene />}
           state={state.login}
           onRetry={async () => showStatus(await setupRetry())}
           onRequestEmailCode={requestEmailCode}
@@ -193,10 +195,7 @@ export function ServerSetupScreen() {
       {(server) => (
         <main class="account-login-screen">
           <div class="account-login-shell">
-            <header class="account-login-brand-lockup">
-              <AppLogo variant={variant} animation="blink" interactive class="account-login-logo" />
-              <span class="account-login-wordmark">{PRODUCT_NAME}</span>
-            </header>
+            <AccountBrand variant={variant} />
             <section class="account-login" aria-labelledby="server-setup-title" aria-live="polite">
               <h1 id="server-setup-title" class="account-login-title">
                 {server().online

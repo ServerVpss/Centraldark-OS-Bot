@@ -52,15 +52,15 @@ export const messages = {
   "error.marketplace.secretInRoutine": "Yayımlamadan önce “{name}” rutininden sırrı veya e-posta adresini kaldırın.",
   "error.marketplace.secretInSkill": "Yayımlamadan önce “{name}” becerisinden sırrı veya e-posta adresini kaldırın.",
   "error.marketplace.savedSecretInName":
-    "Addaki bir kelime, OpenBot'un sakladığı bir parola veya başka bir gizli bilgiyle aynı ya da onu içeriyor. Bu kelimeyi veya bu gizli bilgiyi değiştirip yeniden yayımlayın.",
+    "Addaki bir kelime, {productName}'un sakladığı bir parola veya başka bir gizli bilgiyle aynı ya da onu içeriyor. Bu kelimeyi veya bu gizli bilgiyi değiştirip yeniden yayımlayın.",
   "error.marketplace.savedSecretInTitle":
-    "Başlıktaki bir kelime, OpenBot'un sakladığı bir parola veya başka bir gizli bilgiyle aynı ya da onu içeriyor. Bu kelimeyi veya bu gizli bilgiyi değiştirip yeniden yayımlayın.",
+    "Başlıktaki bir kelime, {productName}'un sakladığı bir parola veya başka bir gizli bilgiyle aynı ya da onu içeriyor. Bu kelimeyi veya bu gizli bilgiyi değiştirip yeniden yayımlayın.",
   "error.marketplace.savedSecretInInstructions":
-    "Talimatlardaki bir kelime, OpenBot'un sakladığı bir parola veya başka bir gizli bilgiyle aynı ya da onu içeriyor. Bu kelimeyi veya bu gizli bilgiyi değiştirip yeniden yayımlayın.",
+    "Talimatlardaki bir kelime, {productName}'un sakladığı bir parola veya başka bir gizli bilgiyle aynı ya da onu içeriyor. Bu kelimeyi veya bu gizli bilgiyi değiştirip yeniden yayımlayın.",
   "error.marketplace.savedSecretInRoutine":
-    '"{name}" rutinindeki bir kelime, OpenBot\'un sakladığı bir parola veya başka bir gizli bilgiyle aynı ya da onu içeriyor. Bu kelimeyi veya bu gizli bilgiyi değiştirip yeniden yayımlayın.',
+    '"{name}" rutinindeki bir kelime, {productName}\'un sakladığı bir parola veya başka bir gizli bilgiyle aynı ya da onu içeriyor. Bu kelimeyi veya bu gizli bilgiyi değiştirip yeniden yayımlayın.',
   "error.marketplace.savedSecretInSkill":
-    '"{name}" becerisindeki bir kelime, OpenBot\'un sakladığı bir parola veya başka bir gizli bilgiyle aynı ya da onu içeriyor. Bu kelimeyi veya bu gizli bilgiyi değiştirip yeniden yayımlayın.',
+    '"{name}" becerisindeki bir kelime, {productName}\'un sakladığı bir parola veya başka bir gizli bilgiyle aynı ya da onu içeriyor. Bu kelimeyi veya bu gizli bilgiyi değiştirip yeniden yayımlayın.',
   "error.marketplace.catalogLoadFailed": "Pazar yeri getirilemedi. Yeniden deneyin.",
   "error.marketplace.templateUnreadable": "Bu paylaşılan ajan okunamadı. Sahibi onu kaldırmış olabilir.",
 } as const satisfies PartialTranslation<typeof source>;

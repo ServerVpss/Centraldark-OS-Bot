@@ -23,7 +23,7 @@ export const messages = {
   "mobile.workspace.error.leaveOwnServer": "只有已加入的远程服务器才能退出。",
   "mobile.workspace.error.removeOwnedServerOnly": "只有所有者可以移除此服务器。",
   "mobile.workspace.error.agentNotOnHost": "助手不在这台主机上。",
-  "mobile.workspace.error.filesUnsupported": "这台主机不支持文件管理。请更新主机上的 OpenBot。",
+  "mobile.workspace.error.filesUnsupported": "这台主机不支持文件管理。请更新主机上的 {productName}。",
   "mobile.workspace.error.agentUnavailableOnHost": "此主机上没有该助手。",
   "mobile.workspace.error.agentUnavailable": "此助手暂不可用。",
   "mobile.workspace.error.formUnavailable": "此表单已不可用。",
@@ -40,6 +40,5 @@ export const messages = {
   "mobile.workspace.alert.serverOrderTitle": "服务器顺序保存失败",
   "mobile.workspace.alert.serverOrderBody": "你之前的顺序已保留。请重试。",
   "mobile.workspace.error.connectFailed": "无法连接到服务器。",
-  "mobile.workspace.error.disconnectFailed": "服务器未能正常断开连接。",
   "mobile.workspace.error.queueEditRejected": "主机未接受此次编辑。",
 } as const satisfies PartialTranslation<typeof source>;

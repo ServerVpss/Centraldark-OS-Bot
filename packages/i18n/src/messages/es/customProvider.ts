@@ -12,7 +12,7 @@ export const messages = {
   "customProvider.registry.remove": "Quitar",
   "customProvider.registry.searchFailed": "No se pudo buscar en el registro. Vuelve a intentarlo.",
   "customProvider.registry.statusFailed":
-    "No se pudo comprobar el progreso de la instalación. OpenBot lo volverá a intentar.",
+    "No se pudo comprobar el progreso de la instalación. {productName} lo volverá a intentar.",
   "customProvider.registry.installFailed": "No se pudo instalar el agente. Vuelve a intentarlo.",
   "customProvider.registry.updateFailed": "No se pudo actualizar el agente. Vuelve a intentarlo.",
   "customProvider.registry.removeFailed": "No se pudo quitar el entorno de ejecución. Vuelve a intentarlo.",
@@ -21,7 +21,7 @@ export const messages = {
   "customProvider.error.providerIdPattern":
     "Usa letras minúsculas, números, guiones o guiones bajos, empezando por una letra o un número.",
   "customProvider.error.providerIdLength": "El ID del proveedor debe tener menos de {max} caracteres.",
-  "customProvider.error.providerIdBuiltIn": "OpenBot ya tiene un proveedor llamado {id}. Elige otro ID.",
+  "customProvider.error.providerIdBuiltIn": "{productName} ya tiene un proveedor llamado {id}. Elige otro ID.",
   "customProvider.error.providerIdSaved":
     "Ya hay un endpoint guardado con el nombre {id}. Elimínalo primero o elige otro ID.",
   "customProvider.error.displayNameRequired": "Introduce un nombre para mostrar.",
@@ -32,10 +32,10 @@ export const messages = {
   "customProvider.error.modelIdRequired": "Introduce un ID de modelo.",
   "customProvider.error.modelIdDuplicate": "Este proveedor ya incluye {id}.",
   "customProvider.error.modelIdInvalid":
-    "Este ID de modelo no se puede usar. Elimina los espacios, las comillas y otros signos de puntuación.",
-  "customProvider.error.contextWindowInvalid": "Introduce un número entero de tokens entre {min} y {max}.",
-  "customProvider.error.maxOutputInvalid": "Introduce un número entero de tokens entre {min} y {max}.",
+    "Este ID de modelo no se puede usar. Elimina las comillas y otros signos de puntuación.",
+  "customProvider.error.tokenCountInvalid": "Introduce un número entero de tokens entre {min} y {max}.",
   "customProvider.error.maxOutputNeedsWindow": "La salida máxima necesita una ventana de contexto.",
+  "customProvider.error.maxOutputAboveWindow": "La salida máxima debe ser menor que la ventana de contexto.",
   "customProvider.error.headerNameRequired": "Introduce un nombre de cabecera.",
   "customProvider.error.headerNameInvalid": "Usa un nombre de cabecera HTTP válido.",
   "customProvider.error.headerDuplicate": "Este proveedor ya establece {name}.",
@@ -46,14 +46,14 @@ export const messages = {
   "customProvider.error.baseUrlInvalid": "Introduce una URL completa, como {example}.",
   "customProvider.error.baseUrlProtocol": "Usa una URL http:// o https://.",
   "customProvider.error.baseUrlCredential": "Pon la credencial en una cabecera, no en la URL.",
-  "customProvider.saved.restarted": "Guardado. OpenBot está cargando los modelos.",
+  "customProvider.saved.restarted": "Guardado. {productName} está cargando los modelos.",
   "customProvider.saved.skippedBusy": "Guardado. El proveedor lee la lista cuando termina la tarea actual.",
   "customProvider.saved.notRunning": "Guardado. El proveedor lee la lista la próxima vez que se inicie.",
-  "customProvider.removed.restarted": "Eliminado. OpenBot está cargando los modelos.",
+  "customProvider.removed.restarted": "Eliminado. {productName} está cargando los modelos.",
   "customProvider.removed.skippedBusy": "Eliminado. El proveedor lee la lista cuando termina la tarea actual.",
   "customProvider.removed.notRunning": "Eliminado. El proveedor lee la lista la próxima vez que se inicie.",
-  "customProvider.saveFailed": "OpenBot no pudo guardar este endpoint.",
-  "customProvider.removeFailed": "OpenBot no pudo eliminar {name}.",
+  "customProvider.saveFailed": "{productName} no pudo guardar este endpoint.",
+  "customProvider.removeFailed": "{productName} no pudo eliminar {name}.",
   "customProvider.saveUnavailable": "Esta versión no puede guardar endpoints.",
   "customProvider.removeUnavailable": "Esta versión no puede eliminar endpoints.",
   "customProvider.form.title": "Añadir un proveedor personalizado",
@@ -77,10 +77,9 @@ export const messages = {
   "customProvider.model.name": "Nombre para mostrar del modelo {number}",
   "customProvider.model.namePlaceholder": "Nombre para mostrar",
   "customProvider.model.contextWindow": "Ventana de contexto del modelo {number}",
-  "customProvider.model.contextWindowPlaceholder": "Tokens",
+  "customProvider.model.tokensPlaceholder": "Tokens",
   "customProvider.model.contextWindowColumn": "Ventana de contexto",
   "customProvider.model.maxOutput": "Salida máxima del modelo {number}",
-  "customProvider.model.maxOutputPlaceholder": "Tokens",
   "customProvider.model.maxOutputColumn": "Salida máx.",
   "customProvider.model.efforts": "Esfuerzo del modelo {number}",
   "customProvider.model.effortsLabel": "Esfuerzo",
@@ -144,7 +143,7 @@ export const messages = {
   "customProvider.detected.titleServer": "Encontrado en el servidor",
   "customProvider.detected.scanning": "Buscando modelos y agentes locales.",
   "customProvider.detected.scanAgain": "Buscar de nuevo",
-  "customProvider.detected.empty": "OpenBot no encontró ningún servidor de modelos local ni agente ACP.",
+  "customProvider.detected.empty": "{productName} no encontró ningún servidor de modelos local ni agente ACP.",
   "customProvider.detected.add": "Añadir",
   "customProvider.detected.addLabel": "Añadir {name}",
   "customProvider.detected.added": "Añadido",
@@ -160,10 +159,10 @@ export const messages = {
   "customProvider.detected.showHidden": "Mostrar ocultos ({count})",
   "customProvider.detection.title": "Detección local",
   "customProvider.detection.saveFailed": "No se pudieron guardar los ajustes de detección.",
-  "customProvider.detection.description": "Dónde busca OpenBot servidores de modelos locales y agentes ACP.",
+  "customProvider.detection.description": "Dónde busca {productName} servidores de modelos locales y agentes ACP.",
   "customProvider.detection.enabled": "Buscar modelos y agentes locales",
   "customProvider.detection.enabledDescription":
-    "OpenBot comprueba las direcciones predeterminadas de Ollama y LM Studio, y busca agentes ACP conocidos en tu PATH.",
+    "{productName} comprueba las direcciones predeterminadas de Ollama y LM Studio, y busca agentes ACP conocidos en tu PATH.",
   "customProvider.detection.enabledDescriptionServer":
     "El servidor comprueba las direcciones predeterminadas de Ollama y LM Studio, y busca agentes ACP conocidos en su PATH.",
   "customProvider.detection.addresses": "Otras direcciones de servidores de modelos",
@@ -184,14 +183,14 @@ export const messages = {
   "customProvider.acp.agentId": "ID del agente",
   "customProvider.acp.agentIdHint": "Letras minúsculas, números o guiones. No puedes cambiarlo después.",
   "customProvider.acp.command": "Comando",
-  "customProvider.acp.commandHint": "El programa que se iniciará. OpenBot lo busca en tu PATH.",
+  "customProvider.acp.commandHint": "El programa que se iniciará. {productName} lo busca en tu PATH.",
   "customProvider.acp.commandHintServer": "El programa que se inicia. El servidor lo busca en su PATH.",
   "customProvider.acp.args": "Argumentos",
   "customProvider.acp.argsHint":
     "Separa los argumentos con espacios. Pon entre comillas los argumentos que contengan espacios.",
   "customProvider.acp.usagePrompt": "Comando de uso",
   "customProvider.acp.usagePromptHint":
-    "OpenBot lo envía como máximo cada 5 minutos y muestra la última respuesta. Usa un comando que el agente responda por sí mismo, como /usage.",
+    "{productName} lo envía como máximo cada 5 minutos y muestra la última respuesta. Usa un comando que el agente responda por sí mismo, como /usage.",
   "customProvider.acp.env": "Variables de entorno",
   "customProvider.acp.env.name": "Nombre de la variable {number}",
   "customProvider.acp.env.value": "Valor de la variable {number}",
@@ -199,7 +198,7 @@ export const messages = {
   "customProvider.acp.env.add": "Añadir variable",
   "customProvider.acp.check": "Conexión",
   "customProvider.acp.checkRun": "Comprobar agente",
-  "customProvider.acp.checkIdle": "OpenBot inicia el comando una vez para comprobar que responde.",
+  "customProvider.acp.checkIdle": "{productName} inicia el comando una vez para comprobar que responde.",
   "customProvider.acp.checking": "Iniciando {command}.",
   "customProvider.acp.checkOk": "{name} respondió",
   "customProvider.acp.checkOkVersion": "{name} {version} respondió",
@@ -211,10 +210,10 @@ export const messages = {
   "customProvider.acp.checkFailed": "El agente no respondió",
   "customProvider.acp.trustTitle": "Este comando se ejecuta en tu equipo",
   "customProvider.acp.trustDescription":
-    "OpenBot lo inicia con tu cuenta de usuario. El agente puede leer y cambiar archivos y ejecutar comandos. Añade solo agentes en los que confíes.",
+    "{productName} lo inicia con tu cuenta de usuario. El agente puede leer y cambiar archivos y ejecutar comandos. Añade solo agentes en los que confíes.",
   "customProvider.acp.hostTrustTitle": "Este comando se ejecuta en el servidor",
   "customProvider.acp.hostTrustDescription":
-    "OpenBot lo inicia con la cuenta de usuario del servidor. El agente puede leer y cambiar archivos en el servidor y ejecutar comandos allí. Añade solo agentes en los que confíes.",
+    "{productName} lo inicia con la cuenta de usuario del servidor. El agente puede leer y cambiar archivos en el servidor y ejecutar comandos allí. Añade solo agentes en los que confíes.",
   "customProvider.acp.submit": "Añadir agente",
   "customProvider.acp.editTitle": "Editar un agente ACP personalizado",
   "customProvider.acp.submitEdit": "Guardar agente",
@@ -230,8 +229,8 @@ export const messages = {
   "customProvider.acp.error.agentIdPattern":
     "Usa letras minúsculas, números o guiones, empezando por una letra o un número. Usa como máximo 40 caracteres.",
   "customProvider.agents.title": "Agentes personalizados",
-  "customProvider.agents.description": "Agentes ACP que OpenBot inicia en este equipo.",
-  "customProvider.agents.hostDescription": "Agentes ACP que OpenBot inicia en el equipo del servidor.",
+  "customProvider.agents.description": "Agentes ACP que {productName} inicia en este equipo.",
+  "customProvider.agents.hostDescription": "Agentes ACP que {productName} inicia en el equipo del servidor.",
   "customProvider.agents.empty": "Aún no hay agentes personalizados.",
   "customProvider.agents.add": "Añadir agente",
   "customProvider.agents.restart": "Reiniciar agentes",
@@ -247,13 +246,13 @@ export const messages = {
   "customProvider.agents.deleteLabel": "Eliminar {name}",
   "customProvider.agents.confirmDescription":
     "Sus variables guardadas se descartan y cada agente que lo usa pasa a un modelo predeterminado.",
-  "customProvider.agents.saveFailed": "OpenBot no pudo guardar este agente.",
-  "customProvider.agents.saved.restarted": "Guardado. OpenBot reinició los agentes personalizados.",
+  "customProvider.agents.saveFailed": "{productName} no pudo guardar este agente.",
+  "customProvider.agents.saved.restarted": "Guardado. {productName} reinició los agentes personalizados.",
   "customProvider.agents.saved.skippedBusy":
     "Guardado. Los agentes personalizados se reinician cuando termina la tarea actual.",
   "customProvider.agents.saved.notRunning":
     "Guardado. Los agentes personalizados lo leen la próxima vez que se inicien.",
-  "customProvider.agents.removed.restarted": "Eliminado. OpenBot reinició los agentes personalizados.",
+  "customProvider.agents.removed.restarted": "Eliminado. {productName} reinició los agentes personalizados.",
   "customProvider.agents.removed.skippedBusy":
     "Eliminado. Los agentes personalizados se reinician cuando termina la tarea actual.",
   "customProvider.agents.removed.notRunning":
@@ -265,9 +264,25 @@ export const messages = {
   "customProvider.list.label": "Endpoints personalizados",
   "customProvider.list.apiKeySaved": "Clave de API guardada",
   "customProvider.list.runsOn": "Se ejecuta en {name}",
+  "customProvider.list.tooManyModels":
+    "Un endpoint no puede tener más de {max} modelos. Edita este y quita los modelos que no necesites.",
   "customProvider.list.editLabel": "Editar {name}",
   "customProvider.list.deleteLabel": "Eliminar {name}",
   "customProvider.list.confirmTitle": "¿Eliminar {name}?",
   "customProvider.list.confirmDescription":
     "Su clave de API se descarta, sus modelos desaparecen del selector y cualquier agente que use uno pasa a un modelo predeterminado.",
+  "customProvider.unreadable.unnamed": "Endpoint sin nombre",
+  "customProvider.unreadable.summary": "No se puede leer: {names}",
+  "customProvider.unreadable.description":
+    "{productName} no puede leer este endpoint guardado, así que los agentes no pueden usar sus modelos. Elimínalo y vuelve a añadirlo.",
+  "customProvider.unreadable.confirmDescription":
+    "Se eliminan su dirección, sus modelos y su clave de API guardados. No puedes deshacerlo.",
+  "customProvider.unreadableList.title": "No se pueden leer los endpoints guardados",
+  "customProvider.unreadableList.description":
+    "{productName} no puede leer el archivo con tus endpoints guardados, así que los agentes no pueden usar sus modelos. Empieza una lista nueva y vuelve a añadir tus endpoints. {productName} conserva el archivo antiguo.",
+  "customProvider.unreadableList.start": "Empezar una lista nueva",
+  "customProvider.unreadableList.confirmTitle": "¿Empezar una lista nueva?",
+  "customProvider.unreadableList.confirmDescription":
+    "La lista nueva está vacía, así que debes volver a añadir tus endpoints y sus claves de API. {productName} conserva el archivo antiguo.",
+  "customProvider.unreadableList.failed": "No se pudo empezar una lista nueva.",
 } as const satisfies PartialTranslation<typeof source>;

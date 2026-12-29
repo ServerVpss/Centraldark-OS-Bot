@@ -7,6 +7,11 @@ import {
   type SignInRelayStatus,
   type TestMcpServerInput,
 } from "@openbot/contracts/ipc";
+import {
+  MCP_SIGN_IN_RETURN_ORIGIN,
+  type McpSignInReturnClient,
+  mcpSignInReturnUrl,
+} from "@openbot/contracts/mcp-sign-in-return";
 import type { ProviderAccountRelayProvider } from "@openbot/contracts/team-protocol/provider-account-relays";
 import type { ProviderSignInRelayProvider } from "@openbot/contracts/team-protocol/provider-sign-in-relays";
 import { sourceText } from "@openbot/i18n/source";
@@ -18,14 +23,11 @@ import type { ProviderAccountsHost } from "./provider-accounts-host";
 import type { ProviderHostSignIns } from "./provider-host-sign-ins";
 import { HttpError } from "./team-api/http-error";
 
-export type SignInRelayProvider = ProviderSignInRelayProvider;
-
 const SIGN_IN_RELAY_TTL_MS = 10 * 60_000;
 const FLOW_LIMIT = 16;
 const REPLAY_TIMEOUT = Duration.seconds(10);
 const SUCCESS_PAGE_TIMEOUT = Duration.seconds(3);
 const PRINTED_LINK_AGE_MS = 60 * 60_000;
-export type SignInRelayView = SignInRelayStatus;
 
 export interface RelaySignIn {
   key: string;
@@ -63,6 +65,7 @@ export interface SignInRelayHostDependencies {
   cancelMcpSignInPage: (state: string) => boolean;
   printedLink: (agentId: string, url: string) => boolean;
   atHost?: (sessionId: string) => boolean;
+  returnOrigin?: (client: McpSignInReturnClient) => string;
   now?: () => number;
 }
 
@@ -82,6 +85,11 @@ export class SignInRelayHost {
 
   startMcp(memberId: string, input: TestMcpServerInput, deepLinkRedirectUrl?: string) {
     return this.#startMcp(memberId, input, deepLinkRedirectUrl);
+  }
+
+  startMcpReturn(memberId: string, input: TestMcpServerInput, client: McpSignInReturnClient) {
+    const origin = this.#dependencies.returnOrigin?.(client) ?? MCP_SIGN_IN_RETURN_ORIGIN;
+    return this.#startMcp(memberId, input, mcpSignInReturnUrl(origin, client));
   }
 
   readonly #startMcp = Effect.fn("SignInRelayHost.startMcp")(function* (
@@ -121,14 +129,14 @@ export class SignInRelayHost {
     });
   });
 
-  startProvider(memberId: string, provider: SignInRelayProvider, sessionId?: string) {
+  startProvider(memberId: string, provider: ProviderSignInRelayProvider, sessionId?: string) {
     return this.#startProvider(memberId, provider, sessionId);
   }
 
   readonly #startProvider = Effect.fn("SignInRelayHost.startProvider")(function* (
     this: SignInRelayHost,
     memberId: string,
-    provider: SignInRelayProvider,
+    provider: ProviderSignInRelayProvider,
     sessionId?: string,
   ) {
     const { providers } = this.#dependencies;
@@ -197,7 +205,7 @@ export class SignInRelayHost {
     });
   }
 
-  status(memberId: string, flowId: string): SignInRelayView {
+  status(memberId: string, flowId: string): SignInRelayStatus {
     return view(this.#flow(memberId, flowId));
   }
 
@@ -291,7 +299,7 @@ function linkEndsAt(text: string, end: number): boolean {
   return /[.,;:!?]/.test(next) && (end + 1 === text.length || /[\s<>"'`)\]]/.test(text.charAt(end + 1)));
 }
 
-function view(flow: Flow): SignInRelayView {
+function view(flow: Flow): SignInRelayStatus {
   const { pageUrl, result } = flow.target.status();
   return { authorizeUrl: pageUrl, callback: pageUrl ? loopbackCallback(pageUrl) : null, result };
 }

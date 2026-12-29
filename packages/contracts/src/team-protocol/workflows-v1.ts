@@ -13,7 +13,7 @@ import {
   oneOf,
   string,
 } from "./admin-wire";
-import { routineSchedule, routineTime } from "./events-v1";
+import { routineSchedule, routineTime, webhookUrlToken } from "./events-v1";
 import type { TeamProtocolV2Json } from "./webrtc-framing";
 
 export const WORKFLOWS_CAPABILITY = "workflows-v1";
@@ -131,22 +131,34 @@ const stroke = fields({
   points: list(point, 2_000),
 });
 const graph = fields({ nodes: list(node, 200), edges: list(edge, 400), strokes: list(stroke, 500) });
-const runStatus = token;
 const paused: AdminDecoder = (value) => {
   if (value !== true) throw new Error("Invalid workflow paused flag.");
   return value;
 };
+const concurrencyLimit: AdminDecoder = (value) => {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 2 || value > 10) {
+    throw new Error("Invalid workflow concurrency limit.");
+  }
+  return value;
+};
+const concurrency = fields({ mode: oneOf("skip", "queue", "parallel") }, { limit: concurrencyLimit });
+export const workflowQueuedEventCodec = fields({
+  id: identifier,
+  nodeId: identifier,
+  source: token,
+  item: string(240),
+  receivedAt: timestamp,
+});
 export const workflowSummaryCodec = fields(
   {
     id: identifier,
     title,
     steps: count,
     updatedAt: timestamp,
-    lastRun: nullable(fields({ status: runStatus, at: timestamp })),
+    lastRun: nullable(fields({ status: token, at: timestamp })),
   },
-  { paused },
+  { paused, concurrency },
 );
-const summary = workflowSummaryCodec;
 const trigger = fields({
   nodeId: identifier,
   type: token,
@@ -154,7 +166,7 @@ const trigger = fields({
   webhookUrl: nullable(string(2_048)),
 });
 const detail = fields(
-  { summary, graph, revision: count, triggers: list(trigger, 200) },
+  { summary: workflowSummaryCodec, graph, revision: count, triggers: list(trigger, 200) },
   { format: count, hostFormat: count },
 );
 const saveResult: AdminDecoder = (value) => {
@@ -163,17 +175,21 @@ const saveResult: AdminDecoder = (value) => {
   throw new Error("Invalid workflow save result.");
 };
 const version = fields({ id: identifier, at: timestamp, kind: token, revision: count });
-const run = fields({
-  id: identifier,
-  workflowId: identifier,
-  number: ordinal(Number.MAX_SAFE_INTEGER),
-  triggerNodeId: nullable(identifier),
-  source: token,
-  status: runStatus,
-  error: nullable(stepText),
-  startedAt: timestamp,
-  endedAt: nullable(timestamp),
-});
+const run = fields(
+  {
+    id: identifier,
+    workflowId: identifier,
+    number: ordinal(Number.MAX_SAFE_INTEGER),
+    triggerNodeId: nullable(identifier),
+    source: token,
+    status: token,
+    error: nullable(stepText),
+    startedAt: timestamp,
+    endedAt: nullable(timestamp),
+  },
+  { item: string(240) },
+);
+const startWait = fields({ provider: string(200), retryAt: nullable(timestamp) });
 const step = fields(
   {
     id: identifier,
@@ -189,14 +205,20 @@ const step = fields(
     startedAt: nullable(timestamp),
     endedAt: nullable(timestamp),
   },
-  { waiting: boolean },
+  { waiting: boolean, startWait, inputShortened: boolean },
 );
-const runDetail = fields({ run, steps: list(step, WORKFLOW_RUN_STEP_LIMIT) });
-const runPage = fields({
-  runs: list(runDetail, 50),
-  soloSteps: list(step, 50),
-  nextBefore: nullable(runCursor),
-});
+export const workflowRunDetailCodec = fields({ run, steps: list(step, WORKFLOW_RUN_STEP_LIMIT) });
+const runPage = fields(
+  {
+    runs: list(workflowRunDetailCodec, 50),
+    soloSteps: list(step, 50),
+    nextBefore: nullable(runCursor),
+  },
+  {
+    queued: list(workflowQueuedEventCodec, 100),
+    queuedTotal: count,
+  },
+);
 const workflowRef = fields({ workflowId: identifier });
 const secret: AdminDecoder = (value) => {
   if (!isString(value) || !value.length || value.length > 128) throw new Error("Invalid workflow webhook secret.");
@@ -204,10 +226,10 @@ const secret: AdminDecoder = (value) => {
 };
 
 export const WORKFLOWS_CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
-  [WORKFLOWS_ROUTES.list, adminRoute(empty, fields({ workflows: list(summary, 10_000) }))],
+  [WORKFLOWS_ROUTES.list, adminRoute(empty, fields({ workflows: list(workflowSummaryCodec, 10_000) }))],
   [WORKFLOWS_ROUTES.get, adminRoute(workflowRef, detail)],
   [WORKFLOWS_ROUTES.create, adminRoute(fields({ title }, { graph, paused }), detail)],
-  [WORKFLOWS_ROUTES.rename, adminRoute(fields({ workflowId: identifier, title }), summary)],
+  [WORKFLOWS_ROUTES.rename, adminRoute(fields({ workflowId: identifier, title }), workflowSummaryCodec)],
   [WORKFLOWS_ROUTES.delete, adminRoute(workflowRef, empty)],
   [WORKFLOWS_ROUTES.saveGraph, adminRoute(fields({ workflowId: identifier, baseRevision: count, graph }), saveResult)],
   [WORKFLOWS_ROUTES.versions, adminRoute(workflowRef, fields({ versions: list(version, 100) }))],
@@ -218,7 +240,10 @@ export const WORKFLOWS_CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map
   [WORKFLOWS_ROUTES.restoreVersion, adminRoute(fields({ workflowId: identifier, versionId: identifier }), detail)],
   [
     WORKFLOWS_ROUTES.startRun,
-    adminRoute(fields({ workflowId: identifier, requestId: identifier }, { fromNodeId: identifier }), runDetail),
+    adminRoute(
+      fields({ workflowId: identifier, requestId: identifier }, { fromNodeId: identifier }),
+      workflowRunDetailCodec,
+    ),
   ],
   [
     WORKFLOWS_ROUTES.runStep,
@@ -232,9 +257,12 @@ export const WORKFLOWS_CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map
     WORKFLOWS_ROUTES.runs,
     adminRoute(fields({ workflowId: identifier, limit: ordinal(50) }, { before: runCursor }), runPage),
   ],
-  [WORKFLOWS_ROUTES.run, adminRoute(fields({ runId: identifier }), runDetail)],
+  [WORKFLOWS_ROUTES.run, adminRoute(fields({ runId: identifier }), workflowRunDetailCodec)],
   [
     WORKFLOWS_ROUTES.rotateWebhookSecret,
-    adminRoute(fields({ workflowId: identifier, nodeId: identifier }), fields({ secret })),
+    adminRoute(
+      fields({ workflowId: identifier, nodeId: identifier }),
+      fields({ secret }, { urlToken: webhookUrlToken }),
+    ),
   ],
 ]);

@@ -17,5 +17,8 @@ export function cachedStatement(db: DatabaseSync, sql: string): StatementSync {
 }
 
 export function forgetStatements(db: DatabaseSync): void {
+  const cache = caches.get(db);
+  if (!cache) return;
   caches.delete(db);
+  if (typeof Bun !== "undefined") Bun.gc?.(true);
 }

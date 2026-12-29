@@ -23,7 +23,7 @@ export const messages = {
   "mobile.workspace.error.leaveOwnServer": "يمكن مغادرة الخوادم البعيدة المنضم إليها فقط.",
   "mobile.workspace.error.removeOwnedServerOnly": "يمكن للمالك فقط إزالة هذا الخادم.",
   "mobile.workspace.error.agentNotOnHost": "الوكيل غير موجود على هذا المضيف.",
-  "mobile.workspace.error.filesUnsupported": "لا يدعم هذا المضيف إدارة الملفات. حدّث OpenBot على المضيف.",
+  "mobile.workspace.error.filesUnsupported": "لا يدعم هذا المضيف إدارة الملفات. حدّث {productName} على المضيف.",
   "mobile.workspace.error.agentUnavailableOnHost": "الوكيل غير متاح على هذا المضيف.",
   "mobile.workspace.error.agentUnavailable": "الوكيل غير متاح.",
   "mobile.workspace.error.formUnavailable": "هذا النموذج لم يعد متاحًا.",
@@ -40,6 +40,5 @@ export const messages = {
   "mobile.workspace.alert.serverOrderTitle": "تعذّر حفظ ترتيب الخوادم",
   "mobile.workspace.alert.serverOrderBody": "تم الاحتفاظ بترتيبك السابق. حاول مرة أخرى.",
   "mobile.workspace.error.connectFailed": "فشل الاتصال بالخادم.",
-  "mobile.workspace.error.disconnectFailed": "لم يُقطع الاتصال بالخادم بشكل سليم.",
   "mobile.workspace.error.queueEditRejected": "لم يقبل المضيف هذا التعديل.",
 } as const satisfies PartialTranslation<typeof source>;

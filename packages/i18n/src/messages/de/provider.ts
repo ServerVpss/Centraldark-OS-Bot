@@ -40,7 +40,7 @@ export const messages = {
   "provider.status.checking": "Wird geprüft",
   "provider.status.off": "Aus",
   "provider.gemini.hostSignIn":
-    "Um Gemini zu verbinden, öffne OpenBot auf dem Host und wähle „Verbinden“ unter Servereinstellungen > Anbieter. Die Google-Anmeldung benötigt einen Browser auf diesem Host. Eine Remote-Anmeldung wird nicht unterstützt.",
+    "Um Gemini zu verbinden, öffne {productName} auf dem Host und wähle „Verbinden“ unter Servereinstellungen > Anbieter. Die Google-Anmeldung benötigt einen Browser auf diesem Host. Eine Remote-Anmeldung wird nicht unterstützt.",
   "provider.key.free": "Kostenlos",
   "provider.action.connect": "Verbinden",
   "provider.action.reconnect": "Neu verbinden",
@@ -74,13 +74,13 @@ export const messages = {
   "provider.aria.cancelSignIn": "Anmeldung bei {name} abbrechen",
   "provider.aria.apiKey": "API-Schlüssel für {name}",
   "provider.connecting.browserHint": "Schließe die Anmeldung ab, wenn sich eine Browserseite öffnet.",
-  "provider.connecting.cancelFailed": "OpenBot konnte die Anmeldung bei {name} nicht abbrechen. Versuche es erneut.",
+  "provider.connecting.cancelFailed": "{productName} konnte die Anmeldung bei {name} nicht abbrechen. Versuche es erneut.",
   "provider.aria.install": "{name} installieren",
   "provider.aria.signIn": "Bei {name} anmelden",
   "provider.aria.codeFallback": "Mit Code bei {name} anmelden",
   "provider.aria.addressFallback": "Anmeldeadresse für {name} einfügen",
   "provider.aria.moreActions": "Weitere Aktionen für {name}",
-  "provider.aria.use": "{name} in OpenBot verwenden",
+  "provider.aria.use": "{name} in {productName} verwenden",
   "provider.use.inUseOne": "{agent} verwendet {name}. Ändere das Modell dieses Agenten und deaktiviere dann {name}.",
   "provider.use.inUse": {
     one: "{count} Agent verwendet {name}. Ändere das Modell dieses Agenten und deaktiviere dann {name}.",
@@ -88,7 +88,7 @@ export const messages = {
   },
   "provider.codeLogin.title": "Mit einem Code bei {name} anmelden",
   "provider.codeLogin.description":
-    "Schließe die Anmeldung auf deinem Telefon oder in einem anderen Browser ab. OpenBot wartet hier.",
+    "Schließe die Anmeldung auf deinem Telefon oder in einem anderen Browser ab. {productName} wartet hier.",
   "provider.codeLogin.starting": "Code von {name} wird abgerufen…",
   "provider.codeLogin.qrLabel": "QR-Code für die Anmeldeseite von {name}",
   "provider.codeLogin.open": "Öffnen",
@@ -111,15 +111,15 @@ export const messages = {
   "provider.codeLogin.pageDescription": "Diese Seite ist im Browser auf {host} geöffnet. Melde dich hier an.",
   "provider.codeLogin.relayStarting": "Die Anmeldung bei {name} wird auf {host} gestartet…",
   "provider.codeLogin.pageOpening": "Die Anmeldeseite von {name} wird auf {host} geöffnet…",
-  "provider.codeLogin.linkStep": "Melde dich bei {name} an. OpenBot fährt automatisch fort.",
+  "provider.codeLogin.linkStep": "Melde dich bei {name} an. {productName} fährt automatisch fort.",
   "provider.codeLogin.thisComputerDescription":
-    "Öffne diesen Link in einem Browser auf diesem Computer. OpenBot wartet hier.",
+    "Öffne diesen Link in einem Browser auf diesem Computer. {productName} wartet hier.",
   "provider.codeLogin.copyLink": "Link kopieren",
   "provider.codeLogin.chatgptDeviceSetting":
     "Öffne ChatGPT auf einem Computer, gehe zu den Sicherheitseinstellungen und aktiviere die Anmeldung per Gerätecode für Codex. Bei einem Arbeitskonto aktiviert sie der Admin deines Workspace.",
-  "provider.useApp.title": "{name} in der OpenBot-App verbinden",
+  "provider.useApp.title": "{name} in der {productName}-App verbinden",
   "provider.useApp.description":
-    "Die Anmeldung bei {name} kehrt zu dem Computer zurück, der sie gestartet hat, und ein Browser-Tab kann sie nicht empfangen. Verbinde {name} in der OpenBot-App. Die App schließt die Anmeldung selbst ab.",
+    "Die Anmeldung bei {name} kehrt zu dem Computer zurück, der sie gestartet hat, und ein Browser-Tab kann sie nicht empfangen. Verbinde {name} in der {productName}-App. Die App schließt die Anmeldung selbst ab.",
   "provider.useApp.download": "App herunterladen",
   "provider.region.title": "Wo ist dein {name}-Konto?",
   "provider.region.description": "Wähle die Website, auf der du dein {name}-Konto erstellt hast.",
@@ -129,11 +129,14 @@ export const messages = {
   "provider.picker.customCounts": "{endpoints} · {agents}",
   "provider.picker.agentModel": "Agentenmodell",
   "provider.picker.model": "Modell",
+  "provider.picker.threadModel": "Modell des Threads",
+  "provider.picker.threadOnly": "Nur dieser Thread",
+  "provider.picker.sameAsAgent": "Wie der Agent",
   "provider.picker.title": "Agentenmodell auswählen",
   "provider.picker.providers": "Modellanbieter",
   "provider.picker.downloading": "Wird heruntergeladen: {percent}",
   "provider.picker.unavailable": "{name} ist nicht verfügbar.",
-  "provider.picker.updateToUse": "Aktualisieren Sie OpenBot, um {name} zu verwenden",
+  "provider.picker.updateToUse": "Aktualisieren Sie {productName}, um {name} zu verwenden",
   "provider.picker.models": "Modelle von {name}",
   "provider.picker.addProvider": "Anbieter hinzufügen",
   "provider.picker.download": "Download von {name}",
@@ -151,7 +154,7 @@ export const messages = {
     "{name} führt deine eigenen Endpunkte aus. Ihre Modelle sind im Tab Benutzerdefiniert.",
   "provider.picker.showCustomModels": "Modelle zeigen",
   "provider.picker.museNoModels":
-    "Muse hat für dieses Konto keine Modelle gesendet. Muse ist im Land, in dem dieser Agent läuft, möglicherweise nicht verfügbar. Wähle ein Modell eines anderen Anbieters.",
+    "Muse Code hat für dieses Konto keine Modelle gesendet. Muse Code ist im Land, in dem dieser Agent läuft, möglicherweise nicht verfügbar. Wähle ein Modell eines anderen Anbieters.",
   "provider.picker.customEmpty":
     "Füge einen OpenAI-kompatiblen Endpunkt hinzu: einen Modellserver auf diesem Computer oder einen Dienst mit Basis-URL und Schlüssel.",
   "provider.picker.customPending":
@@ -164,6 +167,7 @@ export const messages = {
   "provider.picker.usageLimitResets": "{limit} · Wird am {time} zurückgesetzt",
   "provider.picker.usageLimitLabel": "{name}, Nutzungslimit erreicht",
   "provider.picker.usageLimitResetsLabel": "{name}, Nutzungslimit erreicht, wird am {time} zurückgesetzt",
+  "provider.picker.thinking": "Denken",
   "provider.picker.effort": "Aufwand",
   "provider.picker.effortLabel": "Denkaufwand des Agenten",
   "provider.picker.effortFixed": "{effort}, festgelegt von {provider}",
@@ -194,9 +198,9 @@ export const messages = {
   "provider.effort.max": "Maximal",
   "provider.effort.ultra": "Ultra",
   "provider.effort.persistent": "Dauerhaft",
-  "provider.museKey.title": "Meta-API-Schlüssel für Muse",
+  "provider.museKey.title": "Meta-API-Schlüssel für Muse Code",
   "provider.museKey.description":
-    "Speichere einen Meta-API-Schlüssel auf dem Host oder melde dich mit der Muse CLI an.",
+    "Speichere einen Meta-API-Schlüssel auf dem Host oder melde dich mit der Muse Code CLI an.",
   "provider.museKey.label": "Meta-API-Schlüssel",
   "provider.geminiKey.title": "Gemini-API-Schlüssel",
   "provider.geminiKey.description":
@@ -206,7 +210,7 @@ export const messages = {
   "provider.geminiKey.label": "Gemini-API-Schlüssel",
   "provider.claudeKey.title": "Anthropic-API-Schlüssel",
   "provider.claudeKey.description":
-    "Speichere einen Anthropic-API-Schlüssel auf dem Host. Anthropic berechnet jede Anfrage über das API-Guthaben des Schlüssels, nicht über dein Claude-Abo. Um ihn für einen Agenten zu verwenden, wähle das Konto „API-Schlüssel“ im Modellmenü des Agenten. Wenn Claude nicht angemeldet ist, verwenden alle Agenten den Schlüssel.",
+    "Speichere einen Anthropic-API-Schlüssel auf dem Host. Anthropic berechnet jede Anfrage über das API-Guthaben des Schlüssels, nicht über dein Claude-Abo. Um ihn für einen Agenten zu verwenden, wähle das Konto „API-Schlüssel“ im Modellmenü des Agenten. Wenn du dich nie bei Claude angemeldet hast oder Claude trennst, verwenden alle Agenten den Schlüssel. Wenn deine Claude-Anmeldung abläuft, halten die Agenten dieses Kontos an, bis du dich erneut anmeldest.",
   "provider.claudeKey.label": "Anthropic-API-Schlüssel",
   "provider.codexAccountKey.description":
     "Codex speichert den Schlüssel auf diesem Computer nur für dieses Konto. OpenAI berechnet jede Anfrage über den Schlüssel, nicht über einen ChatGPT-Plan. Deine anderen Konten ändern sich nicht.",
@@ -226,23 +230,28 @@ export const messages = {
   "provider.cursorKey.descriptionHost":
     "Jedes Cursor-Konto nach dem ersten verwendet einen API-Schlüssel. Erstelle einen Schlüssel im Cursor-Dashboard unter Integrations und füge ihn hier ein. Der Schlüssel wird auf dem Host gespeichert.",
   "provider.cursorKey.label": "Cursor-API-Schlüssel",
+  "provider.openCodeAccountKey.title": "OpenCode-Go-Konto hinzufügen",
+  "provider.openCodeAccountKey.description":
+    "Jedes OpenCode-Konto nach dem ersten nutzt einen OpenCode-Go-Schlüssel. Erstelle einen Schlüssel in der OpenCode-Konsole und füge ihn hier ein. Der Schlüssel wird auf diesem Computer gespeichert.",
+  "provider.openCodeAccountKey.descriptionHost":
+    "Jedes OpenCode-Konto nach dem ersten nutzt einen OpenCode-Go-Schlüssel. Erstelle einen Schlüssel in der OpenCode-Konsole und füge ihn hier ein. Der Schlüssel wird auf dem Host gespeichert.",
   "provider.inceptionKey.title": "Inception-API-Schlüssel",
   "provider.inceptionKey.description":
-    "Speichere einen Inception-API-Schlüssel auf diesem Computer, um die Mercury-Modelle zu verwenden. OpenBot führt sie in der Pi-CLI aus, die es herunterlädt.",
+    "Speichere einen Inception-API-Schlüssel auf diesem Computer, um die Mercury-Modelle zu verwenden. {productName} führt sie in der Pi-CLI aus, die es herunterlädt.",
   "provider.inceptionKey.descriptionHost":
-    "Speichere einen Inception-API-Schlüssel auf dem Host, um die Mercury-Modelle zu verwenden. OpenBot führt sie in der Pi-CLI aus, die es herunterlädt.",
+    "Speichere einen Inception-API-Schlüssel auf dem Host, um die Mercury-Modelle zu verwenden. {productName} führt sie in der Pi-CLI aus, die es herunterlädt.",
   "provider.inceptionKey.label": "Inception-API-Schlüssel",
   "provider.deepseekKey.title": "DeepSeek-API-Schlüssel",
   "provider.deepseekKey.description":
-    "Speichere einen DeepSeek-API-Schlüssel auf diesem Computer, um die DeepSeek-Modelle zu verwenden. OpenBot führt sie in der Pi-CLI aus, die es herunterlädt.",
+    "Speichere einen DeepSeek-API-Schlüssel auf diesem Computer, um die DeepSeek-Modelle zu verwenden. {productName} führt sie in der Pi-CLI aus, die es herunterlädt.",
   "provider.deepseekKey.descriptionHost":
-    "Speichere einen DeepSeek-API-Schlüssel auf dem Host, um die DeepSeek-Modelle zu verwenden. OpenBot führt sie in der Pi-CLI aus, die es herunterlädt.",
+    "Speichere einen DeepSeek-API-Schlüssel auf dem Host, um die DeepSeek-Modelle zu verwenden. {productName} führt sie in der Pi-CLI aus, die es herunterlädt.",
   "provider.deepseekKey.label": "DeepSeek-API-Schlüssel",
   "provider.openrouterKey.title": "OpenRouter-API-Schlüssel",
   "provider.openrouterKey.description":
-    "Speichere einen OpenRouter-API-Schlüssel auf diesem Computer, um die Modelle von OpenRouter zu verwenden. OpenBot führt sie in der Pi-CLI aus, die es herunterlädt.",
+    "Speichere einen OpenRouter-API-Schlüssel auf diesem Computer, um die Modelle von OpenRouter zu verwenden. {productName} führt sie in der Pi-CLI aus, die es herunterlädt.",
   "provider.openrouterKey.descriptionHost":
-    "Speichere einen OpenRouter-API-Schlüssel auf dem Host, um die Modelle von OpenRouter zu verwenden. OpenBot führt sie in der Pi-CLI aus, die es herunterlädt.",
+    "Speichere einen OpenRouter-API-Schlüssel auf dem Host, um die Modelle von OpenRouter zu verwenden. {productName} führt sie in der Pi-CLI aus, die es herunterlädt.",
   "provider.openrouterKey.label": "OpenRouter-API-Schlüssel",
   "provider.openCodeKey.title": "Bei OpenCode Go anmelden",
   "provider.openCodeKey.description":
@@ -273,7 +282,6 @@ export const messages = {
   "provider.account.moreActions": "Weitere Aktionen für {name}",
   "provider.account.renameLabel": "Name von {name}",
   "provider.account.signInAgain": "Erneut anmelden",
-  "provider.account.cancelSignIn": "Anmeldung abbrechen",
   "provider.account.finishSignIn": "Schließen Sie die Anmeldung im Browser ab.",
   "provider.account.remove": "Konto entfernen",
   "provider.account.disconnect": "Trennen",
@@ -307,24 +315,32 @@ export const messages = {
   "provider.account.poolChip": "Pool",
   "provider.account.poolCount": "Pool aus {accounts}",
   "provider.account.poolInUse": "{pool} · {name} aktiv",
+  "provider.settings.defaultModel": "Standardmodell",
+  "provider.settings.defaultModelHint": "Neue Agenten starten mit diesem Modell.",
+  "provider.settings.useRecommended": "Empfohlenes nutzen",
   "provider.settings.accountsPooledDescription": "{count} von {max}. Agenten teilen sich diese Konten.",
   "provider.settings.disconnectTitle": "{name} trennen?",
   "provider.settings.disconnectOthers": "Die anderen {provider}-Konten warten, bis du {provider} wieder verbindest.",
+  "provider.settings.disconnectBackup":
+    "{agents} nutzen ein Ersatzmodell, wenn eines bereit ist. Sonst laufen sie erst wieder, wenn du dich erneut anmeldest.",
   "provider.settings.disconnectLocal":
-    "OpenBot meldet {provider} auf diesem Computer ab. Die {provider}-CLI in deinem Terminal wird auch abgemeldet.",
-  "provider.settings.disconnectHost": "OpenBot meldet {provider} auf dem Server ab.",
+    "{productName} meldet {provider} auf diesem Computer ab. Die {provider}-CLI in deinem Terminal wird auch abgemeldet.",
+  "provider.settings.disconnectHost": "{productName} meldet {provider} auf dem Server ab.",
   "provider.settings.geminiKeyReplacesAccount":
     "Ein gespeicherter Gemini-API-Schlüssel wird statt einer Google-Anmeldung verwendet. Entferne den Schlüssel, um einen Google-Plan und seine Modelle zu nutzen.",
+  "provider.settings.claudeKeyAlternative":
+    "Oder nutzen Sie einen Anthropic-API-Schlüssel. Er funktioniert ohne Claude-Tarif. Anthropic rechnet jede Anfrage über den Schlüssel ab.",
+  "provider.settings.claudePlanHint": "Die Claude-Anmeldung braucht einen Claude-Tarif mit Claude Code.",
   "provider.settings.museKeyInUse":
-    "Muse nutzt diesen Schlüssel, nicht deine Anmeldung. Entferne den Schlüssel, um deine Anmeldung zu nutzen.",
+    "Muse Code nutzt diesen Schlüssel, nicht deine Anmeldung. Entferne den Schlüssel, um deine Anmeldung zu nutzen.",
   "provider.settings.versionInstalledByUser": "{version} · von dir installiert",
-  "provider.settings.versionDownloaded": "{version} · von OpenBot geladen",
+  "provider.settings.versionDownloaded": "{version} · von {productName} geladen",
   "provider.settings.otherVersionInstalledByUser": "Nicht in Gebrauch: {version} · von dir installiert",
-  "provider.settings.otherVersionDownloaded": "Nicht in Gebrauch: {version} · von OpenBot geladen",
+  "provider.settings.otherVersionDownloaded": "Nicht in Gebrauch: {version} · von {productName} geladen",
   "provider.settings.installedVersionIncomplete":
-    "Einige Modelle brauchen einen Teil, der dieser Version fehlt. Lade die Version von OpenBot, um sie zu nutzen.",
+    "Einige Modelle brauchen einen Teil, der dieser Version fehlt. Lade die Version von {productName}, um sie zu nutzen.",
   "provider.settings.useInstalledVersion": "Installierte nutzen",
-  "provider.settings.useDownloadedVersion": "OpenBot-Version nutzen",
+  "provider.settings.useDownloadedVersion": "{productName}-Version nutzen",
   "provider.settings.cache": "Cache",
   "provider.settings.promptCache": "Prompt-Cache",
   "provider.settings.promptCacheDescription":
@@ -360,7 +376,7 @@ export const messages = {
   "provider.settings.compactWindowDescription":
     "Claude Code fasst die älteren Runden eines Chats zusammen, wenn der Chat diese Größe erreicht. Weniger hält Runden schnell und günstig. Mehr behält mehr Details. Ein Modell mit kleinerem Fenster komprimiert an seiner eigenen Grenze.",
   "provider.settings.compactWindowOpenBotDescription":
-    "OpenBot fasst die älteren Runden eines Chats zusammen, wenn der Chat diese Größe erreicht. Weniger hält Runden schnell und günstig. Mehr behält mehr Details. Ein Modell mit kleinerem Fenster komprimiert an seiner eigenen Grenze.",
+    "{productName} fasst die älteren Runden eines Chats zusammen, wenn der Chat diese Größe erreicht. Weniger hält Runden schnell und günstig. Mehr behält mehr Details. Ein Modell mit kleinerem Fenster komprimiert an seiner eigenen Grenze.",
   "provider.settings.compactWindowDefault": "Claude Code-Standard",
   "provider.settings.compactWindowModelLimit": "Modellgrenze",
   "provider.settings.compactWindowTokens": "{size} Tokens",
@@ -402,11 +418,11 @@ export const messages = {
   "provider.settings.modelsLoadFailed": "Die Modelle dieses Servers konnten nicht geladen werden.",
   "provider.settings.deleteTitle": "{name} löschen",
   "provider.settings.deleteOn":
-    "Schaltet {name} aus und löscht die CLI, die OpenBot heruntergeladen hat. Konten, Anmeldungen und Agenten bleiben.",
+    "Schaltet {name} aus und löscht die CLI, die {productName} heruntergeladen hat. Konten, Anmeldungen und Agenten bleiben.",
   "provider.settings.deleteOff":
-    "Löscht die CLI, die OpenBot für {name} heruntergeladen hat ({size}). Konten, Anmeldungen und Agenten bleiben.",
+    "Löscht die CLI, die {productName} heruntergeladen hat ({size}). Konten, Anmeldungen und Agenten bleiben.",
   "provider.settings.removeDownloadFailed": "Der Download konnte nicht entfernt werden.",
   "provider.settings.disconnectLocalOnly":
-    "OpenBot meldet {provider} auf diesem Computer ab. Die {provider}-CLI in deinem Terminal bleibt angemeldet.",
+    "{productName} meldet {provider} auf diesem Computer ab. Die {provider}-CLI in deinem Terminal bleibt angemeldet.",
   "provider.settings.updateAll": "Alle aktualisieren",
 } as const satisfies PartialTranslation<typeof source>;

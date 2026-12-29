@@ -7,13 +7,14 @@ export const messages = {
   "skill.detailsDescription": "{name}: подробности",
   "skill.assignedDescription": "Навыки агента {name}",
   "skill.addFromMarketplace": "Добавить из маркетплейса",
+  "skill.showLocal": "Показать локальные навыки",
   "skill.limitReached": "У этого агента уже максимум навыков: {limit}. Удалите один, чтобы добавить другой.",
   "skill.managedOnHost": "Навыками этого агента управляет хост.",
   "skill.loading": "Навыки загружаются…",
   "skill.loadingDetails": "Загрузка подробностей…",
   "skill.emptyEnabled": "Включённых навыков у этого агента нет.",
   "skill.emptyAssigned": "Этому агенту ещё не назначены навыки.",
-  "skill.folderSkill": "Этот навык установлен не через OpenBot. Изменить или удалить его можно здесь: {location}.",
+  "skill.folderSkill": "Этот навык установлен не через {productName}. Изменить или удалить его можно здесь: {location}.",
   "skill.moreFor": "Дополнительно для {name}",
   "skill.update": "Обновить",
   "skill.updateName": "Обновить «{name}»",
@@ -34,7 +35,7 @@ export const messages = {
     "При обновлении локальные файлы навыка будут заменены последней версией пакета. Ваши правки в папке навыка пропадут.",
   "skill.confirm.removeModifiedBody":
     "В рабочем пространстве агента есть локальные изменения этого навыка. При удалении эти файлы будут стёрты. Сообщения в чатах сохранятся.",
-  "skill.confirm.removeBody": "OpenBot удалит этот навык у агента. История чатов сохранится.",
+  "skill.confirm.removeBody": "{productName} удалит этот навык у агента. История чатов сохранится.",
   "skill.confirm.replace": "Перезаписать навык",
   "skill.confirm.remove": "Убрать навык",
   "skill.unavailable.readOnly": "Удалённые навыки можно только просматривать.",
@@ -57,8 +58,10 @@ export const messages = {
   "skill.local.add": "Подключить навык",
   "skill.local.loading": "Локальные навыки загружаются…",
   "skill.local.empty": "Локальных навыков ещё нет.",
+  "skill.local.deleteDescription":
+    "Навык будет удалён из библиотеки навыков и у каждого агента, у которого он есть, вместе с локальными изменениями. Это нельзя отменить.",
+  "skill.local.deleteFailed": "Не удалось удалить навык. Попробуйте ещё раз.",
   "skill.preview.label": "Предпросмотр: {name}",
-  "skill.preview.creator": "Автор — {name}",
 
   "skill.preview.examplePrompt": "Помогите мне использовать этот навык.",
   "skill.preview.try": "Опробовать навык",
@@ -79,5 +82,5 @@ export const messages = {
   "skill.marketplace.undone": "Изменение навыка «{name}» отменено.",
   "skill.marketplace.confirmAgents": "Агенты: {agents}.",
   "skill.marketplace.limitReason": "У агента может быть не больше {limit} навыков.",
-  "skill.marketplace.cannotRemove": "OpenBot не может удалить встроенный навык или навык, который он не устанавливал.",
+  "skill.marketplace.cannotRemove": "{productName} не может удалить встроенный навык или навык, который он не устанавливал.",
 } as const satisfies PartialTranslation<typeof source>;

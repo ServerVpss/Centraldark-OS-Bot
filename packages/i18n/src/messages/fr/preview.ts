@@ -7,7 +7,7 @@ export const messages = {
   "preview.panel.copy": "Copier le texte",
   "preview.panel.openExternally": "Ouvrir le fichier dans une autre application",
   "preview.panel.download": "Télécharger le fichier",
-  "preview.panel.reveal": "Afficher le fichier dans le Finder",
+  "preview.panel.reveal": "Afficher le fichier dans le dossier",
   "preview.panel.transfer.title": "Téléchargement depuis le serveur",
   "preview.panel.transfer.speed": "{size}/s",
   "preview.panel.transfer.timeLeft": "encore {time}",
@@ -26,10 +26,16 @@ export const messages = {
   "preview.tooLarge.title": "Fichier trop volumineux pour l'aperçu",
   "preview.tooLarge.description":
     "L'aperçu s'arrête à 100 Mo. Vous pouvez ouvrir ce fichier dans son application par défaut.",
+  "preview.tooLarge.pageDescription":
+    "Les pages HTML s'affichent ici jusqu'à {megabytes} Mo. Ouvrez le fichier en dehors d'{productName} pour le voir.",
+  "preview.opening": "Ouverture de {name}…",
   "preview.spreadsheet.readFailed": "Impossible de lire cette feuille de calcul.",
   "preview.spreadsheet.tooLarge":
     "Cette feuille de calcul est trop volumineuse pour l’aperçu. Ouvrez ou téléchargez le fichier pour tout voir.",
   "preview.spreadsheet.truncated": "Aperçu limité aux {rows} premières lignes et aux {columns} premières colonnes.",
+  "preview.spreadsheet.editCell": "Modifier la cellule {cell}",
+  "preview.spreadsheet.readCellFailed": "Impossible de lire cette cellule.",
+  "preview.spreadsheet.saveCellFailed": "Impossible d’enregistrer cette cellule.",
   "preview.document.readFailed": "Impossible de lire ce document.",
   "preview.document.empty": "Ce document ne contient aucun texte à afficher.",
   "preview.document.truncated": "Aperçu limité à la première partie du document.",

@@ -10,7 +10,6 @@ export const messages = defineMessages("update", {
   "update.action.retryDownload": "Retry download",
   "update.managedByHost": "Managed by host",
   "update.upToDate": "Up to date",
-
   "update.provider.update": "Update",
   "update.provider.upToDate": "{name} is up to date",
   "update.provider.checking": "Checking for {name} updates",
@@ -31,14 +30,18 @@ export const messages = defineMessages("update", {
   "update.provider.startFailed": "The update could not start. Try again.",
   "update.provider.showDetails": "Show details",
   "update.provider.hideDetails": "Hide details",
-
   "update.scheduled.title": "{name} scheduled an {productName} update",
   "update.scheduled.automaticTitle": "{productName} installs an update",
   "update.scheduled.whenIdle": "{productName} restarts when the agents are idle.",
+  "update.scheduled.whenAway": "{productName} restarts when you are away and the agents are idle.",
+  "update.automatic.onTitle": "{productName} now installs updates when you are away",
+  "update.automatic.onDescription":
+    "It waits until the agents are idle and nothing is open or unsaved. You can turn this off.",
+  "update.automatic.offerTitle": "{productName} can install updates when you are away",
+  "update.automatic.offerDescription": "Turn on automatic updates to always have the latest fixes.",
   "update.scheduled.now": "{productName} restarts when the update is downloaded.",
   "update.scheduled.cancel": "Cancel update",
   "update.scheduled.cancelFailed": "The update could not be cancelled.",
-
   "update.idleRestart.relaunchTitle": "{productName} restarts when the agents are idle",
   "update.idleRestart.updateTitle": "{productName} installs the update when the agents are idle",
   "update.idleRestart.description": "Routines continue to run until then.",
@@ -52,7 +55,6 @@ export const messages = defineMessages("update", {
   "update.idleRestart.cancelFailed": "The restart could not be cancelled.",
   "update.idleRestart.requestFailed": "The restart could not be scheduled.",
   "update.idleRestart.failedTitle": "{productName} did not restart",
-
   "update.whatsNew.title": "What’s new in {productName}",
   "update.whatsNew.description": "The new features and changes in this version of {productName}.",
   "update.whatsNew.version": "Version {version}",
@@ -72,10 +74,8 @@ export const messages = defineMessages("update", {
   "update.whatsNew.changelog": "Full changelog",
   "update.whatsNew.changelogFailed": "{productName} could not open the changelog.",
   "update.whatsNew.done": "Got it",
-
   "update.required.title": "Update required",
-  "update.required.description":
-    "{productName} {version} is no longer supported. Update to {minimum} or newer to continue.",
+  "update.required.description": "{productName} {version} is no longer supported. Update to {minimum} or newer to continue.",
   "update.required.download": "Download {productName}",
   "update.required.continue": "Continue without updating",
   "update.required.failed": "The update did not finish.",

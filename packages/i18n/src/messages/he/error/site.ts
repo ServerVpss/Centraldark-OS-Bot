@@ -5,7 +5,7 @@ export const messages = {
   "error.site.absolutePath": "יש לבחור נתיב מוחלט לתיקיית האתר.",
   "error.site.rootSymlink": "קישורים סימבוליים אינם מותרים באתרים מתארחים.",
   "error.site.notDirectory": "מקור האתר חייב להיות תיקייה.",
-  "error.site.outsideWorkspace": "האתר חייב להיות בתוך סביבת העבודה של הסוכן או ב-OpenBot Shared.",
+  "error.site.outsideWorkspace": "האתר חייב להיות בתוך סביבת העבודה של הסוכן או ב-{productName} Shared.",
   "error.site.packageJsonInvalid": "הקובץ package.json של האתר אינו תקין.",
   "error.site.astroServerOutput": "Astro חייב להשתמש בפלט סטטי.",
   "error.site.astroAdapter": "מתאמי שרת של Astro ושילוב React אינם מותרים.",
@@ -15,7 +15,7 @@ export const messages = {
   "error.site.astroDistNotDirectory": "dist/ של Astro חייבת להיות תיקייה אמיתית.",
   "error.site.astroDistOutside": "dist/ של Astro חייבת להישאר בתוך תיקיית הפרויקט.",
   "error.site.directoryOutsideRoot": "תיקיות האתר חייבות להישאר בתוך שורש המקור.",
-  "error.site.siteTooLarge": "האתר חורג ממגבלת 2 MB.",
+  "error.site.siteTooLarge": "האתר חורג ממגבלת 25 MB.",
   "error.site.missingIndex": "שורש האתר חייב לכלול את index.html.",
   "error.site.symlink": "קישורים סימבוליים אינם מותרים: {name}",
   "error.site.unsupportedEntry": "פריט לא נתמך באתר: {name}",
@@ -25,7 +25,14 @@ export const messages = {
   "error.site.secretFile": "פרטי גישה, מפתחות פרטיים ומקור שרת אינם מותרים: {path}",
   "error.site.fileType": "סוג הקובץ הזה אינו מותר: {path}",
   "error.site.fileOutsideRoot": "קבצי האתר חייבים להישאר בתוך שורש המקור: {path}",
-  "error.site.fileTooLarge": "קובץ חורג ממגבלת 1 MB: {path}",
+  "error.site.fileTooLarge": "קובץ חורג ממגבלת 25 MB: {path}",
+  "error.site.uploadReleased": "{productName} פינה את המקום של האתר. בפרסום הבא תתחיל העלאה חדשה. {reason}",
+  "error.site.uploadUnconfirmed":
+    "בדקו את רשימת האתרים. אם האתר חסר, נסו להמשיך את אותו פרסום במקום שבו התחיל בלי להפעיל מחדש את {productName}. העלאה שלא הושלמה עשויה לתפוס מקום למשך עד {minutes} דק׳. פרסום אחר עשוי להשתמש בו מוקדם יותר. {reason}",
+  "error.site.hiddenUploadLimit":
+    "העלאה שלא הושלמה תופסת מקום למשך עד {minutes} דק׳ ואינה מופיעה ברשימת האתרים. כדי להשלים אותה, פרסמו שוב את אותם קבצים. {reason}",
+  "error.site.notListedHere":
+    "השרת הזה לא מוצא את האתר. ייתכן שהוא שייך לשרת אחר או לחשבון {productName} אחר, שתוקפו פג או שהוא נמחק. אפשר לבקש מסוכן בשרת שפרסם אותו, או לפרסם אתר חדש בכתובת חדשה.",
   "error.site.serverLimit": {
     one: "השרת הגיע למגבלה של אתר פעיל אחד. כדי לפרסם אתר נוסף, יש למחוק אתר או להשתמש בשרת ענן עם תוכנית שכוללת יותר אתרים.",
     two: "השרת הגיע למגבלה של שני אתרים פעילים. כדי לפרסם אתר נוסף, יש למחוק אתר או להשתמש בשרת ענן עם תוכנית שכוללת יותר אתרים.",

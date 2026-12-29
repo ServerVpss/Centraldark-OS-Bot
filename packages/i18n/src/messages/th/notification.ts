@@ -6,18 +6,27 @@ export const messages = {
   "notification.needsApproval": "ต้องการการอนุมัติจากคุณ",
   "notification.needsBrowserStep": "ต้องการให้คุณทำขั้นตอนในเบราว์เซอร์ให้เสร็จ",
   "notification.waitsForSignIn": "รอการลงชื่อเข้าใช้ {provider}",
+  "notification.requestReminder.one": "ยังรอคุณอยู่: {request}",
+  "notification.requestReminder.many": {
+    other: "คำขอ {count} รายการยังรอคุณอยู่",
+  },
+  "notification.requestReminder.agents": {
+    other: "เอเจนต์ {count} ตัวรอคุณอยู่",
+  },
   "notification.needsApprovalFor": "ต้องการการอนุมัติจากคุณ: {action}",
   "notification.finished": "ทำงานเสร็จแล้ว",
   "notification.workflowApproval": "มีขั้นตอนที่รอการอนุมัติจากคุณ",
   "notification.workflowOutput": "เวิร์กโฟลว์มีผลลัพธ์ใหม่",
+  "notification.workflowFailed": "เวิร์กโฟลว์ล้มเหลว เปิดเพื่อดูสาเหตุ",
   "notification.failed": "หยุดทำงานเนื่องจากข้อผิดพลาด",
+  "notification.workStopped": "งานหยุดก่อนเสร็จ ทำต่อหรือมอบหมายใหม่",
   "notification.subagentFailed": "เอเจนต์ย่อยหยุดทำงานเนื่องจากข้อผิดพลาด",
   "notification.subagentFailedFor": "เอเจนต์ย่อยหยุดทำงานเนื่องจากข้อผิดพลาด: {task}",
   "notification.channelTitle": "{agent} ใน {channel}",
   "notification.channelMessage": "ส่งข้อความแล้ว",
   "notification.usageLimit.title": "บัญชี {provider} ถึงขีดจำกัดแล้ว",
   "notification.usageLimit.body": {
-    other: "มี {count} เอเจนต์ที่รออยู่ OpenBot จะลองอีกครั้งในภายหลัง",
+    other: "มี {count} เอเจนต์ที่รออยู่ {productName} จะลองอีกครั้งในภายหลัง",
   },
   "notification.usageLimit.bodyResets": {
     other: "มี {count} เอเจนต์ที่รออยู่ รีเซ็ต {reset}",
@@ -27,7 +36,7 @@ export const messages = {
   "notification.machineAlert.cpu": "{server}: CPU ทำงาน {percent}",
   "notification.machineAlert.body": "ค่าเกินระดับแจ้งเตือน {level} แล้ว ดูที่ การตั้งค่าเซิร์ฟเวอร์ > พื้นที่จัดเก็บ",
   "notification.test": "การแจ้งเตือนทำงานได้ปกติ",
-  "notification.welcome": "OpenBot จะแจ้งคุณที่นี่เมื่อเอเจนต์ต้องการคุณ",
+  "notification.welcome": "{productName} จะแจ้งคุณที่นี่เมื่อเอเจนต์ต้องการคุณ",
   "notification.toast.region": "การแจ้งเตือน",
   "notification.toast.close": "ปิดการแจ้งเตือน",
 } as const satisfies PartialTranslation<typeof source>;

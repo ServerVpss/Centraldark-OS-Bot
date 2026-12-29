@@ -23,7 +23,7 @@ export const messages = {
   "error.billing.licensePaymentFailed":
     "Il pagamento per gli utenti aggiunti non è riuscito. Aggiorna il metodo di pagamento e riprova.",
   "error.billing.licenseUnavailable": "Le licenze non sono disponibili ora.",
-  "error.billing.googleAppsHostRequired": "Solo un server OpenBot può acquistare chiamate alle app Google.",
+  "error.billing.googleAppsHostRequired": "Solo un server {productName} può acquistare chiamate alle app Google.",
   "error.billing.googleAppsRequestInvalid": "La richiesta di chiamate alle app Google non è valida.",
   "error.billing.googleAppsMonthInvalid":
     "Puoi acquistare chiamate alle app Google solo per questo mese o per il mese scorso.",
@@ -31,12 +31,14 @@ export const messages = {
     "Questo acquisto di chiamate alle app Google è stato interrotto. Invialo di nuovo con un nuovo ID richiesta.",
   "error.billing.mediaContentRefused":
     "Il controllo di sicurezza del modello ha rifiutato il prompt o le immagini. Spesso rifiuta persone reali, personaggi famosi, marchi, violenza e contenuti per adulti. Modificali e riprova. Non sono stati usati crediti.",
+  "error.billing.mediaResultInvalid":
+    "Il modello ha restituito un file che non è né un'immagine né un video. Prova un altro modello.",
   "error.billing.licenseOneUser": "Questa licenza è per 1 utente. Passa a Team per aggiungere utenti.",
   "error.billing.licensePlanChange":
     "Questa licenza non può passare a quel piano. Annullala e acquista il nuovo piano.",
   "error.billing.noLicense": "Questo account non ha una licenza.",
   "error.billing.countryRequired":
-    "Indica il paese di fatturazione prima di pagare. Aggiorna OpenBot per farlo, poi riprova.",
+    "Indica il paese di fatturazione prima di pagare. Aggiorna {productName} per farlo, poi riprova.",
   "error.billing.detailsInvalid": "Controlla il paese e la partita IVA. La partita IVA deve essere del paese scelto.",
   "error.billing.vatIdInvalid":
     "Il sistema IVA dell’UE non conosce questa partita IVA. Controlla il numero o continua senza partita IVA.",

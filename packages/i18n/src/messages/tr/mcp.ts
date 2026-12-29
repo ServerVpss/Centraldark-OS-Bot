@@ -10,10 +10,10 @@ export const messages = {
   "mcp.connect.useKey": "Bunun yerine API anahtarı kullan",
   "mcp.connect.useSignIn": "Bunun yerine oturum aç",
   "mcp.connect.keyDescription":
-    "{name} hesabınızdan bir kimlik bilgisi yapıştırın. OpenBot bununla bağlanır ve {host} üzerinde saklar.",
+    "{name} için kimlik bilgisini yapıştırın. {productName} bununla bağlanır ve {host} üzerinde saklar.",
   "mcp.connect.thisComputer": "bu bilgisayar",
   "mcp.connect.noCredentialDescription":
-    "{name} kimlik bilgisi istemiyor. OpenBot hangi araçları sunduğunu görmek için bir kez bağlanır.",
+    "{name} kimlik bilgisi istemiyor. {productName} hangi araçları sunduğunu görmek için bir kez bağlanır.",
   "mcp.connect.connect": "Bağlantı kur",
   "mcp.connect.required": "Gerekli.",
   "mcp.connect.keptOn": "{host} üzerinde saklanır.",
@@ -24,12 +24,14 @@ export const messages = {
   "mcp.local.address": "Bağlantı adresi",
   "mcp.local.docs": "Kurulum rehberi",
   "mcp.signIn.description":
-    "{name} hesabınızda oturum açın. OpenBot, o hesabın erişebildiği araçları alır; parola almaz.",
+    "{name} hesabınızda oturum açın. {productName}, o hesabın erişebildiği araçları alır; parola almaz.",
   "mcp.signIn.waiting": "Tarayıcıdan yanıt bekleniyor…",
   "mcp.signIn.continue": "{name} hesabıyla sürdür",
+  "mcp.signIn.connectAgain": "Yeniden bağla",
   "mcp.signIn.pageDescription": "Bu sayfa {host} üzerindeki tarayıcıda açık. Burada oturum açın.",
   "mcp.signIn.copyHint": "Sayfa yüklenmezse bağlantıyı kopyalayıp başka bir tarayıcıda aç.",
   "mcp.signIn.copyLink": "Bağlantıyı kopyala",
+  "mcp.signIn.otherDevice": "Başka bir cihazda mı oturum açtınız?",
   "mcp.signIn.pasteHint":
     "Başka bir cihazda oturum açarsan, sonunda o tarayıcının gösterdiği adresi kopyalayıp buraya yapıştır.",
   "mcp.test.connected": {
@@ -51,8 +53,7 @@ export const messages = {
   "mcp.status.noAnswer": "Yanıt yok",
   "mcp.status.didNotStart": "Başlamadı",
   "mcp.status.unreachable": "Ulaşılamıyor",
-  "mcp.server.providerLimitNote":
-    "Yalnızca Claude ve Codex: Çalışma dizini olan bir sunucu diğer sağlayıcılara verilmez.",
+  "mcp.server.providerLimitNote": "Bazı sağlayıcılar bu sunucuyu almaz, çünkü onu bir çalışma dizininde başlatamazlar.",
   "mcp.server.runtimeDownloading":
     "STDIO sunucusunu başlatan çalışma ortamı indiriliyor. İndirme bitene kadar bir sunucu başlamayabilir.",
   "mcp.server.runtimeDownloadingProgress":
@@ -65,7 +66,7 @@ export const messages = {
   "mcp.panel.editTitle": "MCP sunucusunu değiştir",
   "mcp.panel.enable": "{name} etkinleştir",
   "mcp.panel.detailsTitle": "Ayrıntı",
-  "mcp.panel.detailsDescription": "Bu sunucuya bir ad verin ve OpenBot'un ona nasıl ulaşacağını seçin.",
+  "mcp.panel.detailsDescription": "Bu sunucuya bir ad verin ve {productName}'un ona nasıl ulaşacağını seçin.",
   "mcp.panel.transport": "Aktarım türü",
   "mcp.panel.name": "İsim",
   "mcp.panel.namePlaceholder": "MCP sunucusu adı",
@@ -90,7 +91,7 @@ export const messages = {
   "mcp.panel.removePassthroughVariable": "{position}. aktarılan değişkeni sil",
   "mcp.panel.workingDirectory": "Çalışma klasörü",
   "mcp.panel.workingDirectoryDescription":
-    "Claude ve Codex ajanları ile bağlantı testi sunucuyu burada başlatır. Bu sunucuyu her sağlayıcıya vermek için boş bırakın: diğer sağlayıcılar dizin belirleyemez, bu yüzden dizin belirten bir sunucuyu atlarlar.",
+    "Ajanlar ve bağlantı testi sunucuyu burada başlatır. Bu sunucuyu her sağlayıcıya vermek için boş bırakın: bazı sağlayıcılar dizin belirleyemez, bu yüzden dizin belirten bir sunucuyu atlarlar.",
   "mcp.panel.endpointTitle": "Uç nokta",
   "mcp.panel.endpointDescription": "Her sağlayıcı bir HTTP MCP sunucusunu kullanabilir.",
   "mcp.panel.serverUrl": "Sunucu adresi (URL)",
@@ -108,21 +109,27 @@ export const messages = {
   "mcp.panel.notTested": "Henüz denenmedi.",
   "mcp.panel.signIn": "Oturum aç",
   "mcp.panel.signOut": "Oturumu kapat",
+  "mcp.panel.alreadySignedIn":
+    "{productName} zaten {name} hizmetinde oturum açmış. Yeniden oturum açmak için “Oturumu kapat”, ardından “Oturum aç” seçeneğini seçin.",
   "mcp.panel.cancelSignIn": "Oturum açmayı iptal et",
   "mcp.panel.useAddress": "Bu adresi kullan",
   "mcp.panel.signInTo": "Oturum aç: {name}",
   "mcp.panel.noSignInNeeded": "{name} oturum açma gerektirmiyor. Zaten çalışıyor.",
+  "mcp.panel.signInAppNeeded":
+    "Oturum açma sunucusu {productName}'u uygulama olarak kaydedemiyor. Oturum açmak için Oturum açma uygulaması bölümünde bir oturum açma uygulaması ekleyin.",
+  "mcp.panel.signInAppNeededTools": {
+    one: "Sunucu yanıt veriyor ve {count} aracı var. Oturum açma sunucusu {productName}'u uygulama olarak kaydedemiyor. Oturum açmak için Oturum açma uygulaması bölümünde bir oturum açma uygulaması ekleyin.",
+    other:
+      "Sunucu yanıt veriyor ve {count} aracı var. Oturum açma sunucusu {productName}'u uygulama olarak kaydedemiyor. Oturum açmak için Oturum açma uygulaması bölümünde bir oturum açma uygulaması ekleyin.",
+  },
   "mcp.panel.signInWaiting": {
-    one: "Oturum açmayı tarayıcınızda tamamlayın. OpenBot {count} dakika sonra beklemeyi bırakır.",
-    other: "Oturum açmayı tarayıcınızda tamamlayın. OpenBot {count} dakika sonra beklemeyi bırakır.",
+    one: "Oturum açmayı tarayıcınızda tamamlayın. {productName} {count} dakika sonra beklemeyi bırakır.",
+    other: "Oturum açmayı tarayıcınızda tamamlayın. {productName} {count} dakika sonra beklemeyi bırakır.",
   },
-  "mcp.panel.signInWaitingOn": {
-    one: "Oturum açma sayfası {host} üzerinde açılıyor. OpenBot {count} dakika sonra beklemeyi bırakır.",
-    other: "Oturum açma sayfası {host} üzerinde açılıyor. OpenBot {count} dakika sonra beklemeyi bırakır.",
-  },
+  "mcp.panel.addSignInApp": "Oturum açma uygulaması ekle",
   "mcp.panel.appTitle": "Oturum açma uygulaması",
   "mcp.panel.appDescription":
-    "Sunucunun sağlayıcısına kaydettiğiniz bir OAuth uygulamasını kullanın. Sunucu OpenBot'u kendisi kaydedemediğinde OpenBot bu uygulamayı kullanır. OpenBot'un kendini kaydetmesi için boş bırakın.",
+    "Sunucunun sağlayıcısına kaydettiğiniz bir OAuth uygulamasını kullanın. Sunucu {productName}'u kendisi kaydedemediğinde {productName} bu uygulamayı kullanır. {productName}'un kendini kaydetmesi için boş bırakın.",
   "mcp.panel.appSaveFirst": "Önce bu sunucuyu kaydedin. Ardından oturum açma uygulaması ekleyebilirsiniz.",
   "mcp.panel.appUrlChanged": "Önce yeni sunucu URL'sini kaydedin. Oturum açma uygulaması kayıtlı URL'ye aittir.",
   "mcp.panel.appLoadFailed": "Oturum açma uygulaması okunamadı.",
@@ -145,18 +152,37 @@ export const messages = {
   "mcp.panel.appSaved": "Uygulama kaydedildi. Kullanmak için oturum açın.",
   "mcp.panel.appRemoved": "Uygulama kaldırıldı.",
   "mcp.signIn.relayDescription":
-    "Tarayıcınızda {page} üzerinde oturum açın. Bitirdiğinizde OpenBot oturum açmayı {host} sunucusuna gönderir.",
+    "Tarayıcınızda {page} üzerinde oturum açın. Bitirdiğinizde {productName} oturum açmayı {host} sunucusuna gönderir.",
   "mcp.signIn.relayOpenDescription":
-    "Tarayıcınızda {page} üzerinde oturum açın. Bitirdiğinizde tarayıcının gösterdiği adresi buraya yapıştırın. OpenBot ardından oturum açmayı {host} sunucusuna gönderir.",
+    "Tarayıcınızda {page} üzerinde oturum açın. Bitirdiğinizde tarayıcının gösterdiği adresi buraya yapıştırın. {productName} ardından oturum açmayı {host} sunucusuna gönderir.",
   "mcp.signIn.relayDeviceDescription":
     "Tarayıcınızda {page} üzerinde oturum açın ve işlemi orada bitirin. {host} oturum açmayı kendisi algılar.",
   "mcp.signIn.relayOpen": "Oturum açma sayfasını aç",
   "mcp.signIn.relayCopy": "Bağlantıyı kopyala",
-  "mcp.signIn.relayPasteHint": "Tarayıcı OpenBot'a geri dönmezse gösterdiği adresi kopyalayıp buraya yapıştırın.",
+  "mcp.signIn.relayPasteHint": "Tarayıcı {productName}'a geri dönmezse gösterdiği adresi kopyalayıp buraya yapıştırın.",
   "mcp.signIn.relayPasteRequired":
-    "OpenBot oturum açmayı tarayıcıdan kendisi alamaz. Bitirdiğinizde tarayıcının gösterdiği adresi kopyalayıp buraya yapıştırın.",
+    "{productName} oturum açmayı tarayıcıdan kendisi alamaz. Bitirdiğinizde tarayıcının gösterdiği adresi kopyalayıp buraya yapıştırın.",
   "mcp.signIn.relayAddress": "Tarayıcı adresi",
   "mcp.signIn.relaySend": "Gönder",
   "mcp.panel.callbackUrlRelayed":
-    "Oturum açma sayfası tarayıcınızda açılır ve bilgisayarınızdaki OpenBot oturum açmayı {host} sunucusuna gönderir. Bu URL'yi tam olarak uygulamanın izin verilen yönlendirme URL'lerine ekleyin.",
+    "Oturum açma sayfası tarayıcınızda açılır ve bilgisayarınızdaki {productName} oturum açmayı {host} sunucusuna gönderir. Bu URL'yi tam olarak uygulamanın izin verilen yönlendirme URL'lerine ekleyin.",
+  "mcp.installLink.title": "Bağlantıdan MCP sunucusu ekle",
+  "mcp.installLink.refusedTitle": "{productName} bu MCP bağlantısını kullanamıyor",
+  "mcp.installLink.description":
+    "Bu bağlantıyı {productName} dışındaki bir uygulama gönderdi. {productName} formu doldurur. Değerleri kontrol edip Kaydet'i seçene kadar hiçbir şey kaydedilmez.",
+  "mcp.installLink.noServer":
+    "{productName} sunucularında MCP sunucusu ekleyemezsin. Sunucunun bir yöneticisinden erişim iste.",
+  "mcp.installLink.server": "Eklenecek sunucu",
+  "mcp.installLink.noticeTitle": "Bu değerler bir bağlantıdan geldi",
+  "mcp.installLink.notice":
+    "Bu adı ve adresi {productName} dışındaki bir uygulama gönderdi. Kaydetmeden önce kontrol et. Yalnızca güvendiğin sunucuları ekle.",
+  "mcp.installLink.refused.config": "Bağlantı bozuk veya eksik.",
+  "mcp.installLink.refused.name": "Bağlantıdaki ad eksik, çok uzun ya da {productName} tarafından zaten kullanılıyor.",
+  "mcp.installLink.refused.stdio":
+    "Bağlantı {productName}'tan bir komut çalıştırmasını istiyor. {productName} bağlantıdan yalnızca HTTP MCP sunucuları ekler.",
+  "mcp.installLink.refused.transport":
+    "Sunucu SSE kullanıyor. {productName} yalnızca Streamable HTTP MCP sunucularına bağlanır.",
+  "mcp.installLink.refused.credentials":
+    "Bağlantıda başlıklar veya ortam değişkenleri var. {productName} bağlantıdan anahtar almaz. Sunucu oturum açmayı kullanmalı.",
+  "mcp.installLink.refused.url": "Bağlantıdaki sunucu adresi geçerli bir http veya https adresi değil.",
 } as const satisfies PartialTranslation<typeof source>;

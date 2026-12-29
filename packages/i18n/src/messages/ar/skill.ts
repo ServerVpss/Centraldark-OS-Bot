@@ -7,13 +7,14 @@ export const messages = {
   "skill.detailsDescription": "تفاصيل {name}",
   "skill.assignedDescription": "المهارات المعيّنة لـ {name}",
   "skill.addFromMarketplace": "إضافة من المتجر",
+  "skill.showLocal": "عرض المهارات المحلية",
   "skill.limitReached": "وصل هذا الوكيل إلى الحد الأقصى البالغ {limit} مهارة. أزل مهارة قبل إضافة أخرى.",
   "skill.managedOnHost": "تُدار مهارات هذا الوكيل على المضيف.",
   "skill.loading": "جارٍ تحميل المهارات…",
   "skill.loadingDetails": "جارٍ تحميل التفاصيل…",
   "skill.emptyEnabled": "لا توجد مهارات مفعّلة لهذا الوكيل.",
   "skill.emptyAssigned": "لا توجد مهارات معيّنة لهذا الوكيل بعد.",
-  "skill.folderSkill": "لم يثبّت OpenBot هذه المهارة. عدّلها أو أزلها في {location}.",
+  "skill.folderSkill": "لم يثبّت {productName} هذه المهارة. عدّلها أو أزلها في {location}.",
   "skill.moreFor": "المزيد لـ {name}",
   "skill.update": "تحديث",
   "skill.updateName": "تحديث {name}",
@@ -36,7 +37,7 @@ export const messages = {
     "يستبدل تحديث هذه المهارة الملفات المحلية بأحدث حزمة للمهارة. ستفقد تعديلاتك في مجلد هذه المهارة.",
   "skill.confirm.removeModifiedBody":
     "لهذه المهارة تغييرات محلية في مساحة عمل الوكيل. تحذف الإزالة تلك الملفات. تبقى رسائل الدردشة الأصلية.",
-  "skill.confirm.removeBody": "سيزيل OpenBot هذه المهارة من الوكيل. يبقى سجل الدردشة.",
+  "skill.confirm.removeBody": "سيزيل {productName} هذه المهارة من الوكيل. يبقى سجل الدردشة.",
   "skill.confirm.replace": "استبدال المهارة",
   "skill.confirm.remove": "إزالة المهارة",
 
@@ -62,9 +63,11 @@ export const messages = {
   "skill.local.add": "إضافة مهارة",
   "skill.local.loading": "جارٍ تحميل المهارات المحلية…",
   "skill.local.empty": "لا توجد مهارات محلية بعد.",
+  "skill.local.deleteDescription":
+    "يحذف هذا المهارة من مكتبة المهارات ومن كل وكيل يملكها، مع تغييراتها المحلية. لا يمكن التراجع عن ذلك.",
+  "skill.local.deleteFailed": "تعذّر حذف المهارة. حاول مرة أخرى.",
 
   "skill.preview.label": "معاينة {name}",
-  "skill.preview.creator": "بواسطة {name}",
   "skill.preview.examplePrompt": "ساعدني في استخدام هذه المهارة.",
   "skill.preview.try": "تجربة المهارة",
   "skill.preview.linkFailed": "تعذّر فتح الرابط.",
@@ -88,5 +91,5 @@ export const messages = {
   "skill.marketplace.undone": "تم التراجع عن التغيير على {name}.",
   "skill.marketplace.confirmAgents": "الوكلاء: {agents}.",
   "skill.marketplace.limitReason": "يمكن أن يملك الوكيل حتى {limit} مهارة.",
-  "skill.marketplace.cannotRemove": "لا يمكن لـ OpenBot إزالة مهارة مدمجة أو مهارة لم يثبّتها.",
+  "skill.marketplace.cannotRemove": "لا يمكن لـ {productName} إزالة مهارة مدمجة أو مهارة لم يثبّتها.",
 } as const satisfies PartialTranslation<typeof source>;

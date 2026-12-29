@@ -7,9 +7,11 @@ const PROVIDER_LOG_PREFIXES = [
   "provider-runtime",
   "provider-runtimes",
   "provider-models",
+  "provider-key-check",
   "provider-turn",
   "acp-client",
   "agent-error",
+  "live-voice",
 ] as const;
 
 export function startProviderLog(logsDirectory: string): () => void {
@@ -42,19 +44,26 @@ const MAIN_LOG_PREFIXES = [
   "signal-ingress",
   "drain-scheduler",
   "linux-gpu",
+  "agent-folders",
 ] as const;
 
-export function startMainLog(logsDirectory: string): void {
-  const directory = join(logsDirectory, "main");
-  teeLogLines(MAIN_LOG_PREFIXES, (line) => {
-    const write = Effect.runFork(appendRemoteDiagnosticLog(directory, "main", `${line}\n`));
-    mainLogWrites.add(write);
-    write.addObserver(() => mainLogWrites.delete(write));
+const pendingLogAppends = new Set<Fiber.Fiber<void>>();
+
+function writeMainLog(directory: string, line: string): void {
+  const operation = appendRemoteDiagnosticLog(directory, "main", `${line}\n`);
+  const fiber = Effect.runFork(operation);
+  pendingLogAppends.add(fiber);
+  fiber.addObserver(() => {
+    pendingLogAppends.delete(fiber);
   });
 }
 
-const mainLogWrites = new Set<Fiber.Fiber<void>>();
-
-export function flushMainLog(): Effect.Effect<void> {
-  return Effect.suspend(() => Fiber.awaitAll([...mainLogWrites])).pipe(Effect.asVoid);
+export function startMainLog(logsDirectory: string): void {
+  const directory = join(logsDirectory, "main");
+  teeLogLines(MAIN_LOG_PREFIXES, (line) => writeMainLog(directory, line));
 }
+
+export const flushMainLog = Effect.fn("MainLog.flush")(function* () {
+  const writes = Array.from(pendingLogAppends);
+  if (writes.length) yield* Fiber.awaitAll(writes);
+});

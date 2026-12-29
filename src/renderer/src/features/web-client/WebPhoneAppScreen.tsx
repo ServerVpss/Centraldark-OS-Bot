@@ -1,8 +1,8 @@
-import { AppLogo, type MobilePlatformLogoVariant, PlatformLogo } from "@openbot/brand";
+import { type MobilePlatformLogoVariant, PlatformLogo } from "@openbot/brand";
 import type { AppVariant } from "@openbot/contracts/ipc";
-import { PRODUCT_NAME } from "@openbot/contracts/product-name";
 import type { AppTextKey } from "@openbot/i18n";
 import { Button } from "@openbot/ui";
+import { AccountBrand } from "@openbot/ui/features/account/AccountBrand";
 import { ANDROID_PLAY_STORE_URL } from "@openbot/ui/features/mobile-app/android-play-store";
 import { IOS_APP_STORE_URL } from "@openbot/ui/features/mobile-app/ios-app-store";
 import { useText } from "@openbot/ui/text";
@@ -46,10 +46,7 @@ export function WebPhoneAppScreen(props: { variant: AppVariant; onContinue: () =
   return (
     <main class="account-login-screen">
       <div class="account-login-shell">
-        <header class="account-login-brand-lockup">
-          <AppLogo variant={props.variant} animation="blink" interactive class="account-login-logo" />
-          <span class="account-login-wordmark">{PRODUCT_NAME}</span>
-        </header>
+        <AccountBrand variant={props.variant} />
         <section class="account-login" aria-labelledby="web-phone-app-title">
           <h1 id="web-phone-app-title" class="account-login-title">
             {t("webClient.phoneApp.title")}

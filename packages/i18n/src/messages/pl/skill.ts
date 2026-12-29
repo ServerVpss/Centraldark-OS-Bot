@@ -7,13 +7,14 @@ export const messages = {
   "skill.detailsDescription": "Szczegóły: {name}",
   "skill.assignedDescription": "Przypisane umiejętności: {name}",
   "skill.addFromMarketplace": "Dodaj z Marketplace",
+  "skill.showLocal": "Pokaż lokalne umiejętności",
   "skill.limitReached": "Ten agent osiągnął limit {limit} umiejętności. Usuń jedną, zanim dodasz kolejną.",
   "skill.managedOnHost": "Umiejętnościami tego agenta zarządza się na hoście.",
   "skill.loading": "Wczytywanie umiejętności…",
   "skill.loadingDetails": "Wczytywanie szczegółów…",
   "skill.emptyEnabled": "Ten agent nie ma włączonych umiejętności.",
   "skill.emptyAssigned": "Ten agent nie ma jeszcze przypisanych umiejętności.",
-  "skill.folderSkill": "OpenBot nie zainstalował tej umiejętności. Edytuj ją lub usuń w {location}.",
+  "skill.folderSkill": "{productName} nie zainstalował tej umiejętności. Edytuj ją lub usuń w {location}.",
   "skill.moreFor": "Więcej: {name}",
   "skill.update": "Zaktualizuj",
   "skill.updateName": "Zaktualizuj: {name}",
@@ -34,7 +35,7 @@ export const messages = {
     "Aktualizacja tej umiejętności zastąpi lokalne pliki najnowszym pakietem. Twoje zmiany w folderze umiejętności przepadną.",
   "skill.confirm.removeModifiedBody":
     "Ta umiejętność ma lokalne zmiany w obszarze roboczym agenta. Usunięcie skasuje te pliki. Oryginalne wiadomości czatu zostaną.",
-  "skill.confirm.removeBody": "OpenBot usunie tę umiejętność z agenta. Historia czatu zostanie.",
+  "skill.confirm.removeBody": "{productName} usunie tę umiejętność z agenta. Historia czatu zostanie.",
   "skill.confirm.replace": "Zastąp umiejętność",
   "skill.confirm.remove": "Usuń umiejętność",
   "skill.unavailable.readOnly": "Zdalne umiejętności są tylko do odczytu.",
@@ -57,8 +58,10 @@ export const messages = {
   "skill.local.add": "Dodaj umiejętność",
   "skill.local.loading": "Wczytywanie lokalnych umiejętności…",
   "skill.local.empty": "Brak lokalnych umiejętności.",
+  "skill.local.deleteDescription":
+    "Umiejętność zostanie usunięta z biblioteki umiejętności i z każdego agenta, który ją ma, razem z lokalnymi zmianami. Tego nie można cofnąć.",
+  "skill.local.deleteFailed": "Nie udało się usunąć umiejętności. Spróbuj ponownie.",
   "skill.preview.label": "Podgląd: {name}",
-  "skill.preview.creator": "Autor: {name}",
   "skill.preview.examplePrompt": "Pomóż mi użyć tej umiejętności.",
   "skill.preview.try": "Wypróbuj",
   "skill.preview.linkFailed": "Nie udało się otworzyć linku.",
@@ -79,5 +82,5 @@ export const messages = {
   "skill.marketplace.confirmAgents": "Agenci: {agents}.",
   "skill.marketplace.limitReason": "Agent może mieć najwyżej {limit} umiejętności.",
   "skill.marketplace.cannotRemove":
-    "OpenBot nie może usunąć wbudowanej umiejętności ani umiejętności, której nie zainstalował.",
+    "{productName} nie może usunąć wbudowanej umiejętności ani umiejętności, której nie zainstalował.",
 } as const satisfies PartialTranslation<typeof source>;

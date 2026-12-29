@@ -2,30 +2,36 @@ import { readEmailDesignMarker } from "@openbot/brand/email-designs";
 import type { EmailAttachment, EmailMessage, EmailMessageRef, EmailOwner, EmailPerson } from "@openbot/contracts/ipc";
 import { canSendFromEmailAddress, EMAIL_LIMITS, ownsEmailAddress } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import type { FetchMessageObject, MessageStructureObject, SearchObject } from "imapflow";
-import PostalMime, { type Address, type Attachment, type Email } from "postal-mime";
+import type { FetchMessageObject, FetchQueryObject, MessageStructureObject, SearchObject } from "imapflow";
+import type { Address, Attachment, Email } from "postal-mime";
+import { collapseBlankLines, htmlToText } from "../../backend/mail-text";
 import { type BoundedCache, type MessageCacheScope, mailboxKey, messageKey } from "./email-cache";
 import { emailError } from "./email-errors";
 import type { ImapSession } from "./email-imap";
-import { messageTime, person } from "./email-list";
+import { messageParents, messageTime, person } from "./email-list";
 import type { EmailError } from "./email-operations";
 import {
   attachmentsOf,
+  bodyParts,
   contentIdOf,
-  htmlPart,
   inlinePartsOf,
-  partSource,
+  partHtml,
   partText,
   type TextPart,
-  textPart,
 } from "./email-structure";
-import { clip, collapseBlankLines, htmlToText, mailHtml, messageIds } from "./email-text";
+import { clip, mailHtml, messageIds, parseHeaderBlock } from "./email-text";
 
 const FULL_SOURCE_LIMIT = 5 * 1024 * 1024;
 const INLINE_SOURCE_BYTES = 256 * 1024;
 const SOURCE_BATCH_BYTES = 8 * 1024 * 1024;
 const SENT_REPLY_LIMIT = 50;
 const SENT_SEARCH_IDS = 10;
+const REPLY_HEADER_FIELDS = {
+  uid: true,
+  envelope: true,
+  headers: ["references", "in-reply-to"],
+} satisfies FetchQueryObject;
+const ENCODED_TEXT_LIMIT = EMAIL_LIMITS.text * 4;
 const ENCODED_HTML_LIMIT = Math.ceil(EMAIL_LIMITS.html * 1.4);
 
 export interface ReadMessage {
@@ -92,11 +98,17 @@ function richOf(
   return inline.length > 0 ? { html, inline } : { html };
 }
 
-type ReadOwner = EmailOwner & { sentFolder: string | null };
+type ReadOwner = EmailOwner & { sentFolder: string | null; draftsFolder: string | null };
 
 function isOutgoing(own: ReadOwner, folderPath: string, address: string): boolean {
   if (ownsEmailAddress(own, address)) return true;
   return folderPath === own.sentFolder && canSendFromEmailAddress(own, address);
+}
+
+function replyToOf(from: EmailPerson, replyTo: readonly EmailPerson[]): Pick<EmailMessage, "replyTo"> {
+  const key = from.address.toLowerCase();
+  const others = replyTo.filter((entry) => entry.address !== "");
+  return others.some((entry) => entry.address.toLowerCase() !== key) ? { replyTo: others } : {};
 }
 
 function baseMessage(folderPath: string, fetched: FetchMessageObject, own: ReadOwner) {
@@ -105,8 +117,10 @@ function baseMessage(folderPath: string, fetched: FetchMessageObject, own: ReadO
   return {
     ref: { folderPath, uid: fetched.uid },
     from,
+    ...replyToOf(from, (envelope?.replyTo ?? []).slice(0, EMAIL_LIMITS.recipients).map(person)),
     to: (envelope?.to ?? []).slice(0, EMAIL_LIMITS.recipients).map(person),
     cc: (envelope?.cc ?? []).slice(0, EMAIL_LIMITS.recipients).map(person),
+    bcc: (envelope?.bcc ?? []).slice(0, EMAIL_LIMITS.recipients).map(person),
     subject: (envelope?.subject ?? "").slice(0, EMAIL_LIMITS.subject),
     at: new Date(messageTime(fetched)).toISOString(),
     unread: !(fetched.flags?.has("\\Seen") ?? false),
@@ -121,45 +135,74 @@ const parseFull = Effect.fn("EmailRead.full")(function* (
   raw: Buffer,
   own: ReadOwner,
 ) {
+  const { default: PostalMime } = yield* Effect.tryPromise({
+    try: () => import("postal-mime"),
+    catch: () => emailError("server"),
+  });
   const email = yield* Effect.tryPromise({ try: () => PostalMime.parse(raw), catch: () => emailError("server") });
   const base = baseMessage(folderPath, fetched, own);
   const fromParsed = email.from && !email.from.group ? person(email.from) : base.from;
   const body = clip(bodyText(email), EMAIL_LIMITS.text);
   const outgoing = isOutgoing(own, folderPath, fromParsed.address);
   const template = outgoing ? templateOf(email) : {};
+  const html = mailHtml(email.html);
+  const omitsDraftHtml = folderPath === own.draftsFolder && Boolean(email.html?.trim()) && html === null;
+  const { replyTo: envelopeReplyTo, ...rest } = base;
   const message: EmailMessage = {
-    ...base,
+    ...rest,
     from: fromParsed,
+    ...replyToOf(fromParsed, email.replyTo ? people(email.replyTo) : (envelopeReplyTo ?? [])),
     to: email.to ? people(email.to) : base.to,
     cc: email.cc ? people(email.cc) : base.cc,
+    bcc: email.bcc ? people(email.bcc) : base.bcc,
     subject: (email.subject ?? base.subject).slice(0, EMAIL_LIMITS.subject),
     outgoing,
     text: body.text,
-    truncated: body.truncated,
+    truncated: body.truncated || omitsDraftHtml,
     attachments: fetched.bodyStructure ? attachmentsOf(fetched.bodyStructure) : parsedAttachments(email),
-    ...(template.template ? template : richOf(mailHtml(email.html), fetched.bodyStructure)),
+    ...(template.template ? template : richOf(html, fetched.bodyStructure)),
   };
   return message;
 });
 
-const fetchPart = Effect.fn("EmailRead.part")(function* (
+interface WantedPart {
+  key: string;
+  start: number;
+  maxLength: number;
+}
+
+function wantedParts(text: readonly TextPart[], html: readonly TextPart[]): Map<string, WantedPart> {
+  const wanted = new Map(html.map(({ key }) => [key, { key, start: 0, maxLength: ENCODED_HTML_LIMIT }]));
+  let left = ENCODED_TEXT_LIMIT;
+  for (const { key, size } of text) {
+    if (left <= 0) break;
+    if (!wanted.has(key)) wanted.set(key, { key, start: 0, maxLength: left });
+    left -= size;
+  }
+  return wanted;
+}
+
+const fetchParts = Effect.fn("EmailRead.parts")(function* (
   session: ImapSession,
   uid: number,
-  part: TextPart,
-  maxLength: number,
+  wanted: readonly WantedPart[],
 ) {
+  if (wanted.length === 0) return null;
   const fetched = yield* session.call((client) =>
-    client.fetchOne(String(uid), { uid: true, bodyParts: [{ key: part.key, start: 0, maxLength }] }, { uid: true }),
+    client.fetchOne(String(uid), { uid: true, bodyParts: [...wanted] }, { uid: true }),
   );
   return fetched || null;
 });
 
-const readHtmlPart = Effect.fn("EmailRead.htmlPart")(function* (session: ImapSession, fetched: FetchMessageObject) {
-  const part = htmlPart(fetched.bodyStructure);
-  if (!part || part.size > ENCODED_HTML_LIMIT) return null;
-  const partFetch = yield* fetchPart(session, fetched.uid, part, ENCODED_HTML_LIMIT);
-  return mailHtml(partFetch ? (partSource(partFetch, part) ?? undefined) : undefined);
-});
+function isWhole(fetched: FetchMessageObject | null, part: TextPart, wanted: WantedPart | undefined): boolean {
+  if (part.size === 0) return true;
+  const content = fetched?.bodyParts?.get(part.key);
+  return content !== undefined && wanted !== undefined && content.length < wanted.maxLength;
+}
+
+function joinParts(texts: readonly (string | null)[]): string {
+  return texts.filter((text) => text !== null).join("\n");
+}
 
 const readTextOnly = Effect.fn("EmailRead.textOnly")(function* (
   session: ImapSession,
@@ -167,19 +210,22 @@ const readTextOnly = Effect.fn("EmailRead.textOnly")(function* (
   fetched: FetchMessageObject,
   own: ReadOwner,
 ) {
-  const base = baseMessage(folderPath, fetched, own);
-  const part = textPart(fetched.bodyStructure);
-  const partFetch = part ? yield* fetchPart(session, fetched.uid, part, EMAIL_LIMITS.text * 4) : null;
-  const text = part && partFetch ? (partText(partFetch, part) ?? "") : "";
-  const body = clip(collapseBlankLines(text), EMAIL_LIMITS.text);
-  const html =
-    part?.html && part.size <= ENCODED_HTML_LIMIT && partFetch
-      ? mailHtml(partSource(partFetch, part) ?? undefined)
-      : yield* readHtmlPart(session, fetched);
+  const parts = bodyParts(fetched.bodyStructure);
+  const htmlSize = parts.html.reduce((sum, part) => sum + part.size, 0);
+  const htmlParts = htmlSize <= ENCODED_HTML_LIMIT ? parts.html : [];
+  const wanted = wantedParts(parts.text, htmlParts);
+  const partFetch = yield* fetchParts(session, fetched.uid, [...wanted.values()]);
+  const text = joinParts(parts.text.map((part) => partFetch && partText(partFetch, part)));
+  const html = mailHtml(joinParts(htmlParts.map((part) => partFetch && partHtml(partFetch, part))));
+  const body = clip(text.trim() ? collapseBlankLines(text) : htmlToText(html ?? ""), EMAIL_LIMITS.text);
+  const whole =
+    parts.complete &&
+    (parts.html.length === 0 || html !== null) &&
+    [...parts.text, ...htmlParts].every((part) => isWhole(partFetch, part, wanted.get(part.key)));
   const message: EmailMessage = {
-    ...base,
+    ...baseMessage(folderPath, fetched, own),
     text: body.text,
-    truncated: true,
+    truncated: body.truncated || !whole || folderPath === own.draftsFolder,
     attachments: attachmentsOf(fetched.bodyStructure),
     ...richOf(html, fetched.bodyStructure),
   };
@@ -271,17 +317,23 @@ const readUnknown = Effect.fn("EmailRead.unknown")(function* (
   return read;
 });
 
-export const readOneMessage = Effect.fn("EmailRead.one")(function* (
+const readOneMessage = Effect.fn("EmailRead.one")(function* (
   session: ImapSession,
   ref: EmailMessageRef,
   owner: EmailOwner,
 ) {
-  const own: ReadOwner = { address: owner.address, aliases: owner.aliases, catchAll: owner.catchAll, sentFolder: null };
+  const own: ReadOwner = {
+    address: owner.address,
+    aliases: owner.aliases,
+    catchAll: owner.catchAll,
+    sentFolder: null,
+    draftsFolder: null,
+  };
   const read = yield* session.withMailbox(ref.folderPath, () => readUnknown(session, ref.folderPath, [ref.uid], own));
   return read[0]?.message ?? null;
 });
 
-export const findMessageUid = Effect.fn("EmailRead.findUid")(function* (
+const findMessageUid = Effect.fn("EmailRead.findUid")(function* (
   session: ImapSession,
   folderPath: string,
   messageId: string,
@@ -290,6 +342,25 @@ export const findMessageUid = Effect.fn("EmailRead.findUid")(function* (
     session.call((client) => client.search({ header: { "message-id": messageId } }, { uid: true })),
   );
   return [...(found || [])].sort((left, right) => right - left)[0] ?? null;
+});
+
+function refreshOpenMailbox(session: ImapSession, folderPath: string): Effect.Effect<void, EmailError> {
+  if (!session.client.mailbox || session.client.mailbox.path !== folderPath) return Effect.void;
+  return session.withMailbox(folderPath, () => session.call((client) => client.noop()));
+}
+
+export const readArrivalMessage = Effect.fn("EmailRead.arrival")(function* (
+  session: ImapSession,
+  arrival: { folderPath: string; uid: number | null; messageId: string | null },
+  owner: EmailOwner,
+) {
+  yield* refreshOpenMailbox(session, arrival.folderPath);
+  const uid =
+    arrival.uid ?? (arrival.messageId ? yield* findMessageUid(session, arrival.folderPath, arrival.messageId) : null);
+  if (uid === null) return null;
+  const ref = { folderPath: arrival.folderPath, uid };
+  const message = yield* readOneMessage(session, ref, owner);
+  return message ? { ref, text: message.text, truncated: message.truncated } : null;
 });
 
 const readFolder = Effect.fn("EmailRead.folder")(function* (
@@ -348,15 +419,85 @@ const findReplies = Effect.fn("EmailRead.replies")(function* (
   folderPath: string,
   ids: readonly string[],
 ) {
-  const terms: SearchObject[] = searchedIds(ids).flatMap((id): SearchObject[] => [
+  const searched = searchedIds(ids);
+  const terms: SearchObject[] = searched.flatMap((id): SearchObject[] => [
     { header: { "in-reply-to": id } },
     { header: { references: id } },
   ]);
   if (terms.length === 0) return [];
-  const found = yield* session.withMailbox(folderPath, () =>
-    session.call((client) => client.search({ or: terms }, { uid: true })),
+  const wanted = new Set(searched.map((id) => id.toLowerCase()));
+  return yield* session.withMailbox(folderPath, () =>
+    Effect.gen(function* () {
+      const found = yield* session.call((client) => client.search({ or: terms }, { uid: true }));
+      const newest = [...(found || [])].sort((left, right) => right - left).slice(0, SENT_REPLY_LIMIT);
+      if (newest.length === 0) return [];
+      const fetched = yield* session.call((client) => client.fetchAll(newest, REPLY_HEADER_FIELDS, { uid: true }));
+      return fetched
+        .filter((message) => messageParents(message).some((id) => wanted.has(id.toLowerCase())))
+        .map((message) => message.uid)
+        .sort((left, right) => right - left);
+    }),
   );
-  return [...(found || [])].sort((left, right) => right - left).slice(0, SENT_REPLY_LIMIT);
+});
+
+export const earlierRecipient = Effect.fn("EmailRead.earlierRecipient")(function* (
+  inFolder: InFolder,
+  sent: string,
+  incoming: ReadMessage,
+  owner: EmailOwner,
+) {
+  const { folderPath, uid } = incoming.message.ref;
+  const parent = yield* inFolder(folderPath, (session) =>
+    session.withMailbox(folderPath, () =>
+      session.call(async (client) => {
+        const [message] = await client.fetchAll([uid], REPLY_HEADER_FIELDS, { uid: true });
+        const envelope = message?.envelope;
+        if (
+          !message ||
+          message.uid !== uid ||
+          !envelope ||
+          envelope.from?.length !== 1 ||
+          messageIds(envelope.messageId)[0] !== incoming.messageId ||
+          person(envelope.from[0]).address.toLowerCase() !== incoming.message.from.address.toLowerCase()
+        )
+          return null;
+        const headers = parseHeaderBlock(message.headers);
+        const parents = messageIds(envelope.inReplyTo ?? headers.get("in-reply-to"));
+        if (parents.length) return parents.length === 1 ? parents[0] : null;
+        return messageIds(headers.get("references")).at(-1) ?? null;
+      }),
+    ),
+  );
+  if (!parent || parent.length > 512 || incoming.message.replyTo?.length) return null;
+  return yield* inFolder(sent, (session) =>
+    session.withMailbox(sent, () =>
+      session.call(async (client) => {
+        const matches = await client.search({ header: { "message-id": parent } }, { uid: true });
+        if (!Array.isArray(matches) || matches.length !== 1) return null;
+        const [message] = await client.fetchAll(matches, { uid: true, envelope: true }, { uid: true });
+        const envelope = message?.envelope;
+        if (
+          !message ||
+          !envelope ||
+          envelope.from?.length !== 1 ||
+          envelope.cc?.length ||
+          envelope.bcc?.length ||
+          messageIds(envelope.messageId)[0] !== parent ||
+          !messageTime(message) ||
+          messageTime(message) >= incoming.at ||
+          !canSendFromEmailAddress(owner, person(envelope.from?.[0]).address)
+        )
+          return null;
+        const to = (envelope.to ?? []).slice(0, EMAIL_LIMITS.recipients).map(person);
+        const name = to.length === 1 ? to[0]?.name : null;
+        return {
+          recipients: to.map((recipient) => recipient.address),
+          ...(name ? { sentName: name } : {}),
+          ...(envelope.subject ? { sentSubject: envelope.subject } : {}),
+        };
+      }),
+    ),
+  );
 });
 
 function asDraft(read: ReadMessage): ReadMessage {
@@ -366,6 +507,7 @@ function asDraft(read: ReadMessage): ReadMessage {
 export interface ThreadFolders {
   sent: string | null;
   drafts: string | null;
+  readsDrafts: boolean;
 }
 
 interface ReadThread {
@@ -393,9 +535,9 @@ export const readThread = Effect.fn("EmailRead.thread")(function* (
 ) {
   const validity = new Map<string, string>();
   const sentFolder = folders.sent;
-  const draftsFolder = folders.drafts;
+  const draftsFolder = folders.readsDrafts ? folders.drafts : null;
   const scope = (folderPath: string) => ({ accountId: own.id, folderPath });
-  const owner: ReadOwner = { ...own, sentFolder };
+  const owner: ReadOwner = { ...own, sentFolder, draftsFolder: folders.drafts };
   const read = (folderPath: string, uids: readonly number[]) =>
     inFolder(folderPath, (session) => readFolder(session, scope(folderPath), uids, owner, cache, validity));
   const byFolder = new Map<string, number[]>();

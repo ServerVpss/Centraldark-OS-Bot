@@ -57,10 +57,10 @@ export const messages = {
   "browser.pip.reattach": "Browser terugzetten in rechterzijbalk",
   "browser.pip.reattachTitle": "Browser terugzetten",
   "browser.pip.close": "Browserpop-up sluiten",
-  "browser.pip.reattachFailed": "OpenBot kon de browser niet terugzetten.",
-  "browser.pip.closeFailed": "OpenBot kon de browserpop-up niet sluiten.",
+  "browser.pip.reattachFailed": "{productName} kon de browser niet terugzetten.",
+  "browser.pip.closeFailed": "{productName} kon de browserpop-up niet sluiten.",
   "browser.window.open": "Browser openen in nieuw venster",
-  "browser.window.openFailed": "OpenBot kon het browservenster niet openen.",
+  "browser.window.openFailed": "{productName} kon het browservenster niet openen.",
   "browser.popupBlocked.title": "Pop-up geblokkeerd",
   "browser.popupBlocked.dismiss": "Pop-upmelding sluiten",
   "browser.liveView.label": "Live weergave van de pagina op de server",
@@ -75,6 +75,10 @@ export const messages = {
   "browser.liveView.dialog.page": "Deze pagina meldt",
   "browser.liveView.dialog.waiting": "De pagina wacht op je antwoord.",
   "browser.liveView.dialog.ok": "OK",
+  "browser.liveView.files.site": "Uploaden naar {site}",
+  "browser.liveView.files.page": "Uploaden naar deze pagina",
+  "browser.liveView.files.choose": "Kies van deze computer…",
+  "browser.liveView.files.failed": "De bestanden konden niet aan deze pagina worden toegevoegd. Probeer het opnieuw.",
   "browser.previews.label": "Browservoorbeelden",
   "browser.previews.resize": "Grootte van rechterpaneel wijzigen",
   "browser.previews.empty": "Geen browsertabbladen",
@@ -93,6 +97,7 @@ export const messages = {
   "browser.secret.submitOnce": "Eenmalig versturen naar {origin}",
   "browser.secret.notAddedToChat": "Deze waarde wordt niet aan de chat toegevoegd.",
   "browser.secret.codeLength": "Code van {digits} cijfers",
+  "browser.secret.codeCharacters": "Code van {digits} tekens",
   "browser.secret.password": "Wachtwoord",
   "browser.secret.saveToVaultOn": "Opslaan in de kluis op {server}",
   "browser.secret.saveToVaultLocal": "Opslaan in de kluis op deze computer",
@@ -100,7 +105,7 @@ export const messages = {
   "browser.secret.saveHintRemote":
     "Het wordt bewaard op {server}. De agents daar kunnen dan inloggen zonder het je te vragen.",
   "browser.secret.saveBlockedRole": "Alleen de eigenaar of een beheerder van {server} kan opslaan in de kluis daarvan.",
-  "browser.secret.saveBlockedVersion": "Werk OpenBot bij op {server} om wachtwoorden in de kluis daarvan op te slaan.",
+  "browser.secret.saveBlockedVersion": "Werk {productName} bij op {server} om wachtwoorden in de kluis daarvan op te slaan.",
   "browser.secret.signInPage": "Inlogpagina",
   "browser.secret.openSignInPage": "Inlogpagina openen in browser",
   "browser.secret.openInBrowser": "Openen in browser",
@@ -110,17 +115,17 @@ export const messages = {
   "browser.secret.failed": "Het verzoek kan niet worden voltooid. Controleer de verbinding en probeer het opnieuw.",
   "browser.secret.ended": "Dit aanmeldverzoek is beëindigd. Vraag de agent het nog eens te proberen.",
   "browser.secret.vaultSkip.agentScript":
-    "OpenBot heeft je opgeslagen login niet gebruikt, omdat een agent een script op deze site heeft uitgevoerd. Sluit de andere tabbladen van deze site en vraag de agent daarna de pagina opnieuw te laden en het nog eens te proberen.",
+    "{productName} heeft je opgeslagen login niet gebruikt, omdat een agent een script op deze site heeft uitgevoerd. Sluit de andere tabbladen van deze site en vraag de agent daarna de pagina opnieuw te laden en het nog eens te proberen.",
   "browser.secret.vaultSkip.fieldKind":
-    "OpenBot heeft je opgeslagen login niet gebruikt, omdat de agent het verkeerde veld op de pagina heeft gekozen.",
+    "{productName} heeft je opgeslagen login niet gebruikt, omdat de agent het verkeerde veld op de pagina heeft gekozen.",
   "browser.secret.vaultSkip.loginChoice":
-    "OpenBot heeft geen opgeslagen login gebruikt, omdat de agent geen van de opgeslagen logins voor deze site heeft gekozen. Vertel de agent welk account hij moet gebruiken.",
+    "{productName} heeft geen opgeslagen login gebruikt, omdat de agent geen van de opgeslagen logins voor deze site heeft gekozen. Vertel de agent welk account hij moet gebruiken.",
   "browser.secret.vaultSkip.noPassword":
-    "OpenBot heeft je opgeslagen login niet gebruikt, omdat die geen wachtwoord voor deze site heeft.",
+    "{productName} heeft je opgeslagen login niet gebruikt, omdat die geen wachtwoord voor deze site heeft.",
   "browser.secret.vaultSkip.noAuthenticatorKey":
-    "OpenBot heeft je opgeslagen login niet gebruikt, omdat die geen authenticatorsleutel heeft.",
+    "{productName} heeft je opgeslagen login niet gebruikt, omdat die geen authenticatorsleutel heeft.",
   "browser.secret.vaultSkip.vaultUnreadable":
-    "OpenBot heeft geen opgeslagen login gebruikt, omdat je wachtwoordmanager niet gelezen kon worden.",
+    "{productName} heeft geen opgeslagen login gebruikt, omdat je wachtwoordmanager niet gelezen kon worden.",
   "browser.error.openAddress": "Kan het adres niet openen in dit tabblad.",
   "browser.error.channelNoBrowserMember": "Geen lid kan een nieuw tabblad openen in dit kanaal.",
   "browser.error.closeTab": "Kan het browsertabblad niet sluiten.",
@@ -166,6 +171,12 @@ export const messages = {
   "browser.dock.held.sending": "Wacht tot het laatste bericht is verstuurd. Stuur daarna opnieuw.",
   "browser.tab.newRight": "Nieuw tabblad rechts",
   "browser.tab.duplicate": "Dupliceren",
+  "browser.siteData.action": "Sitegegevens wissen",
+  "browser.siteData.title": "Gegevens van {site} wissen?",
+  "browser.siteData.description":
+    "Hiermee meld je je af bij {site} en worden de cookies en opgeslagen gegevens van die site in dit browserprofiel verwijderd. Andere sites blijven aangemeld. De geopende pagina's van {site} worden opnieuw geladen.",
+  "browser.siteData.confirm": "Gegevens wissen",
+  "browser.siteData.failed": "{productName} kon de sitegegevens niet wissen.",
   "browser.tab.moveLeft": "Tabblad naar links",
   "browser.tab.moveRight": "Tabblad naar rechts",
   "browser.tab.close": "Tabblad sluiten",
@@ -189,26 +200,29 @@ export const messages = {
   "browser.signIn.local": "Inloggen op deze computer",
   "browser.signIn.title": "Inloggen bij {site}",
   "browser.signIn.description":
-    "Sommige sites weigeren inloggen vanaf een server. Log in op deze computer, en OpenBot stuurt de login voor {site} naar {server}. Alle agents en leden op {server} kunnen die daarna in de browser gebruiken.",
+    "Sommige sites weigeren inloggen vanaf een server. Log in op deze computer, en {productName} stuurt de login voor {site} naar {server}. Alle agents en leden op {server} kunnen die daarna in de browser gebruiken.",
   "browser.signIn.windowOpen":
     "Log in in het venster dat is geopend en voltooi alle stappen, zoals een verificatiecode. Kies daarna Klaar.",
   "browser.signIn.windowClosed":
     "Het inlogvenster is gesloten. Kies Klaar om de login te sturen, of open het venster opnieuw.",
   "browser.signIn.reopen": "Inlogvenster openen",
+  "browser.signIn.restart": "Opnieuw beginnen",
   "browser.signIn.sending": "Versturen naar {server}…",
   "browser.signIn.sent": "Login voor {site} verstuurd naar {server}",
   "browser.signIn.notFound":
-    "OpenBot heeft geen login voor {site} gevonden. Log in in het venster en kies daarna Klaar.",
-  "browser.signIn.failed": "OpenBot kon de login niet versturen.",
+    "{productName} heeft geen login voor {site} gevonden. Log in in het venster en kies daarna Klaar.",
+  "browser.signIn.failed": "{productName} kon de login niet versturen.",
   "browser.httpSignIn.title": "Inloggen bij {site}",
   "browser.httpSignIn.description": "Deze site vraagt om een eigen gebruikersnaam en wachtwoord.",
+  "browser.httpSignIn.notSecure":
+    "Deze site vraagt via een onbeveiligde verbinding om een eigen gebruikersnaam en wachtwoord. Meld je alleen aan bij een apparaat in je eigen netwerk.",
   "browser.httpSignIn.refused": "De site heeft deze gebruikersnaam of dit wachtwoord niet geaccepteerd.",
   "browser.httpSignIn.username": "Gebruikersnaam",
   "browser.httpSignIn.password": "Wachtwoord",
   "browser.httpSignIn.submit": "Inloggen",
   "browser.profiles.title": "Browserprofielen",
   "browser.profiles.subtitle":
-    "Elk profiel bewaart eigen logins, cookies en sitegegevens op de computer waarop OpenBot draait.",
+    "Elk profiel bewaart eigen logins, cookies en sitegegevens op de computer waarop {productName} draait.",
   "browser.profiles.label": "Browserprofielen",
   "browser.profiles.newName": "Profielnaam",
   "browser.profiles.create": "Toevoegen",
@@ -227,8 +241,8 @@ export const messages = {
   "browser.profiles.deleteDescription":
     "Hiermee worden de logins, cookies en sitegegevens van het profiel verwijderd. De open tabbladen worden gesloten.",
   "browser.profiles.deleteAgents": "Deze agents gaan over op het gedeelde profiel: {agents}.",
-  "browser.profiles.failed": "OpenBot kon de browserprofielen niet wijzigen.",
-  "browser.profiles.loadFailed": "OpenBot kon de browserprofielen niet laden.",
+  "browser.profiles.failed": "{productName} kon de browserprofielen niet wijzigen.",
+  "browser.profiles.loadFailed": "{productName} kon de browserprofielen niet laden.",
   "browser.profiles.tabLabel": "Profiel: {name}",
   "browser.profiles.tabLabelProxy": "Profiel: {name} · Proxy: {proxy}",
   "browser.profiles.agentTabLabel": "Eigen profiel van de agent",
@@ -243,7 +257,7 @@ export const messages = {
   "browser.proxies.addTitle": "Proxy toevoegen",
   "browser.proxies.editTitle": "{name} bewerken",
   "browser.proxies.dialogDescription":
-    "Gebruik socks5, http of https. Een gebruikersnaam en een wachtwoord zijn bij elk type optioneel. Het wachtwoord blijft versleuteld op de computer waarop OpenBot draait.",
+    "Gebruik socks5, http of https. Een gebruikersnaam en een wachtwoord zijn bij elk type optioneel. Het wachtwoord blijft versleuteld op de computer waarop {productName} draait.",
   "browser.proxies.address": "Adres",
   "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
   "browser.proxies.deleteUsed": {
@@ -253,7 +267,7 @@ export const messages = {
   "browser.proxies.deleteUnused": "Geen enkel profiel gebruikt deze proxy.",
   "browser.proxies.failing": "{name} reageert niet",
   "browser.proxies.signInRefused": "{name} heeft de aanmelding geweigerd",
-  "browser.proxies.unsupported": "Deze server kan geen proxy's gebruiken. Werk OpenBot op die server bij.",
+  "browser.proxies.unsupported": "Deze server kan geen proxy's gebruiken. Werk {productName} op die server bij.",
   "browser.proxies.yourComputer": "Je computer",
   "browser.proxies.memberComputer": "Computer van {name}",
   "browser.proxies.unknownComputer": "Computer van een lid",
@@ -264,7 +278,7 @@ export const messages = {
   "browser.proxies.offlineBadge": "{name} is offline",
   "browser.proxies.shareTitle": "De verbinding van deze computer delen?",
   "browser.proxies.shareDescription":
-    "De profielen die je computer gebruiken, openen openbare sites via de internetverbinding van deze computer. Dit werkt alleen zolang OpenBot hier open is. De server kan geen adressen in je lokale netwerk openen.",
+    "De profielen die je computer gebruiken, openen openbare sites via de internetverbinding van deze computer. Dit werkt alleen zolang {productName} hier open is. De server kan geen adressen in je lokale netwerk openen.",
   "browser.proxies.share": "Delen",
   "browser.proxies.stopSharing": "Stoppen met delen",
   "browser.proxies.closesTabs": {
@@ -278,7 +292,12 @@ export const messages = {
   "browser.location.block": "Blokkeren",
   "browser.location.allow": "Toestaan",
   "browser.location.allowAlways": "Altijd toestaan",
-  "browser.location.unavailable": "Kan de locatie van dit apparaat niet ophalen.",
+  "browser.location.retry":
+    "Kan de locatie van dit apparaat niet ophalen. Klik op Toestaan om het opnieuw te proberen, of op Blokkeren.",
+  "browser.location.denied":
+    "Dit apparaat heeft zijn locatie niet gedeeld. Zet locatie voor {productName} aan in de instellingen van dit apparaat of de browser en klik dan opnieuw op Toestaan. Klik op Blokkeren om het verzoek te stoppen.",
+  "browser.location.deniedMac":
+    "Deze Mac heeft zijn locatie niet gedeeld. Open Systeeminstellingen > Privacy en beveiliging > Locatievoorzieningen, zet Locatievoorzieningen en {productName} aan en klik dan opnieuw op Toestaan. Klik op Blokkeren om het verzoek te stoppen.",
   "browser.location.answerFailed": "Kan het locatieverzoek niet beantwoorden.",
   "browser.elementNotes.pick": "Elementen becommentariëren",
   "browser.elementNotes.list": "Notities bij pagina-elementen",

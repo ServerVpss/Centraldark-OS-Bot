@@ -9,6 +9,9 @@ export const messages = {
   "error.remote.controlSessionNotFound": "リモート操作のセッションが見つかりません。",
   "error.remote.controlNotAllowed": "このコンピューターのオーナーは、あなたのロールによる操作を許可していません。",
   "error.remote.controlDeclined": "このコンピューターの前にいるユーザーがリモート操作を許可しませんでした。",
+  "error.remote.controlAskUnavailable":
+    "このサーバーには確認を表示するウィンドウがないため、リモート操作の前に確認できません。",
+  "error.remote.controlAskLocalOnly": "この確認をオフにできるのは、このコンピューターの前にいるユーザーだけです。",
   "error.remote.testRuntimeUpdate":
     "このテストを実行するには、macOS のリモートデスクトップのランタイムを更新してください。",
   "error.remote.testOtherSessions": "テストを開始する前に、ほかのリモートデスクトップのセッションを終了してください。",
@@ -21,14 +24,14 @@ export const messages = {
   "error.remote.macosUpdateRequired":
     "リモートデスクトップには、ホストに macOS {version} 以降が必要です。ホストの macOS をアップデートしてから、もう一度お試しください。",
   "error.remote.runtimeMissing":
-    "Sunshine と Moonlight Web のランタイムがないか、このホストでは対応していません。Mac、Windows x64 または Linux x64 のホストに OpenBot のフルリリースをインストールしてから、OpenBot を再起動してください。",
+    "Sunshine と Moonlight Web のランタイムがないか、このホストでは対応していません。Mac、Windows x64 または Linux x64 のホストに {productName} のフルリリースをインストールしてから、{productName} を再起動してください。",
   "error.remote.testActive": "リモートデスクトップのテストを実行中です。終了してから再試行してください。",
   "error.remote.screenRecordingDenied":
-    "ホストが OpenBot に画面の収録を許可していません。ホストで画面収録を許可してから、再試行してください。",
+    "ホストが {productName} に画面の収録を許可していません。ホストで画面収録を許可してから、再試行してください。",
   "error.remote.windowsSessionDisconnected":
     "ホストの Windows セッションが切断されているため、共有する画面がありません。ホストの画面で Windows にサインインしてから、再試行してください。",
   "error.remote.windowsCaptureDenied":
-    "ホストの Windows が OpenBot による画面の記録を許可していません。ホストの画面で Windows のロックを解除し、管理者の確認画面をすべて閉じてから、再試行してください。解決しない場合は、ホストを再起動してください。",
+    "ホストの Windows が {productName} による画面の記録を許可していません。ホストの画面で Windows のロックを解除し、管理者の確認画面をすべて閉じてから、再試行してください。解決しない場合は、ホストを再起動してください。",
   "error.remote.macScreenLocked":
     "Mac がロックされているため、画面を共有できません。Mac の画面でロックを解除してから、再試行してください。",
   "error.remote.streamTooSlowLowerQuality":
@@ -50,7 +53,7 @@ export const messages = {
   "error.remote.moonlightStartFailed":
     "ホストで Moonlight Web を起動できませんでした。ホストのリモートデスクトップのログを確認してから、もう一度お試しください。",
   "error.remote.pairingFailed":
-    "ホストで Moonlight と Sunshine をペアリングできませんでした。もう一度お試しください。問題が続く場合は、ホストで OpenBot を再起動してください。",
+    "ホストで Moonlight と Sunshine をペアリングできませんでした。もう一度お試しください。問題が続く場合は、ホストで {productName} を再起動してください。",
   "error.remote.runtimeStartFailed":
     "ホストでリモートデスクトップのランタイムを起動できませんでした。ホストのリモートデスクトップのログを確認してから、もう一度お試しください。",
   "error.remote.hostUnreachable": "ホストに接続できません。",
@@ -58,7 +61,7 @@ export const messages = {
   "error.remote.invalidData": "ホストが無効なデータを返しました。",
   "error.remote.unsafeData": "ホストが、このアプリで安全に使用できないデータを返しました。",
   "error.remote.requestFailedStatus": "リモートサーバーへのリクエストに失敗しました ({status})。",
-  "error.remote.appUpdateRequired": "ホストに接続する前に、この OpenBot アプリを更新してください。",
+  "error.remote.appUpdateRequired": "ホストに接続する前に、この {productName} アプリを更新してください。",
   "error.remote.identityNotVerified": "サーバーの ID を確認できませんでした。",
   "error.remote.webRtcUnavailable": "WebRTC トランスポートを利用できません。",
   "error.remote.invalidCompatibility": "ホストが無効な互換性情報を返しました。",
@@ -76,10 +79,12 @@ export const messages = {
   "error.remote.inviteAcceptedOtherHost": "アカウントサービスが別のホストを承認しました。",
   "error.remote.inviteIdentityChanged": "招待の承認中に、ホストの ID が変わりました。",
   "error.remote.localServerRemove": "ローカルサーバーは削除できません。",
+  "error.remote.localServerTrashFailed":
+    "{productName} はこのサーバーのファイルをゴミ箱に移動できません。これらのファイルを使っているプログラムを閉じるか、コンピューターを再起動してから、もう一度お試しください。",
   "error.remote.desktopSetupHostUpdate":
-    "リモートデスクトップの設定を確認するには、ホストの OpenBot を更新してください。",
+    "リモートデスクトップの設定を確認するには、ホストの {productName} を更新してください。",
   "error.remote.desktopTestHostUpdate":
-    "リモートデスクトップの設定をテストするには、ホストの OpenBot を更新してください。",
+    "リモートデスクトップの設定をテストするには、ホストの {productName} を更新してください。",
   "error.remote.viewerProxyUnavailable": "リモートビューアーのローカルプロキシを利用できません。",
   "error.remote.viewerTransportInvalid": "リモートビューアーのトランスポートが無効です。",
   "error.remote.viewerProxyNoPort": "リモートビューアーのローカルプロキシがポートを取得できませんでした。",
@@ -97,14 +102,14 @@ export const messages = {
   "error.remote.requestTimeout": "リモートリクエストがタイムアウトしました。",
   "error.remote.requestFailed": "リモートリクエストに失敗しました。",
   "error.remote.hostKeyMissing":
-    "セキュリティキーがないか変更されたため、OpenBot はこのサーバーを確認できません。サーバーの所有者にサーバーの確認を依頼してください。",
+    "セキュリティキーがないか変更されたため、{productName} はこのサーバーを確認できません。サーバーの所有者にサーバーの確認を依頼してください。",
   "error.remote.connectionNotStarted":
-    "OpenBot はこのサーバーへの接続を開始できませんでした。問題が続く場合は、OpenBot を終了してもう一度開いてください。",
+    "{productName} はこのサーバーへの接続を開始できませんでした。問題が続く場合は、{productName} を終了してもう一度開いてください。",
   "error.remote.connectionServiceUnreachable":
-    "このコンピューターから OpenBot の接続サービスに接続できません。インターネット接続を確認してください。OpenBot は自動で再接続します。",
+    "このコンピューターから {productName} の接続サービスに接続できません。インターネット接続を確認してください。{productName} は自動で再接続します。",
   "error.remote.deviceConnectionServiceUnreachable":
-    "このデバイスから OpenBot の接続サービスに接続できません。インターネット接続と VPN を確認してください。OpenBot は自動で再接続します。",
-  "error.remote.serverAnswerTimeout": "サーバーが時間内に応答しませんでした。OpenBot は自動で再接続します。",
+    "このデバイスから {productName} の接続サービスに接続できません。インターネット接続と VPN を確認してください。{productName} は自動で再接続します。",
+  "error.remote.serverAnswerTimeout": "サーバーが時間内に応答しませんでした。{productName} は自動で再接続します。",
   "error.remote.signInConnectionClosed":
     "サインイン中にサーバーとの接続が切れました。繰り返し起きる場合は、サーバーとこのデバイスの日付と時刻が正しいか確認してください。",
   "error.remote.connectionCancelled": "リモート接続がキャンセルされました。",
@@ -160,11 +165,11 @@ export const messages = {
   "error.remote.permanentInviteNoEmail": "永続的な招待はメールで送信できません。",
   "error.remote.selfHostedInviteNoEmail":
     "セルフホストのアカウントサービスの招待はメールで送信できません。リンクをコピーしてください。",
-  "error.remote.inviteOtherService": "この招待は別の OpenBot サービスのものです。",
+  "error.remote.inviteOtherService": "この招待は別の {productName} サービスのものです。",
   "error.remote.inviteFingerprintMismatch": "招待のホストの ID がフィンガープリントと一致しません。",
   "error.remote.inviteHostKeyMissing": "招待のホストキーがありません。",
   "error.remote.inviteKeyConflict": "招待が信頼済みのホストキーと競合しています。",
-  "error.remote.serviceRequestFailed": "OpenBot サービスへのリクエストに失敗しました。",
+  "error.remote.serviceRequestFailed": "{productName} サービスへのリクエストに失敗しました。",
   "error.remote.downloadTimeout": "添付ファイルのダウンロードがタイムアウトしました。再試行してください。",
   "error.remote.attachmentConnectionClosed": "添付ファイルの接続が閉じました。",
   "error.remote.tooManyDownloads": "添付ファイルのダウンロードが多すぎます。",
@@ -179,18 +184,21 @@ export const messages = {
   "error.remote.attachmentBusy": "現在の添付ファイルが完了するまでお待ちください。",
   "error.remote.attachmentChanged": "ファイルが変更されたか、利用できません。もう一度選択してください。",
   "error.remote.uploadTimeout": "添付ファイルのアップロードがタイムアウトしました。",
+  "error.remote.uploadStopped": "アップロードが止まりました。接続を確認してから、もう一度お試しください。",
   "error.remote.hostSessionActive": "ホストにはすでに有効なリモートセッションがあります。",
   "error.remote.tooManyConnections": "有効なリモート接続が多すぎます。",
   "error.remote.serverRequestFailed": "サーバーへのリクエストに失敗しました。",
   "error.remote.sessionNotActive": "リモートセッションは有効ではありません。",
   "error.remote.accountSessionEnded": "アカウントのセッションが終了しました。",
   "error.remote.hostOffline": "ホストはオフラインです。",
+  "error.remote.ownerSignedOutHere":
+    "このサーバーはこのコンピューター上にあります。所有者のアカウントがここで {productName} にサインインしている間だけ動作します。開くには所有者のアカウントでサインインしてください。",
   "error.remote.sessionEnded": "リモートセッションが終了しました。",
   "error.remote.ticketInvalidOrExpired": "リモートチケットが無効か、期限が切れています。",
   "error.remote.signalInvalidMessage": "Signal が無効なメッセージを返しました。",
   "error.remote.sessionInvalid": "リモートセッションが無効です。",
   "error.remote.ticketInvalid": "接続チケットが無効です。",
-  "error.remote.mobileUpdateRequired": "接続する前に、OpenBot Mobile またはデスクトップアプリを更新してください。",
+  "error.remote.mobileUpdateRequired": "接続する前に、{productName} Mobile またはデスクトップアプリを更新してください。",
   "error.remote.connectionStepFailed": "この接続ステップを完了できませんでした。",
   "error.remote.signalNotConnected": "Signal に接続していません。",
   "error.remote.signalFrameUnreadable": "Signal から、このピアが読み取れないフレームが送信されました。",
@@ -199,53 +207,56 @@ export const messages = {
   "error.remote.hostBusy": "ホストは別の接続を処理中です。しばらくしてからもう一度お試しください。",
   "error.remote.signalPermissionDenied":
     "あなたのアカウントにはこのホストへのアクセス権がありません。オーナーにアクセスを依頼してください。",
-  "error.remote.signalRateLimited": "接続の試行が多すぎます。OpenBot は {seconds} 秒後にもう一度試します。",
+  "error.remote.signalRateLimited": "接続の試行が多すぎます。{productName} は {seconds} 秒後にもう一度試します。",
   "error.remote.signalProtocolError":
-    "Signal とこのアプリの接続プロトコルが一致しません。OpenBot を更新してから、もう一度お試しください。",
+    "Signal とこのアプリの接続プロトコルが一致しません。{productName} を更新してから、もう一度お試しください。",
   "error.remote.signalRefused": "Signal が接続を拒否しました。",
   "error.remote.signalClosed": "ホストが応答する前に Signal への接続が閉じました。",
   "error.remote.relayUnavailable": "Signal はこの接続にリレーサーバーを送りませんでした。後でもう一度お試しください。",
   "error.remote.iceFailed":
     "ホストに直接接続できませんでした。ファイアウォール、VPN、プロキシが接続をブロックしている可能性があります。",
   "error.remote.hostPrivateNetwork":
-    "ホストはプライベートネットワーク（Tailscale または同じ Wi-Fi）のアドレスだけを提示しましたが、このデバイスからは到達できません。このデバイスをそのネットワークに接続してください。ホストが プライベートネットワーク を使用している場合は、ホストで Mobile Connect > デバイスの接続方法 を OpenBot 経由 に設定してください。",
+    "ホストはプライベートネットワーク（Tailscale または同じ Wi-Fi）のアドレスだけを提示しましたが、このデバイスからは到達できません。このデバイスをそのネットワークに接続してください。ホストが プライベートネットワーク を使用している場合は、ホストで Mobile Connect > デバイスの接続方法 を {productName} 経由 に設定してください。",
   "error.remote.iceDisconnected": "ホストへの直接接続が切れました。",
   "error.remote.webrtcBlocked":
-    "このデバイスは OpenBot に必要な接続をブロックしています。ロックダウンモードがオンの場合は、設定 > プライバシーとセキュリティ > ロックダウンモードで OpenBot に対してオフにしてください。",
-  "error.remote.directoryUnreachable": "OpenBot は OpenBot サービスに接続できませんでした。接続を確認してください。",
-  "error.remote.directoryTimeout": "OpenBot サービスが時間内に応答しませんでした。もう一度お試しください。",
+    "このデバイスは {productName} に必要な接続をブロックしています。ロックダウンモードがオンの場合は、設定 > プライバシーとセキュリティ > ロックダウンモードで {productName} に対してオフにしてください。",
+  "error.remote.directoryUnreachable": "{productName} は {productName} サービスに接続できませんでした。接続を確認してください。",
+  "error.remote.directoryTimeout": "{productName} サービスが時間内に応答しませんでした。もう一度お試しください。",
   "error.remote.inviteAlreadyUsed": "この招待はすでに使用されています。新しい招待を依頼してください。",
   "error.remote.inviteNotFound": "この招待は存在しないか、期限が切れています。新しい招待を依頼してください。",
   "error.remote.licenseUsersFull":
     "サーバー所有者のライセンスに空きユーザーがありません。所有者にライセンスへのユーザー追加を依頼してください。",
   "error.remote.memberLimitReached":
     "このホストはメンバーの上限に達しました。オーナーに空きを作るよう依頼してください。",
-  "error.remote.hostNotRegistered": "このホストは OpenBot サービスに登録されなくなりました。",
+  "error.remote.hostNotRegistered": "このホストは {productName} サービスに登録されなくなりました。",
   "error.remote.membershipEnded":
     "あなたはこのホストのメンバーではなくなりました。オーナーに新しい招待を依頼してください。",
   "error.remote.membershipChanged":
     "同時に別の人がこのメンバーを変更しました。メンバーを再読み込みして、もう一度お試しください。",
   "error.remote.accountSessionInactive": "サインインが無効になりました。もう一度サインインしてください。",
   "error.remote.hostOtherAccount": "このホストは別のアカウントのものです。",
-  "error.remote.remoteNotConfigured": "この OpenBot サービスではリモート接続が設定されていません。",
+  "error.remote.remoteNotConfigured": "この {productName} サービスではリモート接続が設定されていません。",
   "error.remote.hostRefused": "ホストがリクエストを拒否しました ({status})。",
   "error.remote.formUnavailable": "このフォームは利用できなくなりました。",
   "error.remote.hostedServerRemoval": "ホスト型サーバーを削除するには「お支払い」を使用してください。",
+  "error.remote.hostInUseElsewhere":
+    "別の {productName} がこのサーバーを使用しています。もう一方のコンピューターで {productName} を終了するか、10 分後にもう一度お試しください。",
   "error.remote.hostRemoved": "所有者がこのサーバーをアカウントから削除しました。",
   "error.remote.ownerTransferSelf":
     "このサーバーはすでにあなたのものです。新しい所有者のメールアドレスを入力してください。",
-  "error.remote.ownerTransferHosted": "OpenBot がホストするサーバーは所有者を変更できません。",
+  "error.remote.ownerTransferHosted": "{productName} がホストするサーバーは所有者を変更できません。",
   "error.remote.ownerTransferInvalid":
     "この所有権の移行は利用できなくなりました。所有者にもう一度送るよう依頼してください。",
   "error.remote.channelsUnsupported": "チャンネルを使うには、このデスクトップサーバーを更新してください。",
-  "error.remote.channelDeleteUnsupported": "チャンネルを削除するには、このデスクトップサーバーを更新してください。",
   "error.remote.historyRefreshFailed": "メッセージは送信されましたが、チャット履歴を更新できませんでした。",
   "error.remote.taskHistoryRefreshFailed": "タスクは変更されましたが、チャット履歴を更新できませんでした。",
-  "error.remote.serverNotLoaded": "OpenBot はサーバーを読み込めませんでした。もう一度お試しください。",
+  "error.remote.serverNotLoaded": "{productName} はサーバーを読み込めませんでした。もう一度お試しください。",
   "error.remote.localServerNotStarted":
-    "このコンピューターのサーバーが起動しませんでした。もう一度お試しください。起動しない場合は、このコンピューターで OpenBot を再起動してください。",
+    "このコンピューターのサーバーが起動しませんでした。もう一度お試しください。起動しない場合は、このコンピューターで {productName} を再起動してください。",
+  "error.remote.localServerDatabaseDamaged":
+    "このサーバーのデータが破損しているため、サーバーを起動できません。{productName} はデータを変更も削除もしていません。ほかのサーバーは引き続き使えます。ヘルプ > 問題を報告 を選んでサポートを受けてください。",
   "error.remote.restoreConflict":
-    "一部のサーバーファイルが存在しないか、変更されています。OpenBot はサーバーを安全に復元できません。",
+    "一部のサーバーファイルが存在しないか、変更されています。{productName} はサーバーを安全に復元できません。",
   "error.remote.localServerShared":
     "別のアカウントがこのローカルワークスペースを使用しています。このアカウントからは削除できません。",
   "error.remote.localServerCleanupPending":

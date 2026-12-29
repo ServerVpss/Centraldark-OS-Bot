@@ -72,6 +72,8 @@ export const messages = {
   "import.review.selected": "{selected} su {total} selezionati",
   "import.review.importItem": "Importa: {name}",
   "import.review.importing": "Importazione in corso…",
+  "import.review.waitForResult":
+    "Gli agenti possono comparire prima che {productName} finisca di importare file, skill, memorie e canali. Attendi il risultato. Non riavviare l’importazione.",
   "import.review.channelNeedsMember": "Per importarlo, seleziona almeno uno dei suoi agenti.",
   "import.review.channelWithout": "Si importa senza {names}.",
   "import.review.nameExists": "Esiste già un agente chiamato {name}. L'importazione ne aggiunge un altro.",
@@ -89,10 +91,12 @@ export const messages = {
   "import.result.channel": "Canale",
   "import.result.notImportedTitle": "Non importato",
   "import.result.warnings": "Alcuni elementi non sono stati trasferiti",
-  "import.source.ledeServer": "OpenBot li copia sul server. Vedi ogni elemento prima che qualcosa cambi.",
+  "import.source.ledeServer": "{productName} li copia sul server. Vedi ogni elemento prima che qualcosa cambi.",
   "import.source.hermesNoteServer": "Leggi la cartella Hermes sul server, oppure esporta un file .zip da Hermes.",
   "import.source.hermesNoteExport": "Esporta un file .zip da Hermes.",
+  "import.hermes.waitForResult":
+    "Gli agenti possono comparire prima che {productName} finisca di importare skill e memorie. Attendi il risultato. Non riavviare l’importazione.",
   "import.hermes.notFoundServer": "Nessun profilo Hermes su questo server",
   "import.hermes.notFoundServerNote":
-    "OpenBot legge la cartella Hermes del server. Per importare Hermes da questo computer, esporta un file .zip da Hermes.",
+    "{productName} legge la cartella Hermes del server. Per importare Hermes da questo computer, esporta un file .zip da Hermes.",
 } as const satisfies PartialTranslation<typeof source>;

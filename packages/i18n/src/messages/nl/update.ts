@@ -34,6 +34,12 @@ export const messages = {
   "update.scheduled.title": "{name} heeft een {productName}-update gepland",
   "update.scheduled.automaticTitle": "{productName} installeert een update",
   "update.scheduled.whenIdle": "{productName} herstart wanneer de agents niets doen.",
+  "update.scheduled.whenAway": "{productName} herstart wanneer je weg bent en de agents niets doen.",
+  "update.automatic.onTitle": "{productName} installeert updates nu wanneer je weg bent",
+  "update.automatic.onDescription":
+    "OpenBot wacht tot de agents niets doen en er niets open of niet-opgeslagen is. Je kunt dit uitzetten.",
+  "update.automatic.offerTitle": "{productName} kan updates installeren wanneer je weg bent",
+  "update.automatic.offerDescription": "Zet automatische updates aan om altijd de nieuwste fixes te hebben.",
   "update.scheduled.now": "{productName} herstart zodra de update is gedownload.",
   "update.scheduled.cancel": "Update annuleren",
   "update.scheduled.cancelFailed": "Kan de update niet annuleren.",

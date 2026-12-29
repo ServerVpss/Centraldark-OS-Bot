@@ -31,7 +31,7 @@ export const messages = {
   "provider.status.checking": "Controleren",
   "provider.status.off": "Uit",
   "provider.gemini.hostSignIn":
-    "Om Gemini te verbinden, open je OpenBot op de host en kies je Verbinden in Serverinstellingen > Aanbieders. Inloggen bij Google vereist een browser op die host. Op afstand inloggen wordt niet ondersteund.",
+    "Om Gemini te verbinden, open je {productName} op de host en kies je Verbinden in Serverinstellingen > Aanbieders. Inloggen bij Google vereist een browser op die host. Op afstand inloggen wordt niet ondersteund.",
   "provider.key.free": "Gratis",
   "provider.action.connect": "Verbinden",
   "provider.action.reconnect": "Opnieuw verbinden",
@@ -65,20 +65,20 @@ export const messages = {
   "provider.aria.cancelSignIn": "Inloggen bij {name} annuleren",
   "provider.aria.apiKey": "API-sleutel van {name}",
   "provider.connecting.browserHint": "Rond het inloggen af als er een browserpagina opent.",
-  "provider.connecting.cancelFailed": "OpenBot kon het inloggen bij {name} niet annuleren. Probeer het opnieuw.",
+  "provider.connecting.cancelFailed": "{productName} kon het inloggen bij {name} niet annuleren. Probeer het opnieuw.",
   "provider.aria.install": "{name} installeren",
   "provider.aria.signIn": "Inloggen bij {name}",
   "provider.aria.codeFallback": "Inloggen bij {name} met een code",
   "provider.aria.addressFallback": "Plak het aanmeldadres voor {name}",
   "provider.aria.moreActions": "Meer acties voor {name}",
-  "provider.aria.use": "{name} gebruiken in OpenBot",
+  "provider.aria.use": "{name} gebruiken in {productName}",
   "provider.use.inUseOne": "{agent} gebruikt {name}. Wijzig het model van deze agent en zet {name} daarna uit.",
   "provider.use.inUse": {
     one: "{count} agent gebruikt {name}. Wijzig het model van deze agent en zet {name} daarna uit.",
     other: "{count} agents gebruiken {name}. Wijzig het model van deze agents en zet {name} daarna uit.",
   },
   "provider.codeLogin.title": "Inloggen bij {name} met een code",
-  "provider.codeLogin.description": "Rond het af op je telefoon of in een andere browser. OpenBot wacht hier.",
+  "provider.codeLogin.description": "Rond het af op je telefoon of in een andere browser. {productName} wacht hier.",
   "provider.codeLogin.starting": "Code ophalen bij {name}…",
   "provider.codeLogin.qrLabel": "QR-code voor de inlogpagina van {name}",
   "provider.codeLogin.open": "Openen",
@@ -101,14 +101,14 @@ export const messages = {
   "provider.codeLogin.pageDescription": "Deze pagina is geopend in de browser op {host}. Log hier in.",
   "provider.codeLogin.relayStarting": "Inloggen bij {name} starten op {host}…",
   "provider.codeLogin.pageOpening": "Inlogpagina van {name} openen op {host}…",
-  "provider.codeLogin.linkStep": "Log in bij {name}. OpenBot gaat vanzelf verder.",
-  "provider.codeLogin.thisComputerDescription": "Open deze link in een browser op deze computer. OpenBot wacht hier.",
+  "provider.codeLogin.linkStep": "Log in bij {name}. {productName} gaat vanzelf verder.",
+  "provider.codeLogin.thisComputerDescription": "Open deze link in een browser op deze computer. {productName} wacht hier.",
   "provider.codeLogin.copyLink": "Link kopiëren",
   "provider.codeLogin.chatgptDeviceSetting":
     "Open in ChatGPT op een computer de beveiligingsinstellingen en zet inloggen met apparaatcode voor Codex aan. Bij een werkaccount zet de beheerder van je workspace dit aan.",
-  "provider.useApp.title": "Verbind {name} in de OpenBot-app",
+  "provider.useApp.title": "Verbind {name} in de {productName}-app",
   "provider.useApp.description":
-    "Het inloggen bij {name} keert terug naar de computer die het startte, en een browsertabblad kan dat niet ontvangen. Verbind {name} in de OpenBot-app. De app rondt het inloggen vanzelf af.",
+    "Het inloggen bij {name} keert terug naar de computer die het startte, en een browsertabblad kan dat niet ontvangen. Verbind {name} in de {productName}-app. De app rondt het inloggen vanzelf af.",
   "provider.useApp.download": "App downloaden",
   "provider.region.title": "Waar staat je {name}-account?",
   "provider.region.description": "Kies de site waar je je {name}-account hebt gemaakt.",
@@ -118,11 +118,14 @@ export const messages = {
   "provider.picker.customCounts": "{endpoints} · {agents}",
   "provider.picker.agentModel": "Agentmodel",
   "provider.picker.model": "Model",
+  "provider.picker.threadModel": "Threadmodel",
+  "provider.picker.threadOnly": "Alleen deze thread",
+  "provider.picker.sameAsAgent": "Zelfde als agent",
   "provider.picker.title": "Kies agentmodel",
   "provider.picker.providers": "Modelaanbieders",
   "provider.picker.downloading": "Downloaden {percent}",
   "provider.picker.unavailable": "{name} is niet beschikbaar.",
-  "provider.picker.updateToUse": "Update OpenBot om {name} te gebruiken",
+  "provider.picker.updateToUse": "Update {productName} om {name} te gebruiken",
   "provider.picker.models": "Modellen van {name}",
   "provider.picker.addProvider": "Aanbieder toevoegen",
   "provider.picker.download": "Download van {name}",
@@ -140,7 +143,7 @@ export const messages = {
     "{name} draait je eigen endpoints. Hun modellen staan op het tabblad Eigen.",
   "provider.picker.showCustomModels": "Modellen tonen",
   "provider.picker.museNoModels":
-    "Muse heeft geen modellen voor dit account gestuurd. Muse is mogelijk niet beschikbaar in het land waar deze agent draait. Kies een model van een andere provider.",
+    "Muse Code heeft geen modellen voor dit account gestuurd. Muse Code is mogelijk niet beschikbaar in het land waar deze agent draait. Kies een model van een andere provider.",
   "provider.picker.customEmpty":
     "Voeg een OpenAI-compatibel endpoint toe: een modelserver op deze computer, of een dienst met een basis-URL en een sleutel.",
   "provider.picker.customPending":
@@ -153,6 +156,7 @@ export const messages = {
   "provider.picker.usageLimitResets": "{limit} · Reset op {time}",
   "provider.picker.usageLimitLabel": "{name}, gebruikslimiet bereikt",
   "provider.picker.usageLimitResetsLabel": "{name}, gebruikslimiet bereikt, reset op {time}",
+  "provider.picker.thinking": "Denken",
   "provider.picker.effort": "Denkniveau",
   "provider.picker.effortLabel": "Redeneerniveau van de agent",
   "provider.picker.effortFixed": "{effort}, vastgezet door {provider}",
@@ -182,8 +186,8 @@ export const messages = {
   "provider.effort.max": "Max",
   "provider.effort.ultra": "Ultra",
   "provider.effort.persistent": "Doorlopend",
-  "provider.museKey.title": "Meta-API-sleutel voor Muse",
-  "provider.museKey.description": "Sla een Meta-API-sleutel op de host op, of log in met de Muse CLI.",
+  "provider.museKey.title": "Meta-API-sleutel voor Muse Code",
+  "provider.museKey.description": "Sla een Meta-API-sleutel op de host op, of log in met de Muse Code CLI.",
   "provider.museKey.label": "Meta-API-sleutel",
   "provider.geminiKey.title": "Gemini-API-sleutel",
   "provider.geminiKey.description":
@@ -193,7 +197,7 @@ export const messages = {
   "provider.geminiKey.label": "Gemini-API-sleutel",
   "provider.claudeKey.title": "Anthropic-API-sleutel",
   "provider.claudeKey.description":
-    "Sla een Anthropic-API-sleutel op de host op. Anthropic brengt elk verzoek in rekening op het API-tegoed van de sleutel, niet op je Claude-abonnement. Om hem voor een agent te gebruiken, kies je het API-sleutelaccount in het modelmenu van de agent. Als Claude niet is ingelogd, gebruiken alle agents de sleutel.",
+    "Sla een Anthropic-API-sleutel op de host op. Anthropic brengt elk verzoek in rekening op het API-tegoed van de sleutel, niet op je Claude-abonnement. Om hem voor een agent te gebruiken, kies je het API-sleutelaccount in het modelmenu van de agent. Als je nooit bij Claude bent ingelogd, of als je de verbinding met Claude verbreekt, gebruiken alle agents de sleutel. Als je inlog bij Claude verloopt, stoppen de agents op dat account tot je opnieuw inlogt.",
   "provider.claudeKey.label": "Anthropic-API-sleutel",
   "provider.codexAccountKey.description":
     "Codex bewaart de sleutel op deze computer, alleen voor dit account. OpenAI rekent elk verzoek af op de sleutel, niet op een ChatGPT-abonnement. Je andere accounts veranderen niet.",
@@ -213,23 +217,28 @@ export const messages = {
   "provider.cursorKey.descriptionHost":
     "Elk Cursor-account na het eerste gebruikt een API-sleutel. Maak een sleutel in het Cursor-dashboard, onder Integrations, en plak die hier. De sleutel wordt op de host opgeslagen.",
   "provider.cursorKey.label": "Cursor-API-sleutel",
+  "provider.openCodeAccountKey.title": "OpenCode Go-account toevoegen",
+  "provider.openCodeAccountKey.description":
+    "Elk OpenCode-account na het eerste gebruikt een OpenCode Go-sleutel. Maak een sleutel in de OpenCode-console en plak die hier. De sleutel wordt op deze computer opgeslagen.",
+  "provider.openCodeAccountKey.descriptionHost":
+    "Elk OpenCode-account na het eerste gebruikt een OpenCode Go-sleutel. Maak een sleutel in de OpenCode-console en plak die hier. De sleutel wordt op de host opgeslagen.",
   "provider.inceptionKey.title": "Inception-API-sleutel",
   "provider.inceptionKey.description":
-    "Sla een Inception-API-sleutel op deze computer op om de Mercury-modellen te gebruiken. OpenBot draait ze in de Pi CLI die het downloadt.",
+    "Sla een Inception-API-sleutel op deze computer op om de Mercury-modellen te gebruiken. {productName} draait ze in de Pi CLI die het downloadt.",
   "provider.inceptionKey.descriptionHost":
-    "Sla een Inception-API-sleutel op de host op om de Mercury-modellen te gebruiken. OpenBot draait ze in de Pi CLI die het downloadt.",
+    "Sla een Inception-API-sleutel op de host op om de Mercury-modellen te gebruiken. {productName} draait ze in de Pi CLI die het downloadt.",
   "provider.inceptionKey.label": "Inception-API-sleutel",
   "provider.deepseekKey.title": "DeepSeek-API-sleutel",
   "provider.deepseekKey.description":
-    "Sla een DeepSeek-API-sleutel op deze computer op om de DeepSeek-modellen te gebruiken. OpenBot draait ze in de Pi CLI die het downloadt.",
+    "Sla een DeepSeek-API-sleutel op deze computer op om de DeepSeek-modellen te gebruiken. {productName} draait ze in de Pi CLI die het downloadt.",
   "provider.deepseekKey.descriptionHost":
-    "Sla een DeepSeek-API-sleutel op de host op om de DeepSeek-modellen te gebruiken. OpenBot draait ze in de Pi CLI die het downloadt.",
+    "Sla een DeepSeek-API-sleutel op de host op om de DeepSeek-modellen te gebruiken. {productName} draait ze in de Pi CLI die het downloadt.",
   "provider.deepseekKey.label": "DeepSeek-API-sleutel",
   "provider.openrouterKey.title": "OpenRouter-API-sleutel",
   "provider.openrouterKey.description":
-    "Sla een OpenRouter-API-sleutel op deze computer op om de modellen van OpenRouter te gebruiken. OpenBot draait ze in de Pi CLI die het downloadt.",
+    "Sla een OpenRouter-API-sleutel op deze computer op om de modellen van OpenRouter te gebruiken. {productName} draait ze in de Pi CLI die het downloadt.",
   "provider.openrouterKey.descriptionHost":
-    "Sla een OpenRouter-API-sleutel op de host op om de modellen van OpenRouter te gebruiken. OpenBot draait ze in de Pi CLI die het downloadt.",
+    "Sla een OpenRouter-API-sleutel op de host op om de modellen van OpenRouter te gebruiken. {productName} draait ze in de Pi CLI die het downloadt.",
   "provider.openrouterKey.label": "OpenRouter-API-sleutel",
   "provider.openCodeKey.title": "Inloggen bij OpenCode Go",
   "provider.openCodeKey.description":
@@ -259,7 +268,6 @@ export const messages = {
   "provider.account.moreActions": "Meer acties voor {name}",
   "provider.account.renameLabel": "Naam van {name}",
   "provider.account.signInAgain": "Opnieuw inloggen",
-  "provider.account.cancelSignIn": "Inloggen annuleren",
   "provider.account.finishSignIn": "Rond het inloggen af in de browser.",
   "provider.account.remove": "Account verwijderen",
   "provider.account.disconnect": "Verbreken",
@@ -300,6 +308,9 @@ export const messages = {
   "provider.settings.noMatch": "Geen aanbieder komt overeen met “{query}”.",
   "provider.settings.noConnectedMatch": "Geen verbonden aanbieder komt overeen met “{query}”.",
   "provider.settings.defaultHint": "Nieuwe agents starten met deze aanbieder.",
+  "provider.settings.defaultModel": "Standaardmodel",
+  "provider.settings.defaultModelHint": "Nieuwe agents starten met dit model.",
+  "provider.settings.useRecommended": "Aanbevolen gebruiken",
   "provider.settings.accountsWaiting": {
     one: "{accounts} · {count} moet inloggen",
     other: "{accounts} · {count} moeten inloggen",
@@ -318,12 +329,14 @@ export const messages = {
   "provider.settings.removeTitle": "{name} verwijderen?",
   "provider.settings.removeMoves": "{agents} gaat {name} gebruiken.",
   "provider.settings.removeUnused": "Geen agent gebruikt dit account.",
-  "provider.settings.removeCredentials": "OpenBot verwijdert de inloggegevens van dit account van deze computer.",
+  "provider.settings.removeCredentials": "{productName} verwijdert de inloggegevens van dit account van deze computer.",
   "provider.settings.disconnectTitle": "{name} verbreken?",
   "provider.settings.disconnectOthers": "De andere {provider}-accounts wachten tot je {provider} opnieuw verbindt.",
+  "provider.settings.disconnectBackup":
+    "{agents} gebruiken een reservemodel als er een klaarstaat. Anders werken ze pas weer als je opnieuw inlogt.",
   "provider.settings.disconnectLocal":
-    "OpenBot meldt {provider} af op deze computer. De {provider}-CLI in je terminal wordt ook afgemeld.",
-  "provider.settings.disconnectHost": "OpenBot meldt {provider} af op de server.",
+    "{productName} meldt {provider} af op deze computer. De {provider}-CLI in je terminal wordt ook afgemeld.",
+  "provider.settings.disconnectHost": "{productName} meldt {provider} af op de server.",
   "provider.settings.usageLow": "{percent} over · {window}",
   "provider.settings.usageOf": "Gebruik van {name}",
   "provider.settings.signIn": "Inloggen",
@@ -337,22 +350,25 @@ export const messages = {
   "provider.settings.geminiKeyReplacesAccount":
     "Een opgeslagen Gemini API-sleutel wordt gebruikt in plaats van een Google-aanmelding. Verwijder de sleutel om een Google-abonnement en de modellen ervan te gebruiken.",
   "provider.settings.claudeKeyInUse":
-    "Anthropic brengt het API-tegoed van de sleutel in rekening, niet je Claude-abonnement. Kies het API-sleutelaccount in het modelmenu van een agent. Als Claude niet is ingelogd, gebruiken alle agents de sleutel.",
+    "Anthropic brengt het API-tegoed van de sleutel in rekening, niet je Claude-abonnement. Kies het API-sleutelaccount in het modelmenu van een agent. Als je nooit bij Claude bent ingelogd, of als je de verbinding met Claude verbreekt, gebruiken alle agents de sleutel. Als je inlog bij Claude verloopt, stoppen de agents op dat account tot je opnieuw inlogt.",
+  "provider.settings.claudeKeyAlternative":
+    "Of gebruik een Anthropic-API-sleutel. Die werkt zonder Claude-abonnement. Anthropic rekent elke aanvraag af op de sleutel.",
+  "provider.settings.claudePlanHint": "Voor aanmelden bij Claude is een Claude-abonnement met Claude Code nodig.",
   "provider.settings.museKeyInUse":
-    "Muse gebruikt deze sleutel, niet je login. Verwijder de sleutel om je login te gebruiken.",
+    "Muse Code gebruikt deze sleutel, niet je login. Verwijder de sleutel om je login te gebruiken.",
   "provider.settings.addKey": "Sleutel toevoegen",
   "provider.settings.changeKey": "Sleutel wijzigen",
   "provider.settings.runtime": "Runtime",
   "provider.settings.version": "Versie",
   "provider.settings.versionAvailable": "{installed} · {available} is beschikbaar",
   "provider.settings.versionInstalledByUser": "{version} · door jou geïnstalleerd",
-  "provider.settings.versionDownloaded": "{version} · gedownload door OpenBot",
+  "provider.settings.versionDownloaded": "{version} · gedownload door {productName}",
   "provider.settings.otherVersionInstalledByUser": "Niet in gebruik: {version} · door jou geïnstalleerd",
-  "provider.settings.otherVersionDownloaded": "Niet in gebruik: {version} · gedownload door OpenBot",
+  "provider.settings.otherVersionDownloaded": "Niet in gebruik: {version} · gedownload door {productName}",
   "provider.settings.installedVersionIncomplete":
-    "Sommige modellen hebben een onderdeel nodig dat deze versie niet heeft. Download de versie van OpenBot om ze te gebruiken.",
+    "Sommige modellen hebben een onderdeel nodig dat deze versie niet heeft. Download de versie van {productName} om ze te gebruiken.",
   "provider.settings.useInstalledVersion": "Geïnstalleerde gebruiken",
-  "provider.settings.useDownloadedVersion": "Versie van OpenBot gebruiken",
+  "provider.settings.useDownloadedVersion": "Versie van {productName} gebruiken",
   "provider.settings.update": "Updaten",
   "provider.settings.downloadLabel": "Download van {name}",
   "provider.settings.diagnostics": "Diagnose",
@@ -390,7 +406,7 @@ export const messages = {
   "provider.settings.compactWindowDescription":
     "Claude Code vat de oudere beurten van een chat samen wanneer de chat deze grootte bereikt. Lager houdt beurten snel en goedkoop. Hoger bewaart meer details. Een model met een kleiner venster comprimeert bij zijn eigen limiet.",
   "provider.settings.compactWindowOpenBotDescription":
-    "OpenBot vat de oudere beurten van een chat samen wanneer de chat deze grootte bereikt. Lager houdt beurten snel en goedkoop. Hoger bewaart meer details. Een model met een kleiner venster comprimeert bij zijn eigen limiet.",
+    "{productName} vat de oudere beurten van een chat samen wanneer de chat deze grootte bereikt. Lager houdt beurten snel en goedkoop. Hoger bewaart meer details. Een model met een kleiner venster comprimeert bij zijn eigen limiet.",
   "provider.settings.compactWindowDefault": "Standaard van Claude Code",
   "provider.settings.compactWindowModelLimit": "Modellimiet",
   "provider.settings.compactWindowTokens": "{size} tokens",
@@ -439,13 +455,13 @@ export const messages = {
   "provider.settings.useTitle": "{name} gebruiken",
   "provider.settings.deleteTitle": "{name} verwijderen",
   "provider.settings.deleteOn":
-    "Zet {name} uit en verwijdert de CLI die OpenBot heeft gedownload. Accounts, aanmeldingen en agents blijven.",
+    "Zet {name} uit en verwijdert de CLI die {productName} heeft gedownload. Accounts, aanmeldingen en agents blijven.",
   "provider.settings.deleteOff":
-    "Verwijdert de CLI die OpenBot voor {name} heeft gedownload ({size}). Accounts, aanmeldingen en agents blijven.",
+    "Verwijdert de CLI die {productName} heeft gedownload ({size}). Accounts, aanmeldingen en agents blijven.",
   "provider.settings.endpoints": "Endpoints",
   "provider.settings.noEndpoints": "Geen endpoints.",
   "provider.settings.endpointModels": { one: "{url} · 1 model", other: "{url} · {count} modellen" },
   "provider.settings.disconnectLocalOnly":
-    "OpenBot meldt {provider} af op deze computer. De {provider}-CLI in je terminal blijft aangemeld.",
+    "{productName} meldt {provider} af op deze computer. De {provider}-CLI in je terminal blijft aangemeld.",
   "provider.settings.updateAll": "Alles updaten",
 } as const satisfies PartialTranslation<typeof source>;

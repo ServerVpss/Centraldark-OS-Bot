@@ -7,21 +7,21 @@ export const messages = {
   "error.workflow.annotation": "У текста, заметок и фигур не может быть связей.",
   "error.workflow.port": "Шаг не может принимать такой тип входных данных.",
   "error.workflow.unknownValue":
-    "Этот OpenBot не знает настройку одного из шагов. Обновите OpenBot и повторите попытку.",
+    "Этот {productName} не знает настройку одного из шагов. Обновите {productName} и повторите попытку.",
   "error.workflow.branch": "Только у условия могут быть связи «да» и «нет».",
   "error.workflow.conditionBranch": "Каждая связь от условия должна быть «да» или «нет».",
   "error.workflow.duplicateEdge": "У этих двух шагов уже есть такая связь.",
   "error.workflow.serverTooOld":
-    "Этот сервер не поддерживает рабочие процессы. Обновите OpenBot на компьютере, на котором он работает.",
+    "Этот сервер не поддерживает рабочие процессы. Обновите {productName} на компьютере, на котором он работает.",
   "error.workflow.newerSteps":
-    "В этом рабочем процессе есть шаги из более новой версии OpenBot. Обновите OpenBot, чтобы изменить его.",
+    "В этом рабочем процессе есть шаги из более новой версии {productName}. Обновите {productName}, чтобы изменить его.",
   "error.workflow.nodeUnsupported":
-    "Эта версия OpenBot пока не может выполнять шаги с изображениями, файлами и сообщениями.",
+    "Эта версия {productName} пока не может выполнять шаги с изображениями, файлами и сообщениями.",
   "error.workflow.approvalAlone":
     "Шаг одобрения нельзя запустить отдельно. Запустите процесс целиком или запустите его с этого шага.",
-  "error.workflow.interrupted": "OpenBot остановился во время этого шага. Запустите его снова.",
+  "error.workflow.interrupted": "{productName} остановился во время этого шага. Запустите его снова.",
   "error.workflow.agentMissing": "Выберите агента для этого шага.",
-  "error.workflow.handoffFailed": "OpenBot не смог отправить этот шаг агенту.",
+  "error.workflow.handoffFailed": "{productName} не смог отправить этот шаг агенту.",
   "error.workflow.agentStepEnded": "Сообщение агенту было удалено до его ответа.",
   "error.workflow.agentStepStopped": "Агент остановился, не ответив на этот шаг. Запустите шаг снова.",
   "error.workflow.conditionUnclear": "Модель не ответила «да» или «нет».",
@@ -36,6 +36,8 @@ export const messages = {
     "Предыдущий шаг завершился с ошибкой или был остановлен при последнем запуске. Сначала снова запустите тот шаг.",
   "error.workflow.checkInvalid": "Проверка этого шага недействительна. Исправьте её и запустите шаг снова.",
   "error.workflow.modelFailed": "Модель не смогла ответить. Запустите шаг снова.",
+  "error.workflow.modelNoAnswer": "Модель не дала пригодного ответа. Выберите другую модель или запустите шаг снова.",
+  "error.workflow.modelStopped": "Модель остановилась до ответа. Запустите шаг снова или выберите другую модель.",
   "error.workflow.modelTimedOut":
     "Модель не ответила вовремя. Выберите меньшее усилие или более быструю модель для этого шага и запустите его снова.",
   "error.workflow.modelToolUse":
@@ -45,9 +47,11 @@ export const messages = {
   "error.workflow.modelImageType":
     "Шаг модели читает только изображения PNG, JPEG, GIF и WebP. Подключите изображение одного из этих типов.",
   "error.workflow.modelUnavailable": "Модель этого шага недоступна. Выберите другую модель для этого шага.",
+  "error.workflow.providerNoSteps":
+    "{provider} не может выполнять шаги рабочих процессов. Выберите для этого шага модель другого провайдера.",
   "error.workflow.providerBusy": "Провайдер занят. Подождите несколько минут и запустите шаг снова.",
   "error.workflow.providerOffline":
-    "OpenBot не смог связаться с провайдером. Проверьте подключение к интернету и запустите шаг снова.",
+    "{productName} не смог связаться с провайдером. Проверьте подключение к интернету и запустите шаг снова.",
   "error.workflow.providerBilling":
     "На счёте нет средств, или тариф не включает эту модель. Проверьте тариф или выберите другую модель.",
   "error.workflow.modelRefused": "Провайдер не разрешает эту модель для этого аккаунта. Выберите другую модель.",
@@ -75,11 +79,14 @@ export const messages = {
   "error.workflow.stepMissing": "Этого шага больше нет.",
   "error.workflow.nodeMissing": "Этого шага нет в рабочем процессе.",
   "error.workflow.runMissing": "Этого запуска больше нет.",
+  "error.workflow.queuedMissing": "Это событие в очереди больше не существует.",
+  "error.workflow.githubItemBusy":
+    "Запуск для этой задачи или пул-реквеста ещё открыт. Это событие начнётся, когда тот запуск закончится.",
   "error.workflow.notRetryable": "Снова можно запустить только шаг, который завершился ошибкой или был остановлен.",
   "error.workflow.noDecision": "Этот шаг не ждет решения.",
   "error.workflow.outputPlaceMissing": "Выберите место в мессенджере для этого вывода.",
   "error.workflow.outputChannelMissing": "Выберите канал для этого вывода.",
-  "error.workflow.outputChannelFailed": "OpenBot не смог опубликовать результат в канале. Запустите шаг снова.",
+  "error.workflow.outputChannelFailed": "{productName} не смог опубликовать результат в канале. Запустите шаг снова.",
   "error.workflow.discordNoMessage":
     "Этот вывод действует на сообщение Discord, которое запустило выполнение. Запустите его упоминанием в Discord или выберите «Опубликовать в канале».",
   "error.workflow.slackNoMessage":
@@ -92,7 +99,7 @@ export const messages = {
   "error.workflow.emailNoSubject": "Добавьте тему письма.",
   "error.workflow.emailMailboxGone": "Ящик этого вывода удалён. Выберите ящик снова.",
   "error.workflow.emailOff":
-    "OpenBot сейчас не может подключиться к ящику. Проверьте ящик в разделе «Почта» и повторите попытку.",
+    "{productName} сейчас не может подключиться к ящику. Проверьте ящик в разделе «Почта» и повторите попытку.",
   "error.workflow.emailRefused": "Почтовый сервер отклонил письмо. Проверьте адреса и размер письма.",
   "error.workflow.emailUncertain":
     "Письмо остановилось в пути. Возможно, оно отправлено. Проверьте папку «Отправленные», прежде чем пробовать снова.",
@@ -101,7 +108,7 @@ export const messages = {
   "error.workflow.outputConnectionOff":
     "Подключение мессенджера для этого вывода выключено или удалено. Выберите место снова.",
   "error.workflow.outputNotRunning": "Подключение мессенджера сейчас не работает. Повторите, когда оно заработает.",
-  "error.workflow.outputRefused": "Место отклонило публикацию. Убедитесь, что OpenBot может публиковать там.",
+  "error.workflow.outputRefused": "Место отклонило публикацию. Убедитесь, что {productName} может публиковать там.",
   "error.workflow.outputUncertain":
     "Публикация остановилась на полпути. Часть её может уже быть в этом месте. Проверьте перед повтором.",
   "error.workflow.tooLarge":
@@ -114,6 +121,8 @@ export const messages = {
   "error.workflow.githubRepositoryMissing": "Выберите репозиторий для этого вывода.",
   "error.workflow.githubItemMissing":
     "У этого вывода нет задачи или пул-реквеста. Запустите процесс из события GitHub или укажите номер на его входе.",
+  "error.workflow.githubItemOtherRepository":
+    "Событие GitHub пришло из {eventRepository}, но для этого вывода задан {repository}. Выберите для него репозиторий «Как в триггере» или укажите номер на его входе.",
   "error.workflow.githubPullRequestOnly": "Это действие работает только с пул-реквестами.",
   "error.workflow.githubTextMissing": "У этого вывода нет текста для отправки. Подключите шаг, который его пишет.",
   "error.workflow.githubEventText":
@@ -122,12 +131,12 @@ export const messages = {
   "error.workflow.githubChoseNothing": "Модель не выбрала ни одной метки или человека из этого репозитория.",
   "error.workflow.githubNotConnected": "Подключите GitHub на компьютере, на котором работает этот рабочий процесс.",
   "error.workflow.githubNoAccess":
-    "OpenBot GitHub App не видит этот репозиторий или элемент. Откройте GitHub и дайте приложению доступ.",
+    "{productName} GitHub App не видит этот репозиторий или элемент. Откройте GitHub и дайте приложению доступ.",
   "error.workflow.githubNoWrite":
-    "OpenBot GitHub App не может изменять этот репозиторий. Откройте GitHub и дайте приложению доступ.",
+    "{productName} GitHub App не может изменять этот репозиторий. Откройте GitHub и дайте приложению доступ.",
   "error.workflow.githubLocked": "Это обсуждение заблокировано на GitHub.",
   "error.workflow.githubRefused": "GitHub отклонил изменение: {detail}",
-  "error.workflow.githubUnreachable": "OpenBot не удалось связаться с GitHub. Запустите шаг снова.",
+  "error.workflow.githubUnreachable": "{productName} не удалось связаться с GitHub. Запустите шаг снова.",
   "error.workflow.githubUncertain":
     "Изменение остановилось на полпути. Оно может уже быть на GitHub. Проверьте там, прежде чем запускать шаг снова.",
   "error.workflow.githubNoEvent": "На GitHub нет задачи или пул-реквеста, на которых запускается этот триггер.",
@@ -140,7 +149,7 @@ export const messages = {
     "Sunra принимает входные изображения только с личным аккаунтом. Выберите личный аккаунт в Sunra или удалите связи с изображениями.",
   "error.workflow.sunraFailed": "Sunra не удалось создать файл: {reason}",
   "error.workflow.sunraTimeout":
-    "Sunra не завершила файл вовремя. Проверьте проект OpenBot на sunra.ai, прежде чем запускать шаг снова.",
+    "Sunra не завершила файл вовремя. Проверьте проект {productName} на sunra.ai, прежде чем запускать шаг снова.",
   "error.workflow.higgsfieldSignIn":
     "Войдите в Higgsfield в разделе «Приложения», чтобы использовать модели Higgsfield.",
   "error.workflow.higgsfieldNoCredits":
@@ -149,6 +158,8 @@ export const messages = {
     "Для этой модели Higgsfield нужен тариф Higgsfield. Выберите тариф на higgsfield.ai/pricing или другую модель.",
   "error.workflow.higgsfieldBlocked":
     "Higgsfield не создал файл: его остановила проверка содержимого. Измените промпт или входные изображения и запустите шаг снова.",
+  "error.workflow.higgsfieldFramesWithReferences":
+    "Эта модель Higgsfield не может использовать начальный или конечный кадр вместе с референсами. Уберите кадры или референсы, затем снова запустите шаг.",
   "error.workflow.higgsfieldFailed": "Higgsfield не смог создать файл: {reason}",
   "error.workflow.higgsfieldTimeout":
     "Higgsfield не успел создать файл вовремя. Проверьте историю на higgsfield.ai, прежде чем запускать шаг снова.",

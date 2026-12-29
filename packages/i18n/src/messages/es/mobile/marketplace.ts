@@ -47,6 +47,9 @@ export const messages = {
   "mobile.marketplace.installed": "Instalado",
   "mobile.marketplace.row.installed": "{name}, instalado",
   "mobile.marketplace.empty": "No hay resultados. Borra el filtro o cambia la búsqueda.",
+  "mobile.marketplace.emptySearch": "No hay resultados. Cambia la búsqueda.",
+  "mobile.marketplace.library.title": "Habilidades en este servidor",
+  "mobile.marketplace.library.loadFailed": "No se pudieron cargar las habilidades de este servidor.",
   "mobile.marketplace.loadFailed": "No se pudo cargar el marketplace.",
   "mobile.marketplace.loadMore": "Cargar más",
   "mobile.marketplace.installFailed": "La instalación no se completó.",
@@ -67,11 +70,11 @@ export const messages = {
   "mobile.marketplace.permission.admin":
     "Solo los propietarios y administradores pueden instalar desde el marketplace.",
   "mobile.marketplace.error.agentUnsupported":
-    "Actualiza OpenBot en el servidor para añadir agentes desde el marketplace.",
+    "Actualiza {productName} en el servidor para añadir agentes desde el marketplace.",
   "mobile.marketplace.error.agentUpdateUnsupported":
-    "Actualiza OpenBot en el servidor para actualizar agentes del marketplace.",
+    "Actualiza {productName} en el servidor para actualizar agentes del marketplace.",
   "mobile.marketplace.error.signInUnsupported":
-    "Actualiza OpenBot en el servidor para iniciar sesión en apps desde el teléfono.",
+    "Actualiza {productName} en el servidor para iniciar sesión en apps desde el teléfono.",
   "mobile.marketplace.agent.add": "Añadir agente",
   "mobile.marketplace.agent.adding": "Añadiendo agente",
   "mobile.marketplace.agent.update": "Actualizar agente",
@@ -88,6 +91,11 @@ export const messages = {
   "mobile.marketplace.skill.adding": "Añadiendo habilidad",
   "mobile.marketplace.skill.chooseAgents": "Elegir agentes",
   "mobile.marketplace.skill.loadFailed": "No se pudo cargar la habilidad.",
+  "mobile.marketplace.skill.newAgents": "Añadir también a agentes nuevos",
+  "mobile.marketplace.skill.newAgentsHint": "Los agentes creados más tarde reciben esta habilidad.",
+  "mobile.marketplace.skill.newAgentsUnsupported":
+    "Actualiza {productName} en este servidor para elegir aquí habilidades para agentes nuevos.",
+  "mobile.marketplace.skill.newAgentsFailed": "No se pudo guardar la opción para agentes nuevos.",
   "mobile.marketplace.skill.addNamed": "Añadir {name} a",
   "mobile.marketplace.skill.addToHint": "Selecciona los agentes que reciben esta habilidad.",
   "mobile.marketplace.skill.hasIt": "Añadida",
@@ -109,21 +117,23 @@ export const messages = {
   "mobile.marketplace.app.stepReturn": "Vuelve aquí. {name} se conecta en tu servidor.",
   "mobile.marketplace.app.stepBlank": "La última página no carga. Es lo correcto.",
   "mobile.marketplace.app.stepCopy": "Toca la barra de direcciones y copia la dirección completa.",
-  "mobile.marketplace.app.stepPaste": "Vuelve a OpenBot y pega la dirección abajo.",
+  "mobile.marketplace.app.stepPaste": "Vuelve a {productName} y pega la dirección abajo.",
   "mobile.marketplace.app.openSignIn": "Abrir inicio de sesión",
   "mobile.marketplace.app.keySecure": "La clave solo va a tu servidor, por una conexión cifrada.",
   "mobile.marketplace.app.connecting": "Conectando",
   "mobile.marketplace.app.connected": "Conectada",
   "mobile.marketplace.app.connectedHint":
     "Tus agentes pueden usar esta app. Gestiónala en los ajustes de MCP del servidor.",
+  "mobile.marketplace.app.connectAgainHint":
+    "El servidor conserva el inicio de sesión. Para añadir la app, repite el mismo paso.",
   "mobile.marketplace.app.connectFailed": "No se pudo conectar la app.",
   "mobile.marketplace.app.linkInvalid": "Usa un enlace https de {hostname}.",
   "mobile.marketplace.app.docs": "Obtener clave",
-  "mobile.marketplace.app.local": "Esta app se ejecuta en el ordenador con OpenBot. Configúrala en ese ordenador.",
+  "mobile.marketplace.app.local": "Esta app se ejecuta en el ordenador con {productName}. Configúrala en ese ordenador.",
   "mobile.marketplace.app.needsMac":
-    "Esta app solo funciona en un Mac que ejecuta OpenBot, y este servidor no es un Mac.",
+    "Esta app solo funciona en un Mac que ejecuta {productName}, y este servidor no es un Mac.",
   "mobile.marketplace.app.relayUnsupported":
-    "Esta app pide iniciar sesión en el navegador. Actualiza OpenBot en el servidor o conecta la app en el ordenador.",
+    "Esta app pide iniciar sesión en el navegador. Actualiza {productName} en el servidor o conecta la app en el ordenador.",
   "mobile.marketplace.app.waiting": "Esperando la página de inicio de sesión…",
   "mobile.marketplace.app.openAgain": "Abrir de nuevo la página de inicio de sesión",
   "mobile.marketplace.app.pasteLabel": "Dirección tras iniciar sesión",

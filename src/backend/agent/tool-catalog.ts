@@ -9,6 +9,7 @@ import { OPENBOT_DYNAMIC_TOOLS, OPENBOT_TOOL_DEFINITIONS } from "../openbot-tool
 import { type DynamicToolCallParams, isRecord, qualifiedToolName } from "../protocol";
 import { advertisedJsonSchema } from "./advertised-json-schema";
 import { nullStructuredItemPaths, withSchemaTypes } from "./schema-typed-arguments";
+import { DOWNLOAD_FILE_TOOL } from "./sound-files";
 import { toolGuidance } from "./tool-guidance";
 
 export const BUILTIN_TOOL_CATALOG = [OPENBOT_DYNAMIC_TOOLS, ...BROWSER_DYNAMIC_TOOLS].flatMap((namespace) =>
@@ -23,6 +24,7 @@ export const BUILTIN_TOOL_CATALOG = [OPENBOT_DYNAMIC_TOOLS, ...BROWSER_DYNAMIC_T
 
 const DIRECT_NAMES = new Set([
   "ask_user",
+  "acknowledge_request",
   "ask_ui",
   "attach_files_to_response",
   "list_agents",
@@ -84,7 +86,33 @@ const OWN_WEB_SEARCH_CATALOG = BUILTIN_TOOL_CATALOG.filter(
   (tool) => tool.name !== `${OPENBOT_DYNAMIC_TOOLS.name}.web_search`,
 );
 
+const terminalId = z.number().int().nonnegative();
+export const commandWaitInput = z.union([
+  z.strictObject({ new_commands: z.number().int().min(1).max(64) }),
+  z.strictObject({ session_id: terminalId }),
+  z.strictObject({ session_ids: z.array(terminalId).min(1).max(64) }),
+]);
+const CODEX_CATALOG = [
+  ...OWN_WEB_SEARCH_CATALOG,
+  {
+    namespace: "openbot",
+    tool: "wait_for_command",
+    name: "openbot.wait_for_command",
+    description:
+      "Wait for all commands, a message or 10 minutes (still_running). In the same response as exec_command, set new_commands to the number started. Otherwise use session_id or session_ids. Use write_stdin only for check_output.",
+    inputSchema: advertisedJsonSchema(commandWaitInput),
+  },
+  {
+    namespace: "openbot",
+    tool: DOWNLOAD_FILE_TOOL.name,
+    name: `openbot.${DOWNLOAD_FILE_TOOL.name}`,
+    description: DOWNLOAD_FILE_TOOL.description,
+    inputSchema: advertisedJsonSchema(z.strictObject(DOWNLOAD_FILE_TOOL.shape)),
+  },
+];
+
 function catalogFor(provider: AgentProviderId) {
+  if (provider === "codex") return CODEX_CATALOG;
   return OWN_WEB_SEARCH_PROVIDERS.has(provider) ? OWN_WEB_SEARCH_CATALOG : BUILTIN_TOOL_CATALOG;
 }
 
@@ -102,23 +130,40 @@ const searchShape = {
   limit: z.number().int().min(1).max(10).optional(),
 };
 const describeShape = { names: z.array(qualifiedName).min(1).max(10).optional(), name: qualifiedName.optional() };
+const callArgumentsObject = z.object({}).catchall(z.unknown());
 const callShape = {
   name: qualifiedName.optional(),
   tool: z.string().optional(),
-  arguments: z.object({}).catchall(z.unknown()),
+  arguments: callArgumentsObject.optional(),
 };
-const searchSchema = z
-  .strictObject(searchShape)
-  .refine((input) => input.queries !== undefined || input.query !== undefined);
-const describeSchema = z
-  .strictObject(describeShape)
-  .refine((input) => input.names !== undefined || input.name !== undefined);
-const callSchema = z.strictObject(callShape).refine((input) => input.name !== undefined || input.tool !== undefined);
+const isBlank = (value: unknown) =>
+  value === null || (typeof value === "string" && value.trim() === "") || (Array.isArray(value) && value.length === 0);
+
+function withoutBlankValues(args: DynamicRecord): DynamicRecord {
+  return Object.fromEntries(
+    Object.entries(args)
+      .map(([key, value]) => [key, Array.isArray(value) ? value.filter((item) => !isBlank(item)) : value] as const)
+      .filter(([, value]) => !isBlank(value)),
+  );
+}
+
+const ignoringBlankValues = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((args) => (isRecord(args) ? withoutBlankValues(args) : args), schema);
+
+const searchSchema = ignoringBlankValues(
+  z.strictObject(searchShape).refine((input) => input.queries !== undefined || input.query !== undefined),
+);
+const describeSchema = ignoringBlankValues(
+  z.strictObject(describeShape).refine((input) => input.names !== undefined || input.name !== undefined),
+);
+const callSchema = z
+  .strictObject({ ...callShape, arguments: callArgumentsObject })
+  .refine((input) => input.name !== undefined || input.tool !== undefined);
 
 const KIMI_ARGUMENT_VALUE = { anyOf: ["string", "number", "boolean", "object", "array"].map((type) => ({ type })) };
 const kimiCallShape = {
   ...callShape,
-  arguments: callShape.arguments.meta({ additionalProperties: KIMI_ARGUMENT_VALUE }),
+  arguments: callArgumentsObject.meta({ additionalProperties: KIMI_ARGUMENT_VALUE }).optional(),
 };
 
 const TOOL_SEARCH_DESCRIPTION =
@@ -167,6 +212,7 @@ const ALL_TOOL_DEFINITIONS = toolDefinitions(BUILTIN_TOOL_CATALOG);
 const OWN_WEB_SEARCH_TOOL_DEFINITIONS = toolDefinitions(OWN_WEB_SEARCH_CATALOG);
 const ALL_DYNAMIC_TOOLS = dynamicTools(ALL_TOOL_DEFINITIONS);
 const OWN_WEB_SEARCH_DYNAMIC_TOOLS = dynamicTools(OWN_WEB_SEARCH_TOOL_DEFINITIONS);
+const CODEX_DYNAMIC_TOOLS = dynamicTools([...OWN_WEB_SEARCH_TOOL_DEFINITIONS, DOWNLOAD_FILE_TOOL]);
 const KIMI_DYNAMIC_TOOLS = dynamicTools(
   visibleToolDefinitions("kimi").map((definition) =>
     definition.name === "tool_call" ? { ...definition, shape: kimiCallShape } : definition,
@@ -230,6 +276,7 @@ export function visibleToolDefinitions(provider: AgentProviderId) {
 }
 
 export function visibleDynamicTools(provider: AgentProviderId) {
+  if (provider === "codex") return CODEX_DYNAMIC_TOOLS;
   if (provider === "kimi") return KIMI_DYNAMIC_TOOLS;
   if (provider === "antigravity") return ANTIGRAVITY_DYNAMIC_TOOLS;
   return OWN_WEB_SEARCH_PROVIDERS.has(provider) ? OWN_WEB_SEARCH_DYNAMIC_TOOLS : ALL_DYNAMIC_TOOLS;
@@ -307,13 +354,16 @@ const CALL_NOTE =
   "Run each with openbot.tool_call {name, arguments}, or directly when you also have it as a direct tool.";
 
 const BROWSER_SEARCH_NOTE =
-  "No browser tool is in these results. A website or web app with no dedicated tool, such as mail or a calendar, is reached through openbot_browser. Call openbot_browser.list_tabs first: your signed-in tabs stay open across sessions.";
+  "No browser tool is in these results. A website or web app with no dedicated tool, such as mail or a calendar, is reached through openbot_browser. Call openbot_browser.list_tabs first: your sign-ins stay across sessions.";
 
 export const DEFERRED_MCP_NOTE =
   "The tools of the MCP servers in <mcp_servers> are not in this catalog. Load them with the separate tool named exactly tool_search, then call them directly by their mcp__ names.";
 
 export const CODEX_DEFERRED_MCP_NOTE =
   "The tools of your MCP servers are not in this catalog. Find them with the separate tool named exactly tool_search. When you have exec instead, read ALL_TOOLS in an exec cell, where MCP tool names start with mcp__, and call the tool on tools.";
+
+export const GROK_DEFERRED_MCP_NOTE =
+  "The tools of your MCP servers are not in this catalog. When one is not in your tool list, find it with the separate tool named exactly search_tool and run it with use_tool under the name that search_tool gives. When you have GetMcpTools instead, find it there and run it with CallMcpTool.";
 
 export const OPENCODE_DEFERRED_MCP_NOTE =
   "The tools of your MCP servers are not in this catalog. They are in execute: when one is not listed there, find it with search(...) inside execute and call the path that it returns.";
@@ -328,6 +378,77 @@ function words(text: string): string[] {
     .filter(Boolean);
 }
 
+function stem(word: string): string {
+  if (word.length < 4) return word;
+  const singular = word.endsWith("ies") ? `${word.slice(0, -3)}y` : word.replace(/(?<![isu])s$/u, "");
+  const verb = /^(.{3,})(?:ing|ed)$/u.exec(singular)?.[1]?.replace(/([^aeioulsz])\1$/u, "$1");
+  const base = verb !== undefined && verb.length >= 4 ? verb : singular;
+  return base.replace(/^(.{3,})e$/u, "$1");
+}
+
+const STEM_WEIGHT = 0.75;
+const SYNONYM_WEIGHT = 0.5;
+const SYNONYMS: ReadonlyMap<string, readonly string[]> = new Map(
+  [
+    ["send", "post", "deliver"],
+    ["file", "document", "pdf", "attachment"],
+  ].flatMap((group) => {
+    const stems = group.map(stem);
+    return stems.map((term) => [term, stems.filter((other) => other !== term)] as const);
+  }),
+);
+
+type SearchText = { words: ReadonlySet<string>; stems: ReadonlySet<string> };
+type SearchFields = { name: SearchText; description: SearchText };
+type SearchIndex = { fields: readonly SearchFields[]; documents: ReadonlyMap<string, number> };
+
+const searchIndexes = new Map<typeof BUILTIN_TOOL_CATALOG, SearchIndex>();
+
+function searchText(text: string): SearchText {
+  const textWords = words(text);
+  return { words: new Set(textWords), stems: new Set(textWords.map(stem)) };
+}
+
+function searchIndex(catalog: typeof BUILTIN_TOOL_CATALOG): SearchIndex {
+  const cached = searchIndexes.get(catalog);
+  if (cached) return cached;
+  const fields = catalog.map((entry) => ({ name: searchText(entry.name), description: searchText(entry.description) }));
+  const documents = new Map<string, number>();
+  for (const { name, description } of fields)
+    for (const term of new Set([...name.stems, ...description.stems]))
+      documents.set(term, (documents.get(term) ?? 0) + 1);
+  const index = { fields, documents };
+  searchIndexes.set(catalog, index);
+  return index;
+}
+
+function termWeight(index: SearchIndex, term: string): number {
+  const count = index.documents.get(term) ?? 0;
+  const size = index.fields.length;
+  return count === 0 ? 1 : Math.max(0.25, Math.log((size + 1) / (count + 0.5)) / Math.log((size + 1) / 1.5));
+}
+
+function textScore(text: SearchText, word: string, wordStem: string) {
+  return text.words.has(word) ? 1 : text.stems.has(wordStem) ? STEM_WEIGHT : 0;
+}
+
+function fieldScore(fields: SearchFields, word: string, wordStem: string): number {
+  return Math.max(3 * textScore(fields.name, word, wordStem), textScore(fields.description, word, wordStem));
+}
+
+function searchScore(index: SearchIndex, fields: SearchFields, terms: ReadonlySet<string>): number {
+  let score = 0;
+  for (const term of terms) {
+    const termStem = stem(term);
+    const synonymScore = Math.max(
+      0,
+      ...(SYNONYMS.get(termStem) ?? []).map((synonym) => fieldScore(fields, synonym, synonym)),
+    );
+    score += termWeight(index, termStem) * Math.max(fieldScore(fields, term, termStem), SYNONYM_WEIGHT * synonymScore);
+  }
+  return score;
+}
+
 const READY_SEARCH_RESULTS = 3;
 
 const WORKFLOW_WORDS = new Set(["workflow", "workflows"]);
@@ -337,7 +458,7 @@ const WORKFLOW_TOOLS = BUILTIN_TOOL_CATALOG.filter(
     entry.namespace === OPENBOT_DYNAMIC_TOOLS.name && words(entry.tool).some((word) => WORKFLOW_WORDS.has(word)),
 );
 
-const BROWSER_PRIMER_TOOLS = ["wait_for"].map((tool) => requireTool(`${OPENBOT_BROWSER_NAMESPACE}.${tool}`));
+const BROWSER_PRIMER_TOOLS = [requireTool(`${OPENBOT_BROWSER_NAMESPACE}.wait_for`)];
 const DIRECT_BROWSER_CATALOG = [...DIRECT_BROWSER_NAMES]
   .filter((tool) => tool !== "list_logins")
   .map((tool) => requireTool(`${OPENBOT_BROWSER_NAMESPACE}.${tool}`));
@@ -354,8 +475,8 @@ export function givesBrowserSchemas(result: ReturnType<typeof discoverTools>): b
   return result.tools.some((tool) => "inputSchema" in tool && tool.name.startsWith(`${OPENBOT_BROWSER_NAMESPACE}.`));
 }
 
-function requireTool(name: string, catalog = BUILTIN_TOOL_CATALOG) {
-  const tool = catalog.find((entry) => entry.name === name);
+function requireTool(name: string) {
+  const tool = BUILTIN_TOOL_CATALOG.find((entry) => entry.name === name);
   if (!tool) throw new Error(sourceText("error.agent.toolRequestInvalid"));
   return tool;
 }
@@ -495,6 +616,21 @@ function refusedCallError(params: DynamicToolCallParams, provider: AgentProvider
     : sourceText("error.agent.toolCallUnknownTool");
 }
 
+const ANTIGRAVITY_CALL_KEYS: ReadonlySet<string> = new Set([
+  "explanation",
+  "toolSummary",
+  "toolAction",
+  "waitForPreviousTools",
+]);
+
+function withoutProviderCallKeys(args: DynamicRecord, schema: DynamicRecord, provider: AgentProviderId): DynamicRecord {
+  if (provider !== "antigravity") return args;
+  const declared = isRecord(schema.properties) ? schema.properties : {};
+  return Object.fromEntries(
+    Object.entries(args).filter(([key]) => !ANTIGRAVITY_CALL_KEYS.has(key) || Object.hasOwn(declared, key)),
+  );
+}
+
 export function resolveDeferredTool(
   params: DynamicToolCallParams,
   provider: AgentProviderId,
@@ -503,7 +639,10 @@ export function resolveDeferredTool(
   if (!parsed.success) return null;
   const entry = catalogEntry(catalogFor(provider), calledName(parsed.data));
   if (!entry) return null;
-  const args = withSchemaTypes(parsed.data.arguments, entry.inputSchema);
+  const args = withSchemaTypes(
+    withoutProviderCallKeys(parsed.data.arguments, entry.inputSchema, provider),
+    entry.inputSchema,
+  );
   return { ...params, namespace: entry.namespace, tool: entry.tool, arguments: args };
 }
 
@@ -517,7 +656,7 @@ export function deferredNullValueError(resolved: DynamicToolCallParams, provider
 
 export function deferredCall(
   params: DynamicToolCallParams,
-): { name: string; arguments: z.infer<typeof callShape.arguments> } | null {
+): { name: string; arguments: z.infer<typeof callArgumentsObject> } | null {
   const parsed = parseCall(params);
   const name = parsed.success ? (parsed.data.name ?? parsed.data.tool)?.trim() : undefined;
   return parsed.success && name ? { name, arguments: parsed.data.arguments } : null;
@@ -551,17 +690,14 @@ export function discoverTools(params: DynamicToolCallParams, provider: AgentProv
     const search = searchTerms(params);
     if (!search) throw new Error(sourceText("error.agent.toolRequestInvalid"));
     const { queries, terms } = search;
+    const index = searchIndex(catalog);
     const matches = catalog
-      .map((entry, index) => {
-        const nameWords = new Set(words(entry.name));
-        const descriptionWords = new Set(words(entry.description));
+      .map((entry, position) => {
         const exact = queries.some((query) => query === entry.name || query === entry.tool);
         const strong = exact || words(entry.tool).every((word) => terms.has(word));
-        const score = [...terms].reduce(
-          (sum, term) => sum + (nameWords.has(term) ? 3 : descriptionWords.has(term) ? 1 : 0),
-          0,
-        );
-        return { entry, index, exact, strong, score };
+        const fields = index.fields[position];
+        const score = fields ? searchScore(index, fields, terms) : 0;
+        return { entry, index: position, exact, strong, score };
       })
       .filter((result) => result.exact || result.score > 0)
       .sort((a, b) => Number(b.exact) - Number(a.exact) || b.score - a.score || a.index - b.index);

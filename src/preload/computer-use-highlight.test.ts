@@ -1,34 +1,8 @@
-import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
 import { IPC_ENDPOINTS } from "@openbot/contracts/ipc";
 import { expect, it, vi } from "vitest";
+import { bridge } from "./electron-bridge-mock";
 
-const bridge = vi.hoisted(() => {
-  vi.stubGlobal("window", { addEventListener: () => {}, location: { search: "" } });
-  const api: { current: OpenBotDesktopApi | null } = { current: null };
-  return {
-    api,
-    invoke: vi.fn<() => Promise<unknown>>(),
-    listeners: new Map<string, Set<(event: null, payload: unknown) => void>>(),
-  };
-});
-vi.mock("electron", () => ({
-  contextBridge: {
-    exposeInMainWorld: (_name: string, api: OpenBotDesktopApi) => {
-      bridge.api.current = api;
-    },
-  },
-  webUtils: {},
-  ipcRenderer: {
-    invoke: bridge.invoke,
-    on: (channel: string, callback: (event: null, payload: unknown) => void) => {
-      const listeners = bridge.listeners.get(channel) ?? new Set();
-      listeners.add(callback);
-      bridge.listeners.set(channel, listeners);
-    },
-    removeListener: (channel: string, callback: (event: null, payload: unknown) => void) =>
-      bridge.listeners.get(channel)?.delete(callback),
-  },
-}));
+vi.mock("electron", async () => (await import("./electron-bridge-mock")).electronMock);
 
 import "./index";
 
@@ -105,4 +79,12 @@ it("accepts only a boolean for OpenBot's Screen Recording access", async () => {
   await expect(computerUse.hasScreenRecordingAccess()).resolves.toBe(false);
   await expect(computerUse.hasScreenRecordingAccess()).resolves.toBe(true);
   await expect(computerUse.hasScreenRecordingAccess()).rejects.toThrow("Invalid Screen Recording permission.");
+});
+
+it("rejects a non-boolean browser profile permission from the main process", async () => {
+  if (!bridge.api.current) throw new Error("The preload API was not exposed.");
+  const state = { status: "ready", permissions: [], message: null, browserProfileAccess: true };
+  bridge.invoke.mockResolvedValueOnce({ ...state, browserProfileAccess: "true" }).mockResolvedValueOnce(state);
+  await expect(bridge.api.current.computerUse.getState()).rejects.toThrow("Invalid Computer Use state.");
+  await expect(bridge.api.current.computerUse.setBrowserProfileAccess(true)).resolves.toEqual(state);
 });

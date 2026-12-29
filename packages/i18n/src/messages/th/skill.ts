@@ -7,13 +7,14 @@ export const messages = {
   "skill.detailsDescription": "รายละเอียดของ {name}",
   "skill.assignedDescription": "สกิลที่กำหนดให้ {name}",
   "skill.addFromMarketplace": "เพิ่มจากมาร์เก็ตเพลส",
+  "skill.showLocal": "ดูสกิลในเครื่อง",
   "skill.limitReached": "เอเจนต์นี้มีสกิลครบ {limit} รายการแล้ว นำสกิลออกก่อนเพิ่มสกิลอื่น",
   "skill.managedOnHost": "สกิลของเอเจนต์นี้จัดการบนโฮสต์",
   "skill.loading": "กำลังโหลดสกิล…",
   "skill.loadingDetails": "กำลังโหลดรายละเอียด…",
   "skill.emptyEnabled": "เอเจนต์นี้ไม่มีสกิลที่เปิดใช้",
   "skill.emptyAssigned": "เอเจนต์นี้ยังไม่มีสกิลที่กำหนด",
-  "skill.folderSkill": "OpenBot ไม่ได้ติดตั้งสกิลนี้ แก้ไขหรือนำออกได้ที่ {location}",
+  "skill.folderSkill": "{productName} ไม่ได้ติดตั้งสกิลนี้ แก้ไขหรือนำออกได้ที่ {location}",
   "skill.moreFor": "เพิ่มเติมสำหรับ {name}",
   "skill.update": "อัปเดต",
   "skill.updateName": "อัปเดต {name}",
@@ -35,7 +36,7 @@ export const messages = {
   "skill.confirm.replaceBody": "การอัปเดตสกิลนี้จะแทนที่ไฟล์ในเครื่องด้วยแพ็กเกจสกิลล่าสุด การแก้ไขของคุณในโฟลเดอร์สกิลนี้จะหายไป",
   "skill.confirm.removeModifiedBody":
     "สกิลนี้มีการเปลี่ยนแปลงในเครื่องอยู่ในเวิร์กสเปซของเอเจนต์ การนำออกจะลบไฟล์เหล่านั้น ข้อความแชทเดิมยังอยู่",
-  "skill.confirm.removeBody": "OpenBot จะนำสกิลนี้ออกจากเอเจนต์ ประวัติแชทยังอยู่",
+  "skill.confirm.removeBody": "{productName} จะนำสกิลนี้ออกจากเอเจนต์ ประวัติแชทยังอยู่",
   "skill.confirm.replace": "แทนที่สกิล",
   "skill.confirm.remove": "นำสกิลออก",
 
@@ -61,9 +62,11 @@ export const messages = {
   "skill.local.add": "เพิ่มสกิล",
   "skill.local.loading": "กำลังโหลดสกิลในเครื่อง…",
   "skill.local.empty": "ยังไม่มีสกิลในเครื่อง",
+  "skill.local.deleteDescription":
+    "การดำเนินการนี้จะลบสกิลออกจากคลังสกิลและจากเอเจนต์ทุกตัวที่มีสกิลนี้ รวมถึงการเปลี่ยนแปลงในเครื่อง และยกเลิกไม่ได้",
+  "skill.local.deleteFailed": "ลบสกิลไม่ได้ ลองอีกครั้ง",
 
   "skill.preview.label": "ตัวอย่าง {name}",
-  "skill.preview.creator": "โดย {name}",
   "skill.preview.examplePrompt": "ช่วยฉันใช้สกิลนี้",
   "skill.preview.try": "ลองสกิล",
   "skill.preview.linkFailed": "เปิดลิงก์ไม่ได้",
@@ -73,5 +76,5 @@ export const messages = {
   "skill.marketplace.undone": "ยกเลิกการเปลี่ยนแปลงของ {name} แล้ว",
   "skill.marketplace.confirmAgents": "เอเจนต์: {agents}",
   "skill.marketplace.limitReason": "เอเจนต์หนึ่งตัวมีสกิลได้สูงสุด {limit} รายการ",
-  "skill.marketplace.cannotRemove": "OpenBot นำสกิลในตัวหรือสกิลที่ไม่ได้ติดตั้งโดย OpenBot ออกไม่ได้",
+  "skill.marketplace.cannotRemove": "{productName} นำสกิลในตัวหรือสกิลที่ไม่ได้ติดตั้งโดย {productName} ออกไม่ได้",
 } as const satisfies PartialTranslation<typeof source>;

@@ -1,5 +1,4 @@
 import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import {
   type ConversationMessageSender,
   fillWorkflowFileExport,
@@ -14,6 +13,7 @@ import {
   type WorkflowMediaCredits,
   type WorkflowMediaProviders,
 } from "@openbot/contracts/ipc";
+import type { TeamCurrentCapability } from "@openbot/contracts/team-protocol/current";
 import {
   WORKFLOW_BUILDER_CAPABILITY,
   WORKFLOW_BUILDER_ROUTES,
@@ -23,6 +23,10 @@ import {
   WORKFLOW_FOLDERS_ROUTES,
 } from "@openbot/contracts/team-protocol/workflow-folders-v1";
 import { decodeWorkflowSpotInput, type WorkflowSpotInput } from "@openbot/contracts/team-protocol/workflow-presence-v1";
+import {
+  WORKFLOWS_CONCURRENCY_CAPABILITY,
+  WORKFLOWS_CONCURRENCY_ROUTES,
+} from "@openbot/contracts/team-protocol/workflows-concurrency-v1";
 import {
   WORKFLOWS_CREDIT_MEDIA_UNAVAILABLE_CAPABILITY,
   WORKFLOWS_CREDIT_MEDIA_UNAVAILABLE_ROUTES,
@@ -93,12 +97,16 @@ import {
   decodeRemoteWorkflowMediaProviders,
   decodeRemoteWorkflowMediaUnavailable,
   decodeRemoteWorkflowPicture,
+  decodeRemoteWorkflowQueueCleared,
+  decodeRemoteWorkflowQueuePage,
+  decodeRemoteWorkflowQueueRemoved,
   decodeRemoteWorkflowRunDetail,
   decodeRemoteWorkflowRunPage,
   decodeRemoteWorkflowSaveResult,
   decodeRemoteWorkflowSecret,
   decodeRemoteWorkflowStep,
   decodeRemoteWorkflowStepSettings,
+  decodeRemoteWorkflowStoppedAll,
   decodeRemoteWorkflowSummary,
   decodeRemoteWorkflowVersionGraph,
   decodeRemoteWorkflowVersions,
@@ -106,10 +114,12 @@ import {
   workflowMediaProvidersOf,
 } from "@openbot/team-client/workflow-decoding";
 import type { Effect } from "effect";
-import { app, type BrowserWindow, dialog, type SaveDialogOptions, type WebContents } from "electron";
+import type { BrowserWindow, SaveDialogOptions, WebContents } from "electron";
 import type { AgentService } from "../../backend/agent-service";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import type { WorkflowsHandle } from "../../backend/workflows/workflows";
+import { downloadsSaveDialogPath } from "../downloads-folder";
+import { showSaveDialog } from "../file-dialog";
 import type { WorkflowGitHubDirectory } from "../github-rest";
 import type { HostEventsService } from "../host-events-service";
 import { decodeRemoteAgentTask } from "../remote-agent-decoding";
@@ -130,6 +140,7 @@ import {
   parseRetryWorkflowStep,
   parseRunWorkflowStep,
   parseSaveWorkflowGraph,
+  parseSetWorkflowConcurrency,
   parseSetWorkflowPaused,
   parseStartWorkflowRun,
   parseWorkflowDraftId,
@@ -137,6 +148,8 @@ import {
   parseWorkflowGitHubRepository,
   parseWorkflowId,
   parseWorkflowMediaPrice,
+  parseWorkflowQueue,
+  parseWorkflowQueued,
   parseWorkflowRunId,
   parseWorkflowRuns,
   parseWorkflowStepId,
@@ -145,25 +158,7 @@ import {
 } from "./workflow-inputs";
 
 interface WorkflowRemoteServers {
-  supportsCapability(
-    serverId: string,
-    capability:
-      | typeof WORKFLOWS_CAPABILITY
-      | typeof WORKFLOWS_GITHUB_CAPABILITY
-      | typeof WORKFLOWS_MEDIA_CAPABILITY
-      | typeof WORKFLOWS_SUNRA_CAPABILITY
-      | typeof WORKFLOWS_HIGGSFIELD_CAPABILITY
-      | typeof WORKFLOWS_MEDIA_CATALOG_CAPABILITY
-      | typeof WORKFLOWS_MEDIA_CATALOG_V2_CAPABILITY
-      | typeof WORKFLOWS_CREDIT_MEDIA_CAPABILITY
-      | typeof WORKFLOWS_CREDIT_MEDIA_UNAVAILABLE_CAPABILITY
-      | typeof WORKFLOWS_MEDIA_SERVICE_ACCOUNT_CAPABILITY
-      | typeof WORKFLOWS_STEP_SETTINGS_CAPABILITY
-      | typeof WORKFLOWS_PAUSE_CAPABILITY
-      | typeof WORKFLOWS_PORTABLE_CAPABILITY
-      | typeof WORKFLOW_FOLDERS_CAPABILITY
-      | typeof WORKFLOW_BUILDER_CAPABILITY,
-  ): boolean;
+  supportsCapability(serverId: string, capability: TeamCurrentCapability): boolean;
   request<T>(
     serverId: string,
     path: string,
@@ -217,16 +212,16 @@ export function workflowIpcHandlers({
       throw new Error(sourceText("error.workflow.serverTooOld"));
     return runCauseEffect(remoteServers.request(serverId, path, decoder, { method: "POST", body }));
   }
-  function remoteGitHub<T>(serverId: string, path: string, decoder: ResponseDecoder<T>, body: unknown): Promise<T> {
-    if (!remoteServers.supportsCapability(serverId, WORKFLOWS_GITHUB_CAPABILITY))
-      throw new Error(sourceText("error.workflow.serverTooOld"));
-    return remote(serverId, path, decoder, body);
-  }
-  function remoteBuilder<T>(serverId: string, path: string, decoder: ResponseDecoder<T>, body: unknown): Promise<T> {
-    if (!remoteServers.supportsCapability(serverId, WORKFLOW_BUILDER_CAPABILITY))
-      throw new Error(sourceText("error.workflow.serverTooOld"));
-    return remote(serverId, path, decoder, body);
-  }
+  const remoteWith =
+    (capability: TeamCurrentCapability) =>
+    <T>(serverId: string, path: string, decoder: ResponseDecoder<T>, body: unknown): Promise<T> => {
+      if (!remoteServers.supportsCapability(serverId, capability))
+        throw new Error(sourceText("error.workflow.serverTooOld"));
+      return remote(serverId, path, decoder, body);
+    };
+  const remoteGitHub = remoteWith(WORKFLOWS_GITHUB_CAPABILITY);
+  const remoteConcurrency = remoteWith(WORKFLOWS_CONCURRENCY_CAPABILITY);
+  const remoteBuilder = remoteWith(WORKFLOW_BUILDER_CAPABILITY);
   function remoteFolders(serverId: string, path: string, body: unknown) {
     if (!remoteServers.supportsCapability(serverId, WORKFLOW_FOLDERS_CAPABILITY))
       throw new Error(sourceText("error.team.workflowFoldersUnsupported"));
@@ -236,11 +231,11 @@ export function workflowIpcHandlers({
     const mainWindow = getMainWindow();
     const options: SaveDialogOptions = {
       title: translate("dialog.saveWorkflow"),
-      defaultPath: join(app.getPath("downloads"), name),
+      defaultPath: await downloadsSaveDialogPath(name),
       filters: [{ name: translate("dialog.filter.workflow"), extensions: ["json"] }],
       showsTagField: false,
     };
-    const result = mainWindow ? await dialog.showSaveDialog(mainWindow, options) : await dialog.showSaveDialog(options);
+    const result = await showSaveDialog(mainWindow, options);
     return result.canceled || !result.filePath ? null : result.filePath;
   }
   async function saveExport(
@@ -292,6 +287,11 @@ export function workflowIpcHandlers({
             throw new Error(sourceText("error.workflow.serverTooOld"));
           return remote(serverId, WORKFLOWS_PAUSE_ROUTES.pause, decodeRemoteWorkflowSummary, input);
         },
+      }),
+      setConcurrency: scopedHandler(parseSetWorkflowConcurrency, {
+        local: (input) => runCauseEffect(workflows.setConcurrency(input)),
+        remote: (input, serverId) =>
+          remoteConcurrency(serverId, WORKFLOWS_CONCURRENCY_ROUTES.setConcurrency, decodeRemoteWorkflowSummary, input),
       }),
       exportFile: scopedHandler(parseWorkflowId, {
         local: async (workflowId) => {
@@ -354,6 +354,13 @@ export function workflowIpcHandlers({
         local: (id) => runCauseEffect(workflows.stopRun(id)),
         remote: (runId, serverId) => remote(serverId, WORKFLOWS_ROUTES.stopRun, acceptEmpty, { runId }),
       }),
+      stopAllRuns: scopedHandler(parseWorkflowId, {
+        local: (workflowId) => runCauseEffect(workflows.stopAllRuns(workflowId)),
+        remote: (workflowId, serverId) =>
+          remoteConcurrency(serverId, WORKFLOWS_CONCURRENCY_ROUTES.stopAllRuns, decodeRemoteWorkflowStoppedAll, {
+            workflowId,
+          }),
+      }),
       retryStep: scopedHandler(parseRetryWorkflowStep, {
         local: (input) => runCauseEffect(workflows.retryStep(input)),
         remote: (input, serverId) => remote(serverId, WORKFLOWS_ROUTES.retryStep, decodeRemoteWorkflowStep, input),
@@ -369,6 +376,33 @@ export function workflowIpcHandlers({
       run: scopedHandler(parseWorkflowRunId, {
         local: (id) => runCauseEffect(workflows.run(id)),
         remote: (runId, serverId) => remote(serverId, WORKFLOWS_ROUTES.run, decodeRemoteWorkflowRunDetail, { runId }),
+      }),
+      queue: scopedHandler(parseWorkflowQueue, {
+        local: (input) => runCauseEffect(workflows.queue(input)),
+        remote: (input, serverId) =>
+          remoteConcurrency(serverId, WORKFLOWS_CONCURRENCY_ROUTES.queue, decodeRemoteWorkflowQueuePage, input),
+      }),
+      runQueued: scopedHandler(parseWorkflowQueued, {
+        local: (input) => runCauseEffect(workflows.runQueued(input)),
+        remote: (input, serverId) =>
+          remoteConcurrency(serverId, WORKFLOWS_CONCURRENCY_ROUTES.runQueued, decodeRemoteWorkflowRunDetail, input),
+      }),
+      removeQueued: scopedHandler(parseWorkflowQueued, {
+        local: (input) => runCauseEffect(workflows.removeQueued(input)),
+        remote: (input, serverId) =>
+          remoteConcurrency(
+            serverId,
+            WORKFLOWS_CONCURRENCY_ROUTES.removeQueued,
+            decodeRemoteWorkflowQueueRemoved,
+            input,
+          ),
+      }),
+      clearQueue: scopedHandler(parseWorkflowId, {
+        local: (workflowId) => runCauseEffect(workflows.clearQueue(workflowId)),
+        remote: (workflowId, serverId) =>
+          remoteConcurrency(serverId, WORKFLOWS_CONCURRENCY_ROUTES.clearQueue, decodeRemoteWorkflowQueueCleared, {
+            workflowId,
+          }),
       }),
       stepSettings: scopedHandler(parseWorkflowStepId, {
         local: (stepId) => runCauseEffect(workflows.stepSettings(stepId)),

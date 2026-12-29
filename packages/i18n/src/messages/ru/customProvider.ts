@@ -11,7 +11,7 @@ export const messages = {
   "customProvider.registry.update": "Обновить",
   "customProvider.registry.remove": "Удалить среду выполнения",
   "customProvider.registry.searchFailed": "Не удалось выполнить поиск в реестре. Повторите попытку.",
-  "customProvider.registry.statusFailed": "Не удалось проверить ход установки. OpenBot повторит попытку.",
+  "customProvider.registry.statusFailed": "Не удалось проверить ход установки. {productName} повторит попытку.",
   "customProvider.registry.installFailed": "Не удалось установить агента. Повторите попытку.",
   "customProvider.registry.updateFailed": "Не удалось обновить агента. Повторите попытку.",
   "customProvider.registry.removeFailed": "Не удалось удалить среду выполнения. Повторите попытку.",
@@ -20,7 +20,7 @@ export const messages = {
   "customProvider.error.providerIdPattern":
     "Используйте строчные буквы, цифры, дефисы или подчёркивания. Первый символ — буква или цифра.",
   "customProvider.error.providerIdLength": "Используйте ID провайдера короче {max} символов.",
-  "customProvider.error.providerIdBuiltIn": "В OpenBot уже есть провайдер {id}. Выберите другой ID.",
+  "customProvider.error.providerIdBuiltIn": "В {productName} уже есть провайдер {id}. Выберите другой ID.",
   "customProvider.error.providerIdSaved": "Эндпоинт {id} уже сохранён. Сначала удалите его или выберите другой ID.",
   "customProvider.error.displayNameRequired": "Укажите отображаемое имя.",
   "customProvider.error.displayNameLength": "Используйте отображаемое имя короче {max} символов.",
@@ -30,10 +30,10 @@ export const messages = {
   "customProvider.error.modelIdRequired": "Укажите ID модели.",
   "customProvider.error.modelIdDuplicate": "У этого провайдера уже есть {id}.",
   "customProvider.error.modelIdInvalid":
-    "Этот ID модели нельзя использовать. Уберите пробелы, кавычки и другие знаки препинания.",
-  "customProvider.error.contextWindowInvalid": "Введите целое число токенов от {min} до {max}.",
-  "customProvider.error.maxOutputInvalid": "Введите целое число токенов от {min} до {max}.",
+    "Этот ID модели нельзя использовать. Уберите кавычки и другие знаки препинания.",
+  "customProvider.error.tokenCountInvalid": "Введите целое число токенов от {min} до {max}.",
   "customProvider.error.maxOutputNeedsWindow": "Для максимального вывода нужно контекстное окно.",
+  "customProvider.error.maxOutputAboveWindow": "Максимальный вывод должен быть меньше контекстного окна.",
   "customProvider.error.headerNameRequired": "Укажите имя заголовка.",
   "customProvider.error.headerNameInvalid": "Укажите корректное имя HTTP-заголовка.",
   "customProvider.error.headerDuplicate": "Этот провайдер уже задаёт {name}.",
@@ -44,15 +44,15 @@ export const messages = {
   "customProvider.error.baseUrlInvalid": "Укажите полный URL, например {example}.",
   "customProvider.error.baseUrlProtocol": "Нужен URL, начинающийся с http:// или https://.",
   "customProvider.error.baseUrlCredential": "Укажите учётные данные в заголовке, а не в URL.",
-  "customProvider.saved.restarted": "Сохранено. OpenBot подгружает модели.",
+  "customProvider.saved.restarted": "Сохранено. {productName} подгружает модели.",
 
   "customProvider.saved.skippedBusy": "Сохранено. Провайдер прочитает список, когда завершится текущая задача.",
   "customProvider.saved.notRunning": "Сохранено. Провайдер прочитает список при следующем запуске.",
-  "customProvider.removed.restarted": "Удалено. OpenBot подгружает модели.",
+  "customProvider.removed.restarted": "Удалено. {productName} подгружает модели.",
   "customProvider.removed.skippedBusy": "Удалено. Провайдер прочитает список, когда завершится текущая задача.",
   "customProvider.removed.notRunning": "Удалено. Провайдер прочитает список при следующем запуске.",
-  "customProvider.saveFailed": "OpenBot не смог сохранить этот эндпоинт.",
-  "customProvider.removeFailed": "OpenBot не смог удалить {name}.",
+  "customProvider.saveFailed": "{productName} не смог сохранить этот эндпоинт.",
+  "customProvider.removeFailed": "{productName} не смог удалить {name}.",
   "customProvider.saveUnavailable": "В этой сборке нельзя сохранить конечную точку.",
   "customProvider.removeUnavailable": "В этой сборке нельзя удалить конечную точку.",
   "customProvider.form.title": "Добавить собственного провайдера",
@@ -77,10 +77,9 @@ export const messages = {
   "customProvider.model.name": "Имя для показа, модель {number}",
   "customProvider.model.namePlaceholder": "Имя для показа",
   "customProvider.model.contextWindow": "Контекстное окно модели {number}",
-  "customProvider.model.contextWindowPlaceholder": "Токены",
+  "customProvider.model.tokensPlaceholder": "Токены",
   "customProvider.model.contextWindowColumn": "Контекстное окно",
   "customProvider.model.maxOutput": "Максимальный вывод модели {number}",
-  "customProvider.model.maxOutputPlaceholder": "Токены",
   "customProvider.model.maxOutputColumn": "Макс. вывод",
   "customProvider.model.efforts": "Уровень усилий модели {number}",
   "customProvider.model.effortsLabel": "Уровень усилий",
@@ -163,7 +162,7 @@ export const messages = {
   "customProvider.detected.titleServer": "Найдено на сервере",
   "customProvider.detected.scanning": "Идёт поиск локальных моделей и агентов.",
   "customProvider.detected.scanAgain": "Сканировать ещё раз",
-  "customProvider.detected.empty": "OpenBot не нашёл ни локального сервера моделей, ни ACP-агента.",
+  "customProvider.detected.empty": "{productName} не нашёл ни локального сервера моделей, ни ACP-агента.",
   "customProvider.detected.add": "Добавить",
   "customProvider.detected.addLabel": "Добавить {name}",
   "customProvider.detected.added": "Добавлено",
@@ -181,10 +180,10 @@ export const messages = {
   "customProvider.detected.showHidden": "Показать скрытые: {count}",
   "customProvider.detection.title": "Локальный поиск",
   "customProvider.detection.saveFailed": "Не удалось сохранить настройки поиска.",
-  "customProvider.detection.description": "Где OpenBot ищет локальные серверы моделей и ACP-агентов.",
+  "customProvider.detection.description": "Где {productName} ищет локальные серверы моделей и ACP-агентов.",
   "customProvider.detection.enabled": "Находить локальные модели и агентов",
   "customProvider.detection.enabledDescription":
-    "OpenBot проверяет адреса Ollama и LM Studio по умолчанию и ищет известных ACP-агентов в вашем PATH.",
+    "{productName} проверяет адреса Ollama и LM Studio по умолчанию и ищет известных ACP-агентов в вашем PATH.",
 
   "customProvider.detection.enabledDescriptionServer":
     "Сервер проверяет адреса Ollama и LM Studio по умолчанию и ищет известных агентов ACP в своём PATH.",
@@ -206,7 +205,7 @@ export const messages = {
   "customProvider.acp.agentId": "Идентификатор агента",
   "customProvider.acp.agentIdHint": "Строчные буквы, цифры или дефисы. Потом изменить его нельзя.",
   "customProvider.acp.command": "Команда",
-  "customProvider.acp.commandHint": "Запускаемая программа. OpenBot находит её через ваш PATH.",
+  "customProvider.acp.commandHint": "Запускаемая программа. {productName} находит её через ваш PATH.",
 
   "customProvider.acp.commandHintServer": "Программа для запуска. Сервер ищет её в своём PATH.",
   "customProvider.acp.args": "Аргументы",
@@ -214,7 +213,7 @@ export const messages = {
     "Аргументы разделяются пробелами. Если в аргументе есть пробелы, заключите его в кавычки.",
   "customProvider.acp.usagePrompt": "Команда использования",
   "customProvider.acp.usagePromptHint":
-    "OpenBot отправляет её не чаще чем раз в 5 минут и показывает последний ответ. Используйте команду, на которую агент отвечает сам, например /usage.",
+    "{productName} отправляет её не чаще чем раз в 5 минут и показывает последний ответ. Используйте команду, на которую агент отвечает сам, например /usage.",
   "customProvider.acp.env": "Переменные окружения",
   "customProvider.acp.env.name": "Переменная {number}: имя",
   "customProvider.acp.env.value": "Переменная {number}: значение",
@@ -222,7 +221,7 @@ export const messages = {
   "customProvider.acp.env.add": "Новая переменная",
   "customProvider.acp.check": "Связь",
   "customProvider.acp.checkRun": "Проверка агента",
-  "customProvider.acp.checkIdle": "OpenBot запустит команду один раз и убедится, что она отвечает.",
+  "customProvider.acp.checkIdle": "{productName} запустит команду один раз и убедится, что она отвечает.",
   "customProvider.acp.checking": "Выполняется запуск {command}.",
   "customProvider.acp.checkOk": "{name} дал ответ",
   "customProvider.acp.checkOkVersion": "{name} {version} дал ответ",
@@ -236,10 +235,10 @@ export const messages = {
   "customProvider.acp.checkFailed": "Агент не дал ответа",
   "customProvider.acp.trustTitle": "Эта команда запускается на вашем компьютере",
   "customProvider.acp.trustDescription":
-    "OpenBot запускает его от имени вашей учётной записи. Агент может читать и изменять файлы и выполнять команды. Добавляйте только того агента, которому доверяете.",
+    "{productName} запускает его от имени вашей учётной записи. Агент может читать и изменять файлы и выполнять команды. Добавляйте только того агента, которому доверяете.",
   "customProvider.acp.hostTrustTitle": "Эта команда выполняется на сервере",
   "customProvider.acp.hostTrustDescription":
-    "OpenBot запускает её от имени учётной записи сервера. Агент может читать и изменять файлы на сервере и выполнять там команды. Добавляйте только того агента, которому доверяете.",
+    "{productName} запускает её от имени учётной записи сервера. Агент может читать и изменять файлы на сервере и выполнять там команды. Добавляйте только того агента, которому доверяете.",
   "customProvider.acp.submit": "Добавить агента",
   "customProvider.acp.editTitle": "Изменить собственного ACP-агента",
   "customProvider.acp.submitEdit": "Сохранить агента",
@@ -255,9 +254,9 @@ export const messages = {
   "customProvider.acp.error.agentIdPattern":
     "Используйте строчные буквы, цифры или дефисы; ID должен начинаться с буквы или цифры. Не больше 40 символов.",
   "customProvider.agents.title": "Собственные агенты",
-  "customProvider.agents.description": "ACP-агенты, которые OpenBot запускает на этом компьютере.",
+  "customProvider.agents.description": "ACP-агенты, которые {productName} запускает на этом компьютере.",
 
-  "customProvider.agents.hostDescription": "Агенты ACP, которые OpenBot запускает на компьютере сервера.",
+  "customProvider.agents.hostDescription": "Агенты ACP, которые {productName} запускает на компьютере сервера.",
   "customProvider.agents.empty": "Собственных агентов пока нет.",
   "customProvider.agents.add": "Добавить агента",
   "customProvider.agents.restart": "Перезапуск агентов",
@@ -274,11 +273,11 @@ export const messages = {
   "customProvider.agents.deleteLabel": "Удалить {name}",
   "customProvider.agents.confirmDescription":
     "Его сохранённые переменные будут удалены, а каждый агент, который его использует, перейдёт на модель по умолчанию.",
-  "customProvider.agents.saveFailed": "OpenBot не смог сохранить этого агента.",
-  "customProvider.agents.saved.restarted": "Сохранено. OpenBot перезапустил собственных агентов.",
+  "customProvider.agents.saveFailed": "{productName} не смог сохранить этого агента.",
+  "customProvider.agents.saved.restarted": "Сохранено. {productName} перезапустил собственных агентов.",
   "customProvider.agents.saved.skippedBusy": "Сохранено. Свои агенты перезапустятся после остановки текущей задачи.",
   "customProvider.agents.saved.notRunning": "Сохранено. Свои агенты прочитают это при следующем запуске.",
-  "customProvider.agents.removed.restarted": "Удалено. OpenBot перезапустил собственных агентов.",
+  "customProvider.agents.removed.restarted": "Удалено. {productName} перезапустил собственных агентов.",
   "customProvider.agents.removed.skippedBusy": "Удалено. Свои агенты перезапустятся после остановки текущей задачи.",
   "customProvider.agents.removed.notRunning": "Удалено. Свои агенты учтут это при следующем запуске.",
   "customProvider.list.title": "Собственные провайдеры",
@@ -289,9 +288,25 @@ export const messages = {
   "customProvider.list.apiKeySaved": "Ключ API сохранён",
 
   "customProvider.list.runsOn": "Работает через {name}",
+  "customProvider.list.tooManyModels":
+    "Максимальное число моделей в эндпоинте: {max}. Измените этот эндпоинт и удалите ненужные модели.",
   "customProvider.list.editLabel": "Изменить: {name}",
   "customProvider.list.deleteLabel": "Удалить {name}",
   "customProvider.list.confirmTitle": "Удалить {name}?",
   "customProvider.list.confirmDescription":
     "API-ключ будет удалён, его модели исчезнут из списка выбора, а каждый агент, который использует одну из них, перейдёт на модель по умолчанию.",
+  "customProvider.unreadable.unnamed": "Эндпоинт без имени",
+  "customProvider.unreadable.summary": "Не удаётся прочитать: {names}",
+  "customProvider.unreadable.description":
+    "{productName} не может прочитать этот сохранённый эндпоинт, поэтому агенты не могут использовать его модели. Удалите его и добавьте снова.",
+  "customProvider.unreadable.confirmDescription":
+    "Сохранённые адрес, модели и ключ API будут удалены. Это действие нельзя отменить.",
+  "customProvider.unreadableList.title": "Не удаётся прочитать сохранённые эндпоинты",
+  "customProvider.unreadableList.description":
+    "{productName} не может прочитать файл с сохранёнными эндпоинтами, поэтому агенты не могут использовать их модели. Начните новый список, затем добавьте эндпоинты снова. {productName} сохранит старый файл.",
+  "customProvider.unreadableList.start": "Начать новый список",
+  "customProvider.unreadableList.confirmTitle": "Начать новый список?",
+  "customProvider.unreadableList.confirmDescription":
+    "Новый список пуст, поэтому эндпоинты и их ключи API нужно добавить снова. {productName} сохранит старый файл.",
+  "customProvider.unreadableList.failed": "Не удалось начать новый список.",
 } as const satisfies PartialTranslation<typeof source>;

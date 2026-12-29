@@ -10,10 +10,10 @@ export const messages = {
   "mcp.connect.useKey": "Использовать ключ API",
   "mcp.connect.useSignIn": "Войти через аккаунт",
   "mcp.connect.keyDescription":
-    "Вставьте учётные данные из своего аккаунта {name}. OpenBot подключится с ними и сохранит их на {host}.",
+    "Вставьте учётные данные для {name}. {productName} подключится с ними и сохранит их на {host}.",
   "mcp.connect.thisComputer": "данном компьютере",
   "mcp.connect.noCredentialDescription":
-    "{name} не запрашивает учётные данные. OpenBot один раз подключится, чтобы узнать, какие инструменты он предлагает.",
+    "{name} не запрашивает учётные данные. {productName} один раз подключится, чтобы узнать, какие инструменты он предлагает.",
   "mcp.connect.connect": "Подключить",
   "mcp.connect.required": "Обязательно.",
   "mcp.connect.keptOn": "Остаётся на {host}.",
@@ -24,12 +24,14 @@ export const messages = {
   "mcp.local.address": "Адрес",
   "mcp.local.docs": "Инструкция по настройке",
   "mcp.signIn.description":
-    "Войдите в свой аккаунт {name}. OpenBot получит инструменты, доступные этому аккаунту, но не пароль.",
+    "Войдите в свой аккаунт {name}. {productName} получит инструменты, доступные этому аккаунту, но не пароль.",
   "mcp.signIn.waiting": "Ждём браузер…",
   "mcp.signIn.continue": "Продолжить в {name}",
+  "mcp.signIn.connectAgain": "Подключить снова",
   "mcp.signIn.pageDescription": "Эта страница открыта в браузере на {host}. Войдите здесь.",
   "mcp.signIn.copyHint": "Если страница не загружается, скопируйте ссылку и откройте её в другом браузере.",
   "mcp.signIn.copyLink": "Копировать ссылку",
+  "mcp.signIn.otherDevice": "Вошли на другом устройстве?",
   "mcp.signIn.pasteHint":
     "Если вы входите на другом устройстве, скопируйте адрес, который в конце покажет его браузер, и вставьте его сюда.",
   "mcp.test.connected": {
@@ -53,7 +55,8 @@ export const messages = {
   "mcp.status.noAnswer": "Нет ответа",
   "mcp.status.didNotStart": "Не запустился",
   "mcp.status.unreachable": "Недоступен",
-  "mcp.server.providerLimitNote": "Только Claude и Codex: сервер с рабочей папкой не передаётся другим провайдерам.",
+  "mcp.server.providerLimitNote":
+    "Некоторые провайдеры не получают этот сервер, потому что не могут запустить его в рабочей папке.",
   "mcp.server.runtimeDownloading":
     "Скачивается среда выполнения, с которой запускается сервер STDIO. Пока скачивание не завершится, сервер может не запуститься.",
   "mcp.server.runtimeDownloadingProgress":
@@ -66,7 +69,7 @@ export const messages = {
   "mcp.panel.editTitle": "Изменить MCP-сервер",
   "mcp.panel.enable": "Включить «{name}»",
   "mcp.panel.detailsTitle": "Подробности",
-  "mcp.panel.detailsDescription": "Назовите этот сервер и выберите, как OpenBot будет к нему подключаться.",
+  "mcp.panel.detailsDescription": "Назовите этот сервер и выберите, как {productName} будет к нему подключаться.",
   "mcp.panel.transport": "Транспорт",
   "mcp.panel.name": "Имя",
   "mcp.panel.namePlaceholder": "Имя сервера MCP",
@@ -91,7 +94,7 @@ export const messages = {
   "mcp.panel.removePassthroughVariable": "Удалить передаваемую переменную {position}",
   "mcp.panel.workingDirectory": "Рабочий каталог",
   "mcp.panel.workingDirectoryDescription":
-    "Агенты Claude и Codex и проверка подключения запускают сервер здесь. Оставьте поле пустым, чтобы дать этот сервер всем провайдерам: другие провайдеры не могут задать каталог, поэтому пропускают сервер, у которого он указан.",
+    "Агенты и проверка подключения запускают сервер здесь. Оставьте поле пустым, чтобы дать этот сервер всем провайдерам: некоторые провайдеры не могут задать каталог, поэтому пропускают сервер, у которого он указан.",
   "mcp.panel.endpointTitle": "Конечная точка",
   "mcp.panel.endpointDescription": "С HTTP MCP-сервером может работать любой провайдер.",
   "mcp.panel.serverUrl": "Адрес сервера (URL)",
@@ -109,25 +112,30 @@ export const messages = {
   "mcp.panel.notTested": "Ещё не проверено.",
   "mcp.panel.signIn": "Войти",
   "mcp.panel.signOut": "Выйти",
+  "mcp.panel.alreadySignedIn": "{productName} уже вошёл в {name}. Чтобы войти снова, выберите «Выйти», а затем «Войти».",
   "mcp.panel.cancelSignIn": "Отменить вход",
   "mcp.panel.useAddress": "Использовать этот адрес",
   "mcp.panel.signInTo": "Войти в {name}",
   "mcp.panel.noSignInNeeded": "{name} не требует входа. Он уже работает.",
+  "mcp.panel.signInAppNeeded":
+    "Сервер входа не может зарегистрировать {productName} как приложение. Чтобы войти, добавьте приложение входа в разделе «Приложение входа».",
+  "mcp.panel.signInAppNeededTools": {
+    one: "Сервер отвечает, у него {count} инструмент. Его сервер входа не может зарегистрировать {productName} как приложение. Чтобы войти, добавьте приложение входа в разделе «Приложение входа».",
+    few: "Сервер отвечает, у него {count} инструмента. Его сервер входа не может зарегистрировать {productName} как приложение. Чтобы войти, добавьте приложение входа в разделе «Приложение входа».",
+    many: "Сервер отвечает, у него {count} инструментов. Его сервер входа не может зарегистрировать {productName} как приложение. Чтобы войти, добавьте приложение входа в разделе «Приложение входа».",
+    other:
+      "Сервер отвечает, у него {count} инструмента. Его сервер входа не может зарегистрировать {productName} как приложение. Чтобы войти, добавьте приложение входа в разделе «Приложение входа».",
+  },
   "mcp.panel.signInWaiting": {
-    one: "Завершите вход в браузере. OpenBot ждёт не дольше {count} минуты.",
-    few: "Завершите вход в браузере. OpenBot ждёт не дольше {count} минут.",
-    many: "Завершите вход в браузере. OpenBot ждёт не дольше {count} минут.",
-    other: "Завершите вход в браузере. OpenBot ждёт не дольше {count} минуты.",
+    one: "Завершите вход в браузере. {productName} ждёт не дольше {count} минуты.",
+    few: "Завершите вход в браузере. {productName} ждёт не дольше {count} минут.",
+    many: "Завершите вход в браузере. {productName} ждёт не дольше {count} минут.",
+    other: "Завершите вход в браузере. {productName} ждёт не дольше {count} минуты.",
   },
-  "mcp.panel.signInWaitingOn": {
-    one: "Открываем страницу входа на {host}. OpenBot ждёт не дольше {count} минуты.",
-    few: "Открываем страницу входа на {host}. OpenBot ждёт не дольше {count} минут.",
-    many: "Открываем страницу входа на {host}. OpenBot ждёт не дольше {count} минут.",
-    other: "Открываем страницу входа на {host}. OpenBot ждёт не дольше {count} минуты.",
-  },
+  "mcp.panel.addSignInApp": "Добавить приложение входа",
   "mcp.panel.appTitle": "Приложение входа",
   "mcp.panel.appDescription":
-    "Используйте OAuth-приложение, которое вы зарегистрировали у провайдера сервера. OpenBot использует его, когда сервер не может сам зарегистрировать OpenBot. Оставьте поле пустым, чтобы OpenBot зарегистрировался сам.",
+    "Используйте OAuth-приложение, которое вы зарегистрировали у провайдера сервера. {productName} использует его, когда сервер не может сам зарегистрировать {productName}. Оставьте поле пустым, чтобы {productName} зарегистрировался сам.",
   "mcp.panel.appSaveFirst": "Сначала сохраните этот сервер. Затем можно добавить приложение входа.",
   "mcp.panel.appUrlChanged": "Сначала сохраните новый URL сервера. Приложение входа относится к сохранённому URL.",
   "mcp.panel.appLoadFailed": "Не удалось прочитать приложение входа.",
@@ -149,17 +157,36 @@ export const messages = {
   "mcp.panel.removeApp": "Удалить приложение",
   "mcp.panel.appSaved": "Приложение сохранено. Войдите, чтобы использовать его.",
   "mcp.panel.appRemoved": "Приложение удалено.",
-  "mcp.signIn.relayDescription": "Войдите на {page} в браузере. Когда вы закончите, OpenBot отправит вход на {host}.",
+  "mcp.signIn.relayDescription": "Войдите на {page} в браузере. Когда вы закончите, {productName} отправит вход на {host}.",
   "mcp.signIn.relayOpenDescription":
-    "Войдите на {page} в браузере. Когда закончите, вставьте сюда показанный адрес. Затем OpenBot отправит вход на {host}.",
+    "Войдите на {page} в браузере. Когда закончите, вставьте сюда показанный адрес. Затем {productName} отправит вход на {host}.",
   "mcp.signIn.relayDeviceDescription": "Войдите на {page} в браузере и завершите вход там. {host} сам обнаружит вход.",
   "mcp.signIn.relayOpen": "Открыть страницу входа",
   "mcp.signIn.relayCopy": "Копировать ссылку",
-  "mcp.signIn.relayPasteHint": "Если браузер не вернулся в OpenBot, скопируйте показанный адрес и вставьте его сюда.",
+  "mcp.signIn.relayPasteHint": "Если браузер не вернулся в {productName}, скопируйте показанный адрес и вставьте его сюда.",
   "mcp.signIn.relayPasteRequired":
-    "OpenBot не может сам получить вход из браузера. Когда закончите, скопируйте показанный адрес и вставьте его сюда.",
+    "{productName} не может сам получить вход из браузера. Когда закончите, скопируйте показанный адрес и вставьте его сюда.",
   "mcp.signIn.relayAddress": "Адрес в браузере",
   "mcp.signIn.relaySend": "Отправить",
   "mcp.panel.callbackUrlRelayed":
-    "Страница входа открывается в вашем браузере, а OpenBot на вашем компьютере отправляет вход на {host}. Добавьте именно этот URL в разрешённые URL перенаправления приложения.",
+    "Страница входа открывается в вашем браузере, а {productName} на вашем компьютере отправляет вход на {host}. Добавьте именно этот URL в разрешённые URL перенаправления приложения.",
+  "mcp.installLink.title": "Добавить MCP-сервер по ссылке",
+  "mcp.installLink.refusedTitle": "{productName} не может использовать эту MCP-ссылку",
+  "mcp.installLink.description":
+    "Эту ссылку отправило приложение вне {productName}. {productName} заполняет форму. Ничего не сохраняется, пока вы не проверите значения и не выберете «Сохранить».",
+  "mcp.installLink.noServer":
+    "Вы не можете добавлять MCP-серверы на своих серверах {productName}. Попросите доступ у администратора сервера.",
+  "mcp.installLink.server": "Сервер, на который добавить",
+  "mcp.installLink.noticeTitle": "Эти значения пришли из ссылки",
+  "mcp.installLink.notice":
+    "Это имя и адрес отправило приложение вне {productName}. Проверьте их перед сохранением. Добавляйте только серверы, которым доверяете.",
+  "mcp.installLink.refused.config": "Ссылка повреждена или неполна.",
+  "mcp.installLink.refused.name": "В ссылке нет имени, оно слишком длинное или уже используется {productName}.",
+  "mcp.installLink.refused.stdio":
+    "Ссылка просит {productName} выполнить команду. По ссылке {productName} добавляет только HTTP MCP-серверы.",
+  "mcp.installLink.refused.transport":
+    "Сервер использует SSE. {productName} подключается только к MCP-серверам Streamable HTTP.",
+  "mcp.installLink.refused.credentials":
+    "Ссылка содержит заголовки или переменные окружения. {productName} не принимает ключи из ссылки. Сервер должен использовать вход.",
+  "mcp.installLink.refused.url": "Адрес сервера в ссылке не является допустимым адресом http или https.",
 } as const satisfies PartialTranslation<typeof source>;

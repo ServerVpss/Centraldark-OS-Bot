@@ -16,10 +16,12 @@ export const messages = {
   "error.voice.modelUnavailable": "El modelo de voz no está disponible.",
   "error.voice.transcriptionTimedOut": "Se agotó el tiempo de la transcripción de voz.",
   "error.voice.prepareRequired":
-    "La transcripción de voz local no está disponible. Ejecuta `bun run voice:prepare` y reinicia OpenBot.",
-  "error.voice.transcriptionFailed": "OpenBot no pudo transcribir esta grabación.",
+    "La transcripción de voz local no está disponible. Ejecuta `bun run voice:prepare` y reinicia {productName}.",
+  "error.voice.runtimeLoadFailed":
+    "La transcripción de voz local no pudo iniciarse. Actualiza {productName}, o elige un modelo de dictado en la nube o un servidor de voz en Ajustes → Voz.",
+  "error.voice.transcriptionFailed": "{productName} no pudo transcribir esta grabación.",
   "error.voice.notUnderstood":
-    "OpenBot no pudo entender esta grabación. Habla de nuevo o revisa el idioma y el modelo de reconocimiento de voz en Ajustes → Voz.",
+    "{productName} no pudo entender esta grabación. Habla de nuevo o revisa el idioma y el modelo de reconocimiento de voz en Ajustes → Voz.",
   "error.voice.videoModelMissing":
     "No hay ningún modelo de reconocimiento de voz para grabaciones configurado en Ajustes → Voz.",
   "error.voice.videoModelMissingServer":
@@ -36,10 +38,11 @@ export const messages = {
   "error.voice.speech.runtimeUnavailable": "La voz local no está disponible en esta plataforma.",
   "error.voice.speech.modelRequired": "Descarga el modelo de voz en Ajustes → Voz.",
   "error.voice.speech.timedOut": "Se agotó el tiempo al leer la respuesta en voz alta.",
-  "error.voice.speech.failed": "OpenBot no pudo leer la respuesta en voz alta.",
+  "error.voice.speech.failed": "{productName} no pudo leer la respuesta en voz alta.",
   "error.voice.speech.providerRefused": "{provider} se negó a crear el audio: {reason}",
-  "error.voice.recordingNotKept": "OpenBot no pudo guardar la grabación de voz.",
-  "error.voice.live.timedOut": "La voz en directo de Codex no se inició a tiempo. Inténtalo de nuevo.",
+  "error.voice.recordingNotKept": "{productName} no pudo guardar la grabación de voz.",
+  "error.voice.live.timedOut":
+    "La voz en directo de Codex no se inició a tiempo. Comprueba la conexión a internet e inténtalo de nuevo, o desactiva la voz en directo en Ajustes para hablar por voz.",
   "error.voice.live.failed": "La voz en directo se detuvo: {reason}",
   "error.voice.live.disconnected": "La voz en directo se desconectó.",
   "error.voice.live.connectionLost":
@@ -47,7 +50,7 @@ export const messages = {
   "error.voice.live.startFailed":
     "La voz en directo no pudo iniciarse. Inténtalo de nuevo más tarde o desactiva la voz en directo en Ajustes para hablar por voz. Motivo: {reason}",
   "error.voice.live.hostFailed":
-    "El servidor no pudo iniciar la voz en directo. Si usa una versión antigua de OpenBot, pide a su propietario que actualice OpenBot en ese ordenador y vuelve a intentarlo. O desactiva la voz en directo en Ajustes para hablar por voz.",
+    "El servidor no pudo iniciar la voz en directo. Si usa una versión antigua de {productName}, pide a su propietario que actualice {productName} en ese ordenador y vuelve a intentarlo. O desactiva la voz en directo en Ajustes para hablar por voz.",
   "error.voice.live.signIn": "Inicia sesión en Codex con tu cuenta de ChatGPT para usar la voz en directo.",
   "error.voice.live.chooseAccount":
     "Esta cuenta de ChatGPT no puede usar la voz en directo. En Ajustes → Voz, elige una cuenta cuyo plan incluya voz.",
@@ -55,6 +58,10 @@ export const messages = {
     "OpenAI no pudo iniciar la voz en directo. El problema es de OpenAI. Inténtalo de nuevo más tarde.",
   "error.voice.live.refused":
     "OpenAI rechazó iniciar la voz en directo. Inténtalo de nuevo más tarde o desactiva la voz en directo en Ajustes para hablar por voz.",
+  "error.voice.live.signInRefused":
+    "La voz en directo no aceptó el inicio de sesión de Codex. Vuelve a iniciar sesión en Codex y comprueba que el plan de ChatGPT incluya voz, o desactiva la voz en directo en Ajustes para hablar por voz.",
+  "error.voice.live.limited":
+    "La voz en directo alcanzó un límite. Inténtalo de nuevo más tarde o desactiva la voz en directo en Ajustes para hablar por voz.",
   "error.voice.live.off": "La voz en directo de Codex está desactivada. Actívala en Ajustes → Voz.",
   "error.voice.geminiLive.off": "La voz en directo de Gemini está desactivada. Actívala en Ajustes → Voz.",
   "error.voice.geminiLive.serverKeyRequired":
@@ -63,9 +70,14 @@ export const messages = {
     "Google no aceptó la clave de API de Gemini de este servidor. Su propietario o un administrador la cambia en Ajustes del servidor → Predeterminados de agentes.",
   "error.voice.geminiLive.unavailable": "Esta clave de API de Gemini no puede usar Gemini 4 Live.",
   "error.voice.geminiLive.failed": "La voz en directo de Gemini no pudo iniciarse: {reason}",
-  "error.voice.geminiLive.badAnswer": "Google envió una respuesta que OpenBot no puede leer. Inténtalo de nuevo.",
+  "error.voice.geminiLive.badAnswer": "Google envió una respuesta que {productName} no puede leer. Inténtalo de nuevo.",
   "error.voice.geminiLive.connectionLost":
     "La voz en directo de Gemini perdió la conexión. Activa el micrófono para iniciarla de nuevo.",
   "error.voice.server.modelUnsupported":
     "{host} no puede transcribir con {model}. En Ajustes → Voz, elige otro modelo de dictado para el servidor de voz.",
+  "error.voice.server.speechModelUnsupported":
+    "{host} no puede leer las respuestas en voz alta con {model}. En Ajustes → Voz, elige otro modelo de respuestas habladas para el servidor de voz.",
+  "error.voice.server.noModels":
+    "{host} no tiene modelos de dictado ni de respuestas habladas. Comprueba la dirección.",
+  "error.voice.server.httpsRequired": "iOS no permite conexiones http:// con {host}. Usa una dirección https://.",
 } as const satisfies PartialTranslation<typeof source>;

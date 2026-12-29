@@ -2,16 +2,16 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/team";
 
 export const messages = {
-  "error.team.ownerNotLinked": "Этот хост не привязан к аккаунту владельца OpenBot.",
-  "error.team.ownerEmailRequired": "Войдите с адресом электронной почты OpenBot, с которым создан этот хост.",
+  "error.team.ownerNotLinked": "Этот хост не привязан к аккаунту владельца {productName}.",
+  "error.team.ownerEmailRequired": "Войдите с адресом электронной почты {productName}, с которым создан этот хост.",
   "error.team.hostNotConfigured": "Хост команды ещё не настроен.",
   "error.team.alreadyConfigured": "Сервер команды уже был настроен.",
-  "error.team.identityCreateFailed": "Идентификатор команды создать не удалось.",
   "error.team.accountChangedDuringCreate":
     "Пока создавался этот сервер, учётная запись, с которой выполнен вход, сменилась.",
-  "error.team.notConfigured": "Этот OpenBot ещё не настроен.",
   "error.team.keyRotationMissing": "Нет ожидающей смены ключа сервера.",
   "error.team.serverNotActive": "Для текущей учётной записи этот сервер больше не активен.",
+  "error.team.newServerHasWallet":
+    "Подключённым здесь криптокошельком может пользоваться только старый сервер. Переведите нужные средства, выберите «Отключить кошелёк» в Vault и повторите попытку.",
   "error.team.logoInvalid": "Выберите допустимое изображение PNG, JPEG или WebP размером до 512 КБ.",
   "error.team.ownerMembershipConflict": "Членство владельца в плоскости управления конфликтует с этим хостом.",
   "error.team.ownerIdentityMismatch": "Идентификатор владельца в плоскости управления не соответствует этому хосту.",
@@ -20,11 +20,18 @@ export const messages = {
   "error.team.activeInviteLimit": "У хоста может быть не больше {limit} активных приглашений.",
   "error.team.inviteInvalid": "Приглашение недействительно или срок его действия истёк.",
   "error.team.inviteEmailMismatch": "Это приглашение выдано на другой адрес электронной почты.",
+  "error.team.inviteEmailRateLimited": {
+    one: "{productName} сейчас не может отправить больше писем. Подождите {count} минуту, затем отправьте приглашение ещё раз.",
+    few: "{productName} сейчас не может отправить больше писем. Подождите {count} минуты, затем отправьте приглашение ещё раз.",
+    many: "{productName} сейчас не может отправить больше писем. Подождите {count} минут, затем отправьте приглашение ещё раз.",
+    other:
+      "{productName} сейчас не может отправить больше писем. Подождите {count} минуты, затем отправьте приглашение ещё раз.",
+  },
   "error.team.memberDisabled": "Этого участника команды отключили.",
   "error.team.memberLimit": "У хоста может быть не больше {limit} участников.",
-  "error.team.accountNotMember": "Эта учётная запись OpenBot не состоит в команде.",
+  "error.team.accountNotMember": "Эта учётная запись {productName} не состоит в команде.",
   "error.team.usernameTaken": "Такое имя пользователя уже занято.",
-  "error.team.inviteRequiresAccount": "Для этого приглашения требуется подтверждённая учётная запись OpenBot.",
+  "error.team.inviteRequiresAccount": "Для этого приглашения требуется подтверждённая учётная запись {productName}.",
   "error.team.loginIncorrect": "Имя пользователя или пароль указаны неверно.",
   "error.team.currentPasswordIncorrect": "Текущий пароль неверный.",
   "error.team.memberNotFound": "Такого участника команды нет.",
@@ -43,33 +50,41 @@ export const messages = {
   "error.team.avatarUrlInvalid": "URL аватара аккаунта недопустим.",
   "error.team.serverNameLength": "Имя сервера должно содержать от {min} до {max} символов.",
   "error.team.serverNameHostname": "Из имени сервера должно получаться допустимое публичное имя хоста.",
+  "error.team.serverNameControlCharacters": "Удалите из имени сервера переносы строк и управляющие символы.",
   "error.team.usernameInvalid":
     "Имя пользователя: от 3 до 32 символов, допускаются буквы, цифры, точки, дефисы и подчёркивания.",
   "error.team.passwordLength": "Длина пароля: от 12 до 256 символов.",
   "error.team.bindFailed": "Не удалось привязать Team API.",
-  "error.team.signInRequired": "Нужно войти в OpenBot.",
+  "error.team.signInRequired": "Нужно войти в {productName}.",
   "error.team.authenticationRequired": "Нужна аутентификация.",
   "error.team.agentNotFound": "Такого агента нет.",
   "error.team.routeNotFound": "Такого маршрута нет.",
   "error.team.requestFailed": "Запрос не выполнен.",
+  "error.team.browserPageNotOpened":
+    "Браузер на сервере не смог открыть эту страницу. Проверьте, что адрес работает на сервере.",
+  "error.team.browserProfileProxyFailed":
+    "Страница не открылась, потому что прокси этого профиля браузера не отвечает или отклонил вход. Владелец или администратор может проверить прокси.",
   "error.team.tooManySignInAttempts": "Слишком много попыток входа. Повторите попытку позже.",
   "error.team.newAddressSignInLimit":
-    "У этого адреса эл. почты ещё нет аккаунта OpenBot, поэтому он получает только несколько кодов входа. Попробуйте позже.",
-  "error.team.clientUpdateRequired": "Прежде чем подключаться к этому хосту, обновите этот клиент OpenBot.",
-  "error.team.hostUpdateRequired": "Прежде чем подключаться, обновите OpenBot на хосте.",
-  "error.team.serverSafeMode": "Этот сервер находится в безопасном режиме, потому что OpenBot на нём не запускается.",
+    "У этого адреса эл. почты ещё нет аккаунта {productName}, поэтому он получает только несколько кодов входа. Попробуйте позже.",
+  "error.team.clientUpdateRequired": "Прежде чем подключаться к этому хосту, обновите этот клиент {productName}.",
+  "error.team.hostUpdateRequired": "Прежде чем подключаться, обновите {productName} на хосте.",
+  "error.team.serverSafeMode": "Этот сервер находится в безопасном режиме, потому что {productName} на нём не запускается.",
   "error.team.serverSafeModeNewerDatabase":
-    "OpenBot {version} на этом сервере не может открыть свои данные, потому что их сохранила более новая версия OpenBot. Более новый выпуск OpenBot на сервере устранит проблему.",
+    "{productName} {version} на этом сервере не может открыть свои данные, потому что их сохранила более новая версия {productName}. Более новый выпуск {productName} на сервере устранит проблему.",
   "error.team.serverSafeModeStartFailed":
-    "OpenBot {version} на этом сервере остановлен после многих неудачных запусков. Более новый выпуск OpenBot на сервере устранит проблему.",
+    "{productName} {version} на этом сервере остановлен после многих неудачных запусков. Более новый выпуск {productName} на сервере устранит проблему.",
   "error.team.sidebarLayoutUnavailable": "Макет боковой панели недоступен.",
   "error.team.providersUnsupported": "Настройки провайдеров через это подключение недоступны.",
-  "error.team.providerNotManaged": "CLI этого провайдера не находится под управлением OpenBot.",
+  "error.team.providerNotManaged": "CLI этого провайдера не находится под управлением {productName}.",
   "error.team.channelsUnsupported": "Чаты каналов через это подключение недоступны.",
   "error.team.channelContextUnsupported": "Это подключение не поддерживает новый разговор и сжатие в канале.",
   "error.team.channelPictureUnsupported": "Это подключение не поддерживает изображения каналов.",
   "error.team.channelDeleteUnsupported": "Удаление каналов через это подключение недоступно.",
   "error.team.routineCheckScriptsUnsupported": "Это подключение не поддерживает скрипты проверки регулярных задач.",
+  "error.team.routineEndTimesUnsupported": "Это подключение не поддерживает время окончания регулярных задач.",
+  "error.team.routineModelsUnsupported": "Это подключение не поддерживает выбор модели для регулярных задач.",
+  "error.team.threadModelsUnsupported": "Это подключение не поддерживает модели для веток.",
   "error.team.historyDeleteUnsupported": "Это подключение не поддерживает удаление истории.",
   "error.team.channelTaskCancelUnsupported": "Это подключение не поддерживает отмену задач каналов.",
   "error.team.membersCannotDeleteChannels": "Удалять каналы участникам нельзя.",
@@ -87,6 +102,8 @@ export const messages = {
   "error.team.routineRunPlaceUnsupported": "Это подключение не может изменить, где выполняется регулярная задача.",
   "error.team.routinePauseReasonsUnsupported":
     "Это подключение не может показать, почему регулярная задача приостановлена.",
+  "error.team.routineFailureHoldsUnsupported":
+    "Это подключение не может показать, какие регулярные задачи {productName} замедлил или приостановил.",
   "error.team.activeQueuesUnsupported": "Это подключение не может показать очереди всех агентов.",
   "error.team.routinesOnceUnsupported": "Это подключение не может сохранить однократные регулярные задачи.",
   "error.team.routineRunCommandUnsupported": "Это подключение не может выдать команду запуска регулярной задачи.",
@@ -109,11 +126,11 @@ export const messages = {
   "error.team.dashboardPagesUnsupported": "Это подключение не поддерживает страницы Панели.",
   "error.team.workflowFoldersUnsupported": "Это подключение не поддерживает папки рабочих процессов.",
   "error.team.agentNotificationLevelsUnsupported":
-    "Этот сервер не может хранить ваш уровень уведомлений для каждого агента. Обновите OpenBot на компьютере, где он работает.",
+    "Этот сервер не может хранить ваш уровень уведомлений для каждого агента. Обновите {productName} на компьютере, где он работает.",
   "error.team.notificationRulesUnsupported":
-    "Этот сервер не может хранить ваши правила уведомлений. Обновите OpenBot на компьютере, где он работает.",
+    "Этот сервер не может хранить ваши правила уведомлений. Обновите {productName} на компьютере, где он работает.",
   "error.team.sidebarPinsUnsupported":
-    "Этот сервер не может хранить закреплённые чаты для всех ваших устройств. Обновите OpenBot на компьютере, на котором он работает.",
+    "Этот сервер не может хранить закреплённые чаты для всех ваших устройств. Обновите {productName} на компьютере, на котором он работает.",
   "error.team.agentInstructionsUnsupported": "Это подключение не поддерживает редактирование инструкций агентов.",
   "error.team.agentPublishUnsupported": "Публикация агентов через это подключение недоступна.",
   "error.team.agentUpdateUnsupported": "Обновление агентов через это подключение недоступно.",
@@ -121,18 +138,19 @@ export const messages = {
   "error.team.contextCompactUnsupported": "Это подключение не поддерживает сжатие контекста.",
   "error.team.messageDeleteUnsupported": "Это подключение не поддерживает удаление сообщений.",
   "error.team.workspaceDirectoryUnsupported": "Показ папок через это подключение недоступен.",
+  "error.team.spreadsheetCellsUnsupported": "Это подключение не поддерживает изменение таблиц.",
   "error.team.conversationFileSearchUnsupported": "Это подключение не поддерживает поиск файлов.",
   "error.team.threadMessageSearchUnsupported": "Это подключение не поддерживает поиск в побочных ветках.",
   "error.team.sideQuestionUnsupported": "Это подключение не поддерживает побочные вопросы.",
   "error.team.liveVoiceUnsupported":
-    "Этот сервер не поддерживает живой голос Codex. Обновите OpenBot на компьютере, где он работает.",
+    "Этот сервер не поддерживает живой голос Codex. Обновите {productName} на компьютере, где он работает.",
   "error.team.geminiLiveVoiceUnsupported":
-    "Этот сервер не поддерживает живой голос Gemini. Обновите OpenBot на компьютере, где он работает.",
+    "Этот сервер не поддерживает живой голос Gemini. Обновите {productName} на компьютере, где он работает.",
   "error.team.clientComputerUnsupported":
-    "Этот сервер не поддерживает общие компьютеры. Обновите OpenBot на компьютере, где он работает.",
+    "Этот сервер не поддерживает общие компьютеры. Обновите {productName} на компьютере, где он работает.",
   "error.team.clientComputerCommandUnknown": "Агент больше не ждёт этого действия на вашем компьютере.",
   "error.team.routineFlowsUnsupported":
-    "Этот сервер не поддерживает цепочки регулярных задач. Обновите OpenBot на компьютере, где он работает.",
+    "Этот сервер не поддерживает цепочки регулярных задач. Обновите {productName} на компьютере, где он работает.",
   "error.team.routineCanvasTooLarge":
     "Эта схема регулярных задач слишком велика для отправки на это устройство. Сократите инструкции регулярных задач на компьютере, где работает сервер.",
   "error.team.conversationPageTooLarge":
@@ -154,7 +172,11 @@ export const messages = {
   "error.team.hostKeyRotationUnsupported": "Это подключение не поддерживает смену ключа сервера.",
   "error.team.localServersUnsupported": "Это подключение не поддерживает серверы на этом компьютере.",
   "error.team.routineResultsUnsupported": "Это подключение не поддерживает места отправки рутин.",
+  "error.team.agentSkillLimitUnsupported": "Это подключение не поддерживает лимит навыков агентов.",
+  "error.team.newAgentSkillsUnsupported": "Это подключение не поддерживает навыки для новых агентов.",
   "error.team.agentMemoryLimitUnsupported": "Это подключение не поддерживает лимит памяти агентов.",
+  "error.team.retentionUnsupported": "Это подключение не поддерживает настройки хранения данных.",
+  "error.team.agentMemoryArchiveUnsupported": "Этот сервер не может архивировать записи памяти. Обновите сервер.",
   "error.team.agentFoldersUnsupported": "Это подключение не поддерживает папки агентов.",
   "error.team.channelFoldersUnsupported": "Это подключение не поддерживает папки каналов.",
   "error.team.folderUnavailable": "Эта папка недоступна на компьютере хоста.",
@@ -166,6 +188,7 @@ export const messages = {
   "error.team.claudeCompactWindowUnsupported": "Это подключение не поддерживает размер сжатия Claude.",
   "error.team.contextCompactionSizesUnsupported": "Это подключение не поддерживает размер сжатия для этого провайдера.",
   "error.team.cacheExpiryCompactionUnsupported": "Это подключение не поддерживает сжатие до истечения кэша.",
+  "error.team.appStudioUnsupported": "Это подключение не поддерживает настройку App Studio.",
   "error.team.backgroundCompactionUnsupported": "Это подключение не поддерживает фоновое сжатие.",
   "error.team.promptSuggestionsUnsupported": "Это подключение не поддерживает подсказки следующего сообщения.",
   "error.team.mediaApprovalCreditsUnsupported": "Это подключение не поддерживает порог подтверждения кредитов.",
@@ -183,15 +206,15 @@ export const messages = {
   "error.team.browserSessionNotFound": "Сеанс просмотра браузера не найден.",
   "error.team.mcpUnsupported": "Серверы MCP через это подключение недоступны.",
   "error.team.mcpServerListNeedsUpdate":
-    "Обновите OpenBot на этом устройстве, чтобы использовать на этом сервере больше {limit} серверов MCP.",
+    "Обновите {productName} на этом устройстве, чтобы использовать на этом сервере больше {limit} серверов MCP.",
   "error.team.providerAccountListNeedsUpdate":
-    "Обновите OpenBot на этом устройстве, чтобы использовать на этом сервере больше {limit} аккаунтов одного провайдера.",
+    "Обновите {productName} на этом устройстве, чтобы использовать на этом сервере больше {limit} аккаунтов одного провайдера.",
   "error.team.storageUnsupported": "Хранилище через это подключение недоступно.",
   "error.team.machineResourcesUnsupported": "Это подключение не поддерживает данные о машине.",
   "error.team.machineAlertMemberInvalid":
     "Оповещения о машине может получать только владелец или администратор этого сервера.",
   "error.team.hostedSitesUnsupported": "Сайты через это подключение недоступны.",
-  "error.team.hostedSitesUnregistered": "Этот сервер не зарегистрирован в OpenBot, поэтому сайтов у него нет.",
+  "error.team.hostedSitesUnregistered": "Этот сервер не зарегистрирован в {productName}, поэтому сайтов у него нет.",
   "error.team.hostedSiteNotFound": "Такого сайта нет.",
   "error.team.markUnreadUnsupported": "Помечать диалоги непрочитанными в этом клиенте нельзя.",
   "error.team.inviteServiceUnavailable": "Сервис приглашений недоступен.",
@@ -215,10 +238,10 @@ export const messages = {
   "error.team.mcpServerNotYours": "Изменить этот MCP-сервер может только тот, кто его добавил, или администратор.",
   "error.team.ownerRequired": "Это может сделать только владелец сервера.",
   "error.team.requestTooLarge": "Тело запроса превышает допустимый размер.",
-  "error.team.signInRelayUnsupported": "Этот сервер не может передавать входы. Обновите OpenBot на хосте.",
-  "error.team.connectorsUnsupported": "Подключениями этого сервера нельзя управлять отсюда. Обновите OpenBot на хосте.",
-  "error.team.discordAccessUnsupported": "Этот сервер не может задать роли Discord. Обновите на нём OpenBot.",
-  "error.team.connectorPageRefused": "Сервер прислал страницу, которую OpenBot не открывает.",
+  "error.team.signInRelayUnsupported": "Этот сервер не может передавать входы. Обновите {productName} на хосте.",
+  "error.team.connectorsUnsupported": "Подключениями этого сервера нельзя управлять отсюда. Обновите {productName} на хосте.",
+  "error.team.discordAccessUnsupported": "Этот сервер не может задать роли Discord. Обновите на нём {productName}.",
+  "error.team.connectorPageRefused": "Сервер прислал страницу, которую {productName} не открывает.",
   "error.team.signInRelayUnknown": "Этот вход завершён или не существует.",
   "error.team.signInRelayUsed": "Этот вход уже отправлен.",
   "error.team.signInRelayMismatch": "Этот адрес не относится к этому входу.",
@@ -237,11 +260,11 @@ export const messages = {
   "error.team.providerUseUnsupported": "Это подключение не поддерживает включение и выключение провайдеров.",
   "error.team.providerUseInvalid": "У этого провайдера нет переключателя включения.",
   "error.team.mediaApprovalChoiceUnsupported":
-    "Этот сервер не поддерживает выбор модели в одобрениях медиа. Обновите OpenBot на сервере.",
+    "Этот сервер не поддерживает выбор модели в одобрениях медиа. Обновите {productName} на сервере.",
   "error.team.mediaApprovalChoiceInvalid": "Выбор в одобрении медиа недействителен.",
   "error.team.remoteChatContentUnsupported":
-    "Это подключение не поддерживает настройку внешнего контента. Обновите OpenBot на сервере.",
+    "Это подключение не поддерживает настройку внешнего контента. Обновите {productName} на сервере.",
   "error.team.remoteChatContentRequired": "Настройка внешнего контента должна быть включена или выключена.",
-  "error.team.turnRetryUnsupported": "Этот сервер не может повторить ход. Обновите OpenBot на сервере.",
+  "error.team.turnRetryUnsupported": "Этот сервер не может повторить ход. Обновите {productName} на сервере.",
   "error.team.retryModelInvalid": "Модель для повтора недопустима.",
 } as const satisfies PartialTranslation<typeof source>;

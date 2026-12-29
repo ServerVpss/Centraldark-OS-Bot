@@ -24,7 +24,7 @@ export const messages = {
   "mobile.workspace.error.removeOwnedServerOnly": "Tylko właściciel może usunąć ten serwer.",
   "mobile.workspace.error.agentNotOnHost": "Agenta nie ma na tym hoście.",
   "mobile.workspace.error.filesUnsupported":
-    "Ten host nie obsługuje zarządzania plikami. Zaktualizuj OpenBot na hoście.",
+    "Ten host nie obsługuje zarządzania plikami. Zaktualizuj {productName} na hoście.",
   "mobile.workspace.error.agentUnavailableOnHost": "Agent jest niedostępny na tym hoście.",
   "mobile.workspace.error.agentUnavailable": "Agent jest niedostępny.",
   "mobile.workspace.error.formUnavailable": "Ten formularz nie jest już dostępny.",
@@ -44,6 +44,5 @@ export const messages = {
   "mobile.workspace.alert.serverOrderTitle": "Nie udało się zapisać kolejności serwerów",
   "mobile.workspace.alert.serverOrderBody": "Poprzednia kolejność została zachowana. Spróbuj ponownie.",
   "mobile.workspace.error.connectFailed": "Połączenie z serwerem nie powiodło się.",
-  "mobile.workspace.error.disconnectFailed": "Serwer nie rozłączył się poprawnie.",
   "mobile.workspace.error.queueEditRejected": "Host nie przyjął tej zmiany.",
 } as const satisfies PartialTranslation<typeof source>;

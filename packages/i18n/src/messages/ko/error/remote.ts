@@ -9,6 +9,8 @@ export const messages = {
   "error.remote.controlSessionNotFound": "원격 제어 세션을 찾을 수 없어요.",
   "error.remote.controlNotAllowed": "이 컴퓨터의 소유자가 내 역할의 원격 제어를 허용하지 않아요.",
   "error.remote.controlDeclined": "이 컴퓨터 앞에 있는 사람이 원격 제어를 허용하지 않았어요.",
+  "error.remote.controlAskUnavailable": "이 서버에는 물어볼 창이 없어서 원격 제어 전에 물어볼 수 없어요.",
+  "error.remote.controlAskLocalOnly": "이 질문은 이 컴퓨터 앞에 있는 사람만 끌 수 있어요.",
   "error.remote.testRuntimeUpdate": "이 테스트를 실행하려면 macOS 원격 데스크톱 런타임을 업데이트해 주세요.",
   "error.remote.testOtherSessions": "테스트를 시작하기 전에 다른 원격 데스크톱 세션을 종료해 주세요.",
   "error.remote.testPermissions": "테스트를 시작하기 전에 호스트의 권한과 GUI 세션을 확인해 주세요.",
@@ -19,14 +21,14 @@ export const messages = {
   "error.remote.macosUpdateRequired":
     "원격 데스크톱을 사용하려면 호스트에 macOS {version} 이상이 필요해요. 호스트의 macOS를 업데이트한 다음 다시 시도하세요.",
   "error.remote.runtimeMissing":
-    "Sunshine 및 Moonlight Web 런타임이 없거나 이 호스트에서 지원되지 않아요. Mac, Windows x64 호스트 또는 Linux x64 호스트에 전체 OpenBot 릴리스를 설치한 다음 OpenBot을 다시 시작해 주세요.",
+    "Sunshine 및 Moonlight Web 런타임이 없거나 이 호스트에서 지원되지 않아요. Mac, Windows x64 호스트 또는 Linux x64 호스트에 전체 {productName} 릴리스를 설치한 다음 {productName}을 다시 시작해 주세요.",
   "error.remote.testActive": "원격 데스크톱 테스트가 진행 중이에요. 테스트가 끝난 후에 다시 시도해 주세요.",
   "error.remote.screenRecordingDenied":
-    "호스트에서 OpenBot의 화면 녹화를 허용하지 않았어요. 호스트에서 화면 녹화 권한을 허용한 다음 다시 시도해 주세요.",
+    "호스트에서 {productName}의 화면 녹화를 허용하지 않았어요. 호스트에서 화면 녹화 권한을 허용한 다음 다시 시도해 주세요.",
   "error.remote.windowsSessionDisconnected":
     "호스트의 Windows 세션 연결이 끊겨 공유할 화면이 없어요. 호스트 화면에서 Windows에 로그인한 다음 다시 시도해 주세요.",
   "error.remote.windowsCaptureDenied":
-    "호스트의 Windows가 OpenBot의 화면 녹화를 허용하지 않아요. 호스트 화면에서 Windows 잠금을 해제하고 관리자 확인 창을 모두 닫은 다음 다시 시도해 주세요. 계속 문제가 생기면 호스트를 다시 시작해 주세요.",
+    "호스트의 Windows가 {productName}의 화면 녹화를 허용하지 않아요. 호스트 화면에서 Windows 잠금을 해제하고 관리자 확인 창을 모두 닫은 다음 다시 시도해 주세요. 계속 문제가 생기면 호스트를 다시 시작해 주세요.",
   "error.remote.macScreenLocked":
     "Mac이 잠겨 있어 화면을 공유할 수 없어요. Mac 화면에서 잠금을 해제한 다음 다시 시도해 주세요.",
   "error.remote.streamTooSlowLowerQuality":
@@ -47,7 +49,7 @@ export const messages = {
   "error.remote.moonlightStartFailed":
     "호스트에서 Moonlight Web이 시작되지 않았어요. 호스트의 원격 데스크톱 로그를 확인한 다음 다시 시도해 주세요.",
   "error.remote.pairingFailed":
-    "Moonlight이 호스트의 Sunshine과 페어링되지 않았어요. 다시 시도해 주세요. 문제가 계속되면 호스트에서 OpenBot을 다시 시작해 주세요.",
+    "Moonlight이 호스트의 Sunshine과 페어링되지 않았어요. 다시 시도해 주세요. 문제가 계속되면 호스트에서 {productName}을 다시 시작해 주세요.",
   "error.remote.runtimeStartFailed":
     "호스트에서 원격 데스크톱 런타임이 시작되지 않았어요. 호스트의 원격 데스크톱 로그를 확인한 다음 다시 시도해 주세요.",
   "error.remote.hostUnreachable": "호스트에 연결할 수 없어요.",
@@ -55,7 +57,7 @@ export const messages = {
   "error.remote.invalidData": "호스트가 잘못된 데이터를 반환했어요.",
   "error.remote.unsafeData": "호스트가 이 앱에서 안전하게 사용할 수 없는 데이터를 반환했어요.",
   "error.remote.requestFailedStatus": "원격 서버 요청에 실패했어요({status}).",
-  "error.remote.appUpdateRequired": "호스트에 연결하기 전에 이 OpenBot 앱을 업데이트해 주세요.",
+  "error.remote.appUpdateRequired": "호스트에 연결하기 전에 이 {productName} 앱을 업데이트해 주세요.",
   "error.remote.identityNotVerified": "서버 ID를 확인할 수 없어요.",
   "error.remote.webRtcUnavailable": "WebRTC 전송을 사용할 수 없어요.",
   "error.remote.invalidCompatibility": "호스트가 잘못된 호환성 정보를 반환했어요.",
@@ -73,8 +75,10 @@ export const messages = {
   "error.remote.inviteAcceptedOtherHost": "계정 서비스가 다른 호스트를 수락했어요.",
   "error.remote.inviteIdentityChanged": "초대를 수락하는 동안 초대 호스트 ID가 변경되었어요.",
   "error.remote.localServerRemove": "로컬 서버는 삭제할 수 없어요.",
-  "error.remote.desktopSetupHostUpdate": "원격 데스크톱 설정을 확인하려면 호스트의 OpenBot을 업데이트해 주세요.",
-  "error.remote.desktopTestHostUpdate": "원격 데스크톱 설정을 테스트하려면 호스트의 OpenBot을 업데이트해 주세요.",
+  "error.remote.localServerTrashFailed":
+    "{productName}이 이 서버의 파일을 휴지통으로 옮길 수 없어요. 이 파일을 사용하는 프로그램을 닫거나 컴퓨터를 다시 시작한 다음 다시 시도하세요.",
+  "error.remote.desktopSetupHostUpdate": "원격 데스크톱 설정을 확인하려면 호스트의 {productName}을 업데이트해 주세요.",
+  "error.remote.desktopTestHostUpdate": "원격 데스크톱 설정을 테스트하려면 호스트의 {productName}을 업데이트해 주세요.",
   "error.remote.viewerProxyUnavailable": "로컬 원격 뷰어 프록시를 사용할 수 없어요.",
   "error.remote.viewerTransportInvalid": "원격 뷰어 전송이 올바르지 않아요.",
   "error.remote.viewerProxyNoPort": "로컬 원격 뷰어 프록시가 포트를 받지 못했어요.",
@@ -92,14 +96,14 @@ export const messages = {
   "error.remote.requestTimeout": "원격 요청 시간이 초과되었어요.",
   "error.remote.requestFailed": "원격 요청에 실패했어요.",
   "error.remote.hostKeyMissing":
-    "보안 키가 없거나 변경되어 OpenBot이 이 서버를 확인할 수 없어요. 서버 소유자에게 서버를 확인해 달라고 요청하세요.",
+    "보안 키가 없거나 변경되어 {productName}이 이 서버를 확인할 수 없어요. 서버 소유자에게 서버를 확인해 달라고 요청하세요.",
   "error.remote.connectionNotStarted":
-    "OpenBot이 이 서버와 연결을 시작하지 못했어요. 문제가 계속되면 OpenBot을 종료하고 다시 여세요.",
+    "{productName}이 이 서버와 연결을 시작하지 못했어요. 문제가 계속되면 {productName}을 종료하고 다시 여세요.",
   "error.remote.connectionServiceUnreachable":
-    "이 컴퓨터가 OpenBot 연결 서비스에 연결할 수 없어요. 인터넷 연결을 확인하세요. OpenBot이 자동으로 다시 연결해요.",
+    "이 컴퓨터가 {productName} 연결 서비스에 연결할 수 없어요. 인터넷 연결을 확인하세요. {productName}이 자동으로 다시 연결해요.",
   "error.remote.deviceConnectionServiceUnreachable":
-    "이 기기가 OpenBot 연결 서비스에 연결할 수 없어요. 인터넷 연결과 VPN을 확인하세요. OpenBot이 자동으로 다시 연결해요.",
-  "error.remote.serverAnswerTimeout": "서버가 제때 응답하지 않았어요. OpenBot이 자동으로 다시 연결해요.",
+    "이 기기가 {productName} 연결 서비스에 연결할 수 없어요. 인터넷 연결과 VPN을 확인하세요. {productName}이 자동으로 다시 연결해요.",
+  "error.remote.serverAnswerTimeout": "서버가 제때 응답하지 않았어요. {productName}이 자동으로 다시 연결해요.",
   "error.remote.signInConnectionClosed":
     "로그인 중에 서버 연결이 끊겼어요. 계속 그러면 서버와 이 기기의 날짜와 시간이 맞는지 확인하세요.",
   "error.remote.connectionCancelled": "원격 연결이 취소되었어요.",
@@ -154,11 +158,11 @@ export const messages = {
   "error.remote.permanentInviteNoEmail": "영구 초대는 이메일로 보낼 수 없어요.",
   "error.remote.selfHostedInviteNoEmail":
     "자체 호스팅 계정 서비스의 초대는 이메일로 보낼 수 없어요. 링크를 복사해 주세요.",
-  "error.remote.inviteOtherService": "이 초대는 다른 OpenBot 서비스의 초대예요.",
+  "error.remote.inviteOtherService": "이 초대는 다른 {productName} 서비스의 초대예요.",
   "error.remote.inviteFingerprintMismatch": "초대 호스트 ID가 지문과 일치하지 않아요.",
   "error.remote.inviteHostKeyMissing": "초대 호스트 키가 없어요.",
   "error.remote.inviteKeyConflict": "초대가 신뢰하는 호스트 키와 충돌해요.",
-  "error.remote.serviceRequestFailed": "OpenBot 서비스 요청에 실패했어요.",
+  "error.remote.serviceRequestFailed": "{productName} 서비스 요청에 실패했어요.",
   "error.remote.downloadTimeout": "첨부 파일 다운로드 시간이 초과되었어요. 다시 시도해 주세요.",
   "error.remote.attachmentConnectionClosed": "첨부 파일 연결이 닫혔어요.",
   "error.remote.tooManyDownloads": "첨부 파일 다운로드가 너무 많아요.",
@@ -173,18 +177,21 @@ export const messages = {
   "error.remote.attachmentBusy": "현재 첨부 파일이 끝날 때까지 기다려 주세요.",
   "error.remote.attachmentChanged": "파일이 변경되었거나 사용할 수 없어요. 다시 선택해 주세요.",
   "error.remote.uploadTimeout": "첨부 파일 업로드 시간이 초과되었어요.",
+  "error.remote.uploadStopped": "업로드가 멈췄어요. 연결을 확인한 다음 다시 시도하세요.",
   "error.remote.hostSessionActive": "호스트에 이미 활성 원격 세션이 있어요.",
   "error.remote.tooManyConnections": "활성 원격 연결이 너무 많아요.",
   "error.remote.serverRequestFailed": "서버 요청에 실패했어요.",
   "error.remote.sessionNotActive": "원격 세션이 활성 상태가 아니에요.",
   "error.remote.accountSessionEnded": "계정 세션이 종료되었어요.",
   "error.remote.hostOffline": "호스트가 오프라인이에요.",
+  "error.remote.ownerSignedOutHere":
+    "이 서버는 이 컴퓨터에 있습니다. 소유자 계정이 여기에서 {productName}에 로그인되어 있는 동안에만 실행됩니다. 열려면 소유자 계정으로 로그인하세요.",
   "error.remote.sessionEnded": "원격 세션이 종료되었어요.",
   "error.remote.ticketInvalidOrExpired": "원격 티켓이 올바르지 않거나 만료되었어요.",
   "error.remote.signalInvalidMessage": "Signal이 잘못된 메시지를 반환했어요.",
   "error.remote.sessionInvalid": "원격 세션이 올바르지 않아요.",
   "error.remote.ticketInvalid": "연결 티켓이 올바르지 않아요.",
-  "error.remote.mobileUpdateRequired": "연결하기 전에 OpenBot 모바일 또는 데스크톱 앱을 업데이트해 주세요.",
+  "error.remote.mobileUpdateRequired": "연결하기 전에 {productName} 모바일 또는 데스크톱 앱을 업데이트해 주세요.",
   "error.remote.connectionStepFailed": "이 연결 단계를 완료할 수 없었어요.",
   "error.remote.signalNotConnected": "Signal에 연결되어 있지 않아요.",
   "error.remote.signalFrameUnreadable": "Signal이 이 피어가 읽을 수 없는 프레임을 보냈어요.",
@@ -193,51 +200,54 @@ export const messages = {
   "error.remote.hostBusy": "호스트가 다른 연결을 처리하는 중이에요. 잠시 후 다시 시도해 주세요.",
   "error.remote.signalPermissionDenied":
     "내 계정에는 이 호스트에 대한 접근 권한이 없어요. 소유자에게 접근 권한을 요청해 주세요.",
-  "error.remote.signalRateLimited": "연결 시도가 너무 많아요. OpenBot이 {seconds}초 후에 다시 시도해요.",
+  "error.remote.signalRateLimited": "연결 시도가 너무 많아요. {productName}이 {seconds}초 후에 다시 시도해요.",
   "error.remote.signalProtocolError":
-    "Signal과 이 앱의 연결 프로토콜이 서로 맞지 않아요. OpenBot을 업데이트한 다음 다시 시도해 주세요.",
+    "Signal과 이 앱의 연결 프로토콜이 서로 맞지 않아요. {productName}을 업데이트한 다음 다시 시도해 주세요.",
   "error.remote.signalRefused": "Signal이 연결을 거부했어요.",
   "error.remote.signalClosed": "호스트가 응답하기 전에 Signal 연결이 닫혔어요.",
   "error.remote.relayUnavailable":
     "Signal이 이 연결에 사용할 릴레이 서버를 보내지 않았어요. 나중에 다시 시도해 주세요.",
   "error.remote.iceFailed": "호스트에 직접 연결할 수 없어요. 방화벽, VPN 또는 프록시가 연결을 막고 있을 수 있어요.",
   "error.remote.hostPrivateNetwork":
-    "호스트가 사설 네트워크(Tailscale 또는 같은 Wi-Fi) 주소만 제공했고, 이 기기는 그 주소에 연결할 수 없어요. 이 기기를 그 네트워크에 연결하세요. 호스트가 사설 네트워크를 사용한다면 호스트에서 모바일 연결 > 기기 연결 방식을 OpenBot을 통해 연결로 설정하세요.",
+    "호스트가 사설 네트워크(Tailscale 또는 같은 Wi-Fi) 주소만 제공했고, 이 기기는 그 주소에 연결할 수 없어요. 이 기기를 그 네트워크에 연결하세요. 호스트가 사설 네트워크를 사용한다면 호스트에서 모바일 연결 > 기기 연결 방식을 {productName}을 통해 연결로 설정하세요.",
   "error.remote.iceDisconnected": "호스트와의 직접 연결이 끊어졌어요.",
   "error.remote.webrtcBlocked":
-    "이 기기가 OpenBot에 필요한 연결을 차단합니다. 차단 모드가 켜져 있으면 설정 > 개인정보 보호 및 보안 > 차단 모드에서 OpenBot에 대해 끄세요.",
-  "error.remote.directoryUnreachable": "OpenBot이 OpenBot 서비스에 연결할 수 없어요. 연결 상태를 확인해 주세요.",
-  "error.remote.directoryTimeout": "OpenBot 서비스가 제때 응답하지 않았어요. 다시 시도해 주세요.",
+    "이 기기가 {productName}에 필요한 연결을 차단합니다. 차단 모드가 켜져 있으면 설정 > 개인정보 보호 및 보안 > 차단 모드에서 {productName}에 대해 끄세요.",
+  "error.remote.directoryUnreachable": "{productName}이 {productName} 서비스에 연결할 수 없어요. 연결 상태를 확인해 주세요.",
+  "error.remote.directoryTimeout": "{productName} 서비스가 제때 응답하지 않았어요. 다시 시도해 주세요.",
   "error.remote.inviteAlreadyUsed": "이미 사용된 초대예요. 새 초대를 요청해 주세요.",
   "error.remote.inviteNotFound": "초대가 없거나 만료되었어요. 새 초대를 요청해 주세요.",
   "error.remote.licenseUsersFull":
     "서버 소유자의 라이선스에 남은 사용자 자리가 없어요. 소유자에게 라이선스에 사용자를 추가해 달라고 요청해 주세요.",
   "error.remote.memberLimitReached":
     "이 호스트의 멤버 한도에 도달했어요. 소유자에게 자리를 만들어 달라고 요청해 주세요.",
-  "error.remote.hostNotRegistered": "이 호스트는 더 이상 OpenBot 서비스에 등록되어 있지 않아요.",
+  "error.remote.hostNotRegistered": "이 호스트는 더 이상 {productName} 서비스에 등록되어 있지 않아요.",
   "error.remote.membershipEnded": "더 이상 이 호스트의 멤버가 아니에요. 소유자에게 새 초대를 요청해 주세요.",
   "error.remote.membershipChanged":
     "다른 사람이 동시에 이 멤버를 변경했어요. 멤버 목록을 다시 불러온 뒤 다시 시도해 주세요.",
   "error.remote.accountSessionInactive": "로그인이 더 이상 유효하지 않아요. 다시 로그인해 주세요.",
   "error.remote.hostOtherAccount": "이 호스트는 다른 계정의 호스트예요.",
-  "error.remote.remoteNotConfigured": "이 OpenBot 서비스에는 원격 연결이 설정되어 있지 않아요.",
+  "error.remote.remoteNotConfigured": "이 {productName} 서비스에는 원격 연결이 설정되어 있지 않아요.",
   "error.remote.hostRefused": "호스트가 요청을 거부했어요({status}).",
   "error.remote.formUnavailable": "이 양식은 더 이상 사용할 수 없어요.",
   "error.remote.hostedServerRemoval": "호스팅 서버를 삭제하려면 결제에서 삭제해 주세요.",
+  "error.remote.hostInUseElsewhere":
+    "다른 {productName}이 지금 이 서버를 사용하고 있어요. 다른 컴퓨터에서 {productName}을 종료하거나 10분 후에 다시 시도하세요.",
   "error.remote.hostRemoved": "소유자가 이 서버를 계정에서 삭제했어요.",
   "error.remote.ownerTransferSelf": "이미 이 서버의 소유자예요. 새 소유자의 이메일을 입력하세요.",
-  "error.remote.ownerTransferHosted": "OpenBot이 호스팅하는 서버는 소유자를 바꿀 수 없어요.",
+  "error.remote.ownerTransferHosted": "{productName}이 호스팅하는 서버는 소유자를 바꿀 수 없어요.",
   "error.remote.ownerTransferInvalid":
     "이 소유권 이전은 더 이상 사용할 수 없어요. 소유자에게 다시 보내 달라고 요청하세요.",
   "error.remote.channelsUnsupported": "채널을 사용하려면 이 데스크톱 서버를 업데이트해 주세요.",
-  "error.remote.channelDeleteUnsupported": "채널을 삭제하려면 이 데스크톱 서버를 업데이트해 주세요.",
   "error.remote.historyRefreshFailed": "메시지를 보냈지만 채팅 기록을 새로 고칠 수 없었어요.",
   "error.remote.taskHistoryRefreshFailed": "작업을 변경했지만 채팅 기록을 새로 고칠 수 없었어요.",
-  "error.remote.serverNotLoaded": "OpenBot이 서버를 불러오지 못했어요. 다시 시도하세요.",
+  "error.remote.serverNotLoaded": "{productName}이 서버를 불러오지 못했어요. 다시 시도하세요.",
   "error.remote.localServerNotStarted":
-    "이 컴퓨터의 서버가 시작되지 않았어요. 다시 시도하세요. 시작되지 않으면 이 컴퓨터에서 OpenBot을 다시 시작하세요.",
+    "이 컴퓨터의 서버가 시작되지 않았어요. 다시 시도하세요. 시작되지 않으면 이 컴퓨터에서 {productName}을 다시 시작하세요.",
+  "error.remote.localServerDatabaseDamaged":
+    "이 서버의 데이터가 손상되어 서버를 시작할 수 없습니다. {productName}은 데이터를 변경하거나 삭제하지 않았습니다. 다른 서버는 계속 작동합니다. 도움말 > 문제 신고를 선택해 도움을 받으세요.",
   "error.remote.restoreConflict":
-    "일부 서버 파일이 없거나 변경되었습니다. OpenBot이 서버를 안전하게 복원할 수 없습니다.",
+    "일부 서버 파일이 없거나 변경되었습니다. {productName}이 서버를 안전하게 복원할 수 없습니다.",
   "error.remote.localServerShared": "다른 계정에서 이 로컬 작업 공간을 사용합니다. 이 계정에서는 삭제할 수 없습니다.",
   "error.remote.localServerCleanupPending": "일부 서버 파일을 이동하지 못했습니다. 다음 시작 시 다시 시도합니다.",
   "error.remote.localServerBusy":

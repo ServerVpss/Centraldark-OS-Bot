@@ -32,7 +32,7 @@ export const messages = {
   "provider.status.checking": "確認中",
   "provider.status.off": "オフ",
   "provider.gemini.hostSignIn":
-    "Gemini を接続するには、ホストで OpenBot を開き、「サーバーの設定」>「プロバイダー」で「接続」を選択してください。Google へのサインインには、そのホストのブラウザーが必要です。リモートでのサインインには対応していません。",
+    "Gemini を接続するには、ホストで {productName} を開き、「サーバーの設定」>「プロバイダー」で「接続」を選択してください。Google へのサインインには、そのホストのブラウザーが必要です。リモートでのサインインには対応していません。",
 
   "provider.key.free": "無料",
 
@@ -69,13 +69,13 @@ export const messages = {
   "provider.aria.apiKey": "{name} の API キー",
   "provider.connecting.browserHint": "ブラウザーのページが開いたら、サインインを完了してください。",
   "provider.connecting.cancelFailed":
-    "OpenBot は {name} のサインインをキャンセルできませんでした。もう一度お試しください。",
+    "{productName} は {name} のサインインをキャンセルできませんでした。もう一度お試しください。",
   "provider.aria.install": "{name} をインストール",
   "provider.aria.signIn": "{name} にサインイン",
   "provider.aria.codeFallback": "コードで {name} にログイン",
   "provider.aria.addressFallback": "{name} のサインインアドレスを貼り付け",
   "provider.aria.moreActions": "{name} のその他の操作",
-  "provider.aria.use": "OpenBot で {name} を使用",
+  "provider.aria.use": "{productName} で {name} を使用",
   "provider.use.inUseOne":
     "{agent} が {name} を使用しています。このエージェントのモデルを変更してから、{name} をオフにしてください。",
   "provider.use.inUse": {
@@ -84,7 +84,7 @@ export const messages = {
   },
 
   "provider.codeLogin.title": "コードで {name} にログイン",
-  "provider.codeLogin.description": "スマートフォンか別のブラウザーで完了してください。OpenBot はここで待機します。",
+  "provider.codeLogin.description": "スマートフォンか別のブラウザーで完了してください。{productName} はここで待機します。",
   "provider.codeLogin.starting": "{name} からコードを取得しています…",
   "provider.codeLogin.qrLabel": "{name} のログインページの QR コード",
   "provider.codeLogin.open": "開く",
@@ -108,15 +108,15 @@ export const messages = {
     "このページは {host} のブラウザーで開いています。ここでサインインしてください。",
   "provider.codeLogin.relayStarting": "{host} で {name} のサインインを開始しています…",
   "provider.codeLogin.pageOpening": "{host} で {name} のサインインページを開いています…",
-  "provider.codeLogin.linkStep": "{name} にログインします。OpenBot は自動で続行します。",
+  "provider.codeLogin.linkStep": "{name} にログインします。{productName} は自動で続行します。",
   "provider.codeLogin.thisComputerDescription":
-    "このコンピューターのブラウザーでこのリンクを開いてください。OpenBot はここで待機します。",
+    "このコンピューターのブラウザーでこのリンクを開いてください。{productName} はここで待機します。",
   "provider.codeLogin.copyLink": "リンクをコピー",
   "provider.codeLogin.chatgptDeviceSetting":
     "パソコンの ChatGPT でセキュリティ設定を開き、Codex のデバイスコードによるサインインをオンにします。仕事用アカウントでは、ワークスペースの管理者がオンにします。",
-  "provider.useApp.title": "OpenBot アプリで {name} に接続",
+  "provider.useApp.title": "{productName} アプリで {name} に接続",
   "provider.useApp.description":
-    "{name} のサインインは開始したコンピューターに戻るため、ブラウザーのタブでは受け取れません。OpenBot アプリで {name} に接続してください。アプリがサインインを自動で完了します。",
+    "{name} のサインインは開始したコンピューターに戻るため、ブラウザーのタブでは受け取れません。{productName} アプリで {name} に接続してください。アプリがサインインを自動で完了します。",
   "provider.useApp.download": "アプリを入手",
   "provider.region.title": "{name} アカウントはどのサイトですか？",
   "provider.region.description": "{name} アカウントを作成したサイトを選んでください。",
@@ -127,11 +127,14 @@ export const messages = {
   "provider.picker.customCounts": "{endpoints} · {agents}",
   "provider.picker.agentModel": "エージェントのモデル",
   "provider.picker.model": "モデル",
+  "provider.picker.threadModel": "スレッドのモデル",
+  "provider.picker.threadOnly": "このスレッドのみ",
+  "provider.picker.sameAsAgent": "エージェントと同じ",
   "provider.picker.title": "エージェントのモデルを選択",
   "provider.picker.providers": "モデルプロバイダー",
   "provider.picker.downloading": "ダウンロード中 {percent}",
   "provider.picker.unavailable": "{name} は利用できません。",
-  "provider.picker.updateToUse": "{name} を使うには OpenBot を更新してください",
+  "provider.picker.updateToUse": "{name} を使うには {productName} を更新してください",
   "provider.picker.models": "{name} のモデル",
   "provider.picker.addProvider": "プロバイダーを追加",
   "provider.picker.download": "{name} のダウンロード",
@@ -149,7 +152,7 @@ export const messages = {
     "{name} はカスタムエンドポイントを実行しています。そのモデルは「カスタム」タブにあります。",
   "provider.picker.showCustomModels": "モデルを表示",
   "provider.picker.museNoModels":
-    "Muse はこのアカウントにモデルを返しませんでした。このエージェントが動作している国では Muse を利用できない可能性があります。別のプロバイダーのモデルを選択してください。",
+    "Muse Code はこのアカウントにモデルを返しませんでした。このエージェントが動作している国では Muse Code を利用できない可能性があります。別のプロバイダーのモデルを選択してください。",
   "provider.picker.customEmpty":
     "OpenAI 互換のエンドポイントを追加してください。このコンピューター上のモデルサーバーでも、ベース URL とキーがあるサービスでも使えます。",
   "provider.picker.customPending":
@@ -162,6 +165,7 @@ export const messages = {
   "provider.picker.usageLimitResets": "{limit} · {time} にリセット",
   "provider.picker.usageLimitLabel": "{name}、使用量の上限に達しました",
   "provider.picker.usageLimitResetsLabel": "{name}、使用量の上限に達しました、{time} にリセット",
+  "provider.picker.thinking": "思考",
   "provider.picker.effort": "推論の強さ",
   "provider.picker.effortLabel": "エージェントの推論の強さ",
   "provider.picker.effortFixed": "{effort}（{provider} が固定）",
@@ -191,8 +195,8 @@ export const messages = {
   "provider.effort.max": "最大",
   "provider.effort.ultra": "ウルトラ",
   "provider.effort.persistent": "持続",
-  "provider.museKey.title": "Muse 用の Meta API キー",
-  "provider.museKey.description": "ホストに Meta API キーを保存するか、Muse CLI を使ってサインインしてください。",
+  "provider.museKey.title": "Muse Code 用の Meta API キー",
+  "provider.museKey.description": "ホストに Meta API キーを保存するか、Muse Code CLI を使ってサインインしてください。",
   "provider.museKey.label": "Meta API キー",
   "provider.geminiKey.title": "Gemini API キー",
   "provider.geminiKey.description":
@@ -202,7 +206,7 @@ export const messages = {
   "provider.geminiKey.label": "Gemini API キー",
   "provider.claudeKey.title": "Anthropic API キー",
   "provider.claudeKey.description":
-    "ホストに Anthropic API キーを保存します。Anthropic は各リクエストをキーの API クレジットに請求し、Claude のプランには請求しません。エージェントで使うには、エージェントのモデルメニューで「APIキー」アカウントを選択します。Claude にサインインしていない場合、すべてのエージェントがキーを使います。",
+    "ホストに Anthropic API キーを保存します。Anthropic は各リクエストをキーの API クレジットに請求し、Claude のプランには請求しません。エージェントで使うには、エージェントのモデルメニューで「APIキー」アカウントを選択します。Claude に一度もサインインしていない場合や、Claude を切断した場合は、すべてのエージェントがキーを使います。Claude のサインインの有効期限が切れると、そのアカウントのエージェントは、もう一度サインインするまで停止します。",
   "provider.claudeKey.label": "Anthropic API キー",
   "provider.codexAccountKey.description":
     "Codex はこのアカウント専用としてキーをこのコンピュータに保存します。OpenAI は各リクエストを ChatGPT プランではなくキーに請求します。ほかのアカウントは変わりません。",
@@ -222,23 +226,28 @@ export const messages = {
   "provider.cursorKey.descriptionHost":
     "2 つ目以降の Cursor アカウントは API キーを使います。Cursor ダッシュボードの Integrations でキーを作成し、ここに貼り付けてください。キーはホストに保存されます。",
   "provider.cursorKey.label": "Cursor API キー",
+  "provider.openCodeAccountKey.title": "OpenCode Go アカウントを追加",
+  "provider.openCodeAccountKey.description":
+    "2 つ目以降の OpenCode アカウントは OpenCode Go キーを使います。OpenCode コンソールでキーを作成し、ここに貼り付けてください。キーはこのコンピューターに保存されます。",
+  "provider.openCodeAccountKey.descriptionHost":
+    "2 つ目以降の OpenCode アカウントは OpenCode Go キーを使います。OpenCode コンソールでキーを作成し、ここに貼り付けてください。キーはホストに保存されます。",
   "provider.inceptionKey.title": "Inception API キー",
   "provider.inceptionKey.description":
-    "Mercury モデルを使うには、このコンピューターに Inception API キーを保存します。OpenBot はダウンロードした Pi CLI でモデルを実行します。",
+    "Mercury モデルを使うには、このコンピューターに Inception API キーを保存します。{productName} はダウンロードした Pi CLI でモデルを実行します。",
   "provider.inceptionKey.descriptionHost":
-    "Mercury モデルを使うには、ホストに Inception API キーを保存します。OpenBot はダウンロードした Pi CLI でモデルを実行します。",
+    "Mercury モデルを使うには、ホストに Inception API キーを保存します。{productName} はダウンロードした Pi CLI でモデルを実行します。",
   "provider.inceptionKey.label": "Inception API キー",
   "provider.deepseekKey.title": "DeepSeek API キー",
   "provider.deepseekKey.description":
-    "DeepSeek モデルを使うには、このコンピューターに DeepSeek API キーを保存します。OpenBot はダウンロードした Pi CLI でモデルを実行します。",
+    "DeepSeek モデルを使うには、このコンピューターに DeepSeek API キーを保存します。{productName} はダウンロードした Pi CLI でモデルを実行します。",
   "provider.deepseekKey.descriptionHost":
-    "DeepSeek モデルを使うには、ホストに DeepSeek API キーを保存します。OpenBot はダウンロードした Pi CLI でモデルを実行します。",
+    "DeepSeek モデルを使うには、ホストに DeepSeek API キーを保存します。{productName} はダウンロードした Pi CLI でモデルを実行します。",
   "provider.deepseekKey.label": "DeepSeek API キー",
   "provider.openrouterKey.title": "OpenRouter API キー",
   "provider.openrouterKey.description":
-    "OpenRouter のモデルを使うには、このコンピューターに OpenRouter API キーを保存します。OpenBot はダウンロードした Pi CLI でモデルを実行します。",
+    "OpenRouter のモデルを使うには、このコンピューターに OpenRouter API キーを保存します。{productName} はダウンロードした Pi CLI でモデルを実行します。",
   "provider.openrouterKey.descriptionHost":
-    "OpenRouter のモデルを使うには、ホストに OpenRouter API キーを保存します。OpenBot はダウンロードした Pi CLI でモデルを実行します。",
+    "OpenRouter のモデルを使うには、ホストに OpenRouter API キーを保存します。{productName} はダウンロードした Pi CLI でモデルを実行します。",
   "provider.openrouterKey.label": "OpenRouter API キー",
 
   "provider.openCodeKey.title": "OpenCode Go にサインイン",
@@ -268,7 +277,6 @@ export const messages = {
   "provider.account.moreActions": "{name} のその他の操作",
   "provider.account.renameLabel": "{name} の名前",
   "provider.account.signInAgain": "もう一度サインイン",
-  "provider.account.cancelSignIn": "サインインをキャンセル",
   "provider.account.finishSignIn": "ブラウザーでサインインを完了してください。",
   "provider.account.remove": "アカウントを削除",
   "provider.account.disconnect": "切断",
@@ -300,25 +308,33 @@ export const messages = {
   "provider.account.poolChip": "プール",
   "provider.account.poolCount": "{accounts}のプール",
   "provider.account.poolInUse": "{pool} · {name} を使用中",
+  "provider.settings.defaultModel": "デフォルトのモデル",
+  "provider.settings.defaultModelHint": "新しいエージェントはこのモデルで始まります。",
+  "provider.settings.useRecommended": "おすすめを使用",
   "provider.settings.accountsPooledDescription":
     "{max} 件中 {count} 件。エージェントはこれらのアカウントを共有します。",
   "provider.settings.disconnectTitle": "{name} を切断しますか？",
   "provider.settings.disconnectOthers": "{provider} を再接続するまで、ほかの {provider} アカウントは待機します。",
+  "provider.settings.disconnectBackup":
+    "{agents} は、準備できた予備モデルがあればそれを使います。なければ、再度サインインするまで実行できません。",
   "provider.settings.disconnectLocal":
-    "OpenBot はこのコンピュータで {provider} からサインアウトします。ターミナルの {provider} CLI もサインアウトします。",
-  "provider.settings.disconnectHost": "OpenBot はサーバーで {provider} からサインアウトします。",
+    "{productName} はこのコンピュータで {provider} からサインアウトします。ターミナルの {provider} CLI もサインアウトします。",
+  "provider.settings.disconnectHost": "{productName} はサーバーで {provider} からサインアウトします。",
   "provider.settings.geminiKeyReplacesAccount":
     "保存された Gemini API キーが Google のサインインの代わりに使われます。Google のプランとそのモデルを使うには、キーを削除してください。",
+  "provider.settings.claudeKeyAlternative":
+    "または Anthropic API キーを使います。Claude プランがなくても使えます。各リクエストはキーに請求されます。",
+  "provider.settings.claudePlanHint": "Claude へのサインインには、Claude Code を含む Claude プランが必要です。",
   "provider.settings.museKeyInUse":
-    "Muse はサインインではなく、このキーを使います。サインインを使うには、キーを削除してください。",
+    "Muse Code はサインインではなく、このキーを使います。サインインを使うには、キーを削除してください。",
   "provider.settings.versionInstalledByUser": "{version} · 自分でインストール",
-  "provider.settings.versionDownloaded": "{version} · OpenBot がダウンロード",
+  "provider.settings.versionDownloaded": "{version} · {productName} がダウンロード",
   "provider.settings.otherVersionInstalledByUser": "未使用：{version} · 自分でインストール",
-  "provider.settings.otherVersionDownloaded": "未使用：{version} · OpenBot がダウンロード",
+  "provider.settings.otherVersionDownloaded": "未使用：{version} · {productName} がダウンロード",
   "provider.settings.installedVersionIncomplete":
-    "一部のモデルには、このバージョンにない部品が必要です。使うには OpenBot のバージョンをダウンロードしてください。",
+    "一部のモデルには、このバージョンにない部品が必要です。使うには {productName} のバージョンをダウンロードしてください。",
   "provider.settings.useInstalledVersion": "インストール版を使う",
-  "provider.settings.useDownloadedVersion": "OpenBot 版を使う",
+  "provider.settings.useDownloadedVersion": "{productName} 版を使う",
   "provider.settings.cache": "キャッシュ",
   "provider.settings.promptCache": "プロンプトキャッシュ",
   "provider.settings.promptCacheDescription":
@@ -352,7 +368,7 @@ export const messages = {
   "provider.settings.compactWindowDescription":
     "チャットがこのサイズに達すると、Claude Code は古いターンを要約します。小さくするとターンが速く安くなります。大きくすると詳細が多く残ります。ウィンドウが小さいモデルは、その上限で圧縮します。",
   "provider.settings.compactWindowOpenBotDescription":
-    "チャットがこのサイズに達すると、OpenBot は古いターンを要約します。小さくするとターンが速く安くなります。大きくすると詳細が多く残ります。ウィンドウが小さいモデルは、その上限で圧縮します。",
+    "チャットがこのサイズに達すると、{productName} は古いターンを要約します。小さくするとターンが速く安くなります。大きくすると詳細が多く残ります。ウィンドウが小さいモデルは、その上限で圧縮します。",
   "provider.settings.compactWindowDefault": "Claude Code の既定",
   "provider.settings.compactWindowModelLimit": "モデルの上限",
   "provider.settings.compactWindowTokens": "{size} トークン",
@@ -391,11 +407,11 @@ export const messages = {
   "provider.settings.modelsLoadFailed": "このサーバーのモデルを読み込めませんでした。",
   "provider.settings.deleteTitle": "{name} を削除",
   "provider.settings.deleteOn":
-    "{name} をオフにして、OpenBot がダウンロードした CLI を削除します。アカウント、サインイン、エージェントは残ります。",
+    "{name} をオフにして、{productName} がダウンロードした CLI を削除します。アカウント、サインイン、エージェントは残ります。",
   "provider.settings.deleteOff":
-    "OpenBot が {name} 用にダウンロードした CLI（{size}）を削除します。アカウント、サインイン、エージェントは残ります。",
+    "{productName} がダウンロードした CLI（{size}）を削除します。アカウント、サインイン、エージェントは残ります。",
   "provider.settings.removeDownloadFailed": "ダウンロードを削除できませんでした。",
   "provider.settings.disconnectLocalOnly":
-    "OpenBot はこのコンピュータで {provider} からサインアウトします。ターミナルの {provider} CLI はサインインしたままです。",
+    "{productName} はこのコンピュータで {provider} からサインアウトします。ターミナルの {provider} CLI はサインインしたままです。",
   "provider.settings.updateAll": "すべて更新",
 } as const satisfies PartialTranslation<typeof source>;

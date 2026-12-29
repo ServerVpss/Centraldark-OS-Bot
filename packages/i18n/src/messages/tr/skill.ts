@@ -7,6 +7,7 @@ export const messages = {
   "skill.detailsDescription": "{name} hakkında ayrıntılar",
   "skill.assignedDescription": "{name} için atanmış beceriler",
   "skill.addFromMarketplace": "Mağazadan ekle",
+  "skill.showLocal": "Yerel becerileri göster",
   "skill.limitReached":
     "Bu ajan {limit} beceri sınırına ulaştı. Başka bir beceri eklemeden önce bir beceriyi kaldırın.",
   "skill.managedOnHost": "Bu ajanın becerilerini ana makine yönetir.",
@@ -14,7 +15,7 @@ export const messages = {
   "skill.loadingDetails": "Ayrıntılar getiriliyor…",
   "skill.emptyEnabled": "Bu ajanın etkin becerisi yok.",
   "skill.emptyAssigned": "Bu ajana henüz beceri atanmadı.",
-  "skill.folderSkill": "OpenBot bu beceriyi kurmadı. {location} konumunda düzenleyin veya kaldırın.",
+  "skill.folderSkill": "{productName} bu beceriyi kurmadı. {location} konumunda düzenleyin veya kaldırın.",
   "skill.moreFor": "{name} için diğer işlemler",
   "skill.update": "Yenile",
   "skill.updateName": "Güncelle: {name}",
@@ -35,7 +36,7 @@ export const messages = {
     "Bu beceriyi güncellemek yerel dosyaları en son beceri paketiyle değiştirir. Bu beceri klasöründeki düzenlemeleriniz kaybolur.",
   "skill.confirm.removeModifiedBody":
     "Bu becerinin ajan çalışma alanında yerel değişiklikleri var. Kaldırma bu dosyaları siler. Özgün sohbet mesajları kalır.",
-  "skill.confirm.removeBody": "OpenBot bu beceriyi ajandan kaldırır. Sohbet geçmişi kalır.",
+  "skill.confirm.removeBody": "{productName} bu beceriyi ajandan kaldırır. Sohbet geçmişi kalır.",
   "skill.confirm.replace": "Becerinin yerine koy",
   "skill.confirm.remove": "Beceriyi sil",
   "skill.unavailable.readOnly": "Uzaktaki beceriler yalnızca okunabilir.",
@@ -58,8 +59,10 @@ export const messages = {
   "skill.local.add": "Beceriyi ekle",
   "skill.local.loading": "Yerel beceriler getiriliyor…",
   "skill.local.empty": "Şimdilik yerel beceri yok.",
+  "skill.local.deleteDescription":
+    "Bu, beceriyi beceri kitaplığından ve ona sahip her ajandan yerel değişiklikleriyle birlikte siler. Geri alınamaz.",
+  "skill.local.deleteFailed": "Beceri silinemedi. Yeniden deneyin.",
   "skill.preview.label": "{name} için önizleme",
-  "skill.preview.creator": "Oluşturan: {name}",
   "skill.preview.examplePrompt": "Bu beceriyi nasıl kullanacağımı göster.",
   "skill.preview.try": "Beceriyi deneyin",
   "skill.preview.linkFailed": "Bağlantı açılırken bir sorun çıktı.",
@@ -75,5 +78,5 @@ export const messages = {
   "skill.marketplace.undone": "{name} değişikliği geri alındı.",
   "skill.marketplace.confirmAgents": "Ajanlar: {agents}.",
   "skill.marketplace.limitReason": "Bir ajanın en fazla {limit} becerisi olabilir.",
-  "skill.marketplace.cannotRemove": "OpenBot yerleşik bir beceriyi veya kendisinin kurmadığı bir beceriyi kaldıramaz.",
+  "skill.marketplace.cannotRemove": "{productName} yerleşik bir beceriyi veya kendisinin kurmadığı bir beceriyi kaldıramaz.",
 } as const satisfies PartialTranslation<typeof source>;

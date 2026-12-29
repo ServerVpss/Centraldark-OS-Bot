@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/auth";
 
 export const messages = {
-  "mobile.auth.logo.animate": "Animuj logo OpenBot",
+  "mobile.auth.logo.animate": "Animuj logo {productName}",
   "mobile.auth.logo.animateHint": "Logo puszcza oko",
   "mobile.auth.scanQrCode": "Zeskanuj kod QR",
   "mobile.auth.closeScanner": "Zamknij skaner",
@@ -13,22 +13,22 @@ export const messages = {
   "mobile.auth.scanner.readingInvitation": "Odczytywanie zaproszenia…",
   "mobile.auth.scanner.scanDesktop": "Zeskanuj kod z komputera",
   "mobile.auth.scanner.scanInvitation": "Zeskanuj kod zaproszenia",
-  "mobile.auth.scanner.verifying": "Weryfikowanie kodu jednorazowego.",
   "mobile.auth.scanner.checkingServer": "Sprawdzanie tożsamości serwera.",
   "mobile.auth.scanner.keepCentered": "Trzymaj kod QR na środku ramki.",
   "mobile.auth.scanner.connectFallback": "Nie udało się połączyć tego telefonu.",
   "mobile.auth.scanner.cameraFailed": "Nie udało się uruchomić aparatu. Spróbuj ponownie.",
   "mobile.auth.camera.pairingReason":
-    "OpenBot używa aparatu tylko do zeskanowania jednorazowego kodu QR z aplikacji na komputer.",
-  "mobile.auth.camera.invitationReason": "OpenBot używa aparatu tylko do zeskanowania kodu QR zaproszenia.",
+    "{productName} używa aparatu tylko do zeskanowania jednorazowego kodu QR z aplikacji na komputer.",
+  "mobile.auth.camera.invitationReason": "{productName} używa aparatu tylko do zeskanowania kodu QR zaproszenia.",
+  "mobile.auth.camera.qrCodeReason": "{productName} używa aparatu tylko do zeskanowania kodu QR.",
   "mobile.auth.signIn.title": "Twoi agenci, wszędzie.",
-  "mobile.auth.signIn.subtitle": "Połącz się z OpenBot na swoim komputerze.",
+  "mobile.auth.signIn.subtitle": "Połącz się z {productName} na swoim komputerze.",
   "mobile.auth.signIn.helpTitle": "Gdzie jest kod QR?",
-  "mobile.auth.signIn.helpStep1": "1. Otwórz OpenBot na komputerze.",
+  "mobile.auth.signIn.helpStep1": "1. Otwórz {productName} na komputerze.",
   "mobile.auth.signIn.helpStep2": "2. Otwórz Ustawienia → Mobile Connect.",
   "mobile.auth.signIn.helpStep3": "3. Wybierz „Dodaj telefon” → „Tak, zaloguj się”, a potem zeskanuj kod tutaj.",
   "mobile.auth.signIn.helpEmail":
-    "Jeśli używasz OpenBot w przeglądarce lub na serwerze, stuknij „Kontynuuj przez e-mail”. Użyj adresu e-mail konta OpenBot.",
+    "Jeśli używasz {productName} w przeglądarce lub na serwerze, stuknij „Kontynuuj przez e-mail”. Użyj adresu e-mail konta {productName}.",
   "mobile.auth.signIn.emailButton": "Kontynuuj przez e-mail",
   "mobile.auth.done.title": "Połączono",
   "mobile.auth.done.body": "Zalogowano.",
@@ -79,15 +79,15 @@ export const messages = {
     "E-mail na ten adres został odrzucony. Sprawdź adres lub użyj innego adresu e-mail.",
   "mobile.auth.email.error.wait": "Poczekaj, zanim poprosisz o kolejny kod.",
   "mobile.auth.email.error.deliveryUnconfirmed":
-    "OpenBot nie mógł potwierdzić wysłania kodu. Sprawdź dostarczenie, zanim wyślesz kolejny kod.",
-  "mobile.auth.email.error.sendFailed": "OpenBot nie mógł wysłać kodu. Spróbuj ponownie.",
+    "{productName} nie mógł potwierdzić wysłania kodu. Sprawdź dostarczenie, zanim wyślesz kolejny kod.",
+  "mobile.auth.email.error.sendFailed": "{productName} nie mógł wysłać kodu. Spróbuj ponownie.",
   "mobile.auth.email.error.codeIncorrect": "Ten kod jest nieprawidłowy. Spróbuj ponownie.",
   "mobile.auth.email.error.codeExpired": "Ten kod wygasł. Wyślij nowy kod.",
   "mobile.auth.email.error.tooManyAttempts": "Zbyt wiele nieprawidłowych kodów. Wyślij nowy kod.",
-  "mobile.auth.email.error.verifyFailed": "OpenBot nie mógł zweryfikować kodu. Spróbuj ponownie.",
+  "mobile.auth.email.error.verifyFailed": "{productName} nie mógł zweryfikować kodu. Spróbuj ponownie.",
   "mobile.auth.error.sessionEnded": "Sesja się zakończyła. Zaloguj się ponownie.",
   "mobile.auth.error.connectionInProgress": "Trwa inne połączenie. Poczekaj, aż się zakończy.",
-  "mobile.auth.error.invalidCode": "To nie jest prawidłowy kod OpenBot Mobile Connect.",
+  "mobile.auth.error.invalidCode": "To nie jest prawidłowy kod {productName} Mobile Connect.",
   "mobile.auth.error.codeOutdated": "Wygeneruj nowy kod Mobile Connect w zaktualizowanej aplikacji na komputer.",
   "mobile.auth.error.alreadySignedIn": "To urządzenie jest już zalogowane. Wyloguj się, zanim połączysz inne konto.",
   "mobile.auth.error.desktopUnreachable":
@@ -126,9 +126,9 @@ export const messages = {
   "mobile.auth.extensionSignIn.snoozeOff": "Dopóki ich nie włączę",
   "mobile.auth.extensionSignIn.snoozedTitle": "Prośby o logowanie wstrzymane",
   "mobile.auth.extensionSignIn.snoozedBody":
-    "OpenBot odrzucił tę prośbę. Nowe prośby o logowanie z rozszerzenia pozostaną ukryte do {time}.",
+    "{productName} odrzucił tę prośbę. Nowe prośby o logowanie z rozszerzenia pozostaną ukryte do {time}.",
   "mobile.auth.extensionSignIn.snoozedBodyOff":
-    "OpenBot odrzucił tę prośbę. Nowe prośby o logowanie z rozszerzenia pozostaną ukryte, dopóki nie włączysz ich ponownie w Ustawienia > Profil.",
+    "{productName} odrzucił tę prośbę. Nowe prośby o logowanie z rozszerzenia pozostaną ukryte, dopóki nie włączysz ich ponownie w Ustawienia > Profil.",
   "mobile.auth.extensionSignIn.undo": "Cofnij",
   "mobile.auth.extensionSignIn.approvedTitle": "Rozszerzenie zalogowane",
   "mobile.auth.extensionSignIn.approvedBody": "Rozszerzenie używa teraz konta {email}.",
@@ -136,7 +136,7 @@ export const messages = {
   "mobile.auth.extensionSignIn.blockedBody":
     "Liczba się nie zgadzała, więc nikt się nie zalogował. Jeśli to nie była Twoja prośba, możesz ją zignorować.",
   "mobile.auth.extensionSignIn.failedTitle": "Nie udało się odpowiedzieć",
-  "mobile.auth.extensionSignIn.failedBody": "OpenBot nie może połączyć się z usługą kont. Rozszerzenie nadal czeka.",
+  "mobile.auth.extensionSignIn.failedBody": "{productName} nie może połączyć się z usługą kont. Rozszerzenie nadal czeka.",
   "mobile.auth.extensionSignIn.expiredTitle": "Prośba wygasła",
   "mobile.auth.extensionSignIn.expiredBody": "Rozszerzenie przestało czekać. Zacznij od nowa w rozszerzeniu.",
 } as const satisfies PartialTranslation<typeof source>;

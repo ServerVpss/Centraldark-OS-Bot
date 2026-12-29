@@ -10,6 +10,7 @@ import { GOOGLE_APPS_MODEL_ID, googleAppsMonth, googleAppsMonthStart } from "@op
 import { Effect } from "effect";
 import { type BillingError, type BillingOperationError, billingCall } from "./billing-errors";
 import { LICENSE_GRANT_PREFIX } from "./credit-grants";
+import { type CreditHosts, creditHosts } from "./credit-hosts";
 
 interface ActivityRow {
   id: string;
@@ -17,7 +18,6 @@ interface ActivityRow {
   at: number;
   tenths: number;
   actor_id: string | null;
-  actor_name: string | null;
   server_id: string | null;
   other_server_id: string | null;
   model_name: string | null;
@@ -131,7 +131,7 @@ const ACTIVITY_SQL = `
     UNION ALL SELECT * FROM google_apps
   )
   SELECT e.id, e.kind, e.at, e.tenths, e.actor_id, e.server_id, e.other_server_id, e.status, e.outcome,
-         e.reference, NULL AS actor_name,
+         e.reference,
          CASE WHEN e.model_id = ?5 THEN ?6 ELSE COALESCE(mm.name, e.model_id) END AS model_name,
          CASE WHEN e.model_id = ?5 THEN ?7 ELSE mm.maker END AS maker
     FROM entries e
@@ -162,7 +162,7 @@ function isLicenseGrant(row: ActivityRow, kind: CreditActivityKind): boolean {
   return GRANT_KINDS.includes(kind) && row.reference?.startsWith(LICENSE_GRANT_PREFIX) === true;
 }
 
-function activityEntry(row: ActivityRow, userId: string): CreditActivityEntry | null {
+function activityEntry(row: ActivityRow, actorName: string | undefined, userId: string): CreditActivityEntry | null {
   const kind = row.kind === "generation" ? "generation" : LEDGER_KINDS[row.kind];
   if (!kind) return null;
   const entry: CreditActivityEntry = {
@@ -172,7 +172,7 @@ function activityEntry(row: ActivityRow, userId: string): CreditActivityEntry | 
     credits: creditsFromTenths(row.tenths),
     actor: activityActor(row, kind, userId),
   };
-  if (row.actor_name) entry.actorName = row.actor_name;
+  if (actorName) entry.actorName = actorName;
   if (row.server_id) entry.serverId = row.server_id;
   if (row.other_server_id) entry.otherServerId = row.other_server_id;
   if (row.model_name) entry.modelName = row.model_name;
@@ -198,8 +198,14 @@ export const creditActivity = Effect.fn("CreditActivity.read")(function* (
   database: D1Database,
   billing: D1Database,
   userId: string,
+  hosts: CreditHosts = creditHosts(database),
 ): Effect.fn.Return<CreditActivity, BillingError | BillingOperationError> {
-  const wallets = yield* billingCall(() => database.prepare(SERVER_WALLETS_SQL).bind(userId).all<WalletRow>());
+  const wallets = yield* billingCall(() =>
+    hosts.primary
+      .prepare(SERVER_WALLETS_SQL + hosts.fence)
+      .bind(userId)
+      .all<WalletRow>(),
+  );
   const serverIds = wallets.results.map((wallet) => wallet.id);
   const allServerIds = wallets.results.flatMap((wallet) => (wallet.sees_all === 1 ? [wallet.id] : []));
   const firstMonth = googleAppsActivityStart(new Date());
@@ -222,8 +228,7 @@ export const creditActivity = Effect.fn("CreditActivity.read")(function* (
   const names = yield* actorNames(database, rows.results, userId);
   return {
     entries: rows.results.flatMap(
-      (row) =>
-        activityEntry({ ...row, actor_name: row.actor_id ? (names.get(row.actor_id) ?? null) : null }, userId) ?? [],
+      (row) => activityEntry(row, row.actor_id ? names.get(row.actor_id) : undefined, userId) ?? [],
     ),
   };
 });

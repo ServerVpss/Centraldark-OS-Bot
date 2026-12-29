@@ -6,17 +6,17 @@ export const messages = {
   "error.workflow.versionMissing": "لم يعد هذا الإصدار من سير العمل موجودًا.",
   "error.workflow.annotation": "لا يمكن أن تكون للنصوص والملاحظات والأشكال اتصالات.",
   "error.workflow.port": "لا يمكن للخطوة أن تأخذ هذا النوع من المدخلات.",
-  "error.workflow.unknownValue": "لا يعرف OpenBot هذا أحد إعدادات خطوة. حدّث OpenBot، ثم أعد المحاولة.",
+  "error.workflow.unknownValue": "لا يعرف {productName} هذا أحد إعدادات خطوة. حدّث {productName}، ثم أعد المحاولة.",
   "error.workflow.branch": "الشرط وحده يمكن أن تكون له اتصالات «نعم» و«لا».",
   "error.workflow.conditionBranch": "يجب أن يكون كل اتصال من شرط «نعم» أو «لا».",
   "error.workflow.duplicateEdge": "لهاتين الخطوتين هذا الاتصال بالفعل.",
-  "error.workflow.serverTooOld": "لا يدعم هذا الخادم مسارات العمل. حدّث OpenBot على الحاسوب الذي يشغّله.",
-  "error.workflow.newerSteps": "يحتوي سير العمل هذا على خطوات من إصدار أحدث من OpenBot. حدّث OpenBot لتغييره.",
-  "error.workflow.nodeUnsupported": "لا يستطيع هذا الإصدار من OpenBot تشغيل خطوات الصور والملفات والرسائل بعد.",
+  "error.workflow.serverTooOld": "لا يدعم هذا الخادم مسارات العمل. حدّث {productName} على الحاسوب الذي يشغّله.",
+  "error.workflow.newerSteps": "يحتوي سير العمل هذا على خطوات من إصدار أحدث من {productName}. حدّث {productName} لتغييره.",
+  "error.workflow.nodeUnsupported": "لا يستطيع هذا الإصدار من {productName} تشغيل خطوات الصور والملفات والرسائل بعد.",
   "error.workflow.approvalAlone": "لا يمكن تشغيل خطوة الموافقة وحدها. شغّل سير العمل، أو شغّله من هذه الخطوة.",
-  "error.workflow.interrupted": "توقف OpenBot أثناء تشغيل هذه الخطوة. شغّلها مرة أخرى.",
+  "error.workflow.interrupted": "توقف {productName} أثناء تشغيل هذه الخطوة. شغّلها مرة أخرى.",
   "error.workflow.agentMissing": "اختر وكيلًا لهذه الخطوة.",
-  "error.workflow.handoffFailed": "تعذّر على OpenBot إرسال هذه الخطوة إلى وكيلها.",
+  "error.workflow.handoffFailed": "تعذّر على {productName} إرسال هذه الخطوة إلى وكيلها.",
   "error.workflow.agentStepEnded": "أُزيلت رسالة الوكيل لهذه الخطوة قبل أن يجيب.",
   "error.workflow.agentStepStopped": "توقّف الوكيل قبل أن يجيب عن هذه الخطوة. شغّل الخطوة مرة أخرى.",
   "error.workflow.conditionUnclear": "لم يجب النموذج بـ «نعم» أو «لا».",
@@ -30,6 +30,8 @@ export const messages = {
   "error.workflow.sourceNotDone": "فشلت خطوة سابقة أو توقفت في آخر مرة تم تشغيلها. شغّل تلك الخطوة مرة أخرى أولًا.",
   "error.workflow.checkInvalid": "شرط التحقق في هذه الخطوة غير صالح. صحّحه ثم شغّل الخطوة مرة أخرى.",
   "error.workflow.modelFailed": "تعذّر على النموذج الإجابة. شغّل الخطوة مرة أخرى.",
+  "error.workflow.modelNoAnswer": "لم يقدّم النموذج إجابة قابلة للاستخدام. اختر نموذجًا آخر، أو شغّل الخطوة مرة أخرى.",
+  "error.workflow.modelStopped": "توقّف النموذج قبل أن يُجيب. شغّل الخطوة مرة أخرى، أو اختر نموذجًا آخر.",
   "error.workflow.modelTimedOut":
     "لم يُجب النموذج في الوقت المحدد. اختر جهدًا أقل أو نموذجًا أسرع لهذه الخطوة، ثم شغّلها مرة أخرى.",
   "error.workflow.modelToolUse":
@@ -38,9 +40,10 @@ export const messages = {
     "لا يستطيع نموذج هذه الخطوة قراءة الصور. اختر نموذجًا يستطيع ذلك، أو أزل اتصال الصورة.",
   "error.workflow.modelImageType": "يمكن لخطوة النموذج قراءة صور PNG وJPEG وGIF وWebP فقط. صِل صورة من أحد هذه الأنواع.",
   "error.workflow.modelUnavailable": "نموذج هذه الخطوة غير متاح. اختر نموذجًا آخر لهذه الخطوة.",
+  "error.workflow.providerNoSteps": "لا يمكن لـ {provider} تشغيل خطوات سير العمل. اختر نموذجًا من مزوّد آخر لهذه الخطوة.",
   "error.workflow.providerBusy": "المزوّد مشغول. انتظر بضع دقائق، ثم شغّل الخطوة مرة أخرى.",
   "error.workflow.providerOffline":
-    "تعذّر على OpenBot الوصول إلى المزوّد. تحقّق من الاتصال بالإنترنت، ثم شغّل الخطوة مرة أخرى.",
+    "تعذّر على {productName} الوصول إلى المزوّد. تحقّق من الاتصال بالإنترنت، ثم شغّل الخطوة مرة أخرى.",
   "error.workflow.providerBilling":
     "لا يوجد رصيد في الحساب، أو أن خطته لا تشمل هذا النموذج. تحقّق من الخطة، أو اختر نموذجًا آخر.",
   "error.workflow.modelRefused": "لا يسمح المزوّد بهذا النموذج لهذا الحساب. اختر نموذجًا آخر.",
@@ -64,11 +67,14 @@ export const messages = {
   "error.workflow.stepMissing": "لم تعد هذه الخطوة موجودة.",
   "error.workflow.nodeMissing": "هذه الخطوة ليست في سير العمل.",
   "error.workflow.runMissing": "لم يعد هذا التشغيل موجودًا.",
+  "error.workflow.queuedMissing": "لم يعد هذا الحدث المنتظر موجودًا.",
+  "error.workflow.githubItemBusy":
+    "لا يزال تشغيل لهذه المشكلة أو طلب السحب مفتوحًا. يبدأ هذا الحدث عندما ينتهي ذلك التشغيل.",
   "error.workflow.notRetryable": "لا يمكن إعادة تشغيل إلا خطوة أخفقت أو توقفت.",
   "error.workflow.noDecision": "لا تنتظر هذه الخطوة قرارًا.",
   "error.workflow.outputPlaceMissing": "اختر مكان مراسلة لهذا المُخرَج.",
   "error.workflow.outputChannelMissing": "اختر قناة لهذا المُخرَج.",
-  "error.workflow.outputChannelFailed": "لم يتمكن OpenBot من نشر النتيجة في القناة. شغّل الخطوة مرة أخرى.",
+  "error.workflow.outputChannelFailed": "لم يتمكن {productName} من نشر النتيجة في القناة. شغّل الخطوة مرة أخرى.",
   "error.workflow.discordNoMessage":
     "يعمل هذا المُخرَج على رسالة Discord التي بدأت التشغيل. ابدأ التشغيل من إشارة في Discord، أو اختر «النشر في القناة».",
   "error.workflow.slackNoMessage":
@@ -81,14 +87,14 @@ export const messages = {
   "error.workflow.emailNoSubject": "أضف موضوعًا للرسالة.",
   "error.workflow.emailMailboxGone": "صندوق البريد لهذا المُخرَج محذوف. اختر صندوق بريد مرة أخرى.",
   "error.workflow.emailOff":
-    "لا يستطيع OpenBot الاتصال بصندوق البريد الآن. تحقّق من صندوق البريد في «البريد»، ثم أعد المحاولة.",
+    "لا يستطيع {productName} الاتصال بصندوق البريد الآن. تحقّق من صندوق البريد في «البريد»، ثم أعد المحاولة.",
   "error.workflow.emailRefused": "رفض خادم البريد الرسالة. تحقّق من العناوين وحجم الرسالة.",
   "error.workflow.emailUncertain": "توقفت الرسالة في الطريق. ربما أُرسلت. تحقّق من مجلد «المرسلة» قبل أن تعيد المحاولة.",
   "error.workflow.emailDisabled":
     "البريد الإلكتروني متوقف على هذا الخادم. يمكن للمالك أو المسؤول تشغيله في إعدادات الخادم.",
   "error.workflow.outputConnectionOff": "اتصال المراسلة لهذا المُخرَج متوقف أو محذوف. اختر مكانًا مرة أخرى.",
   "error.workflow.outputNotRunning": "اتصال المراسلة لا يعمل الآن. أعد المحاولة عندما يعمل.",
-  "error.workflow.outputRefused": "رفض المكان المنشور. تأكد من أن OpenBot يستطيع النشر هناك.",
+  "error.workflow.outputRefused": "رفض المكان المنشور. تأكد من أن {productName} يستطيع النشر هناك.",
   "error.workflow.outputUncertain":
     "توقف المنشور في الطريق. قد يكون جزء منه في المكان. تحقق هناك قبل أن تعيد المحاولة.",
   "error.workflow.tooLarge": "سير العمل هذا أكبر من أن يُحفَظ. أزل بعض الرسومات أو النصوص الطويلة، ثم أعد المحاولة.",
@@ -98,6 +104,8 @@ export const messages = {
   "error.workflow.githubRepositoryMissing": "اختر مستودعًا لهذا المُخرَج.",
   "error.workflow.githubItemMissing":
     "ليس لهذا المُخرَج مشكلة (issue) أو طلب سحب. ابدأ التشغيل من حدث GitHub، أو ضع الرقم في مدخلاته.",
+  "error.workflow.githubItemOtherRepository":
+    "حدث GitHub من {eventRepository}، لكن هذا المُخرَج مضبوط على {repository}. اضبط مستودعه على «مثل المشغّل»، أو ضع الرقم في مدخلاته.",
   "error.workflow.githubPullRequestOnly": "يعمل هذا الإجراء على طلبات السحب فقط.",
   "error.workflow.githubTextMissing": "ليس لهذا المُخرَج نص لإرساله. اربط خطوة تكتبه.",
   "error.workflow.githubEventText": "لا يستطيع هذا المُخرَج إرسال الحدث الخام للمشغّل. ضع وكيلًا بين المشغّل وهذا المُخرَج.",
@@ -105,11 +113,11 @@ export const messages = {
   "error.workflow.githubChoseNothing": "لم يختر النموذج أي تسمية أو شخص من هذا المستودع.",
   "error.workflow.githubNotConnected": "اربط GitHub على الحاسوب الذي يشغّل سير العمل هذا.",
   "error.workflow.githubNoAccess":
-    "لا يستطيع تطبيق OpenBot على GitHub رؤية هذا المستودع أو العنصر. افتح GitHub وامنحه الوصول.",
-  "error.workflow.githubNoWrite": "لا يستطيع تطبيق OpenBot على GitHub تغيير هذا المستودع. افتح GitHub وامنحه الوصول.",
+    "لا يستطيع تطبيق {productName} على GitHub رؤية هذا المستودع أو العنصر. افتح GitHub وامنحه الوصول.",
+  "error.workflow.githubNoWrite": "لا يستطيع تطبيق {productName} على GitHub تغيير هذا المستودع. افتح GitHub وامنحه الوصول.",
   "error.workflow.githubLocked": "هذه المحادثة مقفلة على GitHub.",
   "error.workflow.githubRefused": "رفض GitHub التغيير: {detail}",
-  "error.workflow.githubUnreachable": "تعذّر على OpenBot الوصول إلى GitHub. شغّل الخطوة مرة أخرى.",
+  "error.workflow.githubUnreachable": "تعذّر على {productName} الوصول إلى GitHub. شغّل الخطوة مرة أخرى.",
   "error.workflow.githubUncertain":
     "توقف التغيير في الطريق. قد يكون على GitHub. تحقق هناك قبل أن تشغّل الخطوة مرة أخرى.",
   "error.workflow.githubNoEvent": "لا توجد على GitHub مشكلة أو طلب سحب يبدأ عليه هذا المشغّل.",
@@ -122,7 +130,7 @@ export const messages = {
     "يستخدم Sunra صور الإدخال مع الحساب الشخصي فقط. اختر حسابك الشخصي في Sunra أو أزل اتصالات الصور.",
   "error.workflow.sunraFailed": "تعذّر على Sunra إنشاء الملف: {reason}",
   "error.workflow.sunraTimeout":
-    "لم يُنهِ Sunra الملف في الوقت المحدد. راجع مشروع OpenBot على sunra.ai قبل تشغيل الخطوة مرة أخرى.",
+    "لم يُنهِ Sunra الملف في الوقت المحدد. راجع مشروع {productName} على sunra.ai قبل تشغيل الخطوة مرة أخرى.",
   "error.workflow.higgsfieldSignIn": "سجّل الدخول إلى Higgsfield في «التطبيقات» لاستخدام نماذج Higgsfield.",
   "error.workflow.higgsfieldNoCredits":
     "لا يحتوي حسابك في Higgsfield على أرصدة كافية. أضف أرصدة من higgsfield.ai/pricing، ثم شغّل الخطوة مرة أخرى.",
@@ -130,6 +138,8 @@ export const messages = {
     "يحتاج نموذج Higgsfield هذا إلى خطة Higgsfield. اختر خطة من higgsfield.ai/pricing، أو اختر نموذجًا آخر.",
   "error.workflow.higgsfieldBlocked":
     "لم ينشئ Higgsfield الملف لأن فحص المحتوى أوقفه. غيّر الموجّه أو صور الإدخال، ثم شغّل الخطوة مرة أخرى.",
+  "error.workflow.higgsfieldFramesWithReferences":
+    "لا يمكن لنموذج Higgsfield هذا استخدام إطار البداية أو النهاية مع وسائط مرجعية معًا. أزِل الإطارات أو المراجع، ثم شغّل الخطوة مرة أخرى.",
   "error.workflow.higgsfieldFailed": "تعذّر على Higgsfield إنشاء الملف: {reason}",
   "error.workflow.higgsfieldTimeout":
     "لم ينهِ Higgsfield الملف في الوقت المحدد. راجع سجلّك على higgsfield.ai قبل أن تشغّل الخطوة مرة أخرى.",

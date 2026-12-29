@@ -34,8 +34,7 @@ export const messages = {
     "Crea un servidor alojado para conversar con tus agentes desde este navegador. También puedes ejecutar {productName} en tu equipo o unirte a un servidor con una invitación.",
   "webClient.connect.stepInstall": "Instala y abre {productName} en tu equipo.",
   "webClient.connect.stepSignIn": "Inicia sesión con tu correo electrónico.",
-  "webClient.connect.stepRemote":
-    "En {productName}, abre Ajustes del servidor > Miembros y activa Publicar este servidor.",
+  "webClient.connect.stepRemote": "En {productName}, abre Ajustes del servidor > Miembros y activa Publicar este servidor.",
   "webClient.notice.download": "Descargar {productName}",
   "webClient.notice.createServer": "Crear un servidor alojado",
   "webClient.notice.join": "Unirse con una invitación",
@@ -43,6 +42,11 @@ export const messages = {
   "webClient.otherTab.title": "{name} está abierto en otra pestaña",
   "webClient.otherTab.description": "{productName} puede usar un servidor en una sola pestaña a la vez.",
   "webClient.otherTab.useHere": "Usar aquí",
+  "webClient.identityChanged.title": "{name} tiene una identidad nueva",
+  "webClient.identityChanged.description":
+    "Este navegador conoce otra identidad para {name}. Es normal cuando el propietario configura el servidor de nuevo. Pregunta al propietario antes de confiar en la nueva identidad.",
+  "webClient.identityChanged.code": "Código de la nueva identidad: {code}",
+  "webClient.identityChanged.trust": "Confiar en la nueva identidad",
   "webClient.agent.modelsFailed": "No se pudieron cargar los modelos del servidor.",
   "webClient.agent.refreshFailed":
     "Se creó el agente, pero no se pudo actualizar el espacio de trabajo. Recarga antes de intentarlo de nuevo.",
@@ -54,6 +58,8 @@ export const messages = {
     "El reconocimiento de voz no está configurado en este servidor. Su propietario o un administrador puede elegir un modelo en Ajustes del servidor → Agentes → Reconocimiento de voz.",
   "webClient.voice.notUnderstood":
     "{productName} no pudo entender esta grabación. Habla de nuevo. Si vuelve a pasar, el propietario o un administrador de este servidor puede elegir otro modelo en Ajustes del servidor → Agentes → Reconocimiento de voz.",
+  "webClient.voice.liveTimedOut":
+    "La voz en directo de Codex no se inició a tiempo. Comprueba la conexión a internet e inténtalo de nuevo.",
   "webClient.settings.preferences.title": "Preferencias",
   "webClient.settings.preferences.description": "Elige el idioma y los sonidos de {productName} en este navegador.",
   "webClient.error.checkConversation": "Comprueba la conversación antes de volver a enviar.",

@@ -13,6 +13,9 @@ export const messages = {
   "dashboard.card.chartUnavailable": "Il grafico non può essere mostrato.",
   "dashboard.card.autoUpdate": "Si aggiorna automaticamente",
   "dashboard.card.autoUpdateFailed": "L'ultimo aggiornamento automatico non è riuscito",
+  "dashboard.table.previous": "Pagina precedente",
+  "dashboard.table.next": "Pagina successiva",
+  "dashboard.table.range": "{first}–{last} di {total}",
   "dashboard.stat.up": "In aumento",
   "dashboard.stat.down": "In calo",
   "dashboard.stat.flat": "Invariato",
@@ -81,7 +84,7 @@ export const messages = {
   "dashboard.doc.password.change": "Cambia la password",
   "dashboard.doc.password.remove": "Rimuovi la password",
   "dashboard.doc.password.title": "Password per “{title}”",
-  "dashboard.doc.password.text": "Il link pubblico non cambia. OpenBot non può mostrare di nuovo la password.",
+  "dashboard.doc.password.text": "Il link pubblico non cambia. {productName} non può mostrare di nuovo la password.",
   "dashboard.doc.password.save": "Salva",
   "dashboard.doc.unpublishConfirm.title": "Interrompere la pubblicazione di “{title}”?",
   "dashboard.doc.unpublishConfirm.text":
@@ -116,10 +119,10 @@ export const messages = {
   "dashboard.doc.prompt.ask": "Sulla pagina della dashboard «{title}» (ID pagina {id}): {request}",
   "dashboard.doc.prompt.comments":
     "Modifica la pagina della dashboard «{title}» (ID pagina {id}) come dicono questi commenti:\n\n{comments}",
-  "dashboard.doc.prompt.comment": "In questa parte:\n\n{block}\n\nCommento: {comment}",
-  "dashboard.doc.prompt.commentQuote":
-    "In questa parte:\n\n{block}\n\nSu questo testo: «{quote}»\n\nCommento: {comment}",
-  "dashboard.doc.prompt.choice": "In questa parte:\n\n{block}\n\nScelta: {choice} (azione {action})",
+  "dashboard.doc.prompt.part": "In questa parte:\n\n{block}\n\n{notes}",
+  "dashboard.doc.prompt.comment": "Commento: {comment}",
+  "dashboard.doc.prompt.commentQuote": "Su questo testo: «{quote}»\n\nCommento: {comment}",
+  "dashboard.doc.prompt.choice": "Scelta: {choice} (azione {action})",
   "dashboard.doc.prompt.notes":
     "Nella pagina della dashboard «{title}» (ID pagina {id}), fai ciò che dicono queste scelte e commenti. Poi riscrivi la pagina per mostrare il risultato:\n\n{notes}",
   "dashboard.doc.prompt.request": "Su tutta la pagina: {request}",
