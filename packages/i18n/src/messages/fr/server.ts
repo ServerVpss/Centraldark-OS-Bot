@@ -2,6 +2,11 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/server";
 
 export const messages = {
+  "server.mcp.place": "Où l’application s’exécute",
+  "server.mcp.placeLocal": "Sur l’ordinateur de ce serveur",
+  "server.mcp.placeLocalHint": "Utilise une adresse locale. Les autres ordinateurs ne peuvent pas se connecter.",
+  "server.mcp.placeRemote": "Sur un autre ordinateur ou dans le cloud",
+  "server.mcp.relayHint": "Les requêtes et les réponses passent par {productName}. {productName} ne les stocke pas.",
   "server.connection.planEnded": "Le forfait de {name} a pris fin",
   "server.connection.wakeFailed": "Impossible de démarrer {name}",
   "server.connection.startTimeout": "{name} n’a pas démarré à temps",
@@ -10,14 +15,14 @@ export const messages = {
   "server.connection.moving": "Déplacement de {name} vers {plan}",
   "server.connection.startProgress": "{step} · {time}",
   "server.connection.providerLimit":
-    "Le fournisseur cloud limite les nouveaux démarrages pour le moment. OpenBot réessaiera bientôt.",
+    "Le fournisseur cloud limite les nouveaux démarrages pour le moment. {productName} réessaiera bientôt.",
   "server.connection.updating": "Mise à jour de {name}",
   "server.connection.loading": "Chargement de {name}",
   "server.connection.connecting": "Connexion à {name}",
   "server.connection.reconnecting": "Reconnexion à {name}",
   "server.connection.unreachable": "Impossible de joindre {name}",
   "server.connection.unreachableHint":
-    "Vérifiez que son ordinateur est allumé et qu'OpenBot est ouvert. Si c'est le cas, essayez un autre réseau.",
+    "Vérifiez que son ordinateur est allumé et qu'{productName} est ouvert. Si c'est le cas, essayez un autre réseau.",
   "server.connection.blocked": "{name} requiert votre attention",
   "server.connection.nextRetry": "Prochaine tentative dans {seconds} secondes.",
   "server.connection.wakeHint":
@@ -26,23 +31,35 @@ export const messages = {
   "server.connection.loadingHint": "Vous pouvez sélectionner un autre serveur pendant le chargement de celui-ci.",
   "server.connection.cachedHint":
     "Le contenu chargé et les brouillons sont conservés. Les actions du serveur reprendront après la reconnexion.",
+  "server.connection.waitingMessages": {
+    one: "{count} message sera envoyé au retour de {name}.",
+    other: "{count} messages seront envoyés au retour de {name}.",
+  },
+  "server.connection.editWaiting": "Mettre en brouillon",
+  "server.connection.offlineReason":
+    "L’ordinateur est probablement en veille ou éteint, ou {productName} y est fermé. {productName} se reconnecte automatiquement à son retour.",
+  "server.connection.offlineOwnerStep":
+    "S’il s’agit d’un Mac ou d’un ordinateur Windows, activez « {setting} » dans ses réglages {productName}. Vérifiez aussi que « {publish} » est activé.",
+  "server.connection.offlineMemberStep": "S’il reste hors ligne, demandez à son propriétaire de le démarrer.",
+  "server.connection.lastOnline": "Dernière connexion : {time}",
   "server.connection.computerOffline":
-    "{name} est hors ligne. Vérifiez que son ordinateur est allumé, qu'OpenBot est ouvert et que Publier ce serveur est activé dans Réglages du serveur > Membres.",
+    "{name} est hors ligne. Vérifiez que son ordinateur est allumé, qu'{productName} est ouvert et que Publier ce serveur est activé dans Réglages du serveur > Membres.",
   "server.connection.conversationFailed": "Impossible de charger la conversation. Réessayez.",
   "server.connection.panelsFailed": "Certains panneaux de l’espace de travail n’ont pas pu se charger. Réessayez.",
   "server.connection.retry": "Réessayer",
   "server.connection.manage": "Ouvrir les réglages",
+  "server.connection.switchAccount": "Changer de compte",
   "server.connection.restored": "Connexion à {name} rétablie",
   "server.connection.details": "Détails",
 
   "server.status.steps": "Étapes de connexion",
-  "server.status.updateCause": "{name} redémarre pour installer OpenBot {version}.",
-  "server.status.updateCauseNoVersion": "{name} redémarre pour installer une mise à jour d’OpenBot.",
-  "server.status.wakeCause": "{name} était arrêté. OpenBot le redémarre.",
+  "server.status.updateCause": "{name} redémarre pour installer {productName} {version}.",
+  "server.status.updateCauseNoVersion": "{name} redémarre pour installer une mise à jour d’{productName}.",
+  "server.status.wakeCause": "{name} était arrêté. {productName} le redémarre.",
   "server.status.connectCause": "Cette app se connecte à {name}.",
   "server.status.connectionCause": "Cette app a perdu la connexion à {name}. Elle se reconnecte automatiquement.",
   "server.status.stepUpdate": "Installer la mise à jour",
-  "server.status.stepUpdateDetail": "OpenBot s’arrête, installe la mise à jour et redémarre.",
+  "server.status.stepUpdateDetail": "{productName} s’arrête, installe la mise à jour et redémarre.",
   "server.status.stepWake": "Démarrer le serveur",
   "server.status.stepWakeDetail": "Cela peut prendre quelques minutes.",
   "server.status.stepConnect": "Se connecter",
@@ -50,8 +67,8 @@ export const messages = {
   "server.status.stepLoad": "Charger l’espace de travail",
   "server.status.stepLoadDetail": "Les agents et les discussions se chargent depuis le serveur.",
   "server.status.elapsed": "Temps écoulé : {time}",
-  "server.compatibility.updateClientTitle": "Mettez à jour cette application OpenBot",
-  "server.compatibility.updateHostTitle": "Mettez à jour OpenBot sur {name}",
+  "server.compatibility.updateClientTitle": "Mettez à jour cette application {productName}",
+  "server.compatibility.updateHostTitle": "Mettez à jour {productName} sur {name}",
   "server.compatibility.unsafeDataTitle": "L’hôte a renvoyé des données non sûres",
   "server.compatibility.cannotConnectTitle": "Impossible de se connecter à {name}",
   "server.compatibility.safeModeTitle": "{name} ne démarre pas",
@@ -60,7 +77,7 @@ export const messages = {
   "server.compatibility.updateHostDescription":
     "L’hôte prend en charge uniquement des protocoles plus anciens que ceux de cette application. Mettez à jour l’hôte, puis réessayez.",
   "server.compatibility.unsafeDataDescription":
-    "OpenBot a arrêté cette connexion, car des données connues étaient invalides. Les données de votre espace de travail actuel n’ont pas été modifiées.",
+    "{productName} a arrêté cette connexion, car des données connues étaient invalides. Les données de votre espace de travail actuel n’ont pas été modifiées.",
   "server.compatibility.clientVersion": "Version du client",
   "server.compatibility.hostVersion": "Version de l’hôte",
   "server.compatibility.negotiatedProtocol": "Protocole négocié",
@@ -87,9 +104,9 @@ export const messages = {
   "server.join.account": "Compte",
   "server.join.emailBound": "Cette invitation fonctionne uniquement pour l’adresse e-mail qui l’a reçue.",
   "server.join.unknownDate": "Inconnue",
-  "server.add.title": "Exécutez OpenBot 24 h/24, 7 j/7 sur un serveur externe",
+  "server.add.title": "Exécutez {productName} 24 h/24, 7 j/7 sur un serveur externe",
   "server.add.description":
-    "Les serveurs OpenBot maintiennent vos agents et vos routines en marche, même quand votre ordinateur est éteint. Nous gérons l’infrastructure et la maintenance : votre serveur est prêt à l’emploi, sans aucune configuration technique.",
+    "Les serveurs {productName} maintiennent vos agents et vos routines en marche, même quand votre ordinateur est éteint. Nous gérons l’infrastructure et la maintenance : votre serveur est prêt à l’emploi, sans aucune configuration technique.",
   "server.add.billing.label": "Période de facturation",
   "server.add.currency.label": "Devise",
   "server.add.billing.monthly": "Mensuel",
@@ -124,14 +141,14 @@ export const messages = {
   "server.local.create": "Créer le serveur",
   "server.local.creating": "Création du serveur…",
   "server.local.createFailed": "Impossible de créer le serveur.",
-  "server.local.createFailedRetry": "Un problème est survenu. Réessayez. Si le problème persiste, redémarrez OpenBot.",
+  "server.local.createFailedRetry": "Un problème est survenu. Réessayez. Si le problème persiste, redémarrez {productName}.",
   "server.local.limitReached":
     "Vous pouvez avoir au plus {limit} serveurs sur cet ordinateur. Supprimez-en un pour en créer un autre.",
   "server.local.deleteConfirmTitle": "Supprimer {name} ?",
   "server.local.deleteConfirmDescription":
-    "OpenBot arrête le serveur et place ses agents, discussions et fichiers dans la corbeille.",
+    "{productName} arrête le serveur et place ses agents, discussions et fichiers dans la corbeille.",
   "server.local.deleteDefaultDescription":
-    "OpenBot redémarre. Il conserve la base de données, les discussions et les dossiers des agents pendant 30 jours, puis les place dans la corbeille du système. Les fichiers partagés, les téléchargements et les autres serveurs restent en place.",
+    "{productName} redémarre. Il conserve la base de données, les discussions et les dossiers des agents pendant 30 jours, puis les place dans la corbeille du système. Les fichiers partagés, les téléchargements et les autres serveurs restent en place.",
   "server.local.pairingHost": "Mobile Connect utilise {name}.",
   "server.local.pairingUnavailable":
     "Choisissez un serveur qui vous appartient pour associer un téléphone ou connectez-vous sur votre téléphone.",
@@ -139,17 +156,17 @@ export const messages = {
   "server.local.retention": "Vous pouvez restaurer ce serveur pendant 30 jours après sa suppression.",
   "server.local.restore": "Restaurer le serveur",
   "server.local.restoreDescription":
-    "OpenBot restaure les fichiers locaux et redémarre. Vous devrez peut-être réinviter les membres.",
+    "{productName} restaure les fichiers locaux et redémarre. Vous devrez peut-être réinviter les membres.",
   "server.local.discard": "Mettre à la corbeille",
   "server.local.discardDescription":
-    "OpenBot va placer les fichiers dans la corbeille du système. Vous ne pourrez plus restaurer ce serveur dans OpenBot.",
+    "{productName} va placer les fichiers dans la corbeille du système. Vous ne pourrez plus restaurer ce serveur dans {productName}.",
   "server.local.deleting": "Suppression du serveur…",
   "server.local.deletedTitle": "{name} supprimé",
   "server.install.title": "Nouveau serveur sur un autre ordinateur",
   "server.install.description":
-    "Exécutez cette commande sur un ordinateur Linux ou un VPS qui vous appartient. Elle installe OpenBot et ajoute le serveur à ce compte.",
+    "Exécutez cette commande sur un ordinateur Linux ou un VPS qui vous appartient. Elle installe {productName} et ajoute le serveur à ce compte.",
   "server.install.making": "Création d’une commande pour ce compte…",
-  "server.install.failed": "OpenBot n’a pas pu créer de commande. Vérifiez la connexion internet.",
+  "server.install.failed": "{productName} n’a pas pu créer de commande. Vérifiez la connexion internet.",
   "server.install.copyForAgent": "Copier pour un agent IA",
   "server.install.expiresIn": "Fonctionne une fois. Expire dans {time}.",
   "server.install.newCommand": "Nouvelle commande",
@@ -159,10 +176,10 @@ export const messages = {
   "server.install.offline": "{name} est hors ligne.",
   "server.install.expired": "Cette commande a expiré. Créez-en une nouvelle.",
   "server.install.agentPrompt":
-    'Installe OpenBot sur ce serveur Linux et connecte-le à mon compte OpenBot.\nExécute cette commande en root. Elle ne pose aucune question et prend quelques minutes :\n\n{command}\n\nElle se termine par la ligne "OpenBot is connected to your account." et le code de sortie 0.\nLa commande fonctionne une fois, pendant 15 minutes. Ne l’enregistre nulle part.',
+    'Installe {productName} sur ce serveur Linux et connecte-le à mon compte {productName}.\nExécute cette commande en root. Elle ne pose aucune question et prend quelques minutes :\n\n{command}\n\nElle se termine par la ligne "{productName} is connected to your account." et le code de sortie 0.\nLa commande fonctionne une fois, pendant 15 minutes. Ne l’enregistre nulle part.',
   "server.install.setUpWithAgent": "Configurer avec un agent",
   "server.install.sshAgentPrompt":
-    "Connecte-toi en SSH à mon serveur Linux et installe OpenBot dessus comme serveur.\n\nAdresse SSH (user@host) :",
+    "Connecte-toi en SSH à mon serveur Linux et installe {productName} dessus comme serveur.\n\nAdresse SSH (user@host) :",
   "server.add.limit.title": "Ce compte a atteint le nombre maximal de serveurs",
   "server.add.limit.description": {
     one: "Un compte peut avoir {count} serveur payant. Pour ajouter un serveur, supprimez-en d’abord un.",
@@ -182,17 +199,17 @@ export const messages = {
   "server.hosted.defaultName": "Serveur cloud",
   "server.hosted.defaultNameNumbered": "Serveur cloud {number}",
   "server.hosted.step.create": "Créer la machine",
-  "server.hosted.step.start": "Démarrer OpenBot",
+  "server.hosted.step.start": "Démarrer {productName}",
   "server.hosted.step.connect": "Associer à votre compte",
   "server.hosted.detail.create.reserve": "Réservation d’une machine privée",
-  "server.hosted.detail.create.copy": "Copie d’OpenBot sur la machine",
+  "server.hosted.detail.create.copy": "Copie d’{productName} sur la machine",
   "server.hosted.detail.create.key": "Ajout d’une clé de connexion à usage unique",
   "server.hosted.detail.start.boot": "Mise sous tension de la machine",
   "server.hosted.detail.start.restore": "Restauration des données",
   "server.hosted.detail.start.moveSave": "Enregistrement de vos données",
   "server.hosted.detail.start.moveCopy": "Copie des données vers la nouvelle machine",
-  "server.hosted.detail.start.app": "Démarrage d’OpenBot",
-  "server.hosted.detail.start.wait": "Attente de la réponse d’OpenBot",
+  "server.hosted.detail.start.app": "Démarrage d’{productName}",
+  "server.hosted.detail.start.wait": "Attente de la réponse d’{productName}",
   "server.hosted.detail.connect.signIn": "Connexion en votre nom",
   "server.hosted.detail.connect.publish": "Ajout du serveur à votre compte",
   "server.hosted.detail.connect.check": "Vérification de la connexion",
@@ -261,7 +278,7 @@ export const messages = {
   "server.plan.deletedOn": "Supprimé le {date}",
   "server.plan.dialogTitle": "Ne laissez pas partir vos agents",
   "server.plan.dialogDescription":
-    "{name} s'est arrêté, car son forfait a pris fin. Le {date}, OpenBot supprime ses agents, avec tous leurs chats et fichiers.",
+    "{name} s'est arrêté, car son forfait a pris fin. Le {date}, {productName} supprime ses agents, avec tous leurs chats et fichiers.",
   "server.plan.dialogDaysLeft": {
     one: "{count} jour restant",
     other: "{count} jours restants",
@@ -297,13 +314,13 @@ export const messages = {
   "server.settings.identityLocalOnly":
     "Le nom et le logo de ce serveur ne peuvent changer que sur l’ordinateur qui l’exécute.",
   "server.settings.publicationLocalOnly": "Seul le serveur local peut changer la publication.",
-  "server.compatibility.versionMismatchTitle": "Versions d’OpenBot différentes sur {name}",
+  "server.compatibility.versionMismatchTitle": "Versions d’{productName} différentes sur {name}",
   "server.compatibility.versionMismatchDescription":
     "La connexion utilise le protocole {protocol}. Certaines fonctions récentes peuvent être indisponibles. Client {clientVersion} ; hôte {hostVersion}.",
   "server.compatibility.versionMismatchUpdateHostDescription":
-    "Mettez à jour OpenBot sur {name} pour utiliser toutes les fonctions. La connexion utilise le protocole {protocol}. Client {clientVersion} ; hôte {hostVersion}.",
+    "Mettez à jour {productName} sur {name} pour utiliser toutes les fonctions. La connexion utilise le protocole {protocol}. Client {clientVersion} ; hôte {hostVersion}.",
   "server.compatibility.versionMismatchUpdateClientDescription":
-    "Mettez à jour cette application OpenBot pour utiliser toutes les fonctions. La connexion utilise le protocole {protocol}. Client {clientVersion} ; hôte {hostVersion}.",
+    "Mettez à jour cette application {productName} pour utiliser toutes les fonctions. La connexion utilise le protocole {protocol}. Client {clientVersion} ; hôte {hostVersion}.",
   "server.connection.failedTitle": "La connexion a échoué",
   "server.connection.failedDescription":
     "Impossible de se connecter à ce serveur. Vérifiez que l’hôte est en ligne et réessayez.",
@@ -322,7 +339,7 @@ export const messages = {
   "server.settings.desktopDescription": "Configurez le bureau de ce serveur ou connectez-vous à celui-ci.",
   "server.settings.storageTitle": "Stockage",
   "server.settings.storageDescription":
-    "Voyez ce qu’OpenBot conserve sur le disque de ce serveur et libérez de l’espace.",
+    "Voyez ce qu’{productName} conserve sur le disque de ce serveur et libérez de l’espace.",
   "server.settings.hostedSitesTitle": "Sites",
   "server.settings.hostedSitesDescription":
     "Les sites statiques que les agents de ce serveur ont publiés sur openbot.site.",
@@ -361,9 +378,9 @@ export const messages = {
   "server.settings.nameTooLong": "N’utilisez pas plus de {limit} caractères.",
   "server.settings.actionFailedTitle": "L’action sur le serveur a échoué",
   "server.settings.actionFailed": "L’action sur le serveur a échoué.",
-  "server.settings.imageReadFailed": "OpenBot n’a pas pu lire cette image.",
+  "server.settings.imageReadFailed": "{productName} n’a pas pu lire cette image.",
   "server.settings.copyFailedTitle": "Échec de la copie",
-  "server.settings.copyFailed": "OpenBot n’a pas pu copier cette valeur.",
+  "server.settings.copyFailed": "{productName} n’a pas pu copier cette valeur.",
   "server.settings.unavailableTitle": "Réglages du serveur indisponibles",
   "server.settings.reset": "Réinitialiser",
   "server.settings.unsavedChanges": "Modifications non enregistrées",
@@ -377,6 +394,10 @@ export const messages = {
   "server.settings.experimentalCrm": "CRM",
   "server.settings.experimentalCrmDescription":
     "Affiche la page CRM aux propriétaires et administrateurs, permet aux agents de lire le CRM et synchronise Stripe. Si vous le désactivez, les données restent.",
+  "server.settings.appStudio": "App Studio",
+  "server.settings.appStudioDescription":
+    "Affiche App Studio à tous les membres de ce serveur. Ils peuvent créer des apps par chat. Si vous le désactivez, les apps restent. Les membres sur d’autres ordinateurs voient le changement à leur prochaine connexion.",
+  "server.settings.appStudioLoadFailed": "Impossible de charger le réglage App Studio de ce serveur.",
   "server.settings.backgroundCompaction": "Compactage en arrière-plan",
   "server.settings.backgroundCompactionDescription":
     "Les agents Claude et Pi préparent un compactage pendant qu’ils travaillent, pour qu’une longue discussion n’ait pas à l’attendre. Chaque compactage préparé est un appel de modèle de plus.",
@@ -416,7 +437,7 @@ export const messages = {
   "server.settings.appearanceColorOption": "Couleur de serveur {color}",
   "server.settings.appearanceReset": "Réinitialiser la forme et la couleur",
   "server.settings.access": "Accès",
-  "server.companySignIn.desktopOnly": "Configurez l’authentification unique dans l’application de bureau OpenBot.",
+  "server.companySignIn.desktopOnly": "Configurez l’authentification unique dans l’application de bureau {productName}.",
   "server.settings.publish": "Publier ce serveur",
   "server.settings.published": "Le serveur est publié",
   "server.settings.setUpDesktopTitle": "Configurer le bureau à distance",
@@ -476,7 +497,7 @@ export const messages = {
   },
   "server.settings.agentLimitDefault": "Par défaut ({count})",
   "server.settings.agentLimitOldApps":
-    "Quand ce serveur a plus de {count} agents, les apps OpenBot qui ne sont pas à jour ne peuvent pas s’y connecter avant leur mise à jour.",
+    "Quand ce serveur a plus de {count} agents, les apps {productName} qui ne sont pas à jour ne peuvent pas s’y connecter avant leur mise à jour.",
   "server.settings.agentLimitLoadFailed": "Impossible de charger la limite d’agents de ce serveur.",
   "server.settings.mediaApprovalCredits": "Demander avant de dépenser plus de",
   "server.settings.mediaApprovalCreditsUnit": "crédits",
@@ -493,6 +514,9 @@ export const messages = {
   "server.settings.memoryReviewOff": "Désactivée",
   "server.settings.memoryReviewTurns": { one: "Tous les {count} tour", other: "Tous les {count} tours" },
   "server.settings.memoryReviewLoadFailed": "Impossible de charger le réglage de revue des souvenirs.",
+  "server.settings.skillLimit": "Compétences par agent",
+  "server.settings.skillLimitDescription": "Nombre de compétences que chaque agent de ce serveur peut avoir.",
+  "server.settings.skillLimitLoadFailed": "Impossible de charger la limite de compétences de ce serveur.",
   "server.settings.skillLearning": "Apprentissage des compétences",
   "server.settings.skillLearningDescription":
     "Indique si les agents de ce serveur enregistrent ce qu’ils apprennent sous forme de compétences.",
@@ -509,6 +533,8 @@ export const messages = {
     "Choisissez les agents que les membres peuvent utiliser. Un membre a l’accès le plus élevé de Tout le monde et de ses rôles. Les propriétaires et les admins peuvent utiliser tous les agents.",
   "server.settings.remoteOnline": "L’hôte est en ligne. Son propriétaire contrôle la publication.",
   "server.settings.remoteOffline": "L’hôte est hors ligne. Son propriétaire contrôle la publication.",
+  "server.settings.thisComputerPublication":
+    "{productName} publie les serveurs de cet ordinateur tant que vous êtes connecté.",
   "server.settings.reachable": "Accessible en ligne. Seules les personnes invitées peuvent se connecter.",
   "server.settings.notReachable": "Inaccessible en ligne. Les membres et les invitations existants restent.",
   "server.settings.notPublished": "Inaccessible en ligne.",
@@ -525,14 +551,24 @@ export const messages = {
   "server.settings.hostKeyChanged": "Dernier changement",
   "server.settings.hostKeyChangedDescription": "{date}. L’ancienne clé et la nouvelle clé ont signé ce changement.",
   "server.settings.hostKeyOwnerOnly": "Seul le propriétaire peut changer la clé du serveur.",
+  "server.settings.newServerTitle": "En faire un nouveau serveur",
+  "server.settings.newServerDescription":
+    "Utilisez cette option si cet ordinateur a été copié depuis un autre ordinateur, par exemple avec l’Assistant migration, et que les deux ordinateurs ne voient pas le serveur de l’autre.",
+  "server.settings.newServerAction": "Nouveau serveur",
+  "server.settings.newServerConfirmTitle": "Faire de cet ordinateur un nouveau serveur ?",
+  "server.settings.newServerConfirmDescription":
+    "Cet ordinateur reçoit une nouvelle identité de serveur. Ses agents, discussions et fichiers restent ici. L’ancien serveur reste sur l’autre ordinateur avec ses membres, invitations, crédits, sites publiés, liens webhook, liens avec d’autres serveurs et connexions à Slack, Discord et Telegram. Sur le nouveau serveur, invitez à nouveau des personnes, republiez les sites et reconnectez les serveurs et les applications de discussion.",
+  "server.settings.newServerDone": "Cet ordinateur est maintenant un nouveau serveur",
   "server.settings.removeTitle": "Supprimer le serveur",
   "server.settings.removeDescription":
     "Supprimez ce serveur du service de comptes pour tous les membres. Utilisez cette action quand son ordinateur n’est plus disponible.",
   "server.settings.removeConfirmTitle": "Supprimer {name} ?",
   "server.settings.removeConfirmDescription":
-    "Le serveur est supprimé du service de comptes pour tous les membres et l’accès à distance prend fin. Les fichiers et les discussions sur son ordinateur restent intacts. Pour le réutiliser, enregistrez-le depuis cet ordinateur.",
+    "Le serveur est supprimé de votre compte sur tous vos appareils et pour tous les membres, et l’accès à distance prend fin. Les fichiers et les discussions sur son ordinateur restent intacts. Pour le réutiliser, activez Publier ce serveur dans Réglages du serveur > Membres dans l’app {productName} sur cet ordinateur. Si cet ordinateur n’a pas de fenêtre {productName}, exécutez-y openbot mobile-connect. Les autres membres ont besoin d’une nouvelle invitation.",
   "server.settings.removing": "Suppression…",
   "server.settings.removedTitle": "{name} supprimé",
+  "server.settings.removedDescription":
+    "Pour le réutiliser, activez Publier ce serveur dans Réglages du serveur > Membres dans l’app {productName} sur son ordinateur. Si cet ordinateur n’a pas de fenêtre {productName}, exécutez-y openbot mobile-connect.",
   "server.settings.leaveTitle": "Quitter le serveur",
   "server.settings.leaveDescription":
     "Retirez ce serveur de votre liste de serveurs. Le serveur et ses autres membres restent.",
@@ -547,7 +583,7 @@ export const messages = {
   "server.settings.restartTitle": "Redémarrer",
   "server.settings.restarting": "Redémarrage…",
   "server.settings.restartedTitle": "{name} redémarre",
-  "server.settings.restartHiddenDescription": "OpenBot se reconnecte automatiquement quand le serveur est de retour.",
+  "server.settings.restartHiddenDescription": "{productName} se reconnecte automatiquement quand le serveur est de retour.",
   "server.settings.restartHide": "Masquer",
   "server.settings.restartProgressTitle": "Redémarrage de {name}",
   "server.settings.restartProgressDescription":
@@ -638,8 +674,20 @@ export const messages = {
     one: "Ce serveur a atteint la limite de {count} membre. Retirez un membre pour inviter une nouvelle personne.",
     other: "Ce serveur a atteint la limite de {count} membres. Retirez un membre pour inviter une nouvelle personne.",
   },
+  "server.invite.planFull": {
+    one: "L’offre de ce serveur permet {count} membre, propriétaire compris. Pour inviter plus de personnes, changez d’offre dans Facturation.",
+    other:
+      "L’offre de ce serveur permet {count} membres, propriétaire compris. Pour inviter plus de personnes, changez d’offre dans Facturation.",
+  },
+  "server.invite.planFullAskOwner": {
+    one: "L’offre de ce serveur permet {count} membre, propriétaire compris. Pour inviter plus de personnes, demandez au propriétaire de changer d’offre.",
+    other:
+      "L’offre de ce serveur permet {count} membres, propriétaire compris. Pour inviter plus de personnes, demandez au propriétaire de changer d’offre.",
+  },
+  "server.invite.planFullLicense":
+    "Votre licence n’a plus d’utilisateur disponible : une nouvelle personne ajoute donc aussi 1 utilisateur à votre licence.",
   "server.invite.qrLabel": "Code QR de l’invitation",
-  "server.invite.qrDescription": "Scannez ce code dans OpenBot Mobile pour rejoindre ce serveur.",
+  "server.invite.qrDescription": "Scannez ce code dans {productName} Mobile pour rejoindre ce serveur.",
   "server.invite.accepted": "Invitation acceptée",
   "server.invite.expired": "Invitation expirée",
   "server.invite.sent": "Invitation envoyée",
@@ -647,7 +695,7 @@ export const messages = {
   "server.invite.acceptedDescription":
     "Le membre a rejoint ce serveur. Créez un nouveau lien pour inviter une autre personne.",
   "server.invite.expiredDescription": "Créez un nouveau lien pour inviter quelqu’un.",
-  "server.invite.linkReadyDescription": "Partagez le lien ou scannez le code QR dans OpenBot Mobile.",
+  "server.invite.linkReadyDescription": "Partagez le lien ou scannez le code QR dans {productName} Mobile.",
   "server.invite.pendingTitle": "Invitations en attente",
   "server.invite.pendingCount": "{total} en attente",
   "server.invite.noPending": "Aucune invitation en attente.",
@@ -676,7 +724,7 @@ export const messages = {
   "server.desktop.connectionUnavailable": "Connexion indisponible",
   "server.desktop.hostOffline": "L’hôte est hors ligne",
   "server.desktop.hostOfflineDescription": "Reconnectez-vous à l’hôte avant d’ouvrir son bureau.",
-  "server.desktop.hostUpdateDescription": "Mettez à jour OpenBot sur l’hôte pour utiliser le contrôle à distance.",
+  "server.desktop.hostUpdateDescription": "Mettez à jour {productName} sur l’hôte pour utiliser le contrôle à distance.",
   "server.desktop.serviceAvailable": "Service disponible",
   "server.desktop.serviceNotReady": "Service non prêt",
   "server.desktop.serviceNotReadyDescription":
@@ -691,7 +739,7 @@ export const messages = {
   "server.desktop.accessMembers": "Tous les membres",
   "server.desktop.askLabel": "Demander sur cet ordinateur",
   "server.desktop.askDescription":
-    "Chaque session attend qu’une personne devant cet ordinateur l’autorise. Sans réponse sous 30 secondes, OpenBot la refuse.",
+    "Chaque session attend qu’une personne devant cet ordinateur l’autorise. Sans réponse sous 30 secondes, {productName} la refuse.",
   "server.desktop.activeTitle": "Sessions de bureau à distance actives : {active}",
   "server.desktop.activeDescription": "Met fin à chaque session maintenant. Les membres peuvent redemander.",
   "server.desktop.stopAll": "Arrêter tout contrôle à distance",
@@ -703,9 +751,9 @@ export const messages = {
   "server.settings.providersSwitchNote": "Passez à {name} pour gérer ses fournisseurs d’IA.",
   "server.settings.providersSwitch": "Passer à ce serveur",
   "server.settings.updatesTitle": "Mises à jour",
-  "server.settings.updatesDescription": "Mettez à jour OpenBot sur l’ordinateur qui exécute ce serveur.",
-  "server.update.hostTitle": "OpenBot sur {name}",
-  "server.update.version": "OpenBot {version}",
+  "server.settings.updatesDescription": "Mettez à jour {productName} sur l’ordinateur qui exécute ce serveur.",
+  "server.update.hostTitle": "{productName} sur {name}",
+  "server.update.version": "{productName} {version}",
   "server.update.status.idle": "Recherchez des mises à jour pour trouver la dernière version.",
   "server.update.status.checking": "Recherche de mises à jour…",
   "server.update.status.available": "{version} est disponible.",
@@ -713,28 +761,28 @@ export const messages = {
   "server.update.status.downloadingUnknown": "Téléchargement de {version}…",
   "server.update.status.ready": "{version} est téléchargée.",
   "server.update.status.installing": "{name} redémarre pour installer la mise à jour.",
-  "server.update.status.upToDate": "OpenBot est à jour sur {name}.",
+  "server.update.status.upToDate": "{productName} est à jour sur {name}.",
   "server.update.status.checkFailed": "{name} n’a pas pu rechercher de mises à jour. Réessayez.",
   "server.update.status.downloadFailed": "{name} n’a pas pu télécharger la mise à jour. Réessayez.",
   "server.update.status.installFailed":
-    "{name} n’a pas pu installer la mise à jour. Vérifiez qu’aucun autre utilisateur de cet ordinateur n’exécute OpenBot, puis réessayez.",
+    "{name} n’a pas pu installer la mise à jour. Vérifiez qu’aucun autre utilisateur de cet ordinateur n’exécute {productName}, puis réessayez.",
   "server.update.releaseCheckFailed":
     "{name} n’a pas pu lire le flux des versions. Vérifiez la connexion réseau de l’hôte, puis réessayez.",
   "server.update.releaseUnavailable":
     "La recherche de versions n’est pas disponible pour ce build. Demandez à l’administrateur de l’hôte de rechercher une version compatible.",
   "server.update.externalTitle": "L’hôte contrôle l’installation",
   "server.update.path.hostManager":
-    "OpenBot Host Manager installe les mises à jour quand tous les utilisateurs sont inactifs. Si une mise à jour ne démarre pas, demandez à l’administrateur de l’hôte de vérifier l’état de Host Manager.",
+    "{productName} Host Manager installe les mises à jour quand tous les utilisateurs sont inactifs. Si une mise à jour ne démarre pas, demandez à l’administrateur de l’hôte de vérifier l’état de Host Manager.",
   "server.update.path.hosted":
     "Le service hébergé télécharge les mises à jour en arrière-plan. Une mise à jour téléchargée s’applique au prochain démarrage du serveur. Attendez la fin du travail en cours avant d’arrêter puis de reprendre le serveur. S’il reste sur une ancienne version, contactez l’administrateur de l’hôte.",
   "server.update.path.system":
-    "Sur l’hôte, exécutez sudo openbot update pour installer la dernière version. Cette commande arrête OpenBot. Attendez d’abord la fin du travail en cours. Les téléchargements automatiques s’installent au prochain démarrage.",
+    "Sur l’hôte, exécutez sudo openbot update pour installer la dernière version. Cette commande arrête {productName}. Attendez d’abord la fin du travail en cours. Les téléchargements automatiques s’installent au prochain démarrage.",
   "server.update.path.container":
-    "Sur l’hôte Docker, récupérez la nouvelle image OpenBot et recréez le conteneur avec les mêmes volumes de données. Attendez d’abord la fin du travail en cours. Conservez les volumes existants pour préserver vos données.",
+    "Sur l’hôte Docker, récupérez la nouvelle image {productName} et recréez le conteneur avec les mêmes volumes de données. Attendez d’abord la fin du travail en cours. Conservez les volumes existants pour préserver vos données.",
   "server.update.path.manual":
-    "Cette installation ne peut pas se remplacer elle-même. Demandez à l’administrateur de l’hôte d’installer la version compatible depuis github.com/openbot-hub/openbot/releases. Conservez les données OpenBot existantes.",
+    "Cette installation ne peut pas se remplacer elle-même. Demandez à l’administrateur de l’hôte d’installer la version compatible depuis github.com/openbot-hub/openbot/releases. Conservez les données {productName} existantes.",
   "server.update.path.unavailable":
-    "Ceci est un build de développement. Utilisez une version installée d’OpenBot pour rechercher des mises à jour.",
+    "Ceci est un build de développement. Utilisez une version installée d’{productName} pour rechercher des mises à jour.",
   "server.update.check": "Rechercher des mises à jour",
   "server.update.start": "Mettre à jour si inactif",
   "server.update.restartNow": "Redémarrer maintenant",
@@ -744,7 +792,7 @@ export const messages = {
   "server.update.requestedBy": "{member} a demandé cette mise à jour.",
   "server.update.automatic": "{name} installe les mises à jour automatiquement.",
   "server.update.autoDownloadTitle": "Télécharger les mises à jour automatiquement",
-  "server.update.autoDownloadDescription": "{name} télécharge chaque nouvelle version d’OpenBot dès sa sortie.",
+  "server.update.autoDownloadDescription": "{name} télécharge chaque nouvelle version d’{productName} dès sa sortie.",
   "server.update.autoInstallTitle": "Installer les mises à jour automatiquement",
   "server.update.autoInstallDescription":
     "{name} redémarre sur une mise à jour téléchargée quand ses agents sont inactifs. Les membres sont déconnectés brièvement, puis se reconnectent automatiquement.",
@@ -755,41 +803,43 @@ export const messages = {
   "server.update.waitingFor": "En attente : {reasons}.",
   "server.update.disabledTitle": "Les mises à jour à distance sont désactivées",
   "server.update.disabledDescription":
-    "L’utilisateur de {name} a désactivé les mises à jour par les membres du serveur. Demandez-lui de mettre à jour OpenBot, ou d’ouvrir Réglages > Mises à jour sur son ordinateur et d’activer « Autoriser les mises à jour par les membres du serveur ».",
+    "L’utilisateur de {name} a désactivé les mises à jour par les membres du serveur. Demandez-lui de mettre à jour {productName}, ou d’ouvrir Réglages > Mises à jour sur son ordinateur et d’activer « Autoriser les mises à jour par les membres du serveur ».",
   "server.update.managedTitle": "Un Host Manager contrôle les mises à jour",
-  "server.update.managedDescription": "OpenBot Host Manager met à jour {name}. Contactez l’administrateur de l’hôte.",
+  "server.update.managedDescription": "{productName} Host Manager met à jour {name}. Contactez l’administrateur de l’hôte.",
   "server.update.unsupportedTitle": "{name} ne peut pas se mettre à jour",
   "server.update.unsupportedDescription":
-    "Ce build d’OpenBot n’a pas de programme de mise à jour. Installez une nouvelle version sur {name}.",
+    "Ce build d’{productName} n’a pas de programme de mise à jour. Installez une nouvelle version sur {name}.",
   "server.update.restarting": "Redémarrage…",
   "server.update.loadFailed": "L’état de mise à jour de {name} n’a pas pu se charger.",
   "server.update.hostAction": "Mettre à jour l’hôte",
-  "server.update.dialog.offerTitle": "Mettre à jour {name} vers OpenBot {version}",
+  "server.update.dialog.offerTitle": "Mettre à jour {name} vers {productName} {version}",
   "server.update.dialog.offerDescription":
-    "{name} utilise OpenBot {current}. Il télécharge d’abord la mise à jour, puis redémarre.",
+    "{name} utilise {productName} {current}. Il télécharge d’abord la mise à jour, puis redémarre.",
   "server.update.dialog.offerReadyDescription":
-    "{name} utilise OpenBot {current}. La mise à jour est téléchargée. {name} redémarre pour l’installer.",
+    "{name} utilise {productName} {current}. La mise à jour est téléchargée. {name} redémarre pour l’installer.",
   "server.update.dialog.progressTitle": "Mise à jour de {name}",
   "server.update.dialog.progressDescription": "{time} · Vous pouvez masquer cette fenêtre.",
-  "server.update.dialog.doneTitle": "{name} utilise OpenBot {version}",
+  "server.update.dialog.doneTitle": "{name} utilise {productName} {version}",
   "server.update.dialog.doneDescription": "La mise à jour a pris {time}.",
   "server.update.dialog.failedTitle": "{name} n’a pas été mis à jour",
   "server.update.dialog.restartFailed": "{name} n’est pas de nouveau en ligne. Vérifiez l’hôte, puis réessayez.",
-  "server.update.dialog.notInstalled": "{name} a redémarré avec OpenBot {current}. Relancez la mise à jour.",
+  "server.update.dialog.notInstalled": "{name} a redémarré avec {productName} {current}. Relancez la mise à jour.",
   "server.update.dialog.steps": "Étapes de la mise à jour",
-  "server.update.dialog.downloadStep": "Télécharger OpenBot {version}",
+  "server.update.dialog.downloadStep": "Télécharger {productName} {version}",
   "server.update.dialog.downloadPending": "Les agents continuent de travailler pendant le téléchargement.",
   "server.update.dialog.downloadPreparing": "Préparation du téléchargement…",
   "server.update.dialog.downloadRunning": "{progress} · Les agents continuent de travailler.",
   "server.update.dialog.downloadDone": "Téléchargée.",
+  "server.update.dialog.downloadFailed":
+    "Le dernier téléchargement a échoué. S’il échoue à nouveau, contactez l’administrateur de l’hôte.",
   "server.update.dialog.restartStep": "Redémarrer {name}",
   "server.update.dialog.restartPending": "Les membres perdent la connexion pendant environ une minute.",
   "server.update.dialog.restartWaiting": "Le redémarrage attend la fin : {reasons}.",
   "server.update.dialog.restartSoon": "Le redémarrage commence dans un instant.",
-  "server.update.dialog.restartRunning": "Démarrage d’OpenBot {version}…",
+  "server.update.dialog.restartRunning": "Démarrage d’{productName} {version}…",
   "server.update.dialog.onlineStep": "De nouveau en ligne",
   "server.update.dialog.onlinePending": "Les membres se reconnectent automatiquement.",
-  "server.update.dialog.onlineDone": "Passé à OpenBot {version} en {time}.",
+  "server.update.dialog.onlineDone": "Passé à {productName} {version} en {time}.",
   "server.update.dialog.waitIdle": "Attendre que les agents soient inactifs",
   "server.update.dialog.waitIdleDescription":
     "Le redémarrage attend la fin des tours d’agent et des exécutions de routine.",
@@ -815,15 +865,25 @@ export const messages = {
   "server.update.reason.fileTransfer": "un transfert de fichier",
   "server.update.reason.browserControl": "le contrôle du navigateur par un agent",
   "server.update.reason.updateOperation": "une autre étape de mise à jour",
-  "server.update.reason.initialization": "le démarrage d’OpenBot",
+  "server.update.reason.temporarySpace": "de l’espace libre pour les fichiers temporaires du serveur",
+  "server.update.reason.initialization": "le démarrage d’{productName}",
   "server.update.reason.openQuestion": "une réponse à la question d’un agent",
+  "server.update.reason.computerInUse": "votre départ de l’ordinateur",
+  "server.update.reason.unsavedWork": "texte ou fichiers non enregistrés",
+  "server.update.reason.openWindow": "une fenêtre {productName} ouverte",
+  "server.update.reason.openTerminal": "un terminal ouvert",
+  "server.update.reason.voiceCall": "un appel vocal ou un enregistrement",
+  "server.update.reason.battery": "l’adaptateur secteur",
+  "server.update.reason.routineDue": "une routine qui démarre bientôt",
+  "server.update.reason.releaseCheck": "une vérification de la version",
+  "server.update.reason.clientUse": "une personne qui utilise ce serveur",
   "server.update.reason.other": "d’autres travaux",
   "server.restartNotice.waitingTitle": "{name} redémarre pour installer une mise à jour",
-  "server.restartNotice.waitingVersionTitle": "{name} redémarre pour installer OpenBot {version}",
+  "server.restartNotice.waitingVersionTitle": "{name} redémarre pour installer {productName} {version}",
   "server.restartNotice.waitingDescription":
-    "Le redémarrage attend que ses agents soient inactifs. Vous êtes déconnecté brièvement, puis OpenBot se reconnecte automatiquement.",
+    "Le redémarrage attend que ses agents soient inactifs. Vous êtes déconnecté brièvement, puis {productName} se reconnecte automatiquement.",
   "server.restartNotice.restartingTitle": "{name} redémarre pour installer une mise à jour",
-  "server.restartNotice.restartingDescription": "OpenBot se reconnecte automatiquement quand {name} est de retour.",
+  "server.restartNotice.restartingDescription": "{productName} se reconnecte automatiquement quand {name} est de retour.",
   "server.restartNotice.backTitle": "{name} est de nouveau en ligne",
   "server.settings.personalityTitle": "Personnalité",
   "server.settings.personalityDescription": "Choisissez comment les agents de ce serveur vous parlent.",
@@ -871,7 +931,7 @@ export const messages = {
   "server.ownerTransfer.incomingStays":
     "Les connexions aux fournisseurs, clés enregistrées, identifiants du Vault, connexions du navigateur et apps connectées du serveur y restent, et vous pouvez les utiliser.",
   "server.ownerTransfer.incomingMachine":
-    "Toute personne qui peut encore se connecter à l’ordinateur qui exécute le serveur peut utiliser votre compte OpenBot. Changez ses mots de passe et ses clés SSH.",
+    "Toute personne qui peut encore se connecter à l’ordinateur qui exécute le serveur peut utiliser votre compte {productName}. Changez ses mots de passe et ses clés SSH.",
   "server.ownerTransfer.later": "Plus tard",
   "server.ownerTransfer.decline": "Refuser",
   "server.ownerTransfer.accept": "Accepter",
@@ -885,14 +945,14 @@ export const messages = {
   "server.settings.computerAccessTitle": "Votre ordinateur",
   "server.settings.computerAccess": "Partager cet ordinateur avec les agents",
   "server.settings.computerAccessDescription":
-    "Les agents de ce serveur peuvent alors exécuter des commandes, lire et écrire des fichiers, ouvrir des pages et faire des captures d’écran sur cet ordinateur quand vous le leur demandez. Seuls vos propres messages peuvent l’utiliser, et seulement tant qu’OpenBot est ouvert ici.",
+    "Les agents de ce serveur peuvent alors exécuter des commandes, lire et écrire des fichiers, ouvrir des pages et faire des captures d’écran sur cet ordinateur quand vous le leur demandez. Seuls vos propres messages peuvent l’utiliser, et seulement tant qu’{productName} est ouvert ici.",
   "server.settings.computerAccessComputerUseDescription":
-    "Les agents de ce serveur peuvent alors exécuter des commandes, lire et écrire des fichiers, ouvrir des pages, prendre des captures d'écran et utiliser vos apps à la souris et au clavier avec Computer Use sur cet ordinateur quand vous le leur demandez. Seuls vos propres messages peuvent l'utiliser, et seulement tant qu'OpenBot est ouvert ici.",
+    "Les agents de ce serveur peuvent alors exécuter des commandes, lire et écrire des fichiers, ouvrir des pages, prendre des captures d'écran et utiliser vos apps à la souris et au clavier avec Computer Use sur cet ordinateur quand vous le leur demandez. Seuls vos propres messages peuvent l'utiliser, et seulement tant qu'{productName} est ouvert ici.",
   "server.settings.computerAccessMode": "Approbation",
   "server.settings.computerAccessAsk": "Demander à chaque fois",
   "server.settings.computerAccessFull": "Accès complet",
   "server.settings.computerAccessAskDescription":
-    "OpenBot vous demande avant chaque action. Vous pouvez toujours autoriser un agent jusqu’à ce que vous désactiviez le partage ou quittiez OpenBot.",
+    "{productName} vous demande avant chaque action. Vous pouvez toujours autoriser un agent jusqu’à ce que vous désactiviez le partage ou quittiez {productName}.",
   "server.settings.computerAccessFullDescription":
     "Les agents effectuent les actions sans poser de question. Utilisez ce mode uniquement sur un serveur de confiance : les personnes qui le contrôlent peuvent alors contrôler cet ordinateur.",
   "server.settings.computerAccessLoadFailed": "Impossible de charger le réglage de partage de l’ordinateur.",

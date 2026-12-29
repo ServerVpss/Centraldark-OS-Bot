@@ -4,6 +4,10 @@ import { AccountLogin } from "@openbot/ui/features/account/AccountLogin";
 import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { AnalyticsConsentRow, ConsentNotice } from "../src/features/onboarding/AnalyticsConsent";
+import { createOnboardingTeam } from "../src/features/onboarding/onboarding-avatars";
+import { SignInScene } from "../src/features/onboarding/SignInScene";
+import "../src/features/web-client/web-client.css";
 
 function isTranslatedLocale(value: unknown): value is TranslatedLocale {
   return TRANSLATED_LOCALES.some((locale) => locale === value);
@@ -25,6 +29,7 @@ const args: Parameters<typeof AccountLogin>[0] = {
   inviteField: true,
   language: "pt",
   onChangeLanguage: fn(),
+  scene: () => <SignInScene />,
 };
 
 const meta = {
@@ -109,6 +114,39 @@ export const Interactive: Story = {
       },
     },
   },
+};
+
+export const CompanySignIn: Story = {
+  args: {
+    state: { status: "company_sign_in", email: "person@example.com" },
+    onOpenCompanySignIn: async () => undefined,
+  },
+};
+
+const consentAgents = createOnboardingTeam("account-login-story", 3);
+
+export const WebClient: Story = {
+  render: (storyArgs) => {
+    const [checked, setChecked] = createSignal(true);
+    return (
+      <AccountLogin
+        {...storyArgs}
+        consent={
+          <AnalyticsConsentRow
+            class="web-consent-row"
+            checked={checked()}
+            agents={consentAgents}
+            onChange={setChecked}
+          />
+        }
+        notice={<ConsentNotice onOpenTerms={fn()} onOpenPrivacy={fn()} />}
+      />
+    );
+  },
+};
+
+export const WithoutScene: Story = {
+  args: { scene: undefined, inviteField: false },
 };
 
 export const KeyringChanged: Story = {

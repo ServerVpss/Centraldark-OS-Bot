@@ -1,14 +1,14 @@
-import { AppLogo } from "@openbot/brand";
-import type { AppVariant } from "@openbot/contracts/ipc";
-import { PRODUCT_NAME } from "@openbot/contracts/product-name";
+
 import { resolveLocale, TRANSLATED_LOCALES, type TranslatedLocale } from "@openbot/i18n";
 import { APP_LANGUAGE_OPTIONS, type AppLanguageOption } from "@openbot/i18n/languages";
 import { ArrowRight, Button, ChevronDown, ChevronUp, IconButton, RadioGroup } from "@openbot/ui";
+import type { JSX } from "@solidjs/web";
 import { createSignal, createStore, For, onSettled } from "solid-js";
 import { useText } from "../../text";
 
 interface LanguageWheelProps {
-  variant: AppVariant;
+  scene: () => JSX.Element;
+  signedIn?: boolean;
   systemLocale: string;
   language: TranslatedLocale;
   onChange: (language: TranslatedLocale) => void;
@@ -34,6 +34,7 @@ const FLAG_REGION: Record<TranslatedLocale, string> = {
   es: "ES",
   fr: "FR",
   he: "IL",
+  id: "ID",
   it: "IT",
   ja: "JP",
   ko: "KR",
@@ -260,12 +261,16 @@ function LanguageWheelPicker(props: {
 export function LanguageWheel(props: LanguageWheelProps) {
   const { t } = useText();
   return (
-    <main class="account-login-screen" lang={props.language}>
+    <main
+      class="account-login-screen sign-in"
+      data-scene=""
+      data-step={props.signedIn ? "verified" : "email"}
+      lang={props.language}
+    >
+      <div class="sign-in-scene" aria-hidden="true">
+        {props.scene()}
+      </div>
       <div class="language-wheel-shell">
-        <header class="account-login-brand-lockup">
-          <AppLogo variant={props.variant} animation="blink" interactive class="account-login-logo" />
-          <span class="account-login-wordmark">{PRODUCT_NAME}</span>
-        </header>
         <h1 id={TITLE_ID} class="language-wheel-title">
           {t("account.language.title")}
         </h1>

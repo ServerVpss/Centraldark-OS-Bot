@@ -47,6 +47,7 @@ export const messages = {
   "sidebar.topbar.forward": "Adelante",
   "sidebar.topbar.forwardTo": "Ir a {name}",
   "sidebar.empty.noAgents": "Aún no hay agentes",
+  "sidebar.empty.notConnected": "Sin conexión",
   "sidebar.empty.firstAgent": "Crea tu primer agente",
   "sidebar.section.layoutUnsupported": "Este servidor no admite cambios en la distribución de la barra lateral.",
   "sidebar.section.actions": "Acciones de la carpeta",
@@ -140,6 +141,11 @@ export const messages = {
     one: "Te necesita, {count} chat",
     other: "Te necesitan, {count} chats",
   },
+  "sidebar.openRequests.title": "Solicitudes abiertas",
+  "sidebar.openRequests.label": {
+    one: "Te necesita, {count} solicitud abierta",
+    other: "Te necesitan, {count} solicitudes abiertas",
+  },
   "sidebar.unread.title": "No leídos",
   "sidebar.unread.label": { one: "No leídos, {count} chat", other: "No leídos, {count} chats" },
   "sidebar.unread.actions": "Acciones de No leídos",
@@ -172,7 +178,9 @@ export const messages = {
   "sidebar.delete.pending": "Eliminando…",
   "sidebar.delete.title": "¿Eliminar {name}?",
   "sidebar.delete.agentDescription":
-    "Esto elimina de la aplicación el agente y su conversación de OpenBot. Se eliminan su cola, recuerdos, rutinas y espacio de trabajo. El historial guardado por separado por el proveedor CLI conectado no se elimina.",
+    "Esto elimina de la aplicación el agente y su conversación de {productName}. Se eliminan su cola, recuerdos, rutinas y espacio de trabajo. El historial guardado por separado por el proveedor CLI conectado no se elimina.",
+  "sidebar.delete.agentDescriptionWithProviderHistory":
+    "Esto elimina de la aplicación el agente y su conversación de {productName}. Se eliminan su cola, recuerdos, rutinas y espacio de trabajo. El historial de sus chats que guarda el proveedor CLI conectado también se elimina. Codex solo archiva sus chats y parte del historial del proveedor puede quedar.",
   "sidebar.delete.channelDescription":
     "Esto detiene el canal. Su historial permanece en Canales eliminados solo para consulta. Puedes restaurarlo desde allí. Los agentes miembros se conservan.",
   "sidebar.delete.sectionDescription":
@@ -217,6 +225,6 @@ export const messages = {
   "sidebar.community.title": "Toma asiento.",
   "sidebar.community.body": "Hay un lugar para ti en el futuro de la IA. Únete a la comunidad en Discord y X.",
   "sidebar.community.joinDiscord": "Unirse a Discord",
-  "sidebar.community.followX": "Seguir a OpenBot en X",
+  "sidebar.community.followX": "Seguir a {productName} en X",
   "sidebar.community.dismiss": "Cerrar la invitación a la comunidad",
 } as const satisfies PartialTranslation<typeof source>;

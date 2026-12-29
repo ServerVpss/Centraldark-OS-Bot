@@ -2,6 +2,11 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/server";
 
 export const messages = {
+  "server.mcp.place": "Uygulamanın çalıştığı yer",
+  "server.mcp.placeLocal": "Bu sunucunun bilgisayarında",
+  "server.mcp.placeLocalHint": "Yerel bir adres kullanır. Diğer bilgisayarlar bağlanamaz.",
+  "server.mcp.placeRemote": "Başka bir bilgisayarda veya bulutta",
+  "server.mcp.relayHint": "İstekler ve yanıtlar {productName} üzerinden geçer. {productName} bunları saklamaz.",
   "server.connection.planEnded": "{name} için plan sona erdi",
   "server.connection.wakeFailed": "{name} başlatılamadı",
   "server.connection.startTimeout": "{name} zamanında başlamadı",
@@ -10,14 +15,14 @@ export const messages = {
   "server.connection.moving": "{name}, {plan} planına taşınıyor",
   "server.connection.startProgress": "{step} · {time}",
   "server.connection.providerLimit":
-    "Bulut sağlayıcısı şu anda yeni başlatmaları sınırlıyor. OpenBot kısa süre içinde yeniden deneyecek.",
+    "Bulut sağlayıcısı şu anda yeni başlatmaları sınırlıyor. {productName} kısa süre içinde yeniden deneyecek.",
   "server.connection.updating": "{name} güncelleniyor",
   "server.connection.loading": "{name} yükleniyor",
   "server.connection.connecting": "{name} sunucusuna bağlanılıyor",
   "server.connection.reconnecting": "{name} sunucusuna yeniden bağlanılıyor",
   "server.connection.unreachable": "{name} sunucusuna ulaşılamıyor",
   "server.connection.unreachableHint":
-    "Bilgisayarının açık olduğundan ve OpenBot'un açık olduğundan emin olun. Öyleyse başka bir ağ deneyin.",
+    "Bilgisayarının açık olduğundan ve {productName}'un açık olduğundan emin olun. Öyleyse başka bir ağ deneyin.",
   "server.connection.blocked": "{name} için işleminiz gerekiyor",
   "server.connection.nextRetry": "Sonraki deneme {seconds} saniye içinde.",
   "server.connection.wakeHint": "Sunucuyu başlatmak için bu çalışma alanını kullanın veya Tekrar dene'yi seçin.",
@@ -25,23 +30,34 @@ export const messages = {
   "server.connection.loadingHint": "Bu sunucu yüklenirken başka bir sunucu seçebilirsiniz.",
   "server.connection.cachedHint":
     "Yüklenen içerik ve taslaklar korunur. Sunucu işlemleri yeniden bağlandıktan sonra devam eder.",
+  "server.connection.waitingMessages": {
+    one: "{name} geri geldiğinde {count} mesaj gönderilecek.",
+    other: "{name} geri geldiğinde {count} mesaj gönderilecek.",
+  },
+  "server.connection.editWaiting": "Taslaklara taşı",
+  "server.connection.offlineReason":
+    "Bilgisayar muhtemelen uyku modunda veya kapalı ya da {productName} o bilgisayarda kapatılmış. Geri geldiğinde {productName} otomatik olarak yeniden bağlanır.",
+  "server.connection.offlineOwnerStep":
+    "Mac veya Windows bilgisayarsa {productName} ayarlarında “{setting}” seçeneğini açın. “{publish}” seçeneğinin açık olduğundan da emin olun.",
+  "server.connection.offlineMemberStep": "Çevrimdışı kalırsa sahibinden bilgisayarı başlatmasını isteyin.",
+  "server.connection.lastOnline": "Son çevrimiçi: {time}",
   "server.connection.computerOffline":
-    "{name} çevrimdışı. Bilgisayarının açık olduğundan, OpenBot'un açık olduğundan ve Sunucu ayarları > Üyeler bölümünde Bu sunucuyu yayımla seçeneğinin etkin olduğundan emin olun.",
+    "{name} çevrimdışı. Bilgisayarının açık olduğundan, {productName}'un açık olduğundan ve Sunucu ayarları > Üyeler bölümünde Bu sunucuyu yayımla seçeneğinin etkin olduğundan emin olun.",
   "server.connection.conversationFailed": "Konuşma yüklenemedi. Tekrar deneyin.",
   "server.connection.panelsFailed": "Bazı çalışma alanı panelleri yüklenemedi. Tekrar deneyin.",
   "server.connection.retry": "Tekrar dene",
   "server.connection.manage": "Ayarları aç",
+  "server.connection.switchAccount": "Hesap değiştir",
   "server.connection.restored": "{name} ile bağlantı yeniden kuruldu",
   "server.connection.details": "Ayrıntılar",
-
   "server.status.steps": "Bağlantı adımları",
-  "server.status.updateCause": "{name}, OpenBot {version} sürümünü yüklemek için yeniden başlıyor.",
-  "server.status.updateCauseNoVersion": "{name}, bir OpenBot güncellemesini yüklemek için yeniden başlıyor.",
-  "server.status.wakeCause": "{name} durdurulmuştu. OpenBot onu yeniden başlatıyor.",
+  "server.status.updateCause": "{name}, {productName} {version} sürümünü yüklemek için yeniden başlıyor.",
+  "server.status.updateCauseNoVersion": "{name}, bir {productName} güncellemesini yüklemek için yeniden başlıyor.",
+  "server.status.wakeCause": "{name} durdurulmuştu. {productName} onu yeniden başlatıyor.",
   "server.status.connectCause": "Bu uygulama {name} sunucusuna bağlanıyor.",
   "server.status.connectionCause": "Bu uygulamanın {name} ile bağlantısı kesildi. Otomatik olarak yeniden bağlanır.",
   "server.status.stepUpdate": "Güncellemeyi yükle",
-  "server.status.stepUpdateDetail": "OpenBot durur, güncellemeyi yükler ve yeniden başlar.",
+  "server.status.stepUpdateDetail": "{productName} durur, güncellemeyi yükler ve yeniden başlar.",
   "server.status.stepWake": "Sunucuyu başlat",
   "server.status.stepWakeDetail": "Bu birkaç dakika sürebilir.",
   "server.status.stepConnect": "Bağlan",
@@ -49,8 +65,8 @@ export const messages = {
   "server.status.stepLoad": "Çalışma alanını yükle",
   "server.status.stepLoadDetail": "Ajanlar ve sohbetler sunucudan yüklenir.",
   "server.status.elapsed": "Geçen süre: {time}",
-  "server.compatibility.updateClientTitle": "Bu OpenBot uygulaması güncellenmeli",
-  "server.compatibility.updateHostTitle": "{name} makinesindeki OpenBot güncellenmeli",
+  "server.compatibility.updateClientTitle": "Bu {productName} uygulaması güncellenmeli",
+  "server.compatibility.updateHostTitle": "{name} makinesindeki {productName} güncellenmeli",
   "server.compatibility.unsafeDataTitle": "Ana makine güvensiz veri gönderdi",
   "server.compatibility.cannotConnectTitle": "{name} sunucusuna bağlanılamıyor",
   "server.compatibility.safeModeTitle": "{name} başlamıyor",
@@ -59,7 +75,7 @@ export const messages = {
   "server.compatibility.updateHostDescription":
     "Ana makine, bu uygulamadan yalnızca daha eski protokolleri destekliyor. Ana makineyi güncelleyin ve yeniden deneyin.",
   "server.compatibility.unsafeDataDescription":
-    "Bilinen bir veri paketi geçersiz olduğu için OpenBot bu bağlantıyı durdurdu. Mevcut çalışma alanı verileriniz değişmedi.",
+    "Bilinen bir veri paketi geçersiz olduğu için {productName} bu bağlantıyı durdurdu. Mevcut çalışma alanı verileriniz değişmedi.",
   "server.compatibility.clientVersion": "İstemcinin sürümü",
   "server.compatibility.hostVersion": "Ana makinenin sürümü",
   "server.compatibility.negotiatedProtocol": "Kararlaştırılan protokol",
@@ -86,9 +102,9 @@ export const messages = {
   "server.join.account": "Hesap bilgisi",
   "server.join.emailBound": "Bu davet yalnızca e-postanın alıcısı için geçerlidir.",
   "server.join.unknownDate": "Belirsiz",
-  "server.add.title": "OpenBot'u harici bir sunucuda 7/24 çalıştırın",
+  "server.add.title": "{productName}'u harici bir sunucuda 7/24 çalıştırın",
   "server.add.description":
-    "OpenBot Sunucuları, bilgisayarınız kapalıyken bile ajanlarınızı ve rutinlerinizi çalışır durumda tutar. Altyapı ve bakımla biz ilgileniriz; sunucunuz teknik bir kurulum gerektirmeden kullanıma hazır olur.",
+    "{productName} Sunucuları, bilgisayarınız kapalıyken bile ajanlarınızı ve rutinlerinizi çalışır durumda tutar. Altyapı ve bakımla biz ilgileniriz; sunucunuz teknik bir kurulum gerektirmeden kullanıma hazır olur.",
   "server.add.billing.label": "Faturalama dönemi",
   "server.add.currency.label": "Para cinsi",
   "server.add.billing.monthly": "Her ay",
@@ -124,14 +140,14 @@ export const messages = {
   "server.local.creating": "Sunucu oluşturuluyor…",
   "server.local.createFailed": "Sunucu oluşturulamadı.",
   "server.local.createFailedRetry":
-    "Bir sorun oluştu. Tekrar deneyin. Yine başarısız olursa OpenBot'u yeniden başlatın.",
+    "Bir sorun oluştu. Tekrar deneyin. Yine başarısız olursa {productName}'u yeniden başlatın.",
   "server.local.limitReached":
     "Bu bilgisayarda en fazla {limit} sunucunuz olabilir. Yeni bir sunucu oluşturmak için birini silin.",
   "server.local.deleteConfirmTitle": "{name} silinsin mi?",
   "server.local.deleteConfirmDescription":
-    "OpenBot sunucuyu durdurur ve ajanlarını, sohbetlerini ve dosyalarını çöp kutusuna taşır.",
+    "{productName} sunucuyu durdurur ve ajanlarını, sohbetlerini ve dosyalarını çöp kutusuna taşır.",
   "server.local.deleteDefaultDescription":
-    "OpenBot yeniden başlar. Veritabanını, sohbetleri ve ajan klasörlerini 30 gün saklar, ardından sistemin çöp kutusuna taşır. Paylaşılan dosyalar, indirilenler ve diğer sunucular yerinde kalır.",
+    "{productName} yeniden başlar. Veritabanını, sohbetleri ve ajan klasörlerini 30 gün saklar, ardından sistemin çöp kutusuna taşır. Paylaşılan dosyalar, indirilenler ve diğer sunucular yerinde kalır.",
   "server.local.pairingHost": "Mobile Connect, {name} sunucusunu kullanır.",
   "server.local.pairingUnavailable":
     "Telefon eşlemek için sahibi olduğunuz bir sunucuyu seçin veya telefonunuzdan oturum açın.",
@@ -139,17 +155,17 @@ export const messages = {
   "server.local.retention": "Bu sunucuyu silindikten sonra 30 gün içinde geri yükleyebilirsiniz.",
   "server.local.restore": "Geri yükle",
   "server.local.restoreDescription":
-    "OpenBot yerel dosyaları geri yükler ve yeniden başlar. Üyeleri tekrar davet etmeniz gerekebilir.",
+    "{productName} yerel dosyaları geri yükler ve yeniden başlar. Üyeleri tekrar davet etmeniz gerekebilir.",
   "server.local.discard": "Çöpe taşı",
   "server.local.discardDescription":
-    "OpenBot dosyaları şimdi sistemin çöp kutusuna taşıyacak. Bu sunucuyu artık OpenBot üzerinden geri yükleyemezsiniz.",
+    "{productName} dosyaları şimdi sistemin çöp kutusuna taşıyacak. Bu sunucuyu artık {productName} üzerinden geri yükleyemezsiniz.",
   "server.local.deleting": "Sunucu siliniyor…",
   "server.local.deletedTitle": "{name} silindi",
   "server.install.title": "Başka bir bilgisayarda yeni sunucu",
   "server.install.description":
-    "Bu komutu size ait bir Linux bilgisayarda veya VPS'te çalıştırın. Komut OpenBot'u kurar ve sunucuyu bu hesaba ekler.",
+    "Bu komutu size ait bir Linux bilgisayarda veya VPS'te çalıştırın. Komut {productName}'u kurar ve sunucuyu bu hesaba ekler.",
   "server.install.making": "Bu hesap için komut oluşturuluyor…",
-  "server.install.failed": "OpenBot komut oluşturamadı. İnternet bağlantısını kontrol edin.",
+  "server.install.failed": "{productName} komut oluşturamadı. İnternet bağlantısını kontrol edin.",
   "server.install.copyForAgent": "Yapay zekâ ajanı için kopyala",
   "server.install.expiresIn": "Bir kez çalışır. {time} sonra sona erer.",
   "server.install.newCommand": "Yeni komut",
@@ -159,10 +175,10 @@ export const messages = {
   "server.install.offline": "{name} çevrimdışı.",
   "server.install.expired": "Bu komutun süresi doldu. Yeni bir komut oluşturun.",
   "server.install.agentPrompt":
-    'OpenBot\'u bu Linux sunucuya kur ve OpenBot hesabımda oturum aç.\nBu komutu root olarak çalıştır. Soru sormaz ve birkaç dakika sürer:\n\n{command}\n\n"OpenBot is connected to your account." satırı ve 0 çıkış koduyla biter.\nKomut 15 dakika boyunca bir kez çalışır. Hiçbir yere kaydetme.',
+    '{productName}\'u bu Linux sunucuya kur ve {productName} hesabımda oturum aç.\nBu komutu root olarak çalıştır. Soru sormaz ve birkaç dakika sürer:\n\n{command}\n\n"{productName} is connected to your account." satırı ve 0 çıkış koduyla biter.\nKomut 15 dakika boyunca bir kez çalışır. Hiçbir yere kaydetme.',
   "server.install.setUpWithAgent": "Bir ajanla kur",
   "server.install.sshAgentPrompt":
-    "Linux sunucuma SSH ile bağlan ve OpenBot'u sunucu olarak oraya kur.\n\nSSH adresi (user@host):",
+    "Linux sunucuma SSH ile bağlan ve {productName}'u sunucu olarak oraya kur.\n\nSSH adresi (user@host):",
   "server.add.limit.title": "Bu hesap en fazla sunucu sayısına ulaştı",
   "server.add.limit.description": {
     one: "Bir hesapta {count} ücretli sunucu olabilir. Sunucu eklemek için önce birini silin.",
@@ -182,17 +198,17 @@ export const messages = {
   "server.hosted.defaultName": "Bulut sunucum",
   "server.hosted.defaultNameNumbered": "Bulut sunucum {number}",
   "server.hosted.step.create": "Makineyi hazırla",
-  "server.hosted.step.start": "OpenBot'u çalıştır",
+  "server.hosted.step.start": "{productName}'u çalıştır",
   "server.hosted.step.connect": "Hesaba bağlan",
   "server.hosted.detail.create.reserve": "Size ait bir makine ayrılıyor",
-  "server.hosted.detail.create.copy": "OpenBot makineye yükleniyor",
+  "server.hosted.detail.create.copy": "{productName} makineye yükleniyor",
   "server.hosted.detail.create.key": "Tek seferlik oturum açma anahtarı ekleniyor",
   "server.hosted.detail.start.boot": "Makine başlatılıyor",
   "server.hosted.detail.start.restore": "Veriler geri yükleniyor",
   "server.hosted.detail.start.moveSave": "Verileriniz kaydediliyor",
   "server.hosted.detail.start.moveCopy": "Veriler yeni makineye kopyalanıyor",
-  "server.hosted.detail.start.app": "OpenBot çalıştırılıyor",
-  "server.hosted.detail.start.wait": "OpenBot'tan cevap bekleniyor",
+  "server.hosted.detail.start.app": "{productName} çalıştırılıyor",
+  "server.hosted.detail.start.wait": "{productName}'tan cevap bekleniyor",
   "server.hosted.detail.connect.signIn": "Sizin adınıza oturum açılıyor",
   "server.hosted.detail.connect.publish": "Sunucu hesabınıza kaydediliyor",
   "server.hosted.detail.connect.check": "Bağlantı denetleniyor",
@@ -260,7 +276,7 @@ export const messages = {
   "server.plan.deletedOn": "{date} tarihinde silinecek",
   "server.plan.dialogTitle": "Ajanlarını kaybetme",
   "server.plan.dialogDescription":
-    "{name}, planı sona erdiği için durdu. OpenBot {date} tarihinde ajanlarını tüm sohbetleri ve dosyalarıyla birlikte siler.",
+    "{name}, planı sona erdiği için durdu. {productName} {date} tarihinde ajanlarını tüm sohbetleri ve dosyalarıyla birlikte siler.",
   "server.plan.dialogDaysLeft": {
     one: "{count} gün kaldı",
     other: "{count} gün kaldı",
@@ -295,13 +311,13 @@ export const messages = {
   "server.settings.identityLocalOnly":
     "Bu sunucunun adı ve logosu sadece sunucuyu çalıştıran bilgisayardan değiştirilebilir.",
   "server.settings.publicationLocalOnly": "Yayını yalnızca yerel sunucu değiştirebilir.",
-  "server.compatibility.versionMismatchTitle": "{name} üzerinde farklı OpenBot sürümleri var",
+  "server.compatibility.versionMismatchTitle": "{name} üzerinde farklı {productName} sürümleri var",
   "server.compatibility.versionMismatchDescription":
     "Bağlantıda {protocol} protokolü kullanılıyor. Yeni özelliklerin bir kısmı çalışmayabilir. İstemci {clientVersion}; ana makine {hostVersion}.",
   "server.compatibility.versionMismatchUpdateHostDescription":
-    "Tüm özellikleri kullanmak için {name} üzerindeki OpenBot'u güncelleyin. Bağlantı {protocol} protokolünü kullanıyor. İstemci {clientVersion}; ana makine {hostVersion}.",
+    "Tüm özellikleri kullanmak için {name} üzerindeki {productName}'u güncelleyin. Bağlantı {protocol} protokolünü kullanıyor. İstemci {clientVersion}; ana makine {hostVersion}.",
   "server.compatibility.versionMismatchUpdateClientDescription":
-    "Tüm özellikleri kullanmak için bu OpenBot uygulamasını güncelleyin. Bağlantı {protocol} protokolünü kullanıyor. İstemci {clientVersion}; ana makine {hostVersion}.",
+    "Tüm özellikleri kullanmak için bu {productName} uygulamasını güncelleyin. Bağlantı {protocol} protokolünü kullanıyor. İstemci {clientVersion}; ana makine {hostVersion}.",
   "server.connection.failedTitle": "Bağlantı kurulamadı",
   "server.connection.failedDescription":
     "Bu sunucuya bağlanılamadı. Ana makinenin çevrimiçi olduğundan emin olun ve yeniden deneyin.",
@@ -319,7 +335,7 @@ export const messages = {
   "server.settings.desktopTitle": "Uzaktan masaüstü",
   "server.settings.desktopDescription": "Bu sunucunun masaüstünü yapılandırın veya ona bağlanın.",
   "server.settings.storageTitle": "Depolama alanı",
-  "server.settings.storageDescription": "OpenBot'un bu sunucunun diskinde neleri tuttuğunu ve boş alanı görün.",
+  "server.settings.storageDescription": "{productName}'un bu sunucunun diskinde neleri tuttuğunu ve boş alanı görün.",
   "server.settings.hostedSitesTitle": "Web siteleri",
   "server.settings.hostedSitesDescription":
     "Bu sunucudaki ajanların openbot.site adresinde yayımladığı statik siteler.",
@@ -356,9 +372,9 @@ export const messages = {
   "server.settings.nameTooLong": "{limit} karakteri geçmeyin.",
   "server.settings.actionFailedTitle": "Sunucudaki işlem yapılamadı",
   "server.settings.actionFailed": "Sunucudaki işlem yapılamadı.",
-  "server.settings.imageReadFailed": "OpenBot bu resmi okuyamıyor.",
+  "server.settings.imageReadFailed": "{productName} bu resmi okuyamıyor.",
   "server.settings.copyFailedTitle": "Kopyalama başarısız",
-  "server.settings.copyFailed": "OpenBot bu değeri kopyalayamıyor.",
+  "server.settings.copyFailed": "{productName} bu değeri kopyalayamıyor.",
   "server.settings.unavailableTitle": "Sunucu ayarlarına ulaşılamıyor",
   "server.settings.reset": "Baştan al",
   "server.settings.unsavedChanges": "Kaydedilmeyen değişiklikler var",
@@ -372,6 +388,10 @@ export const messages = {
   "server.settings.experimentalCrm": "CRM",
   "server.settings.experimentalCrmDescription":
     "CRM sayfasını sahiplere ve yöneticilere gösterin, ajanların CRM'i okumasına izin verin ve Stripe'ı eşitleyin. Kapattığınızda veriler kalır.",
+  "server.settings.appStudio": "App Studio",
+  "server.settings.appStudioDescription":
+    "App Studio'yu bu sunucunun tüm üyelerine gösterin. Üyeler sohbetle uygulama yapabilir. Kapattığınızda uygulamalar kalır. Diğer bilgisayarlardaki üyeler değişikliği yeniden bağlandıklarında görür.",
+  "server.settings.appStudioLoadFailed": "Bu sunucunun App Studio ayarı yüklenemedi.",
   "server.settings.backgroundCompaction": "Arka planda sıkıştırma",
   "server.settings.backgroundCompactionDescription":
     "Claude ve Pi ajanları çalışırken bir sıkıştırma hazırlar, böylece uzun bir sohbet bunu beklemez. Hazırlanan her sıkıştırma bir model çağrısı daha demektir.",
@@ -410,7 +430,7 @@ export const messages = {
   "server.settings.appearanceColorOption": "{color} sunucu rengi",
   "server.settings.appearanceReset": "Şekli ve rengi sıfırla",
   "server.settings.access": "Erişim izinleri",
-  "server.companySignIn.desktopOnly": "Çoklu oturum açmayı OpenBot masaüstü uygulamasında ayarlayın.",
+  "server.companySignIn.desktopOnly": "Çoklu oturum açmayı {productName} masaüstü uygulamasında ayarlayın.",
   "server.settings.publish": "Bu sunucuyu yayınla",
   "server.settings.published": "Sunucu yayınlandı",
   "server.settings.setUpDesktopTitle": "Uzak masaüstünü kur",
@@ -470,7 +490,7 @@ export const messages = {
   },
   "server.settings.agentLimitDefault": "Varsayılan ({count})",
   "server.settings.agentLimitOldApps":
-    "Bu sunucuda {count} ajandan fazlası olduğunda, güncel olmayan OpenBot uygulamaları güncellenene kadar sunucuya bağlanamaz.",
+    "Bu sunucuda {count} ajandan fazlası olduğunda, güncel olmayan {productName} uygulamaları güncellenene kadar sunucuya bağlanamaz.",
   "server.settings.agentLimitLoadFailed": "Bu sunucunun ajan sınırı yüklenemedi.",
   "server.settings.mediaApprovalCredits": "Şu miktarı aşınca sor",
   "server.settings.mediaApprovalCreditsUnit": "kredi",
@@ -486,6 +506,9 @@ export const messages = {
   "server.settings.memoryReviewOff": "Kapalı",
   "server.settings.memoryReviewTurns": { one: "Her {count} turda", other: "Her {count} turda" },
   "server.settings.memoryReviewLoadFailed": "Bellek incelemesi ayarı yüklenemedi.",
+  "server.settings.skillLimit": "Ajan başına beceri",
+  "server.settings.skillLimitDescription": "Bu sunucudaki her ajanın sahip olabileceği beceri sayısı.",
+  "server.settings.skillLimitLoadFailed": "Bu sunucunun beceri sınırı yüklenemedi.",
   "server.settings.skillLearning": "Beceri öğrenme",
   "server.settings.skillLearningDescription":
     "Bu sunucudaki ajanların öğrendiklerini beceri olarak kaydedip kaydetmeyeceği.",
@@ -502,6 +525,8 @@ export const messages = {
     "Üyelerin kullanabileceği ajanları seçin. Bir üye, Herkes ve kendi rolleri arasındaki en yüksek erişimi alır. Sahipler ve yöneticiler tüm ajanları kullanabilir.",
   "server.settings.remoteOnline": "Ana makine çevrimiçi. Yayını sahibi denetler.",
   "server.settings.remoteOffline": "Ana makine çevrimdışı. Yayını sahibi denetler.",
+  "server.settings.thisComputerPublication":
+    "Oturumunuz açık olduğu sürece {productName} bu bilgisayardaki sunucuları yayınlar.",
   "server.settings.reachable": "Çevrim içi erişilebilir. Yalnızca davet edilen kişiler oturum açabilir.",
   "server.settings.notReachable": "Çevrimiçi erişilemiyor. Mevcut üyeler ve davetler kalır.",
   "server.settings.notPublished": "Çevrim içi erişilemez.",
@@ -518,14 +543,24 @@ export const messages = {
   "server.settings.hostKeyChanged": "Son değişiklik",
   "server.settings.hostKeyChangedDescription": "{date}. Önceki anahtar ve yeni anahtar bu değişikliği imzaladı.",
   "server.settings.hostKeyOwnerOnly": "Sunucu anahtarını yalnızca sahip değiştirebilir.",
+  "server.settings.newServerTitle": "Yeni sunucu yap",
+  "server.settings.newServerDescription":
+    "Bu bilgisayar başka bir bilgisayardan, örneğin Geçiş Yardımcısı ile kopyalandıysa ve iki bilgisayar birbirinin sunucusunu görmüyorsa bunu kullanın.",
+  "server.settings.newServerAction": "Yeni sunucu",
+  "server.settings.newServerConfirmTitle": "Bu bilgisayar yeni bir sunucu yapılsın mı?",
+  "server.settings.newServerConfirmDescription":
+    "Bu bilgisayar yeni bir sunucu kimliği alır. Ajanları, sohbetleri ve dosyaları burada kalır. Eski sunucu; üyeleri, davetleri, kredileri, yayımlanan siteleri, webhook bağlantıları, diğer sunucularla bağlantıları ve Slack, Discord ve Telegram bağlantılarıyla diğer bilgisayarda kalır. Yeni sunucuda kişileri yeniden davet edin, siteleri yeniden yayımlayın, sunucuları ve sohbet uygulamalarını yeniden bağlayın.",
+  "server.settings.newServerDone": "Bu bilgisayar artık yeni bir sunucu",
   "server.settings.removeTitle": "Sunucuyu kaldır",
   "server.settings.removeDescription":
     "Bu sunucuyu tüm üyeler için hesap hizmetinden kaldırın. Bilgisayarı artık kullanılamadığında bunu kullanın.",
   "server.settings.removeConfirmTitle": "{name} kaldırılsın mı?",
   "server.settings.removeConfirmDescription":
-    "Bu işlem sunucuyu tüm üyeler için hesap hizmetinden kaldırır ve uzaktan erişimi sonlandırır. Bilgisayarındaki dosyalar ve sohbetler olduğu gibi kalır. Yeniden kullanmak için o bilgisayardan kaydedin.",
+    "Bu işlem sunucuyu tüm cihazlarınızda ve tüm üyeler için hesabınızdan kaldırır ve uzaktan erişimi sonlandırır. Bilgisayarındaki dosyalar ve sohbetler olduğu gibi kalır. Yeniden kullanmak için o bilgisayardaki {productName} uygulamasında Sunucunun ayarları > Katılımcılar bölümünde Bu sunucuyu yayınla seçeneğini açın. O bilgisayarda {productName} penceresi yoksa orada openbot mobile-connect komutunu çalıştırın. Diğer üyelere yeni bir davet gerekir.",
   "server.settings.removing": "Kaldırılıyor…",
   "server.settings.removedTitle": "{name} kaldırıldı",
+  "server.settings.removedDescription":
+    "Yeniden kullanmak için sunucunun bilgisayarındaki {productName} uygulamasında Sunucunun ayarları > Katılımcılar bölümünde Bu sunucuyu yayınla seçeneğini açın. O bilgisayarda {productName} penceresi yoksa orada openbot mobile-connect komutunu çalıştırın.",
   "server.settings.leaveTitle": "Sunucudan çık",
   "server.settings.leaveDescription": "Bu sunucuyu sunucu listenizden kaldırır. Sunucu ve diğer üyeleri kalır.",
   "server.settings.leaveConfirmTitle": "{name} sunucusundan ayrılınsın mı?",
@@ -539,7 +574,7 @@ export const messages = {
   "server.settings.restartTitle": "Yeniden başlat",
   "server.settings.restarting": "Yeniden başlatılıyor…",
   "server.settings.restartedTitle": "{name} yeniden başlatılıyor",
-  "server.settings.restartHiddenDescription": "Sunucu geri geldiğinde OpenBot otomatik olarak yeniden bağlanır.",
+  "server.settings.restartHiddenDescription": "Sunucu geri geldiğinde {productName} otomatik olarak yeniden bağlanır.",
   "server.settings.restartHide": "Gizle",
   "server.settings.restartProgressTitle": "{name} yeniden başlatılıyor",
   "server.settings.restartProgressDescription":
@@ -636,15 +671,27 @@ export const messages = {
     one: "Bu sunucu {count} üye sınırına ulaştı. Yeni bir kişiyi davet etmek için bir üyeyi kaldırın.",
     other: "Bu sunucu {count} üye sınırına ulaştı. Yeni bir kişiyi davet etmek için bir üyeyi kaldırın.",
   },
+  "server.invite.planFull": {
+    one: "Bu sunucunun planı, sahibi dahil {count} üyeye izin verir. Daha fazla kişi davet etmek için Faturalama bölümünde planı değiştirin.",
+    other:
+      "Bu sunucunun planı, sahibi dahil {count} üyeye izin verir. Daha fazla kişi davet etmek için Faturalama bölümünde planı değiştirin.",
+  },
+  "server.invite.planFullAskOwner": {
+    one: "Bu sunucunun planı, sahibi dahil {count} üyeye izin verir. Daha fazla kişi davet etmek için sunucu sahibinden planı değiştirmesini isteyin.",
+    other:
+      "Bu sunucunun planı, sahibi dahil {count} üyeye izin verir. Daha fazla kişi davet etmek için sunucu sahibinden planı değiştirmesini isteyin.",
+  },
+  "server.invite.planFullLicense":
+    "Lisansınızda boş kullanıcı yok, bu yüzden yeni bir kişi lisansınıza da 1 kullanıcı ekler.",
   "server.invite.qrLabel": "Davetin QR kodu",
-  "server.invite.qrDescription": "Bu sunucuya katılmak için bu kodu OpenBot Mobile'da tarayın.",
+  "server.invite.qrDescription": "Bu sunucuya katılmak için bu kodu {productName} Mobile'da tarayın.",
   "server.invite.accepted": "Davet onaylandı",
   "server.invite.expired": "Davetin süresi geçti",
   "server.invite.sent": "Davet yollandı",
   "server.invite.linkReady": "Davet linki hazır",
   "server.invite.acceptedDescription": "Katılımcı sunucuya girdi. Bir başkasını çağırmak için yeni bir link üretin.",
   "server.invite.expiredDescription": "Birini çağırmak için yeni bir link üretin.",
-  "server.invite.linkReadyDescription": "Bağlantıyı paylaşın veya QR kodunu OpenBot Mobile'da tarayın.",
+  "server.invite.linkReadyDescription": "Bağlantıyı paylaşın veya QR kodunu {productName} Mobile'da tarayın.",
   "server.invite.pendingTitle": "Cevap bekleyen davetler",
   "server.invite.pendingCount": "{total} davet bekliyor",
   "server.invite.noPending": "Cevap bekleyen davet yok.",
@@ -672,7 +719,7 @@ export const messages = {
   "server.desktop.connectionUnavailable": "Bağlantı kurulamıyor",
   "server.desktop.hostOffline": "Ana makine çevrimdışı",
   "server.desktop.hostOfflineDescription": "Masaüstünü açmadan önce ana makineyle yeniden bağlantı kurun.",
-  "server.desktop.hostUpdateDescription": "Uzaktan denetimi kullanmak için ana makinedeki OpenBot'u güncelleyin.",
+  "server.desktop.hostUpdateDescription": "Uzaktan denetimi kullanmak için ana makinedeki {productName}'u güncelleyin.",
   "server.desktop.serviceAvailable": "Servis çalışıyor",
   "server.desktop.serviceNotReady": "Servis hazır değil",
   "server.desktop.serviceNotReadyDescription":
@@ -686,7 +733,7 @@ export const messages = {
   "server.desktop.accessMembers": "Tüm üyeler",
   "server.desktop.askLabel": "Bu bilgisayarda sor",
   "server.desktop.askDescription":
-    "Her oturum, bu bilgisayarın başındaki bir kişi izin verene kadar bekler. 30 saniye içinde yanıt gelmezse OpenBot oturumu reddeder.",
+    "Her oturum, bu bilgisayarın başındaki bir kişi izin verene kadar bekler. 30 saniye içinde yanıt gelmezse {productName} oturumu reddeder.",
   "server.desktop.activeTitle": "Etkin uzak masaüstü oturumları: {active}",
   "server.desktop.activeDescription": "Her oturumu hemen sonlandırır. Üyeler yeniden isteyebilir.",
   "server.desktop.stopAll": "Tüm uzaktan kontrolü durdur",
@@ -698,9 +745,9 @@ export const messages = {
   "server.settings.providersSwitchNote": "Yapay zeka sağlayıcılarını yönetmek için {name} sunucusuna geçin.",
   "server.settings.providersSwitch": "Bu sunucuya geçiş yap",
   "server.settings.updatesTitle": "Güncelleme",
-  "server.settings.updatesDescription": "Bu sunucunun çalıştığı bilgisayarda OpenBot'u güncelleyin.",
-  "server.update.hostTitle": "{name} üzerindeki OpenBot",
-  "server.update.version": "OpenBot {version}",
+  "server.settings.updatesDescription": "Bu sunucunun çalıştığı bilgisayarda {productName}'u güncelleyin.",
+  "server.update.hostTitle": "{name} üzerindeki {productName}",
+  "server.update.version": "{productName} {version}",
   "server.update.status.idle": "En son sürümü bulmak için güncellemeleri denetleyin.",
   "server.update.status.checking": "Güncellemeler denetleniyor…",
   "server.update.status.available": "{version} kullanılabilir.",
@@ -708,28 +755,28 @@ export const messages = {
   "server.update.status.downloadingUnknown": "{version} indiriliyor…",
   "server.update.status.ready": "{version} indirildi, hazır.",
   "server.update.status.installing": "{name}, güncellemeyi kurmak için yeniden başlıyor.",
-  "server.update.status.upToDate": "{name} üzerindeki OpenBot güncel.",
+  "server.update.status.upToDate": "{name} üzerindeki {productName} güncel.",
   "server.update.status.checkFailed": "{name} güncellemeleri denetleyemedi. Tekrar deneyin.",
   "server.update.status.downloadFailed": "{name} güncellemeyi indiremedi. Yeniden deneyin.",
   "server.update.status.installFailed":
-    "{name} güncellemeyi kuramadı. O bilgisayarda başka hiçbir kullanıcının OpenBot çalıştırmadığından emin olun ve yeniden deneyin.",
+    "{name} güncellemeyi kuramadı. O bilgisayarda başka hiçbir kullanıcının {productName} çalıştırmadığından emin olun ve yeniden deneyin.",
   "server.update.releaseCheckFailed":
     "{name} sürüm akışını okuyamadı. Ana makinenin ağ bağlantısını kontrol edin, ardından tekrar deneyin.",
   "server.update.releaseUnavailable":
     "Bu derleme için sürüm denetimleri kullanılamıyor. Ana makine yöneticisinden uyumlu bir sürümü kontrol etmesini isteyin.",
   "server.update.externalTitle": "Kurulumu ana makine yönetir",
   "server.update.path.hostManager":
-    "OpenBot Host Manager, tüm kullanıcılar boştayken güncellemeleri yükler. Bir güncelleme başlamazsa ana makine yöneticisinden Host Manager durumunu kontrol etmesini isteyin.",
+    "{productName} Host Manager, tüm kullanıcılar boştayken güncellemeleri yükler. Bir güncelleme başlamazsa ana makine yöneticisinden Host Manager durumunu kontrol etmesini isteyin.",
   "server.update.path.hosted":
     "Barındırılan hizmet güncellemeleri arka planda indirir. İndirilen bir güncelleme, sunucu bir sonraki başlatılışında başlar. Sunucuyu durdurup sürdürmeden önce etkin çalışmanın bitmesini bekleyin. Sunucu eski bir sürümde kalırsa ana makine yöneticisiyle iletişime geçin.",
   "server.update.path.system":
-    "En son sürümü yüklemek için ana makinede sudo openbot update komutunu çalıştırın. Bu komut OpenBot'u durdurur. Önce etkin çalışmanın bitmesini bekleyin. Otomatik indirmeler bir sonraki önyüklemede yüklenir.",
+    "En son sürümü yüklemek için ana makinede sudo openbot update komutunu çalıştırın. Bu komut {productName}'u durdurur. Önce etkin çalışmanın bitmesini bekleyin. Otomatik indirmeler bir sonraki önyüklemede yüklenir.",
   "server.update.path.container":
-    "Docker ana makinesinde yeni OpenBot görüntüsünü çekin ve kapsayıcıyı aynı veri birimleriyle yeniden oluşturun. Önce etkin çalışmanın bitmesini bekleyin. Verilerinizi korumak için mevcut birimleri saklayın.",
+    "Docker ana makinesinde yeni {productName} görüntüsünü çekin ve kapsayıcıyı aynı veri birimleriyle yeniden oluşturun. Önce etkin çalışmanın bitmesini bekleyin. Verilerinizi korumak için mevcut birimleri saklayın.",
   "server.update.path.manual":
-    "Bu kurulum kendini değiştiremez. Ana makine yöneticisinden uyumlu sürümü github.com/openbot-hub/openbot/releases adresinden yüklemesini isteyin. Mevcut OpenBot verilerini saklayın.",
+    "Bu kurulum kendini değiştiremez. Ana makine yöneticisinden uyumlu sürümü github.com/openbot-hub/openbot/releases adresinden yüklemesini isteyin. Mevcut {productName} verilerini saklayın.",
   "server.update.path.unavailable":
-    "Bu bir geliştirme derlemesidir. Güncellemeleri denetlemek için yüklü bir OpenBot sürümü kullanın.",
+    "Bu bir geliştirme derlemesidir. Güncellemeleri denetlemek için yüklü bir {productName} sürümü kullanın.",
   "server.update.check": "Güncellemeleri denetle",
   "server.update.start": "Boştayken güncelle",
   "server.update.restartNow": "Hemen yeniden başlat",
@@ -739,7 +786,7 @@ export const messages = {
   "server.update.requestedBy": "Bu güncellemeyi {member} istedi.",
   "server.update.automatic": "{name} güncellemeleri otomatik kurar.",
   "server.update.autoDownloadTitle": "Güncellemeleri otomatik indir",
-  "server.update.autoDownloadDescription": "{name}, OpenBot'un her yeni sürümünü çıkar çıkmaz indirir.",
+  "server.update.autoDownloadDescription": "{name}, {productName}'un her yeni sürümünü çıkar çıkmaz indirir.",
   "server.update.autoInstallTitle": "Güncellemeleri otomatik kur",
   "server.update.autoInstallDescription":
     "{name}, ajanları boşta olduğunda indirilmiş bir güncellemeyle yeniden başlar. Üyelerin bağlantısı kısa süre kesilir ve otomatik olarak yeniden bağlanırlar.",
@@ -749,42 +796,44 @@ export const messages = {
   "server.update.waitingFor": "Şunlar bekleniyor: {reasons}.",
   "server.update.disabledTitle": "Uzaktan güncelleme kapalı",
   "server.update.disabledDescription":
-    "{name} kullanıcısı, sunucu üyelerinden gelen güncellemeleri kapattı. Ondan OpenBot'u güncellemesini isteyin veya o bilgisayarda Ayarlar > Güncellemeler bölümünü açıp “Sunucu üyelerinin güncellemesine izin ver” seçeneğini açmasını isteyin.",
+    "{name} kullanıcısı, sunucu üyelerinden gelen güncellemeleri kapattı. Ondan {productName}'u güncellemesini isteyin veya o bilgisayarda Ayarlar > Güncellemeler bölümünü açıp “Sunucu üyelerinin güncellemesine izin ver” seçeneğini açmasını isteyin.",
   "server.update.managedTitle": "Güncellemeleri OpenBot Host Manager yönetiyor",
   "server.update.managedDescription":
-    "{name} sunucusunu OpenBot Host Manager günceller. Ana makine yöneticisiyle iletişime geçin.",
+    "{name} sunucusunu {productName} Host Manager günceller. Ana makine yöneticisiyle iletişime geçin.",
   "server.update.unsupportedTitle": "{name} kendini güncelleyemez",
-  "server.update.unsupportedDescription": "Bu OpenBot sürümünde güncelleyici yok. {name} üzerine yeni bir sürüm kurun.",
+  "server.update.unsupportedDescription": "Bu {productName} sürümünde güncelleyici yok. {name} üzerine yeni bir sürüm kurun.",
   "server.update.restarting": "Yeniden başlıyor…",
   "server.update.loadFailed": "{name} için güncelleme durumu getirilemedi.",
   "server.update.hostAction": "Ana makineyi yenile",
-  "server.update.dialog.offerTitle": "{name} sunucusunu OpenBot {version} sürümüne güncelle",
+  "server.update.dialog.offerTitle": "{name} sunucusunu {productName} {version} sürümüne güncelle",
   "server.update.dialog.offerDescription":
-    "{name}, OpenBot {current} kullanıyor. Önce güncellemeyi indirir, ardından yeniden başlar.",
+    "{name}, {productName} {current} kullanıyor. Önce güncellemeyi indirir, ardından yeniden başlar.",
   "server.update.dialog.offerReadyDescription":
-    "{name}, OpenBot {current} kullanıyor. Güncelleme indirildi. {name}, güncellemeyi yüklemek için yeniden başlar.",
+    "{name}, {productName} {current} kullanıyor. Güncelleme indirildi. {name}, güncellemeyi yüklemek için yeniden başlar.",
   "server.update.dialog.progressTitle": "{name} güncelleniyor",
   "server.update.dialog.progressDescription": "{time} · Bu pencereyi gizleyebilirsiniz.",
-  "server.update.dialog.doneTitle": "{name}, OpenBot {version} sürümünde",
+  "server.update.dialog.doneTitle": "{name}, {productName} {version} sürümünde",
   "server.update.dialog.doneDescription": "Güncelleme {time} sürdü.",
   "server.update.dialog.failedTitle": "{name} güncellenmedi",
   "server.update.dialog.restartFailed":
     "{name} tekrar çevrim içi olmadı. Ana makineyi kontrol edin, ardından tekrar deneyin.",
-  "server.update.dialog.notInstalled": "{name}, OpenBot {current} ile yeniden başladı. Güncellemeyi tekrar deneyin.",
+  "server.update.dialog.notInstalled": "{name}, {productName} {current} ile yeniden başladı. Güncellemeyi tekrar deneyin.",
   "server.update.dialog.steps": "Güncelleme adımları",
-  "server.update.dialog.downloadStep": "OpenBot {version} sürümünü indir",
+  "server.update.dialog.downloadStep": "{productName} {version} sürümünü indir",
   "server.update.dialog.downloadPending": "İndirme sırasında ajanlar çalışmaya devam eder.",
   "server.update.dialog.downloadPreparing": "İndirme hazırlanıyor…",
   "server.update.dialog.downloadRunning": "{progress} · Ajanlar çalışmaya devam ediyor.",
   "server.update.dialog.downloadDone": "İndirildi.",
+  "server.update.dialog.downloadFailed":
+    "Son indirme başarısız oldu. Tekrar başarısız olursa ana makine yöneticisiyle iletişime geçin.",
   "server.update.dialog.restartStep": "{name} sunucusunu yeniden başlat",
   "server.update.dialog.restartPending": "Üyelerin bağlantısı yaklaşık bir dakika kesilir.",
   "server.update.dialog.restartWaiting": "Bitmesi beklenen işler: {reasons}.",
   "server.update.dialog.restartSoon": "Yeniden başlatma birazdan başlıyor.",
-  "server.update.dialog.restartRunning": "OpenBot {version} başlatılıyor…",
+  "server.update.dialog.restartRunning": "{productName} {version} başlatılıyor…",
   "server.update.dialog.onlineStep": "Tekrar çevrim içi",
   "server.update.dialog.onlinePending": "Üyeler otomatik olarak tekrar bağlanır.",
-  "server.update.dialog.onlineDone": "{time} sonra OpenBot {version} sürümünde.",
+  "server.update.dialog.onlineDone": "{time} sonra {productName} {version} sürümünde.",
   "server.update.dialog.waitIdle": "Ajanlar boşta olana kadar bekle",
   "server.update.dialog.waitIdleDescription":
     "Yeniden başlatma, ajan turlarının ve rutin çalıştırmalarının bitmesini bekler.",
@@ -810,15 +859,25 @@ export const messages = {
   "server.update.reason.fileTransfer": "süren bir dosya aktarımı",
   "server.update.reason.browserControl": "bir ajanın tarayıcı denetimi",
   "server.update.reason.updateOperation": "güncellemenin başka bir adımı",
-  "server.update.reason.initialization": "OpenBot'un başlaması",
+  "server.update.reason.temporarySpace": "sunucudaki geçici dosyalar için boş alan",
+  "server.update.reason.initialization": "{productName}'un başlaması",
   "server.update.reason.openQuestion": "bir ajanın sorusuna yanıt",
+  "server.update.reason.computerInUse": "bilgisayardan ayrılmanız",
+  "server.update.reason.unsavedWork": "kaydedilmemiş metin veya dosyalar",
+  "server.update.reason.openWindow": "açık bir {productName} penceresi",
+  "server.update.reason.openTerminal": "açık bir terminal",
+  "server.update.reason.voiceCall": "süren bir sesli arama veya kayıt",
+  "server.update.reason.battery": "güç adaptörünün takılması",
+  "server.update.reason.routineDue": "yakında başlayacak bir rutin",
+  "server.update.reason.releaseCheck": "sürümün kontrolü",
+  "server.update.reason.clientUse": "bu sunucuyu kullanan bir kişi",
   "server.update.reason.other": "diğer işler",
   "server.restartNotice.waitingTitle": "{name}, güncellemeyi kurmak için yeniden başlıyor",
-  "server.restartNotice.waitingVersionTitle": "{name}, OpenBot {version} sürümünü kurmak için yeniden başlıyor",
+  "server.restartNotice.waitingVersionTitle": "{name}, {productName} {version} sürümünü kurmak için yeniden başlıyor",
   "server.restartNotice.waitingDescription":
-    "Yeniden başlatma, ajanlar boşta olana kadar bekler. Bağlantınız kısa süre kesilir, ardından OpenBot otomatik olarak yeniden bağlanır.",
+    "Yeniden başlatma, ajanlar boşta olana kadar bekler. Bağlantınız kısa süre kesilir, ardından {productName} otomatik olarak yeniden bağlanır.",
   "server.restartNotice.restartingTitle": "{name}, güncellemeyi kurmak için yeniden başlıyor",
-  "server.restartNotice.restartingDescription": "{name} geri geldiğinde OpenBot otomatik olarak yeniden bağlanır.",
+  "server.restartNotice.restartingDescription": "{name} geri geldiğinde {productName} otomatik olarak yeniden bağlanır.",
   "server.restartNotice.backTitle": "{name} yeniden çevrimiçi",
   "server.settings.personalityTitle": "Kişilik",
   "server.settings.personalityDescription": "Bu sunucudaki ajanların sizinle nasıl konuşacağını seçin.",
@@ -864,7 +923,7 @@ export const messages = {
   "server.ownerTransfer.incomingStays":
     "Sunucudaki sağlayıcı oturumları, kayıtlı anahtarlar, Vault girişleri, tarayıcı oturumları ve bağlı uygulamalar orada kalır ve bunları kullanabilirsiniz.",
   "server.ownerTransfer.incomingMachine":
-    "Sunucuyu çalıştıran bilgisayarda hâlâ oturum açabilen herkes OpenBot hesabınızı kullanabilir. O bilgisayarın parolalarını ve SSH anahtarlarını değiştirin.",
+    "Sunucuyu çalıştıran bilgisayarda hâlâ oturum açabilen herkes {productName} hesabınızı kullanabilir. O bilgisayarın parolalarını ve SSH anahtarlarını değiştirin.",
   "server.ownerTransfer.later": "Sonra",
   "server.ownerTransfer.decline": "Reddet",
   "server.ownerTransfer.accept": "Kabul et",
@@ -878,14 +937,14 @@ export const messages = {
   "server.settings.computerAccessTitle": "Bilgisayarınız",
   "server.settings.computerAccess": "Bu bilgisayarı ajanlarla paylaş",
   "server.settings.computerAccessDescription":
-    "Böylece bu sunucudaki ajanlar, siz istediğinizde bu bilgisayarda komut çalıştırabilir, dosya okuyup yazabilir, sayfa açabilir ve ekran görüntüsü alabilir. Bunu yalnızca kendi mesajlarınız kullanabilir ve yalnızca OpenBot burada açıkken.",
+    "Böylece bu sunucudaki ajanlar, siz istediğinizde bu bilgisayarda komut çalıştırabilir, dosya okuyup yazabilir, sayfa açabilir ve ekran görüntüsü alabilir. Bunu yalnızca kendi mesajlarınız kullanabilir ve yalnızca {productName} burada açıkken.",
   "server.settings.computerAccessComputerUseDescription":
-    "Bu sunucudaki ajanlar, siz istediğinizde bu bilgisayarda komut çalıştırabilir, dosya okuyup yazabilir, sayfa açabilir, ekran görüntüsü alabilir ve Computer Use ile uygulamalarınızı fare ve klavyeyle kullanabilir. Bunu yalnızca kendi mesajlarınız kullanabilir ve yalnızca OpenBot burada açıkken.",
+    "Bu sunucudaki ajanlar, siz istediğinizde bu bilgisayarda komut çalıştırabilir, dosya okuyup yazabilir, sayfa açabilir, ekran görüntüsü alabilir ve Computer Use ile uygulamalarınızı fare ve klavyeyle kullanabilir. Bunu yalnızca kendi mesajlarınız kullanabilir ve yalnızca {productName} burada açıkken.",
   "server.settings.computerAccessMode": "Onay",
   "server.settings.computerAccessAsk": "Her seferinde sor",
   "server.settings.computerAccessFull": "Tam erişim",
   "server.settings.computerAccessAskDescription":
-    "OpenBot her işlemden önce size sorar. Paylaşımı kapatana veya OpenBot'tan çıkana kadar bir ajana her zaman izin verebilirsiniz.",
+    "{productName} her işlemden önce size sorar. Paylaşımı kapatana veya {productName}'tan çıkana kadar bir ajana her zaman izin verebilirsiniz.",
   "server.settings.computerAccessFullDescription":
     "Ajanlar işlemleri soru sormadan yapar. Bunu yalnızca güvendiğiniz bir sunucuda kullanın: sunucuyu kontrol eden kişiler bu bilgisayarı da kontrol edebilir.",
   "server.settings.computerAccessLoadFailed": "Bilgisayar paylaşım ayarı yüklenemedi.",

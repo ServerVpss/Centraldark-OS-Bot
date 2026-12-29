@@ -18,6 +18,10 @@ import type {
   EmailInlinePicture,
   EmailListInput,
   EmailListPage,
+  EmailLocateInput,
+  EmailLocateResult,
+  EmailMessageLinkInput,
+  EmailMessageLinkResult,
   EmailOverview,
   EmailPictureData,
   EmailPictureResult,
@@ -25,6 +29,7 @@ import type {
   EmailSaveResult,
   EmailSendInput,
   EmailSendResult,
+  EmailSentFromResult,
   EmailSettings,
   EmailSignatureCardInput,
   EmailSignatureCardList,
@@ -43,6 +48,7 @@ import type {
 } from "@openbot/contracts/ipc";
 import type { EmailPdfPreview } from "@openbot/ui/features/email/email-model";
 import { appPort } from "../../app-port";
+import { onServerReconnect } from "../../server-reconnect";
 import { releaseFilePreviewPage } from "../conversation/conversation-port";
 
 export type EmailChangeCause = "change" | "templates" | "resync";
@@ -52,6 +58,14 @@ export interface EmailFeatures {
   files: boolean;
   signatureCards: boolean;
   domainRules: boolean;
+  bcc: boolean;
+  links: boolean;
+}
+
+export interface EmailLinkTarget {
+  serverId: string;
+  webOrigin: string;
+  copy(text: string): Promise<void>;
 }
 
 export interface EmailHost {
@@ -80,6 +94,9 @@ export interface EmailHost {
   addPicture(input: EmailPictureUpload): Promise<EmailPictureResult>;
   picture(input: EmailTemplateRef): Promise<EmailPictureData>;
   suggest(input: EmailSuggestInput): Promise<EmailSuggestResult>;
+  messageLink(input: EmailMessageLinkInput): Promise<EmailMessageLinkResult>;
+  locate(input: EmailLocateInput): Promise<EmailLocateResult>;
+  sentFrom(input: EmailLocateInput): Promise<EmailSentFromResult>;
   previewPdf(input: EmailAttachmentInput): Promise<EmailPdfPreview | null>;
   saveAttachment(input: EmailAttachmentInput): Promise<boolean>;
   inlinePicture(input: EmailAttachmentInput): Promise<EmailInlinePicture>;
@@ -118,6 +135,9 @@ export function desktopEmailHost(serverId: string): EmailHost {
     addPicture: (input) => api().addPicture(input, serverId),
     picture: (input) => api().picture(input, serverId),
     suggest: (input) => api().suggest(input, serverId),
+    messageLink: (input) => api().messageLink(input, serverId),
+    locate: (input) => api().locate(input, serverId),
+    sentFrom: (input) => api().sentFrom(input, serverId),
     async previewPdf(input) {
       const url = await api().previewPdf(input, serverId);
       return url ? { url, release: () => releaseFilePreviewPage(url) } : null;
@@ -136,12 +156,7 @@ export function desktopEmailHost(serverId: string): EmailHost {
         if (scoped.event.type === "email-changed") listener("change");
         else if (scoped.event.type === "email-templates-changed") listener("templates");
       });
-      let online: boolean | undefined;
-      const reconnect = window.openbot.servers.onEvent((servers) => {
-        const now = servers.some((server) => server.id === serverId && server.state === "online");
-        if (now && online === false) listener("resync");
-        online = now;
-      });
+      const reconnect = onServerReconnect(serverId, () => listener("resync"));
       return () => {
         events();
         reconnect();

@@ -7,19 +7,19 @@ export const messages = {
   "error.workflow.annotation": "Teksty, notatki i kształty nie mogą mieć połączeń.",
   "error.workflow.port": "Krok nie może przyjąć tego typu danych.",
   "error.workflow.unknownValue":
-    "Ten OpenBot nie zna ustawienia jednego z kroków. Zaktualizuj OpenBot i spróbuj ponownie.",
+    "Ten {productName} nie zna ustawienia jednego z kroków. Zaktualizuj {productName} i spróbuj ponownie.",
   "error.workflow.branch": "Tylko warunek może mieć połączenia tak i nie.",
   "error.workflow.conditionBranch": "Każde połączenie z warunku musi być tak albo nie.",
   "error.workflow.duplicateEdge": "Te dwa kroki mają już to połączenie.",
   "error.workflow.serverTooOld":
-    "Ten serwer nie obsługuje przepływów pracy. Zaktualizuj OpenBot na komputerze, na którym działa.",
-  "error.workflow.newerSteps": "Ten przepływ ma kroki z nowszej wersji OpenBot. Zaktualizuj OpenBot, aby go zmienić.",
-  "error.workflow.nodeUnsupported": "Ta wersja OpenBot nie może jeszcze uruchamiać kroków obrazu, pliku i wiadomości.",
+    "Ten serwer nie obsługuje przepływów pracy. Zaktualizuj {productName} na komputerze, na którym działa.",
+  "error.workflow.newerSteps": "Ten przepływ ma kroki z nowszej wersji {productName}. Zaktualizuj {productName}, aby go zmienić.",
+  "error.workflow.nodeUnsupported": "Ta wersja {productName} nie może jeszcze uruchamiać kroków obrazu, pliku i wiadomości.",
   "error.workflow.approvalAlone":
     "Krok zatwierdzenia nie może działać sam. Uruchom przepływ pracy albo uruchom go od tego kroku.",
-  "error.workflow.interrupted": "OpenBot zatrzymał się podczas tego kroku. Uruchom go ponownie.",
+  "error.workflow.interrupted": "{productName} zatrzymał się podczas tego kroku. Uruchom go ponownie.",
   "error.workflow.agentMissing": "Wybierz agenta dla tego kroku.",
-  "error.workflow.handoffFailed": "OpenBot nie mógł wysłać tego kroku do jego agenta.",
+  "error.workflow.handoffFailed": "{productName} nie mógł wysłać tego kroku do jego agenta.",
   "error.workflow.agentStepEnded": "Wiadomość do agenta została usunięta, zanim odpowiedział.",
   "error.workflow.agentStepStopped": "Agent zatrzymał się, zanim odpowiedział na ten krok. Uruchom krok ponownie.",
   "error.workflow.conditionUnclear": "Model nie odpowiedział tak ani nie.",
@@ -35,6 +35,9 @@ export const messages = {
   "error.workflow.checkInvalid":
     "Warunek sprawdzenia w tym kroku jest nieprawidłowy. Popraw go i uruchom krok ponownie.",
   "error.workflow.modelFailed": "Model nie mógł odpowiedzieć. Uruchom krok ponownie.",
+  "error.workflow.modelNoAnswer": "Model nie dał użytecznej odpowiedzi. Wybierz inny model albo uruchom krok ponownie.",
+  "error.workflow.modelStopped":
+    "Model zatrzymał się przed odpowiedzią. Uruchom krok ponownie albo wybierz inny model.",
   "error.workflow.modelTimedOut":
     "Model nie odpowiedział na czas. Wybierz mniejszy wysiłek lub szybszy model dla tego kroku, a potem uruchom go ponownie.",
   "error.workflow.modelToolUse":
@@ -44,9 +47,11 @@ export const messages = {
   "error.workflow.modelImageType":
     "Krok modelu może czytać tylko obrazy PNG, JPEG, GIF i WebP. Połącz obraz jednego z tych typów.",
   "error.workflow.modelUnavailable": "Model tego kroku jest niedostępny. Wybierz inny model dla tego kroku.",
+  "error.workflow.providerNoSteps":
+    "{provider} nie może uruchamiać kroków przepływu pracy. Wybierz dla tego kroku model innego dostawcy.",
   "error.workflow.providerBusy": "Dostawca jest zajęty. Poczekaj kilka minut, a potem uruchom krok ponownie.",
   "error.workflow.providerOffline":
-    "OpenBot nie mógł połączyć się z dostawcą. Sprawdź połączenie z internetem, a potem uruchom krok ponownie.",
+    "{productName} nie mógł połączyć się z dostawcą. Sprawdź połączenie z internetem, a potem uruchom krok ponownie.",
   "error.workflow.providerBilling":
     "Konto nie ma środków albo jego plan nie obejmuje tego modelu. Sprawdź plan albo wybierz inny model.",
   "error.workflow.modelRefused": "Dostawca nie pozwala na ten model dla tego konta. Wybierz inny model.",
@@ -72,11 +77,14 @@ export const messages = {
   "error.workflow.stepMissing": "Ten krok już nie istnieje.",
   "error.workflow.nodeMissing": "Tego kroku nie ma w przepływie pracy.",
   "error.workflow.runMissing": "To uruchomienie już nie istnieje.",
+  "error.workflow.queuedMissing": "To oczekujące zdarzenie już nie istnieje.",
+  "error.workflow.githubItemBusy":
+    "Uruchomienie dla tego zgłoszenia lub pull requesta jest nadal otwarte. To zdarzenie zacznie się, gdy to uruchomienie się skończy.",
   "error.workflow.notRetryable": "Ponownie można uruchomić tylko krok, który się nie powiódł lub został zatrzymany.",
   "error.workflow.noDecision": "Ten krok nie czeka na decyzję.",
   "error.workflow.outputPlaceMissing": "Wybierz miejsce w komunikatorze dla tego wyjścia.",
   "error.workflow.outputChannelMissing": "Wybierz kanał dla tego wyjścia.",
-  "error.workflow.outputChannelFailed": "OpenBot nie mógł opublikować wyniku w kanale. Uruchom krok ponownie.",
+  "error.workflow.outputChannelFailed": "{productName} nie mógł opublikować wyniku w kanale. Uruchom krok ponownie.",
   "error.workflow.discordNoMessage":
     "To wyjście działa na wiadomość z Discorda, która uruchomiła przepływ. Uruchom przepływ ze wzmianki na Discordzie albo wybierz Opublikuj na kanale.",
   "error.workflow.slackNoMessage":
@@ -89,7 +97,7 @@ export const messages = {
   "error.workflow.emailNoSubject": "Dodaj temat e-maila.",
   "error.workflow.emailMailboxGone": "Skrzynka tego wyjścia została usunięta. Wybierz skrzynkę ponownie.",
   "error.workflow.emailOff":
-    "OpenBot nie może teraz połączyć się ze skrzynką. Sprawdź skrzynkę w Poczcie, a potem spróbuj ponownie.",
+    "{productName} nie może teraz połączyć się ze skrzynką. Sprawdź skrzynkę w Poczcie, a potem spróbuj ponownie.",
   "error.workflow.emailRefused": "Serwer poczty odrzucił e-mail. Sprawdź adresy i rozmiar e-maila.",
   "error.workflow.emailUncertain":
     "E-mail zatrzymał się w drodze. Mógł zostać wysłany. Zajrzyj do folderu Wysłane, zanim spróbujesz ponownie.",
@@ -98,7 +106,7 @@ export const messages = {
   "error.workflow.outputConnectionOff":
     "Połączenie komunikatora tego wyjścia jest wyłączone lub usunięte. Wybierz miejsce ponownie.",
   "error.workflow.outputNotRunning": "Połączenie komunikatora teraz nie działa. Spróbuj ponownie, gdy zacznie działać.",
-  "error.workflow.outputRefused": "Miejsce odrzuciło wpis. Upewnij się, że OpenBot może tam publikować.",
+  "error.workflow.outputRefused": "Miejsce odrzuciło wpis. Upewnij się, że {productName} może tam publikować.",
   "error.workflow.outputUncertain":
     "Wpis zatrzymał się w drodze. Jego część może już być w tym miejscu. Sprawdź to, zanim spróbujesz ponownie.",
   "error.workflow.tooLarge":
@@ -110,6 +118,8 @@ export const messages = {
   "error.workflow.githubRepositoryMissing": "Wybierz repozytorium dla tego wyjścia.",
   "error.workflow.githubItemMissing":
     "To wyjście nie ma zgłoszenia ani pull requestu. Uruchom przepływ ze zdarzenia GitHub albo wpisz numer na jego wejściu.",
+  "error.workflow.githubItemOtherRepository":
+    "Zdarzenie GitHub pochodzi z {eventRepository}, ale to wyjście ma ustawione {repository}. Ustaw jego repozytorium na „Jak w wyzwalaczu” albo wpisz numer na jego wejściu.",
   "error.workflow.githubPullRequestOnly": "Ta akcja działa tylko dla pull requestów.",
   "error.workflow.githubTextMissing": "To wyjście nie ma tekstu do wysłania. Połącz krok, który go pisze.",
   "error.workflow.githubEventText":
@@ -118,12 +128,12 @@ export const messages = {
   "error.workflow.githubChoseNothing": "Model nie wybrał żadnej etykiety ani osoby z tego repozytorium.",
   "error.workflow.githubNotConnected": "Połącz GitHub na komputerze, na którym działa ten przepływ pracy.",
   "error.workflow.githubNoAccess":
-    "OpenBot GitHub App nie widzi tego repozytorium ani elementu. Otwórz GitHub i daj jej dostęp.",
+    "{productName} GitHub App nie widzi tego repozytorium ani elementu. Otwórz GitHub i daj jej dostęp.",
   "error.workflow.githubNoWrite":
-    "OpenBot GitHub App nie może zmieniać tego repozytorium. Otwórz GitHub i daj jej dostęp.",
+    "{productName} GitHub App nie może zmieniać tego repozytorium. Otwórz GitHub i daj jej dostęp.",
   "error.workflow.githubLocked": "Ta rozmowa jest zablokowana w GitHub.",
   "error.workflow.githubRefused": "GitHub odrzucił zmianę: {detail}",
-  "error.workflow.githubUnreachable": "OpenBot nie mógł połączyć się z GitHub. Uruchom krok ponownie.",
+  "error.workflow.githubUnreachable": "{productName} nie mógł połączyć się z GitHub. Uruchom krok ponownie.",
   "error.workflow.githubUncertain":
     "Zmiana zatrzymała się w drodze. Może już być w GitHub. Sprawdź tam, zanim ponownie uruchomisz krok.",
   "error.workflow.githubNoEvent": "W GitHub nie ma zgłoszenia ani pull requestu, dla którego startuje ten wyzwalacz.",
@@ -136,7 +146,7 @@ export const messages = {
     "Sunra używa obrazów wejściowych tylko z kontem osobistym. Wybierz konto osobiste w Sunra albo usuń połączenia obrazów.",
   "error.workflow.sunraFailed": "Sunra nie mogła utworzyć pliku: {reason}",
   "error.workflow.sunraTimeout":
-    "Sunra nie skończyła pliku na czas. Sprawdź projekt OpenBot na sunra.ai, zanim uruchomisz krok ponownie.",
+    "Sunra nie skończyła pliku na czas. Sprawdź projekt {productName} na sunra.ai, zanim uruchomisz krok ponownie.",
   "error.workflow.higgsfieldSignIn": "Zaloguj się do Higgsfield w Aplikacjach, aby używać modeli Higgsfield.",
   "error.workflow.higgsfieldNoCredits":
     "Twoje konto Higgsfield nie ma wystarczającej liczby kredytów. Dodaj kredyty na higgsfield.ai/pricing, a potem uruchom krok ponownie.",
@@ -144,6 +154,8 @@ export const messages = {
     "Ten model Higgsfield wymaga planu Higgsfield. Wybierz plan na higgsfield.ai/pricing albo inny model.",
   "error.workflow.higgsfieldBlocked":
     "Higgsfield nie utworzył pliku, bo zatrzymała go kontrola treści. Zmień prompt lub obrazy wejściowe, a potem uruchom krok ponownie.",
+  "error.workflow.higgsfieldFramesWithReferences":
+    "Ten model Higgsfield nie może użyć klatki początkowej ani końcowej razem z materiałami referencyjnymi. Usuń klatki albo referencje, a potem uruchom krok ponownie.",
   "error.workflow.higgsfieldFailed": "Higgsfield nie mógł utworzyć pliku: {reason}",
   "error.workflow.higgsfieldTimeout":
     "Higgsfield nie skończył pliku na czas. Sprawdź swoją historię na higgsfield.ai, zanim uruchomisz krok ponownie.",

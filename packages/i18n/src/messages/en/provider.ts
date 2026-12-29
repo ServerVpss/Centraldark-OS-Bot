@@ -31,7 +31,7 @@ export const messages = defineMessages("provider", {
   "provider.status.checking": "Checking",
   "provider.status.off": "Off",
   "provider.gemini.hostSignIn":
-    "To connect Gemini, open OpenBot on the host and select Connect in Server settings > Providers. Google sign-in needs a browser on that host. Remote sign-in is not supported.",
+    "To connect Gemini, open {productName} on the host and select Connect in Server settings > Providers. Google sign-in needs a browser on that host. Remote sign-in is not supported.",
 
   "provider.key.free": "Free",
 
@@ -67,14 +67,14 @@ export const messages = defineMessages("provider", {
   "provider.aria.cancelSignIn": "Cancel the {name} sign-in",
   "provider.aria.apiKey": "{name} API key",
   "provider.connecting.browserHint": "Finish the sign-in if a browser page opens.",
-  "provider.connecting.cancelFailed": "OpenBot could not cancel the {name} sign-in. Try again.",
+  "provider.connecting.cancelFailed": "{productName} could not cancel the {name} sign-in. Try again.",
   "provider.aria.install": "Install {name}",
   "provider.aria.signIn": "Sign in to {name}",
   "provider.aria.codeFallback": "Log in to {name} with a code",
   "provider.aria.addressFallback": "Paste the sign-in address for {name}",
   "provider.aria.moreActions": "More actions for {name}",
 
-  "provider.aria.use": "Use {name} in OpenBot",
+  "provider.aria.use": "Use {name} in {productName}",
   "provider.use.inUseOne": "{agent} uses {name}. Change the model of this agent, then turn {name} off.",
   "provider.use.inUse": {
     one: "{count} agent uses {name}. Change the model of this agent, then turn {name} off.",
@@ -82,7 +82,7 @@ export const messages = defineMessages("provider", {
   },
 
   "provider.codeLogin.title": "Log in to {name} with a code",
-  "provider.codeLogin.description": "Finish on your phone or another browser. OpenBot waits here.",
+  "provider.codeLogin.description": "Finish on your phone or another browser. {productName} waits here.",
   "provider.codeLogin.starting": "Getting a code from {name}…",
   "provider.codeLogin.qrLabel": "QR code for the {name} login page",
   "provider.codeLogin.open": "Open",
@@ -105,15 +105,15 @@ export const messages = defineMessages("provider", {
   "provider.codeLogin.pageDescription": "This page is open in the browser on {host}. Sign in here.",
   "provider.codeLogin.relayStarting": "Starting the {name} sign-in on {host}…",
   "provider.codeLogin.pageOpening": "Opening the {name} sign-in page on {host}…",
-  "provider.codeLogin.linkStep": "Log in to {name}. OpenBot continues by itself.",
-  "provider.codeLogin.thisComputerDescription": "Open this link in a browser on this computer. OpenBot waits here.",
+  "provider.codeLogin.linkStep": "Log in to {name}. {productName} continues by itself.",
+  "provider.codeLogin.thisComputerDescription": "Open this link in a browser on this computer. {productName} waits here.",
   "provider.codeLogin.copyLink": "Copy link",
   "provider.codeLogin.chatgptDeviceSetting":
     "In ChatGPT on a computer, open the security settings and turn on device code sign-in for Codex. For a work account, your workspace admin turns it on.",
 
-  "provider.useApp.title": "Connect {name} in the OpenBot app",
+  "provider.useApp.title": "Connect {name} in the {productName} app",
   "provider.useApp.description":
-    "The {name} sign-in returns to the computer that started it, and a browser tab cannot receive it. Connect {name} in the OpenBot app. The app finishes the sign-in by itself.",
+    "The {name} sign-in returns to the computer that started it, and a browser tab cannot receive it. Connect {name} in the {productName} app. The app finishes the sign-in by itself.",
   "provider.useApp.download": "Get the app",
   "provider.region.title": "Where is your {name} account?",
   "provider.region.description": "Choose the site where you made your {name} account.",
@@ -124,11 +124,14 @@ export const messages = defineMessages("provider", {
   "provider.picker.customCounts": "{endpoints} · {agents}",
   "provider.picker.agentModel": "Agent model",
   "provider.picker.model": "Model",
+  "provider.picker.threadModel": "Thread model",
+  "provider.picker.threadOnly": "Only this thread",
+  "provider.picker.sameAsAgent": "Same as agent",
   "provider.picker.title": "Choose agent model",
   "provider.picker.providers": "Model providers",
   "provider.picker.downloading": "Downloading {percent}",
   "provider.picker.unavailable": "{name} is unavailable.",
-  "provider.picker.updateToUse": "Update OpenBot to use {name}",
+  "provider.picker.updateToUse": "Update {productName} to use {name}",
   "provider.picker.models": "{name} models",
   "provider.picker.addProvider": "Add provider",
   "provider.picker.download": "{name} download",
@@ -145,7 +148,7 @@ export const messages = defineMessages("provider", {
   "provider.picker.endpointModelsInCustom": "{name} runs your custom endpoints. Their models are on the Custom tab.",
   "provider.picker.showCustomModels": "Show models",
   "provider.picker.museNoModels":
-    "Muse sent no models for this account. Muse may not be available in the country where this agent runs. Choose a model from another provider.",
+    "Muse Code sent no models for this account. Muse Code may not be available in the country where this agent runs. Choose a model from another provider.",
   "provider.picker.customEmpty":
     "Add an OpenAI-compatible endpoint — a model server on this computer, or any service with a base URL and a key.",
   "provider.picker.customPending":
@@ -158,6 +161,7 @@ export const messages = defineMessages("provider", {
   "provider.picker.usageLimitResets": "{limit} · Resets {time}",
   "provider.picker.usageLimitLabel": "{name}, usage limit reached",
   "provider.picker.usageLimitResetsLabel": "{name}, usage limit reached, resets {time}",
+  "provider.picker.thinking": "Thinking",
   "provider.picker.effort": "Effort",
   "provider.picker.effortLabel": "Agent reasoning effort",
   "provider.picker.effortFixed": "{effort}, set by {provider}",
@@ -188,8 +192,8 @@ export const messages = defineMessages("provider", {
   "provider.effort.ultra": "Ultra",
   "provider.effort.persistent": "Persistent",
 
-  "provider.museKey.title": "Meta API key for Muse",
-  "provider.museKey.description": "Save a Meta API key on the host, or use the Muse CLI to sign in.",
+  "provider.museKey.title": "Meta API key for Muse Code",
+  "provider.museKey.description": "Save a Meta API key on the host, or use the Muse Code CLI to sign in.",
   "provider.museKey.label": "Meta API key",
   "provider.geminiKey.title": "Gemini API key",
   "provider.geminiKey.description":
@@ -199,7 +203,7 @@ export const messages = defineMessages("provider", {
   "provider.geminiKey.label": "Gemini API key",
   "provider.claudeKey.title": "Anthropic API key",
   "provider.claudeKey.description":
-    "Save an Anthropic API key on the host. Anthropic bills each request to the key's API credit, not to your Claude plan. To use it for an agent, select the API key account in the agent's model menu. When Claude is not signed in, all agents use the key.",
+    "Save an Anthropic API key on the host. Anthropic bills each request to the key's API credit, not to your Claude plan. To use it for an agent, select the API key account in the agent's model menu. If you never signed in to Claude, or you disconnect it, all agents use the key. If your Claude sign-in expires, agents on that account stop until you sign in again.",
   "provider.claudeKey.label": "Anthropic API key",
   "provider.codexKey.title": "Log in with an OpenAI API key",
   "provider.codexKey.description":
@@ -225,23 +229,28 @@ export const messages = defineMessages("provider", {
   "provider.cursorKey.descriptionHost":
     "Each Cursor account after the first uses an API key. Make a key in the Cursor dashboard, under Integrations, and paste it here. The key is saved on the host.",
   "provider.cursorKey.label": "Cursor API key",
+  "provider.openCodeAccountKey.title": "Add an OpenCode Go account",
+  "provider.openCodeAccountKey.description":
+    "Each OpenCode account after the first uses an OpenCode Go key. Make a key in the OpenCode console and paste it here. The key is saved on this computer.",
+  "provider.openCodeAccountKey.descriptionHost":
+    "Each OpenCode account after the first uses an OpenCode Go key. Make a key in the OpenCode console and paste it here. The key is saved on the host.",
   "provider.inceptionKey.title": "Inception API key",
   "provider.inceptionKey.description":
-    "Save an Inception API key on this computer to use the Mercury models. OpenBot runs them in the Pi CLI that it downloads.",
+    "Save an Inception API key on this computer to use the Mercury models. {productName} runs them in the Pi CLI that it downloads.",
   "provider.inceptionKey.descriptionHost":
-    "Save an Inception API key on the host to use the Mercury models. OpenBot runs them in the Pi CLI that it downloads.",
+    "Save an Inception API key on the host to use the Mercury models. {productName} runs them in the Pi CLI that it downloads.",
   "provider.inceptionKey.label": "Inception API key",
   "provider.deepseekKey.title": "DeepSeek API key",
   "provider.deepseekKey.description":
-    "Save a DeepSeek API key on this computer to use the DeepSeek models. OpenBot runs them in the Pi CLI that it downloads.",
+    "Save a DeepSeek API key on this computer to use the DeepSeek models. {productName} runs them in the Pi CLI that it downloads.",
   "provider.deepseekKey.descriptionHost":
-    "Save a DeepSeek API key on the host to use the DeepSeek models. OpenBot runs them in the Pi CLI that it downloads.",
+    "Save a DeepSeek API key on the host to use the DeepSeek models. {productName} runs them in the Pi CLI that it downloads.",
   "provider.deepseekKey.label": "DeepSeek API key",
   "provider.openrouterKey.title": "OpenRouter API key",
   "provider.openrouterKey.description":
-    "Save an OpenRouter API key on this computer to use the models that OpenRouter serves. OpenBot runs them in the Pi CLI that it downloads.",
+    "Save an OpenRouter API key on this computer to use the models that OpenRouter serves. {productName} runs them in the Pi CLI that it downloads.",
   "provider.openrouterKey.descriptionHost":
-    "Save an OpenRouter API key on the host to use the models that OpenRouter serves. OpenBot runs them in the Pi CLI that it downloads.",
+    "Save an OpenRouter API key on the host to use the models that OpenRouter serves. {productName} runs them in the Pi CLI that it downloads.",
   "provider.openrouterKey.label": "OpenRouter API key",
 
   "provider.openCodeKey.title": "Sign in to OpenCode Go",
@@ -271,7 +280,6 @@ export const messages = defineMessages("provider", {
   "provider.account.moreActions": "More actions for {name}",
   "provider.account.renameLabel": "Name of {name}",
   "provider.account.signInAgain": "Sign in again",
-  "provider.account.cancelSignIn": "Cancel sign-in",
   "provider.account.finishSignIn": "Finish the sign-in in the browser.",
   "provider.account.remove": "Remove account",
   "provider.account.disconnect": "Disconnect",
@@ -313,6 +321,9 @@ export const messages = defineMessages("provider", {
   "provider.settings.noMatch": 'No provider matches "{query}".',
   "provider.settings.noConnectedMatch": 'No connected provider matches "{query}".',
   "provider.settings.defaultHint": "New agents start with this provider.",
+  "provider.settings.defaultModel": "Default model",
+  "provider.settings.defaultModelHint": "New agents start with this model.",
+  "provider.settings.useRecommended": "Use recommended",
   "provider.settings.accountsWaiting": {
     one: "{accounts} · {count} needs sign-in",
     other: "{accounts} · {count} need sign-in",
@@ -331,12 +342,14 @@ export const messages = defineMessages("provider", {
   "provider.settings.removeTitle": "Remove {name}?",
   "provider.settings.removeMoves": "{agents} will use {name}.",
   "provider.settings.removeUnused": "No agent uses this account.",
-  "provider.settings.removeCredentials": "OpenBot deletes the sign-in of this account from this computer.",
+  "provider.settings.removeCredentials": "{productName} deletes the sign-in of this account from this computer.",
   "provider.settings.disconnectTitle": "Disconnect {name}?",
   "provider.settings.disconnectOthers": "The other {provider} accounts wait until you connect {provider} again.",
+  "provider.settings.disconnectBackup":
+    "{agents} will use a backup model if one is ready. If not, they cannot run until you sign in again.",
   "provider.settings.disconnectLocal":
-    "OpenBot signs {provider} out on this computer. The {provider} CLI in your terminal also signs out.",
-  "provider.settings.disconnectHost": "OpenBot signs {provider} out on the server.",
+    "{productName} signs {provider} out on this computer. The {provider} CLI in your terminal also signs out.",
+  "provider.settings.disconnectHost": "{productName} signs {provider} out on the server.",
   "provider.settings.usageLow": "{percent} left · {window}",
   "provider.settings.usageOf": "Usage of {name}",
   "provider.settings.signIn": "Sign-in",
@@ -349,24 +362,27 @@ export const messages = defineMessages("provider", {
   "provider.settings.geminiKeyReplacesAccount":
     "A saved Gemini API key is used instead of a Google sign-in. To use a Google plan and its models, remove the key.",
   "provider.settings.claudeKeyInUse":
-    "Anthropic bills the key's API credit, not your Claude plan. Select the API key account in an agent's model menu. When Claude is not signed in, all agents use the key.",
+    "Anthropic bills the key's API credit, not your Claude plan. Select the API key account in an agent's model menu. If you never signed in to Claude, or you disconnect it, all agents use the key. If your Claude sign-in expires, agents on that account stop until you sign in again.",
   "provider.settings.codexKeyInUse":
     "ChatGPT uses this key, not your ChatGPT plan. OpenAI bills each request to the key. The plan's usage is not shown.",
   "provider.settings.codexKeyAlternative": "Or log in with an OpenAI API key. OpenAI bills each request to the key.",
-  "provider.settings.museKeyInUse": "Muse uses this key, not your sign-in. To use your sign-in, remove the key.",
+  "provider.settings.claudeKeyAlternative":
+    "Or use an Anthropic API key. It works without a Claude plan. Anthropic bills each request to the key.",
+  "provider.settings.claudePlanHint": "A Claude sign-in needs a Claude plan that includes Claude Code.",
+  "provider.settings.museKeyInUse": "Muse Code uses this key, not your sign-in. To use your sign-in, remove the key.",
   "provider.settings.addKey": "Add key",
   "provider.settings.changeKey": "Change key",
   "provider.settings.runtime": "Runtime",
   "provider.settings.version": "Version",
   "provider.settings.versionAvailable": "{installed} · {available} is available",
   "provider.settings.versionInstalledByUser": "{version} · installed by you",
-  "provider.settings.versionDownloaded": "{version} · downloaded by OpenBot",
+  "provider.settings.versionDownloaded": "{version} · downloaded by {productName}",
   "provider.settings.otherVersionInstalledByUser": "Not in use: {version} · installed by you",
-  "provider.settings.otherVersionDownloaded": "Not in use: {version} · downloaded by OpenBot",
+  "provider.settings.otherVersionDownloaded": "Not in use: {version} · downloaded by {productName}",
   "provider.settings.installedVersionIncomplete":
-    "Some models need a part that this version does not have. Download OpenBot's version to use them.",
+    "Some models need a part that this version does not have. Download {productName}'s version to use them.",
   "provider.settings.useInstalledVersion": "Use installed version",
-  "provider.settings.useDownloadedVersion": "Use OpenBot's version",
+  "provider.settings.useDownloadedVersion": "Use {productName}'s version",
   "provider.settings.update": "Update",
   "provider.settings.downloadLabel": "Download of {name}",
   "provider.settings.diagnostics": "Diagnostics",
@@ -403,7 +419,7 @@ export const messages = defineMessages("provider", {
   "provider.settings.compactWindowDescription":
     "Claude Code sums up the older turns of a chat when the chat reaches this size. Lower keeps turns fast and cheap. Higher keeps more detail. A model with a smaller window compacts at its own limit.",
   "provider.settings.compactWindowOpenBotDescription":
-    "OpenBot sums up the older turns of a chat when the chat reaches this size. Lower keeps turns fast and cheap. Higher keeps more detail. A model with a smaller window compacts at its own limit.",
+    "{productName} sums up the older turns of a chat when the chat reaches this size. Lower keeps turns fast and cheap. Higher keeps more detail. A model with a smaller window compacts at its own limit.",
   "provider.settings.compactWindowDefault": "Claude Code default",
   "provider.settings.compactWindowModelLimit": "Model limit",
   "provider.settings.compactWindowTokens": "{size} tokens",
@@ -452,14 +468,14 @@ export const messages = defineMessages("provider", {
   "provider.settings.useTitle": "Use {name}",
   "provider.settings.deleteTitle": "Delete {name}",
   "provider.settings.deleteOn":
-    "Turns {name} off and deletes the CLI that OpenBot downloaded. Accounts, sign-ins and agents stay.",
+    "Turns {name} off and deletes the CLI that {productName} downloaded. Accounts, sign-ins and agents stay.",
   "provider.settings.deleteOff":
-    "Deletes the CLI that OpenBot downloaded for {name} ({size}). Accounts, sign-ins and agents stay.",
+    "Deletes the CLI that {productName} downloaded ({size}). Accounts, sign-ins and agents stay.",
   "provider.settings.removeDownloadFailed": "Could not remove the download.",
   "provider.settings.endpoints": "Endpoints",
   "provider.settings.noEndpoints": "No endpoints.",
   "provider.settings.endpointModels": { one: "{url} · 1 model", other: "{url} · {count} models" },
   "provider.settings.disconnectLocalOnly":
-    "OpenBot signs {provider} out on this computer. The {provider} CLI in your terminal keeps its own sign-in.",
+    "{productName} signs {provider} out on this computer. The {provider} CLI in your terminal keeps its own sign-in.",
   "provider.settings.updateAll": "Update all",
 });

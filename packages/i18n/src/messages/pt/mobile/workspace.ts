@@ -24,7 +24,7 @@ export const messages = {
   "mobile.workspace.error.removeOwnedServerOnly": "Somente o proprietário pode remover este servidor.",
   "mobile.workspace.error.agentNotOnHost": "O agente não está neste anfitrião.",
   "mobile.workspace.error.filesUnsupported":
-    "Este anfitrião não oferece suporte ao gerenciamento de arquivos. Atualize o OpenBot no anfitrião.",
+    "Este anfitrião não oferece suporte ao gerenciamento de arquivos. Atualize o {productName} no anfitrião.",
   "mobile.workspace.error.agentUnavailableOnHost": "O agente não está disponível neste anfitrião.",
   "mobile.workspace.error.agentUnavailable": "O agente não está disponível.",
   "mobile.workspace.error.formUnavailable": "Este formulário não existe mais.",
@@ -44,6 +44,5 @@ export const messages = {
   "mobile.workspace.alert.serverOrderTitle": "Falha ao salvar a ordem dos servidores",
   "mobile.workspace.alert.serverOrderBody": "Sua ordem anterior foi mantida. Tente de novo.",
   "mobile.workspace.error.connectFailed": "Falha na conexão com o servidor.",
-  "mobile.workspace.error.disconnectFailed": "O servidor não foi desconectado corretamente.",
   "mobile.workspace.error.queueEditRejected": "O anfitrião não aceitou esta edição.",
 } as const satisfies PartialTranslation<typeof source>;

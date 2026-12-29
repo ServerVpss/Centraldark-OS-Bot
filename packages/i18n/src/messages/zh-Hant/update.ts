@@ -17,7 +17,6 @@ export const messages = {
   "update.provider.checking": "正在檢查 {name} 的更新",
   "update.provider.available": "{name} 可更新",
   "update.provider.updating": "{name} 更新中",
-
   "update.provider.downloading": "正在下載 {name}",
   "update.provider.downloaded": "{name} 已下載",
   "update.provider.setupFailed": "{name} 設定失敗",
@@ -36,12 +35,16 @@ export const messages = {
   "update.scheduled.title": "{name} 已安排 {productName} 更新",
   "update.scheduled.automaticTitle": "{productName} 將安裝更新",
   "update.scheduled.whenIdle": "助手空閒時，{productName} 會重新啟動。",
+  "update.scheduled.whenAway": "你離開且助手空閒時，{productName} 會重新啟動。",
+  "update.automatic.onTitle": "{productName} 現在會在你離開時安裝更新",
+  "update.automatic.onDescription": "它會等到助手空閒，並且沒有開啟或未儲存的內容。你可以關閉此功能。",
+  "update.automatic.offerTitle": "{productName} 可以在你離開時安裝更新",
+  "update.automatic.offerDescription": "開啟自動更新，始終獲得最新的修復。",
   "update.scheduled.now": "更新下載完成後，{productName} 會重新啟動。",
   "update.scheduled.cancel": "取消此次更新",
   "update.scheduled.cancelFailed": "無法取消更新。",
   "update.idleRestart.relaunchTitle": "助手空閒時，{productName} 會重新啟動",
   "update.idleRestart.updateTitle": "助手空閒時，{productName} 會安裝更新",
-
   "update.idleRestart.description": "自動化任務在此之前會照常執行。",
   "update.idleRestart.waitingFor": "等待{reasons}完成。",
   "update.idleRestart.cancel": "取消此次重新啟動",
@@ -73,7 +76,6 @@ export const messages = {
   "update.whatsNew.changelog": "全部更新日誌",
   "update.whatsNew.changelogFailed": "{productName} 打不開更新日誌。",
   "update.whatsNew.done": "明白了",
-
   "update.required.title": "需要更新",
   "update.required.description": "{productName} {version} 已不再受支援。請更新到 {minimum} 或更高版本以繼續使用。",
   "update.required.download": "下載 {productName}",

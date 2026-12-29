@@ -11,7 +11,6 @@ export const messages = {
   "update.action.retryDownload": "Retélécharger",
   "update.managedByHost": "Géré par l’hôte",
   "update.upToDate": "À jour",
-
   "update.provider.update": "Mettre à jour",
   "update.provider.upToDate": "{name} est à jour",
   "update.provider.checking": "Recherche de mises à jour pour {name}",
@@ -36,6 +35,13 @@ export const messages = {
   "update.scheduled.title": "{name} a planifié une mise à jour d’{productName}",
   "update.scheduled.automaticTitle": "{productName} installe une mise à jour",
   "update.scheduled.whenIdle": "{productName} redémarre quand les agents sont inactifs.",
+  "update.scheduled.whenAway": "{productName} redémarre quand vous êtes absent et que les agents sont inactifs.",
+  "update.automatic.onTitle": "{productName} installe désormais les mises à jour en votre absence",
+  "update.automatic.onDescription":
+    "Il attend que les agents soient inactifs et que rien ne soit ouvert ou non enregistré. Vous pouvez désactiver cette option.",
+  "update.automatic.offerTitle": "{productName} peut installer les mises à jour en votre absence",
+  "update.automatic.offerDescription":
+    "Activez les mises à jour automatiques pour toujours avoir les derniers correctifs.",
   "update.scheduled.now": "{productName} redémarre une fois la mise à jour téléchargée.",
   "update.scheduled.cancel": "Annuler la mise à jour",
   "update.scheduled.cancelFailed": "La mise à jour n’a pas pu être annulée.",

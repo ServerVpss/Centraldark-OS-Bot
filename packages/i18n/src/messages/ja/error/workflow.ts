@@ -7,21 +7,21 @@ export const messages = {
   "error.workflow.annotation": "テキスト、メモ、図形には接続を付けられません。",
   "error.workflow.port": "このステップはこの種類の入力を受け取れません。",
   "error.workflow.unknownValue":
-    "この OpenBot はステップの設定を認識できません。OpenBot を更新してから、もう一度お試しください。",
+    "この {productName} はステップの設定を認識できません。{productName} を更新してから、もう一度お試しください。",
   "error.workflow.branch": "「はい」と「いいえ」の接続を持てるのは条件だけです。",
   "error.workflow.conditionBranch": "条件からの接続は、それぞれ「はい」か「いいえ」である必要があります。",
   "error.workflow.duplicateEdge": "この 2 つのステップにはすでにこの接続があります。",
   "error.workflow.serverTooOld":
-    "このサーバーはワークフローに対応していません。サーバーを実行しているコンピューターの OpenBot を更新してください。",
+    "このサーバーはワークフローに対応していません。サーバーを実行しているコンピューターの {productName} を更新してください。",
   "error.workflow.newerSteps":
-    "このワークフローには新しいバージョンの OpenBot のステップがあります。変更するには OpenBot を更新してください。",
+    "このワークフローには新しいバージョンの {productName} のステップがあります。変更するには {productName} を更新してください。",
   "error.workflow.nodeUnsupported":
-    "このバージョンの OpenBot では、画像、ファイル、メッセージのステップはまだ実行できません。",
+    "このバージョンの {productName} では、画像、ファイル、メッセージのステップはまだ実行できません。",
   "error.workflow.approvalAlone":
     "承認ステップは単独で実行できません。ワークフローを実行するか、このステップから実行してください。",
-  "error.workflow.interrupted": "このステップの実行中に OpenBot が停止しました。もう一度実行してください。",
+  "error.workflow.interrupted": "このステップの実行中に {productName} が停止しました。もう一度実行してください。",
   "error.workflow.agentMissing": "このステップのエージェントを選択してください。",
-  "error.workflow.handoffFailed": "OpenBot はこのステップをエージェントに送信できませんでした。",
+  "error.workflow.handoffFailed": "{productName} はこのステップをエージェントに送信できませんでした。",
   "error.workflow.agentStepEnded": "エージェントが回答する前に、このステップのメッセージが削除されました。",
   "error.workflow.agentStepStopped":
     "エージェントはこのステップに回答する前に停止しました。ステップをもう一度実行してください。",
@@ -38,6 +38,10 @@ export const messages = {
     "前のステップが前回の実行で失敗したか停止しました。先にそのステップをもう一度実行してください。",
   "error.workflow.checkInvalid": "このステップのチェックが無効です。修正してから、ステップをもう一度実行してください。",
   "error.workflow.modelFailed": "モデルが回答できませんでした。ステップをもう一度実行してください。",
+  "error.workflow.modelNoAnswer":
+    "モデルから使える回答がありませんでした。別のモデルを選ぶか、ステップをもう一度実行してください。",
+  "error.workflow.modelStopped":
+    "モデルが回答する前に停止しました。ステップをもう一度実行するか、別のモデルを選んでください。",
   "error.workflow.modelTimedOut":
     "モデルが時間内に回答しませんでした。このステップの推論レベルを下げるか、より速いモデルを選んでから、もう一度実行してください。",
   "error.workflow.modelToolUse":
@@ -47,9 +51,11 @@ export const messages = {
   "error.workflow.modelImageType":
     "モデルのステップが読み取れる画像は PNG、JPEG、GIF、WebP だけです。これらの形式の画像を接続してください。",
   "error.workflow.modelUnavailable": "このステップのモデルは利用できません。このステップに別のモデルを選んでください。",
+  "error.workflow.providerNoSteps":
+    "{provider} はワークフローのステップを実行できません。このステップには別のプロバイダーのモデルを選んでください。",
   "error.workflow.providerBusy": "プロバイダーが混み合っています。数分待ってから、ステップをもう一度実行してください。",
   "error.workflow.providerOffline":
-    "OpenBot がプロバイダーに接続できませんでした。インターネット接続を確認してから、ステップをもう一度実行してください。",
+    "{productName} がプロバイダーに接続できませんでした。インターネット接続を確認してから、ステップをもう一度実行してください。",
   "error.workflow.providerBilling":
     "アカウントにクレジットがないか、プランにこのモデルが含まれていません。プランを確認するか、別のモデルを選んでください。",
   "error.workflow.modelRefused":
@@ -80,12 +86,15 @@ export const messages = {
   "error.workflow.stepMissing": "このステップはもう存在しません。",
   "error.workflow.nodeMissing": "この手順はワークフローにありません。",
   "error.workflow.runMissing": "この実行はもう存在しません。",
+  "error.workflow.queuedMissing": "この待機中のイベントはもうありません。",
+  "error.workflow.githubItemBusy":
+    "この Issue またはプルリクエストの実行がまだ開いています。その実行が終わると、このイベントが始まります。",
   "error.workflow.notRetryable": "再実行できるのは、失敗または停止したステップだけです。",
   "error.workflow.noDecision": "このステップは判断を待っていません。",
   "error.workflow.outputPlaceMissing": "この出力のメッセージングの投稿先を選んでください。",
   "error.workflow.outputChannelMissing": "この出力のチャンネルを選んでください。",
   "error.workflow.outputChannelFailed":
-    "OpenBot は結果をチャンネルに投稿できませんでした。ステップをもう一度実行してください。",
+    "{productName} は結果をチャンネルに投稿できませんでした。ステップをもう一度実行してください。",
   "error.workflow.discordNoMessage":
     "この出力は実行を開始した Discord メッセージに対して動作します。Discord のメンションから実行を開始するか、「チャンネルに投稿」を選んでください。",
   "error.workflow.slackNoMessage":
@@ -99,7 +108,7 @@ export const messages = {
   "error.workflow.emailMailboxGone":
     "この出力のメールボックスは削除されています。メールボックスをもう一度選んでください。",
   "error.workflow.emailOff":
-    "OpenBot は現在メールボックスに接続できません。「メール」でメールボックスを確認してから、もう一度お試しください。",
+    "{productName} は現在メールボックスに接続できません。「メール」でメールボックスを確認してから、もう一度お試しください。",
   "error.workflow.emailRefused": "メールサーバーがメールを拒否しました。アドレスとメールのサイズを確認してください。",
   "error.workflow.emailUncertain":
     "メールが送信の途中で止まりました。送信済みの可能性があります。もう一度試す前に「送信済み」フォルダーを確認してください。",
@@ -109,7 +118,7 @@ export const messages = {
     "この出力のメッセージング接続はオフか、削除されています。投稿先をもう一度選んでください。",
   "error.workflow.outputNotRunning":
     "メッセージング接続は現在動作していません。動作しているときにもう一度試してください。",
-  "error.workflow.outputRefused": "投稿先が投稿を拒否しました。OpenBot がそこに投稿できることを確認してください。",
+  "error.workflow.outputRefused": "投稿先が投稿を拒否しました。{productName} がそこに投稿できることを確認してください。",
   "error.workflow.outputUncertain":
     "投稿が途中で止まりました。一部がすでに投稿先にある可能性があります。もう一度試す前に確認してください。",
   "error.workflow.tooLarge":
@@ -122,6 +131,8 @@ export const messages = {
   "error.workflow.githubRepositoryMissing": "この出力のリポジトリを選択してください。",
   "error.workflow.githubItemMissing":
     "この出力には Issue もプルリクエストもありません。GitHub イベントから実行を開始するか、入力に番号を入れてください。",
+  "error.workflow.githubItemOtherRepository":
+    "GitHub イベントは {eventRepository} からのものですが、この出力は {repository} に設定されています。リポジトリを「トリガーと同じ」にするか、入力に番号を入れてください。",
   "error.workflow.githubPullRequestOnly": "この操作はプルリクエストでのみ使えます。",
   "error.workflow.githubTextMissing":
     "この出力には送信するテキストがありません。テキストを書くステップを接続してください。",
@@ -131,12 +142,12 @@ export const messages = {
   "error.workflow.githubChoseNothing": "モデルはこのリポジトリのラベルもユーザーも選択しませんでした。",
   "error.workflow.githubNotConnected": "このワークフローを実行するコンピューターで GitHub に接続してください。",
   "error.workflow.githubNoAccess":
-    "OpenBot GitHub App はこのリポジトリまたは項目を参照できません。GitHub を開いてアクセスを許可してください。",
+    "{productName} GitHub App はこのリポジトリまたは項目を参照できません。GitHub を開いてアクセスを許可してください。",
   "error.workflow.githubNoWrite":
-    "OpenBot GitHub App はこのリポジトリを変更できません。GitHub を開いてアクセスを許可してください。",
+    "{productName} GitHub App はこのリポジトリを変更できません。GitHub を開いてアクセスを許可してください。",
   "error.workflow.githubLocked": "この会話は GitHub でロックされています。",
   "error.workflow.githubRefused": "GitHub が変更を拒否しました: {detail}",
-  "error.workflow.githubUnreachable": "OpenBot は GitHub に接続できませんでした。ステップをもう一度実行してください。",
+  "error.workflow.githubUnreachable": "{productName} は GitHub に接続できませんでした。ステップをもう一度実行してください。",
   "error.workflow.githubUncertain":
     "変更が途中で止まりました。GitHub にすでに反映されている可能性があります。ステップを再実行する前に GitHub を確認してください。",
   "error.workflow.githubNoEvent": "このトリガーが開始する Issue またはプルリクエストが GitHub にありません。",
@@ -149,7 +160,7 @@ export const messages = {
     "Sunra は個人アカウントでのみ入力画像を使います。Sunra で個人アカウントを選ぶか、画像の接続を外してください。",
   "error.workflow.sunraFailed": "Sunra がファイルを作成できませんでした: {reason}",
   "error.workflow.sunraTimeout":
-    "Sunra が時間内にファイルを完成できませんでした。ステップをもう一度実行する前に、sunra.ai の OpenBot プロジェクトを確認してください。",
+    "Sunra が時間内にファイルを完成できませんでした。ステップをもう一度実行する前に、sunra.ai の {productName} プロジェクトを確認してください。",
   "error.workflow.higgsfieldSignIn": "Higgsfield のモデルを使うには、アプリで Higgsfield にサインインしてください。",
   "error.workflow.higgsfieldNoCredits":
     "Higgsfield アカウントのクレジットが足りません。higgsfield.ai/pricing でクレジットを追加してから、ステップをもう一度実行してください。",
@@ -157,6 +168,8 @@ export const messages = {
     "この Higgsfield モデルには Higgsfield のプランが必要です。higgsfield.ai/pricing でプランを選ぶか、別のモデルを選んでください。",
   "error.workflow.higgsfieldBlocked":
     "Higgsfield のコンテンツチェックで止められたため、ファイルは作成されませんでした。プロンプトか入力画像を変更してから、ステップをもう一度実行してください。",
+  "error.workflow.higgsfieldFramesWithReferences":
+    "この Higgsfield モデルでは、開始フレームや終了フレームと参照メディアを同時に使えません。フレームか参照を外してから、ステップをもう一度実行してください。",
   "error.workflow.higgsfieldFailed": "Higgsfield がファイルを作成できませんでした: {reason}",
   "error.workflow.higgsfieldTimeout":
     "Higgsfield が時間内にファイルを完成できませんでした。ステップをもう一度実行する前に、higgsfield.ai の履歴を確認してください。",

@@ -57,10 +57,10 @@ export const messages = {
   "browser.pip.reattach": "Tarayıcıyı sağ kenar çubuğuna yeniden bağla",
   "browser.pip.reattachTitle": "Tarayıcıyı yeniden bağla",
   "browser.pip.close": "Açılır tarayıcı penceresini kapat",
-  "browser.pip.reattachFailed": "OpenBot tarayıcıyı kenar çubuğuna geri ekleyemedi.",
-  "browser.pip.closeFailed": "OpenBot tarayıcı açılır penceresini kapatamadı.",
+  "browser.pip.reattachFailed": "{productName} tarayıcıyı kenar çubuğuna geri ekleyemedi.",
+  "browser.pip.closeFailed": "{productName} tarayıcı açılır penceresini kapatamadı.",
   "browser.window.open": "Tarayıcıyı yeni pencerede aç",
-  "browser.window.openFailed": "OpenBot tarayıcı penceresini açamadı.",
+  "browser.window.openFailed": "{productName} tarayıcı penceresini açamadı.",
   "browser.popupBlocked.title": "Bir açılır pencere engellendi",
   "browser.popupBlocked.dismiss": "Açılır pencere uyarısını kapat",
   "browser.liveView.label": "Sunucudaki sayfanın canlı görünümü",
@@ -75,6 +75,10 @@ export const messages = {
   "browser.liveView.dialog.page": "Bu sayfa diyor ki",
   "browser.liveView.dialog.waiting": "Sayfa yanıtınızı bekliyor.",
   "browser.liveView.dialog.ok": "Tamam",
+  "browser.liveView.files.site": "{site} sitesine yükle",
+  "browser.liveView.files.page": "Bu sayfaya yükle",
+  "browser.liveView.files.choose": "Bu bilgisayardan seç…",
+  "browser.liveView.files.failed": "Dosyalar bu sayfaya eklenemedi. Tekrar deneyin.",
   "browser.previews.label": "Tarayıcının önizlemeleri",
   "browser.previews.resize": "Sağ panelin boyutunu ayarla",
   "browser.previews.empty": "Açık tarayıcı sekmesi yok",
@@ -93,6 +97,7 @@ export const messages = {
   "browser.secret.submitOnce": "{origin} adresine bir defa gönder",
   "browser.secret.notAddedToChat": "Bu değer sohbete eklenmeyecek.",
   "browser.secret.codeLength": "{digits} basamaklı kod",
+  "browser.secret.codeCharacters": "{digits} karakterli kod",
   "browser.secret.password": "Parola",
   "browser.secret.signInPage": "Oturum açma sayfası",
   "browser.secret.openSignInPage": "Oturum açma sayfasını tarayıcıda aç",
@@ -103,17 +108,17 @@ export const messages = {
   "browser.secret.failed": "İstek tamamlanamadı. Bağlantıyı kontrol edip tekrar deneyin.",
   "browser.secret.ended": "Bu oturum açma isteği sona erdi. Ajandan tekrar denemesini isteyin.",
   "browser.secret.vaultSkip.agentScript":
-    "Bir ajan bu sitede bir betik çalıştırdığı için OpenBot kayıtlı oturum bilgilerinizi kullanmadı. Kullanmak için bu sitenin diğer sekmelerini kapatın, ardından ajandan sayfayı yeniden yüklemesini ve tekrar denemesini isteyin.",
+    "Bir ajan bu sitede bir betik çalıştırdığı için {productName} kayıtlı oturum bilgilerinizi kullanmadı. Kullanmak için bu sitenin diğer sekmelerini kapatın, ardından ajandan sayfayı yeniden yüklemesini ve tekrar denemesini isteyin.",
   "browser.secret.vaultSkip.fieldKind":
-    "Ajan sayfada yanlış alanı seçtiği için OpenBot kayıtlı oturum bilgilerinizi kullanmadı.",
+    "Ajan sayfada yanlış alanı seçtiği için {productName} kayıtlı oturum bilgilerinizi kullanmadı.",
   "browser.secret.vaultSkip.loginChoice":
-    "Ajan bu site için kayıtlı oturum bilgilerinden birini seçmediği için OpenBot kayıtlı bir oturum bilgisi kullanmadı. Ajana hangi hesabı kullanacağını söyleyin.",
+    "Ajan bu site için kayıtlı oturum bilgilerinden birini seçmediği için {productName} kayıtlı bir oturum bilgisi kullanmadı. Ajana hangi hesabı kullanacağını söyleyin.",
   "browser.secret.vaultSkip.noPassword":
-    "Kayıtlı oturum bilgilerinizde bu site için şifre olmadığı için OpenBot bunları kullanmadı.",
+    "Kayıtlı oturum bilgilerinizde bu site için şifre olmadığı için {productName} bunları kullanmadı.",
   "browser.secret.vaultSkip.noAuthenticatorKey":
-    "Kayıtlı oturum bilgilerinizde kimlik doğrulayıcı anahtarı olmadığı için OpenBot bunları kullanmadı.",
+    "Kayıtlı oturum bilgilerinizde kimlik doğrulayıcı anahtarı olmadığı için {productName} bunları kullanmadı.",
   "browser.secret.vaultSkip.vaultUnreadable":
-    "Şifre yöneticiniz okunamadığı için OpenBot kayıtlı bir oturum bilgisi kullanmadı.",
+    "Şifre yöneticiniz okunamadığı için {productName} kayıtlı bir oturum bilgisi kullanmadı.",
   "browser.error.openAddress": "Bu sekmede adres açılamadı.",
   "browser.error.channelNoBrowserMember": "Bu kanalda hiçbir üye yeni sekme açamaz.",
   "browser.error.closeTab": "Tarayıcı sekmesini kapatma başarısız oldu.",
@@ -157,6 +162,12 @@ export const messages = {
   "browser.dock.held.sending": "Son mesaj gönderilene kadar bekleyin. Sonra yeniden gönderin.",
   "browser.tab.newRight": "Sağa yeni sekme",
   "browser.tab.duplicate": "Çoğalt",
+  "browser.siteData.action": "Site verilerini temizle",
+  "browser.siteData.title": "{site} verileri temizlensin mi?",
+  "browser.siteData.description":
+    "Bu işlem bu tarayıcı profilinde {site} oturumunu kapatır ve sitenin çerezlerini ve kayıtlı verilerini siler. Diğer sitelerde oturum açık kalır. {site} sitesinin açık sayfaları yeniden yüklenir.",
+  "browser.siteData.confirm": "Verileri temizle",
+  "browser.siteData.failed": "{productName} site verilerini temizleyemedi.",
   "browser.tab.moveLeft": "Sekmeyi sola taşı",
   "browser.tab.moveRight": "Sekmeyi sağa taşı",
   "browser.tab.close": "Sekmeyi kapat",
@@ -180,25 +191,28 @@ export const messages = {
   "browser.signIn.local": "Bu bilgisayarda oturum aç",
   "browser.signIn.title": "{site} sitesinde oturum aç",
   "browser.signIn.description":
-    "Bazı siteler bir sunucudan oturum açmayı reddeder. Bu bilgisayarda oturum açın; OpenBot {site} oturumunu {server} sunucusuna gönderir. {server} üzerindeki tüm ajanlar ve üyeler bunu tarayıcıda kullanabilir.",
+    "Bazı siteler bir sunucudan oturum açmayı reddeder. Bu bilgisayarda oturum açın; {productName} {site} oturumunu {server} sunucusuna gönderir. {server} üzerindeki tüm ajanlar ve üyeler bunu tarayıcıda kullanabilir.",
   "browser.signIn.windowOpen":
     "Açılan pencerede oturum açın ve doğrulama kodu gibi tüm adımları tamamlayın. Ardından Bitti'yi seçin.",
   "browser.signIn.windowClosed":
     "Oturum açma penceresi kapalı. Oturumu göndermek için Bitti'yi seçin veya pencereyi yeniden açın.",
   "browser.signIn.reopen": "Oturum açma penceresini aç",
+  "browser.signIn.restart": "Baştan başla",
   "browser.signIn.sending": "{server} sunucusuna gönderiliyor…",
   "browser.signIn.sent": "{site} oturumu {server} sunucusuna gönderildi",
-  "browser.signIn.notFound": "OpenBot {site} için oturum bulamadı. Pencerede oturum açın, sonra Bitti'yi seçin.",
-  "browser.signIn.failed": "OpenBot oturumu gönderemedi.",
+  "browser.signIn.notFound": "{productName} {site} için oturum bulamadı. Pencerede oturum açın, sonra Bitti'yi seçin.",
+  "browser.signIn.failed": "{productName} oturumu gönderemedi.",
   "browser.httpSignIn.title": "{site} sitesinde oturum aç",
   "browser.httpSignIn.description": "Bu site kendi kullanıcı adını ve şifresini istiyor.",
+  "browser.httpSignIn.notSecure":
+    "Bu site kendi kullanıcı adını ve şifresini güvenli olmayan bir bağlantı üzerinden istiyor. Yalnızca kendi ağınızdaki bir cihazda oturum açın.",
   "browser.httpSignIn.refused": "Site bu kullanıcı adını veya şifreyi kabul etmedi.",
   "browser.httpSignIn.username": "Kullanıcı adı",
   "browser.httpSignIn.password": "Şifre",
   "browser.httpSignIn.submit": "Oturum aç",
   "browser.profiles.title": "Tarayıcı profilleri",
   "browser.profiles.subtitle":
-    "Her profil kendi oturum açma bilgilerini, çerezlerini ve site verilerini OpenBot'u çalıştıran bilgisayarda tutar.",
+    "Her profil kendi oturum açma bilgilerini, çerezlerini ve site verilerini {productName}'u çalıştıran bilgisayarda tutar.",
   "browser.profiles.label": "Tarayıcı profilleri",
   "browser.profiles.newName": "Profil adı",
   "browser.profiles.create": "Ekle",
@@ -217,8 +231,8 @@ export const messages = {
   "browser.profiles.deleteDescription":
     "Bu işlem profilin oturum açma bilgilerini, çerezlerini ve site verilerini siler. Açık sekmeleri kapanır.",
   "browser.profiles.deleteAgents": "Bu ajanlar paylaşılan profile geçer: {agents}.",
-  "browser.profiles.failed": "OpenBot tarayıcı profillerini değiştiremedi.",
-  "browser.profiles.loadFailed": "OpenBot tarayıcı profillerini yükleyemedi.",
+  "browser.profiles.failed": "{productName} tarayıcı profillerini değiştiremedi.",
+  "browser.profiles.loadFailed": "{productName} tarayıcı profillerini yükleyemedi.",
   "browser.profiles.tabLabel": "Profil: {name}",
   "browser.profiles.tabLabelProxy": "Profil: {name} · Proxy: {proxy}",
   "browser.profiles.agentTabLabel": "Ajanın kendi profili",
@@ -233,7 +247,7 @@ export const messages = {
   "browser.proxies.addTitle": "Proxy ekle",
   "browser.proxies.editTitle": "{name} proxy'sini düzenle",
   "browser.proxies.dialogDescription":
-    "socks5, http veya https kullanın. Kullanıcı adı ve parola her türde isteğe bağlıdır. Parola, OpenBot'u çalıştıran bilgisayarda şifreli olarak kalır.",
+    "socks5, http veya https kullanın. Kullanıcı adı ve parola her türde isteğe bağlıdır. Parola, {productName}'u çalıştıran bilgisayarda şifreli olarak kalır.",
   "browser.proxies.address": "Adres",
   "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
   "browser.proxies.deleteUsed": {
@@ -243,7 +257,7 @@ export const messages = {
   "browser.proxies.deleteUnused": "Bu proxy'yi kullanan profil yok.",
   "browser.proxies.failing": "{name} yanıt vermiyor",
   "browser.proxies.signInRefused": "{name} oturum açmayı reddetti",
-  "browser.proxies.unsupported": "Bu sunucu proxy kullanamaz. Sunucudaki OpenBot'u güncelleyin.",
+  "browser.proxies.unsupported": "Bu sunucu proxy kullanamaz. Sunucudaki {productName}'u güncelleyin.",
   "browser.proxies.yourComputer": "Bilgisayarınız",
   "browser.proxies.memberComputer": "{name} üyesinin bilgisayarı",
   "browser.proxies.unknownComputer": "Bir üyenin bilgisayarı",
@@ -254,7 +268,7 @@ export const messages = {
   "browser.proxies.offlineBadge": "{name} çevrim dışı",
   "browser.proxies.shareTitle": "Bu bilgisayarın bağlantısı paylaşılsın mı?",
   "browser.proxies.shareDescription":
-    "Bilgisayarınızı kullanan profiller, herkese açık siteleri bu bilgisayarın internet bağlantısı üzerinden açar. Bu yalnızca OpenBot burada açıkken çalışır. Sunucu, yerel ağınızdaki adresleri açamaz.",
+    "Bilgisayarınızı kullanan profiller, herkese açık siteleri bu bilgisayarın internet bağlantısı üzerinden açar. Bu yalnızca {productName} burada açıkken çalışır. Sunucu, yerel ağınızdaki adresleri açamaz.",
   "browser.proxies.share": "Paylaş",
   "browser.proxies.stopSharing": "Paylaşmayı durdur",
   "browser.proxies.closesTabs": {
@@ -268,7 +282,11 @@ export const messages = {
   "browser.location.block": "Engelle",
   "browser.location.allow": "İzin ver",
   "browser.location.allowAlways": "Her zaman izin ver",
-  "browser.location.unavailable": "Bu cihazın konumu alınamadı.",
+  "browser.location.retry": "Bu cihazın konumu alınamadı. Yeniden denemek için İzin ver'e veya Engelle'ye tıklayın.",
+  "browser.location.denied":
+    "Bu cihaz konumunu paylaşmadı. Bu cihazın veya tarayıcının ayarlarında {productName} için konumu açın, sonra yeniden İzin ver'e tıklayın. İsteği durdurmak için Engelle'ye tıklayın.",
+  "browser.location.deniedMac":
+    "Bu Mac konumunu paylaşmadı. Sistem Ayarları > Gizlilik ve Güvenlik > Konum Servisleri'ni açın, Konum Servisleri'ni ve {productName}'u açın, sonra yeniden İzin ver'e tıklayın. İsteği durdurmak için Engelle'ye tıklayın.",
   "browser.location.answerFailed": "Konum isteği yanıtlanamadı.",
   "browser.elementNotes.pick": "Öğelere yorum ekle",
   "browser.elementNotes.list": "Sayfa öğesi notları",

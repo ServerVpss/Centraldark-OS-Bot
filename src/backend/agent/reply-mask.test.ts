@@ -15,7 +15,7 @@ function stream(mask: ReplyMask, deltas: readonly string[]): { shown: string; st
   let shown = "";
   const steps: string[] = [];
   for (const delta of deltas) {
-    shown = mask.append(owner, "message-1", shown, delta);
+    shown = mask.appendDelta(owner, "message-1", shown, delta).text;
     steps.push(shown);
   }
   return { shown, steps };
@@ -75,7 +75,7 @@ describe("ReplyMask", () => {
     const replies = mask();
     let shown = "";
     for (const delta of chunks(`${filler}password ${vaultPassword}`, 7))
-      shown = replies.append(owner, "message-1", shown, delta);
+      shown = replies.appendDelta(owner, "message-1", shown, delta).text;
     expect(shown).toBe(`${filler}password `);
     expect(replies.finish("message-1")?.text).toBe(`${filler}password [redacted]`);
   });
@@ -98,8 +98,8 @@ describe("ReplyMask", () => {
 
   it("gives the full masked text of each open message when the turn ends", () => {
     const replies = mask();
-    replies.append(owner, "message-1", "", `thinking about ${vaultPassword}`);
-    replies.append({ ...owner, turnId: "turn-2" }, "message-2", "", "other turn");
+    replies.appendDelta(owner, "message-1", "", `thinking about ${vaultPassword}`);
+    replies.appendDelta({ ...owner, turnId: "turn-2" }, "message-2", "", "other turn");
     expect(replies.finishTurn("turn-1")).toEqual([
       { ...owner, messageId: "message-1", text: "thinking about [redacted]" },
     ]);
@@ -120,9 +120,50 @@ describe("ReplyMask", () => {
 
   it("starts again from the provider text after an item update", () => {
     const replies = mask();
-    replies.append(owner, "message-1", "", "old text that the update replaces ");
+    replies.appendDelta(owner, "message-1", "", "old text that the update replaces ");
     const updated = replies.complete("message-1", "New text ");
-    expect(replies.append(owner, "message-1", updated, `with ${vaultPassword} `)).toBe("New text with [redacted] ");
+    expect(replies.appendDelta(owner, "message-1", updated, `with ${vaultPassword} `).text).toBe(
+      "New text with [redacted] ",
+    );
+  });
+
+  it("reports exact incremental deltas across settled boundaries and falls back when shown changes", () => {
+    const replies = mask();
+    const reply = `${"word ".repeat(350)}key ${vaultPassword} ${"tail ".repeat(350)}`;
+    let shown = "";
+    let rebuilt = "";
+    for (const part of chunks(reply, 5)) {
+      const next = replies.appendDelta(owner, "message-delta", shown, part);
+      expect(next.rewritten).toBe(!next.text.startsWith(shown));
+      if (next.rewritten) rebuilt = next.text;
+      else {
+        expect(next.delta).toBe(next.text.slice(shown.length));
+        rebuilt += next.delta;
+      }
+      shown = next.text;
+    }
+    expect(rebuilt).toBe(shown);
+    expect(shown).toBe(`${"word ".repeat(350)}key [redacted] ${"tail ".repeat(350)}`);
+    const diverged = replies.appendDelta(owner, "message-delta", "different prefix", " more ");
+    expect(diverged.rewritten).toBe(true);
+    expect(diverged.delta).toBe("");
+  });
+
+  it("masks a long secret after more than 8192 characters with no whitespace", () => {
+    const longSecret = `secret_${"x".repeat(296)}`;
+    replaceSecretValueGroup("reply-mask-long-nospace", [{ values: [longSecret] }]);
+    try {
+      const prefix = `${"文".repeat(7_899)}。`;
+      const jwt = `eyJ${"a".repeat(200)}.eyJ${"b".repeat(200)}.${"c".repeat(80)}`;
+      for (const secret of [longSecret, jwt]) {
+        const replies = mask();
+        const { steps } = stream(replies, chunks(`${prefix}${secret} end `, 13));
+        expect(steps.some((step) => step.includes(secret.slice(0, 32)))).toBe(false);
+        expect(replies.finish("message-1")?.text).toBe(`${prefix}[redacted] end `);
+      }
+    } finally {
+      replaceSecretValueGroup("reply-mask-long-nospace", []);
+    }
   });
 });
 
@@ -159,5 +200,79 @@ describe("ReplyMask with saved values that have spaces", () => {
     const { steps } = stream(replies, chunks(`${filler}${cardNumber} ${"tail ".repeat(400)}`, 1));
     expect(steps.some((step) => step.includes("4111"))).toBe(false);
     expect(replies.finish("message-1")?.text).toBe(`${filler}[redacted] ${"tail ".repeat(400)}`);
+  });
+
+  it("never shows a saved SSH key or one line of it", () => {
+    const line = "QyNTUxOQAAACBq9xLm3Vt7Rk2Wc8Yh5Pz0aJfE1uNsTbG4dKoXyQmZ6wAAAJg8Fv1JPBb9";
+    const sshKey = [
+      "-----BEGIN OPENSSH PRIVATE KEY-----",
+      "b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW",
+      line,
+      "-----END OPENSSH PRIVATE KEY-----",
+    ].join("\n");
+    replaceSecretValueGroup("reply-mask-ssh-key", [{ values: [sshKey], allowShort: true }]);
+    try {
+      for (const reply of [`The file holds:\n${sshKey}\n${after}`, `Line two is\n${line}\n${after}`]) {
+        const replies = mask();
+        const { steps } = stream(replies, chunks(reply, 5));
+        expect(steps.some((step) => step.includes(line.slice(0, 12)))).toBe(false);
+        expect(replies.finish("message-1")?.text).not.toContain(line);
+        expect(mask().complete("message-2", reply)).not.toContain(line);
+      }
+    } finally {
+      replaceSecretValueGroup("reply-mask-ssh-key", []);
+    }
+  });
+
+  it("never shows the short last line of a saved SSH key", () => {
+    const line = "QyNTUxOQAAACBq9xLm3Vt7Rk2Wc8Yh5Pz0aJfE1uNsTbG4dKoXyQmZ6wAAAJg8Fv1JPBb9";
+    const shortLine = "AAAAAXQBAgME";
+    const tinyLine = "Bw==";
+    const end = "-----END OPENSSH PRIVATE KEY-----";
+    const sshKey = ["-----BEGIN OPENSSH PRIVATE KEY-----", line, shortLine, tinyLine, end].join("\n");
+    replaceSecretValueGroup("reply-mask-ssh-tail", [{ values: [sshKey], allowShort: true }]);
+    try {
+      for (const reply of [`Tail:\n${shortLine}\n${tinyLine}\n${end}\n${after}`, `Line ${shortLine} ${after}`]) {
+        const replies = mask();
+        const { steps } = stream(replies, chunks(reply, 3));
+        expect(steps.some((step) => step.includes(shortLine) || step.includes(`${tinyLine}\n`))).toBe(false);
+        expect(replies.finish("message-1")?.text).not.toMatch(/AAAAAXQBAgME|Bw==/u);
+      }
+      expect(mask().complete("message-2", `The hash ends in ${tinyLine} here.`)).toBe(
+        `The hash ends in ${tinyLine} here.`,
+      );
+    } finally {
+      replaceSecretValueGroup("reply-mask-ssh-tail", []);
+    }
+  });
+});
+
+describe("ReplyMask with a saved number that has a label after it", () => {
+  beforeAll(() => {
+    replaceSecretValueGroup("reply-mask-number-test", [{ values: ["1299", "mint"], allowShort: true }]);
+  });
+
+  afterAll(() => {
+    replaceSecretValueGroup("reply-mask-number-test", []);
+  });
+
+  it.each([
+    "1299 is your passcode",
+    "1299 mint mint mint passcode",
+    "1299 est votre mot de passe",
+    "1299 هي لك كلمة المرور",
+  ])("never shows the number before the label arrives: %s", (text) => {
+    for (const size of [1, 4, 9]) {
+      const replies = new ReplyMask(() => modelTextMask([]));
+      const { steps } = stream(replies, chunks(`Use ${text}, ${after}`, size));
+      expect(steps.some((step) => step.includes("1299"))).toBe(false);
+      expect(replies.finish("message-1")?.text).not.toContain("1299");
+    }
+  });
+
+  it("shows a number without a label", () => {
+    const replies = new ReplyMask(() => modelTextMask([]));
+    const { shown } = stream(replies, chunks(`It costs $1299 today, ${after}${after}`, 4));
+    expect(shown.startsWith("It costs $1299 today, ")).toBe(true);
   });
 });

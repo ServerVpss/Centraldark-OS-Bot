@@ -2,29 +2,38 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/link";
 
 export const messages = {
-  "mobile.link.connectFailed": "OpenBot nie mógł się połączyć. Spróbuj ponownie.",
+  "mobile.link.connectFailed": "{productName} nie mógł się połączyć. Spróbuj ponownie.",
   "mobile.link.invite.signInTitle": "Zaloguj się, aby dołączyć do tego serwera",
   "mobile.link.invite.signInDescription":
-    "Zeskanuj kod QR w OpenBot na komputerze. Potem możesz przejrzeć zaproszenie.",
+    "Zeskanuj kod QR w {productName} na komputerze. Potem możesz przejrzeć zaproszenie.",
   "mobile.link.invite.cancel": "Anuluj zaproszenie",
   "mobile.link.pairing.title": "Połącz ten telefon",
   "mobile.link.pairing.alreadySignedIn":
     "Logowanie jest już aktywne. Wyloguj się w Ustawieniach, zanim połączysz inne konto.",
   "mobile.link.pairing.description": "Kontynuuj tylko wtedy, gdy ten link Mobile Connect pochodzi z twojego komputera.",
   "mobile.link.pairing.accountService":
-    "Ten link łączy z usługą kont pod adresem {origin}, a nie z usługą kont OpenBot.",
+    "Ten link łączy z usługą kont pod adresem {origin}, a nie z usługą kont {productName}.",
   "mobile.link.pairing.connect": "Połącz",
   "mobile.link.plugin.title": "Otwórz stronę wtyczki",
-  "mobile.link.plugin.description": "Zobacz tę wtyczkę na stronie OpenBot.",
+  "mobile.link.plugin.description": "Zobacz tę wtyczkę na stronie {productName}.",
   "mobile.link.plugin.openFailed": "Nie udało się otworzyć strony wtyczki.",
   "mobile.link.plugin.view": "Zobacz wtyczkę",
+  "mobile.link.email.title": "Otwórz ten e-mail na komputerze",
+  "mobile.link.email.description":
+    "{productName} nie może teraz otworzyć tego e-maila na tym telefonie. Możesz otworzyć go w przeglądarce.",
+  "mobile.link.email.browser": "Otwórz w przeglądarce",
+  "mobile.link.email.openFailed": "Nie udało się otworzyć e-maila w przeglądarce.",
+  "mobile.link.chat.signInTitle": "Zaloguj się, aby otworzyć ten czat",
+  "mobile.link.chat.signInDescription": "Zeskanuj kod QR w {productName} na komputerze. Potem czat się otworzy.",
+  "mobile.link.chat.noServer": "Nie jesteś członkiem serwera {productName} tego czatu.",
+  "mobile.link.chat.localOnly": "Ten link działa tylko na komputerze, na którym został skopiowany.",
   "mobile.link.unavailable.title": "Link niedostępny",
   "mobile.link.unavailable.description":
     "Ten link jest nieprawidłowy, nie jest już dostępny albo nie działa na telefonie.",
   "mobile.link.unavailable.home": "Przejdź do ekranu głównego",
   "mobile.link.template.signInTitle": "Zaloguj się, aby dodać tego agenta",
   "mobile.link.template.signInDescription":
-    "Zeskanuj kod QR w OpenBot na komputerze. Potem możesz przejrzeć agenta, zanim go dodasz.",
+    "Zeskanuj kod QR w {productName} na komputerze. Potem możesz przejrzeć agenta, zanim go dodasz.",
   "mobile.link.template.loading": "Wczytywanie agenta…",
   "mobile.link.template.creator": "Autor: {name}",
   "mobile.link.template.section.instructions": "Instrukcje",
@@ -38,7 +47,7 @@ export const messages = {
   "mobile.link.template.server.footer":
     "Lista zawiera tylko serwery, na których jesteś właścicielem lub administratorem.",
   "mobile.link.template.server.updateRequired":
-    "Zaktualizuj OpenBot na tym serwerze, aby dodawać udostępnionych agentów.",
+    "Zaktualizuj {productName} na tym serwerze, aby dodawać udostępnionych agentów.",
   "mobile.link.template.server.none":
     "Aby dodać udostępnionego agenta, musisz być właścicielem lub administratorem serwera.",
   "mobile.link.template.install.action": "Dodaj agenta",
@@ -50,5 +59,26 @@ export const messages = {
   "mobile.link.template.error.title": "Nie udało się wczytać agenta",
   "mobile.link.template.error.loadFailed": "Nie udało się odczytać udostępnionego agenta. Spróbuj ponownie.",
   "mobile.link.template.error.unsupported":
-    "Ten serwer nie może dodawać udostępnionych agentów. Zaktualizuj OpenBot na komputerze, na którym działa serwer.",
+    "Ten serwer nie może dodawać udostępnionych agentów. Zaktualizuj {productName} na komputerze, na którym działa serwer.",
+  "mobile.link.mcpInstall.signInTitle": "Zaloguj się, aby dodać ten serwer MCP",
+  "mobile.link.mcpInstall.signInDescription":
+    "Zeskanuj kod QR w {productName} na komputerze. Potem możesz sprawdzić serwer MCP przed dodaniem.",
+  "mobile.link.mcpInstall.description": "Zewnętrzny link prosi o dodanie serwera MCP {name} pod adresem {url}.",
+  "mobile.link.mcpInstall.notSaved":
+    "{productName} nic nie zapisze, dopóki nie sprawdzisz danych i nie stukniesz Dodaj na następnej stronie. Kontynuuj tylko, jeśli ufasz temu linkowi.",
+  "mobile.link.mcpInstall.server.title": "Dodaj do serwera",
+  "mobile.link.mcpInstall.server.footer": "Na liście są tylko serwery, na których możesz zarządzać serwerami MCP.",
+  "mobile.link.mcpInstall.server.none":
+    "Nie możesz dodawać serwerów MCP na swoich serwerach. Poproś właściciela lub administratora albo zaktualizuj {productName} na serwerze.",
+  "mobile.link.mcpInstall.refused.title": "Nie można dodać tego serwera MCP",
+  "mobile.link.mcpInstall.refused.config":
+    "Ten link jest uszkodzony albo ma format, którego {productName} nie umie odczytać.",
+  "mobile.link.mcpInstall.refused.name": "Ten link nie ma prawidłowej nazwy serwera.",
+  "mobile.link.mcpInstall.refused.stdio":
+    "Ten link prosi o uruchomienie polecenia. Linki mogą dodawać tylko zdalne serwery MCP (HTTP). Aby dodać polecenie, dodaj serwer ręcznie w ustawieniach serwera.",
+  "mobile.link.mcpInstall.refused.transport":
+    "Ten link używa transportu SSE. Linki mogą dodawać tylko serwery MCP, które używają Streamable HTTP.",
+  "mobile.link.mcpInstall.refused.credentials":
+    "Ten link zawiera nagłówki lub wartości środowiska, na przykład klucze. {productName} nie pobiera ich z linku. Dodaj serwer ręcznie.",
+  "mobile.link.mcpInstall.refused.url": "Ten link nie ma prawidłowego adresu serwera http lub https.",
 } as const satisfies PartialTranslation<typeof source>;

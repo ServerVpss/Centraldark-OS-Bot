@@ -4,9 +4,11 @@ import type { messages as source } from "../../en/mobile/chat";
 export const messages = {
   "mobile.chat.dictation.microphoneOffTitle": "Mikrofonzugriff ist deaktiviert",
   "mobile.chat.dictation.microphoneOffMessage":
-    "Um eine Nachricht zu diktieren, erlaube OpenBot in den Einstellungen, das Mikrofon und die Spracherkennung zu verwenden.",
+    "Um eine Nachricht zu diktieren, erlaube {productName} in den Einstellungen, das Mikrofon und die Spracherkennung zu verwenden.",
   "mobile.chat.dictation.stopped": "Diktat gestoppt",
   "mobile.chat.dictation.tryAgain": "Versuche es erneut.",
+  "mobile.chat.dictation.microphoneUnavailable":
+    "Das Mikrofon konnte nicht gestartet werden. Möglicherweise wird es von einem Anruf oder einer anderen App verwendet. Beende den Anruf oder die App und versuche es erneut.",
   "mobile.chat.dictation.unavailable": "Diktat ist nicht verfügbar",
   "mobile.chat.dictation.languageUnsupported": "Die Spracherkennung unterstützt deine Sprache nicht.",
   "mobile.chat.dictation.serviceUnavailable":
@@ -14,6 +16,7 @@ export const messages = {
   "mobile.chat.dictation.networkNeeded": "Die Spracherkennung benötigt eine Netzwerkverbindung. Versuche es erneut.",
   "mobile.chat.dictation.busy": "Eine andere App verwendet die Spracherkennung. Versuche es erneut.",
   "mobile.chat.dictation.failed": "Die Spracherkennung ist fehlgeschlagen. Versuche es erneut.",
+  "mobile.chat.dictation.noWords": "Es wurden keine Wörter erkannt. Versuche es erneut.",
   "mobile.chat.dictation.modelLoadFailed":
     "Das Sprachmodell konnte nicht geladen werden. Entferne es und lade es unter Einstellungen > Stimme erneut.",
   "mobile.chat.dictation.elevenLabsPermission":
@@ -29,6 +32,7 @@ export const messages = {
   "mobile.chat.routine.failed": "Routine fehlgeschlagen",
   "mobile.chat.routine.interrupted": "Routine unterbrochen",
   "mobile.chat.routine.cancelled": "Routine abgebrochen",
+  "mobile.chat.routine.openThread": "Thread öffnen",
   "mobile.chat.routine.created": "Routine erstellt",
   "mobile.chat.routine.updated": "Routine aktualisiert",
   "mobile.chat.routine.deleted": "Routine gelöscht",
@@ -72,6 +76,7 @@ export const messages = {
   "mobile.chat.subagents.ran": { one: "{count} Subagent ausgeführt", other: "{count} Subagenten ausgeführt" },
   "mobile.chat.subagents.progress": "{finished} von {total}",
   "mobile.chat.subagents.done": { one: "{count} fertig", other: "{count} fertig" },
+  "mobile.chat.subagents.stopped": { one: "{count} gestoppt", other: "{count} gestoppt" },
   "mobile.chat.subagents.failed": { one: "{count} fehlgeschlagen", other: "{count} fehlgeschlagen" },
   "mobile.chat.subagents.state.running": "Arbeitet",
   "mobile.chat.subagents.state.completed": "Fertig",
@@ -104,6 +109,7 @@ export const messages = {
   "mobile.chat.table.copyFailed": "Tabelle konnte nicht kopiert werden",
   "mobile.chat.chart.title": "Chart",
   "mobile.chat.chart.open": "Chart öffnen",
+  "mobile.chat.chart.forecast": "Prognose",
   "mobile.chat.preview.htmlTitle": "HTML-Vorschau",
   "mobile.chat.preview.mermaidTitle": "Mermaid-Diagramm",
   "mobile.chat.preview.htmlCode": "HTML-Code",
@@ -119,6 +125,9 @@ export const messages = {
   "mobile.chat.preview.diagramRemoteContent": "Dieses Diagramm lädt ein Bild von einer anderen Website.",
   "mobile.chat.preview.loadDiagram": "Diagramm laden",
   "mobile.chat.preview.runPage": "Seite ausführen",
+  "mobile.chat.dashboardPage.created": "Neue Dashboard-Seite",
+  "mobile.chat.dashboardPage.updated": "Aktualisierte Dashboard-Seite",
+  "mobile.chat.dashboardPage.shown": "Dashboard-Seite",
   "mobile.chat.preview.options": "Vorschauoptionen",
   "mobile.chat.preview.preview": "Vorschau",
   "mobile.chat.preview.code": "Code",
@@ -158,6 +167,7 @@ export const messages = {
   "mobile.chat.question.replyInChatActive": "Gib deine Antwort in das Nachrichtenfeld ein und sende sie.",
   "mobile.chat.question.replyInChatHint": "Schreibe deine eigene Antwort in das Nachrichtenfeld.",
   "mobile.chat.question.secretBelow": "Gib sie unten im privaten Feld ein.",
+  "mobile.chat.question.apiKeyBelow": "Gib den Schlüssel in das private Feld unten auf dem Bildschirm ein.",
   "mobile.chat.question.skip": "Überspringen",
   "mobile.chat.question.privatePlaceholder": "Private Antwort eingeben",
   "mobile.chat.question.answerPlaceholder": "Gib deine Antwort ein",
@@ -219,12 +229,14 @@ export const messages = {
   "mobile.chat.attachment.unsupported":
     "{name}: Wähle Bilder, MP3-Audio, MOV- oder MP4-Video, ZIP-Archive, PDF, Office-Dokumente, EML, Text, Markdown, Daten- oder Quelltextdateien.",
   "mobile.chat.attachment.hostRejectsType":
-    "{name}: Der Host-Computer akzeptiert keine {type}-Dateien. Aktualisiere OpenBot dort, um sie anzuhängen.",
+    "{name}: Der Host-Computer akzeptiert keine {type}-Dateien. Aktualisiere {productName} dort, um sie anzuhängen.",
   "mobile.chat.attachment.hostRejects":
-    "{name}: Der Host-Computer akzeptiert diese Dateien nicht. Aktualisiere OpenBot dort, um sie anzuhängen.",
+    "{name}: Der Host-Computer akzeptiert diese Dateien nicht. Aktualisiere {productName} dort, um sie anzuhängen.",
   "mobile.chat.attachment.nameTooLong": "Wähle eine Datei mit einem kürzeren Namen.",
   "mobile.chat.attachment.damaged": "Der Anhang ist beschädigt. Wähle ihn erneut aus.",
   "mobile.chat.attachment.tooLarge": "{name} ist größer als {limit}.",
+  "mobile.chat.attachment.totalTooLarge":
+    "Die Dateien einer Nachricht dürfen auf diesem Telefon zusammen {limit} groß sein. Sende die anderen Dateien in einer neuen Nachricht.",
   "mobile.chat.attachment.cameraPermission": "Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen.",
   "mobile.chat.attachment.cameraUnavailable": "Dieses Gerät hat keine Kamera.",
   "mobile.chat.attachment.photoNotLoaded":
@@ -235,6 +247,7 @@ export const messages = {
   "mobile.chat.composer.voiceSettings": "Spracheinstellungen",
   "mobile.chat.composer.stopDictation": "Diktat beenden",
   "mobile.chat.composer.mention": "{name} erwähnen",
+  "mobile.chat.composer.everyone": "Alle",
   "mobile.chat.composer.skills": "Fähigkeiten",
   "mobile.chat.composer.useSkill": "Fähigkeit {name} nutzen",
   "mobile.chat.composer.apps": "Apps",
@@ -246,6 +259,7 @@ export const messages = {
   "mobile.chat.composer.cancelReply": "Antwort abbrechen",
   "mobile.chat.composer.messageAgent": "Nachricht an {name}",
   "mobile.chat.composer.pasteFailed": "Eingefügter Text konnte nicht angehängt werden",
+  "mobile.chat.composer.suggestionCount": { one: "{count} Vorschlag", other: "{count} Vorschläge" },
   "mobile.chat.composer.suggestionUse": "Leertaste zum Übernehmen",
   "mobile.chat.composer.suggestionHint":
     "Vorgeschlagene Nachricht: {text}. Gib ein Leerzeichen ein, um sie zu übernehmen.",
@@ -282,14 +296,16 @@ export const messages = {
   "mobile.chat.liveVoice.voiceServerFailed":
     "Dein Sprachserver konnte die Antwort nicht vorlesen. Prüfe ihn unter Einstellungen > Sprache.",
   "mobile.chat.liveVoice.gptUnsupported":
-    "Dieser Server unterstützt GPT Live Voice nicht. Aktualisiere OpenBot auf dem Computer, auf dem er läuft.",
+    "Dieser Server unterstützt GPT Live Voice nicht. Aktualisiere {productName} auf dem Computer, auf dem er läuft.",
   "mobile.chat.liveVoice.gptFailed":
     "GPT Live Voice konnte nicht starten. Hebe die Stummschaltung auf, um es erneut zu versuchen.",
   "mobile.chat.liveVoice.gptEnded": "GPT Live Voice wurde beendet. Hebe die Stummschaltung auf, um es neu zu starten.",
+  "mobile.chat.liveVoice.wordsKept":
+    "Der Agent hat deine letzten Worte nicht erhalten. Sie stehen im Nachrichtenfeld seines Chats.",
   "mobile.chat.liveVoice.gptFailedTitle": "GPT Live Voice konnte nicht starten",
   "mobile.chat.liveVoice.gptEndedTitle": "GPT Live Voice wurde beendet",
   "mobile.chat.liveVoice.gptMicrophoneOff":
-    "Erlaube OpenBot in den Einstellungen, das Mikrofon zu verwenden. Hebe dann die Stummschaltung auf.",
+    "Erlaube {productName} in den Einstellungen, das Mikrofon zu verwenden. Hebe dann die Stummschaltung auf.",
   "mobile.chat.liveVoice.gptCodexMissingTitle": "GPT Live Voice gibt es auf diesem Server nicht",
   "mobile.chat.liveVoice.gptCodexMissing":
     "ChatGPT ist auf dem Computer dieses Servers nicht geladen, darum kann GPT Live Voice nicht starten. Dieser Chat verwendet die Stimme dieses Telefons.",
@@ -345,7 +361,7 @@ export const messages = {
   "mobile.chat.sideQuestion.send": "Nebenfrage senden",
   "mobile.chat.sideQuestion.emptyTitle": "Frage zu diesem Chat",
   "mobile.chat.sideQuestion.emptyBody":
-    "{name} liest diesen Chat, um zu antworten. Nichts von hier gelangt in den Chat.",
+    "{name} liest diesen Chat, um zu antworten. Nichts von hier gelangt in den Chat. Diese Fragen und Antworten sind nur vorübergehend, {productName} speichert sie nicht.",
   "mobile.chat.sideQuestion.error": "Der Agent hat nicht geantwortet. Deine Frage steht wieder im Feld unten.",
   "mobile.chat.sideQuestion.delete": "Nebenfrage löschen",
   "mobile.chat.sideQuestion.deleteTitle": "Diese Nebenfrage löschen?",
@@ -353,7 +369,7 @@ export const messages = {
     "Ihre Fragen und Antworten sind nur auf diesem Telefon. Du kannst sie nicht wiederherstellen.",
   "mobile.chat.sideQuestion.notFound": "Dieser Agent ist nicht mehr auf dem Server.",
   "mobile.chat.sideQuestion.unsupported":
-    "Dieser Host kann keine Nebenfragen beantworten. Aktualisiere OpenBot auf dem Host.",
+    "Dieser Host kann keine Nebenfragen beantworten. Aktualisiere {productName} auf dem Host.",
   "mobile.chat.pins.title": "Angeheftete Nachrichten",
   "mobile.chat.pins.emptyTitle": "Keine angehefteten Nachrichten",
   "mobile.chat.pins.emptyBody": "Halte eine Nachricht gedrückt und tippe auf Anheften, um sie hier zu behalten.",
@@ -362,7 +378,7 @@ export const messages = {
   "mobile.chat.pins.unpin": "Lösen",
   "mobile.chat.pins.failed": "Die Anheftung wurde nicht geändert.",
   "mobile.chat.pins.loadFailed": "Die angehefteten Nachrichten konnten nicht geladen werden.",
-  "mobile.chat.pins.unsupported": "Dieser Host kann keine Nachrichten anheften. Aktualisiere OpenBot auf dem Host.",
+  "mobile.chat.pins.unsupported": "Dieser Host kann keine Nachrichten anheften. Aktualisiere {productName} auf dem Host.",
   "mobile.chat.pins.mainChat": "Hauptchat",
   "mobile.chat.pins.thread": "Nebenthread",
   "mobile.chat.pins.pinnedBy": "Angeheftet von {name}",
@@ -461,6 +477,14 @@ export const messages = {
   "mobile.chat.imageGallery.saveFailed": "Bilder konnten nicht gespeichert werden",
   "mobile.chat.imageGallery.shareFailed": "Bilder konnten nicht geteilt werden",
   "mobile.chat.imageGallery.shareNeedsUpdate": "Zum Teilen mehrerer Bilder wird die neueste Version der App benötigt.",
+  "mobile.chat.fileGallery.count": { one: "{count} Datei", other: "{count} Dateien" },
+  "mobile.chat.fileGallery.seeAll": { one: "Alle {count} Datei ansehen", other: "Alle {count} Dateien ansehen" },
+  "mobile.chat.fileGallery.position": "{current} von {total}",
+  "mobile.chat.fileGallery.options": "Dateioptionen",
+  "mobile.chat.fileGallery.downloadAll": "Alle laden",
+  "mobile.chat.fileGallery.download": "{name} laden",
+  "mobile.chat.fileGallery.stopped": "Gestoppt · Zum Wiederholen tippen",
+  "mobile.chat.fileGallery.cancelDownload": "Download von {name} abbrechen",
   "mobile.chat.video.play": "{name} abspielen",
   "mobile.chat.video.retry": "Video neu laden",
   "mobile.chat.video.downloaded": "{received} von {total}",
@@ -495,29 +519,29 @@ export const messages = {
   "mobile.chat.browserSecret.oneTimeCode": "Einmalcode",
   "mobile.chat.browserSecret.takeoverTitle": "Browserübernahme",
   "mobile.chat.browserSecret.takeoverBody":
-    "Schließe diesen Schritt im Browser auf dem Computer ab, auf dem OpenBot läuft.",
+    "Schließe diesen Schritt im Browser auf dem Computer ab, auf dem {productName} läuft.",
   "mobile.chat.browserSecret.signInBlockedTitle": "Melde dich auf deinem Computer an",
   "mobile.chat.browserSecret.signInBlockedBody":
-    "Diese Website akzeptiert keine Anmeldung vom Server. Öffne diesen Chat in der OpenBot-Desktop-App auf deinem Computer und melde dich dort an.",
+    "Diese Website akzeptiert keine Anmeldung vom Server. Öffne diesen Chat in der {productName}-Desktop-App auf deinem Computer und melde dich dort an.",
   "mobile.chat.browserSecret.takeoverReload":
-    "OpenBot konnte das Passwort oder den Code nicht vollständig eingeben. Die Felder können wieder leer sein. Gib alle Werte erneut ein, schließe jede Prüfung auf der Seite ab und melde dich an. Lade dann die Seite neu, bevor du „Fertig“ wählst.",
+    "{productName} konnte das Passwort oder den Code nicht vollständig eingeben. Die Felder können wieder leer sein. Gib alle Werte erneut ein, schließe jede Prüfung auf der Seite ab und melde dich an. Lade dann die Seite neu, bevor du „Fertig“ wählst.",
   "mobile.chat.browserSecret.takeoverFailed": "Die Anfrage konnte nicht abgeschlossen werden.",
   "mobile.chat.browserSecret.done": "Fertig",
   "mobile.chat.browserSecret.submitOnce": "Einmal an {origin} senden. Dieser Wert wird nicht zum Chat hinzugefügt.",
   "mobile.chat.browserSecret.submitFailed":
     "Die Anfrage konnte nicht abgeschlossen werden. Prüfe die Verbindung und versuche es erneut.",
   "mobile.chat.browserSecret.vaultSkip.agentScript":
-    "OpenBot hat deine gespeicherten Zugangsdaten nicht verwendet, weil der Agent ein Skript auf dieser Seite ausgeführt hat. Bitte den Agenten, die Seite neu zu laden und es noch einmal zu versuchen.",
+    "{productName} hat deine gespeicherten Zugangsdaten nicht verwendet, weil der Agent ein Skript auf dieser Seite ausgeführt hat. Bitte den Agenten, die Seite neu zu laden und es noch einmal zu versuchen.",
   "mobile.chat.browserSecret.vaultSkip.fieldKind":
-    "OpenBot hat deine gespeicherten Zugangsdaten nicht verwendet, weil der Agent das falsche Feld auf der Seite gewählt hat.",
+    "{productName} hat deine gespeicherten Zugangsdaten nicht verwendet, weil der Agent das falsche Feld auf der Seite gewählt hat.",
   "mobile.chat.browserSecret.vaultSkip.loginChoice":
-    "OpenBot hat keine gespeicherten Zugangsdaten verwendet, weil der Agent keine der für diese Website gespeicherten Zugangsdaten gewählt hat. Sag dem Agenten, welches Konto er verwenden soll.",
+    "{productName} hat keine gespeicherten Zugangsdaten verwendet, weil der Agent keine der für diese Website gespeicherten Zugangsdaten gewählt hat. Sag dem Agenten, welches Konto er verwenden soll.",
   "mobile.chat.browserSecret.vaultSkip.noPassword":
-    "OpenBot hat deine gespeicherten Zugangsdaten nicht verwendet, weil sie kein Passwort für diese Website enthalten.",
+    "{productName} hat deine gespeicherten Zugangsdaten nicht verwendet, weil sie kein Passwort für diese Website enthalten.",
   "mobile.chat.browserSecret.vaultSkip.noAuthenticatorKey":
-    "OpenBot hat deine gespeicherten Zugangsdaten nicht verwendet, weil sie keinen Authenticator-Schlüssel enthalten.",
+    "{productName} hat deine gespeicherten Zugangsdaten nicht verwendet, weil sie keinen Authenticator-Schlüssel enthalten.",
   "mobile.chat.browserSecret.vaultSkip.vaultUnreadable":
-    "OpenBot hat keine gespeicherten Zugangsdaten verwendet, weil dein Passwort-Manager nicht gelesen werden konnte.",
+    "{productName} hat keine gespeicherten Zugangsdaten verwendet, weil dein Passwort-Manager nicht gelesen werden konnte.",
   "mobile.chat.browserSecret.submit": "Senden",
   "mobile.chat.browserSecret.takeOver": "Übernehmen",
   "mobile.chat.starter.title": "Woran sollen wir zuerst arbeiten?",
@@ -551,14 +575,21 @@ export const messages = {
   "mobile.chat.exchange.openChat": "Chat mit {name} öffnen",
   "mobile.chat.upload.cancelling": "Wird abgebrochen…",
   "mobile.chat.upload.cancel": "Hochladen abbrechen · {completed} von {total}",
-  "mobile.chat.upload.cancelled": "Hochladen des Anhangs abgebrochen.",
   "mobile.chat.upload.uploaded": "Hochgeladen",
   "mobile.chat.upload.uploadingLabel": "Wird hochgeladen",
   "mobile.chat.outbox.sendsWhenOnline": "Wird gesendet, sobald der Server online ist",
   "mobile.chat.outbox.waiting": "Wartet auf Versand",
   "mobile.chat.outbox.waitingForFailed": "Wartet auf die nicht gesendete Nachricht",
+  "mobile.chat.outbox.retryHeld": "Nicht gesendete Nachricht erneut senden",
   "mobile.chat.outbox.failed": "Nicht gesendet",
+  "mobile.chat.outbox.expired": "Diese Nachricht hat mehr als 24 Stunden gewartet. Jetzt senden?",
+  "mobile.chat.outbox.sendNow": "Jetzt senden",
   "mobile.chat.outbox.cancelSend": "Nicht senden",
+  "mobile.chat.outbox.cancelTitle": "Diese Nachricht nicht senden?",
+  "mobile.chat.outbox.cancelBody":
+    "Die Nachricht und ihre Dateien werden von diesem Telefon gelöscht. Nachrichten, die auf sie warten, können dann gesendet werden.",
+  "mobile.chat.outbox.cancelUnconfirmedBody":
+    "Der Server hat diese Nachricht vielleicht schon. Sie wird nur von diesem Telefon entfernt. Nachrichten, die auf sie warten, können dann gesendet werden.",
   "mobile.chat.outbox.menuHint": "Zeigt die Optionen für diese Nachricht.",
   "mobile.chat.outbox.unconfirmed":
     "Nicht bestätigt. Prüfe den Chat und halte die Nachricht gedrückt, um sie zu bearbeiten oder zu verwerfen.",
@@ -574,6 +605,8 @@ export const messages = {
   "mobile.chat.reply.to": "Antwort auf: {text}",
   "mobile.chat.reply.attachment": "Anhang",
   "mobile.chat.reply.unavailable": "Nachricht nicht verfügbar",
+  "mobile.chat.reply.showOriginal": "Originalnachricht anzeigen",
+  "mobile.chat.reply.stillWorking": "Arbeitet noch daran",
   "mobile.chat.question.inputRequired": "Eingabe erforderlich. {question}",
   "mobile.chat.activity.waitingForAnswer": "Wartet auf deine Antwort",
   "mobile.chat.activity.waitingForApproval": "Wartet auf deine Genehmigung",
@@ -596,17 +629,23 @@ export const messages = {
   "mobile.chat.approval.effect.permissions":
     "Mit „Erlauben“ erhält {name} diese Berechtigungen auf {server}. Mit „Ablehnen“ bleiben die aktuellen Berechtigungen.",
   "mobile.chat.approval.partial":
-    "{server} sendet nur den Anfang dieser Anfrage an das Telefon. Um sie zu erlauben, aktualisiere OpenBot auf {server} oder öffne diesen Chat in der OpenBot-Desktop-App. Ablehnen kannst du sie hier.",
+    "{server} sendet nur den Anfang dieser Anfrage an das Telefon. Um sie zu erlauben, aktualisiere {productName} auf {server} oder öffne diesen Chat in der {productName}-Desktop-App. Ablehnen kannst du sie hier.",
   "mobile.chat.approval.loading": "Vollständige Anfrage wird geladen …",
   "mobile.chat.approval.loadFailed":
     "Die vollständige Anfrage konnte nicht geladen werden. Ablehnen kannst du sie hier.",
+  "mobile.chat.approval.skill.replaceTitle": "Fähigkeit {skill} durch v{version} ersetzen?",
+  "mobile.chat.approval.skill.removeTitle": "Fähigkeit {skill} entfernen?",
+  "mobile.chat.approval.skill.editsLost": "Deine Änderungen in {files} gehen verloren.",
+  "mobile.chat.approval.skill.keepEdits": "Änderungen behalten",
+  "mobile.chat.approval.skill.remove": "Entfernen",
   "mobile.chat.approval.retry": "Erneut",
   "mobile.chat.approval.report.bugHeadline": "Einen Fehler gefunden? Lass ihn uns beheben.",
   "mobile.chat.approval.report.ideaHeadline": "Eine Idee? Lass sie uns umsetzen.",
   "mobile.chat.approval.report.dontSend": "Nicht jetzt",
-  "mobile.chat.approval.report.send": "An das OpenBot-Team senden",
+  "mobile.chat.approval.report.send": "An das {productName}-Team senden",
   "mobile.chat.approval.report.phoneAdds": "Dieses Telefon fügt dem Bericht hinzu:",
   "mobile.chat.approval.allow": "Erlauben",
+  "mobile.chat.approval.allowForRequest": "Für diese Anfrage",
   "mobile.chat.approval.deny": "Ablehnen",
   "mobile.chat.approval.reconnect": "Verbinde dich mit {server}, um diese Anfrage zu beantworten.",
   "mobile.chat.approval.sendFailed": "Deine Entscheidung konnte nicht gesendet werden. Versuche es erneut.",
@@ -615,11 +654,18 @@ export const messages = {
   "mobile.chat.activity.waitingForBrowser": "Wartet auf dich im Browser",
   "mobile.chat.activity.responding": "Antwortet…",
   "mobile.chat.activity.thinking": "Denkt nach…",
+  "mobile.chat.activity.starting": "{provider} wird gestartet…",
   "mobile.chat.activity.waitingForProvider": "Warte auf {provider}…",
   "mobile.chat.providerSilent": {
     one: "{provider} hat seit {count} Minute nichts gesendet.",
     other: "{provider} hat seit {count} Minuten nichts gesendet.",
   },
+  "mobile.chat.noAnswerTitle": "Noch keine Antwort",
+  "mobile.chat.noAnswerRetry":
+    "{provider} hat seit einigen Minuten nichts gesendet. „Erneut versuchen“ stoppt diesen Durchlauf und sendet deine Nachricht noch einmal.",
+  "mobile.chat.noAnswerWorked":
+    "{provider} hat seit einigen Minuten nichts gesendet. Ein neuer Versuch ist nicht möglich, weil der Agent vielleicht schon etwas erledigt hat. Warte oder stoppe ihn.",
+  "mobile.chat.noAnswerStop": "Stoppen",
   "mobile.chat.thinking.titleLive": "Denkt nach",
   "mobile.chat.thinking.titleDone": "{duration} nachgedacht",
   "mobile.chat.thinking.summary": "{duration} nachgedacht · {steps}",
@@ -627,8 +673,10 @@ export const messages = {
   "mobile.chat.thinking.seconds": "{seconds} s",
   "mobile.chat.thinking.minutes": "{minutes} min {seconds} s",
   "mobile.chat.thinking.statusLive": "Live · {steps} · {duration}",
+  "mobile.chat.thinking.statusLiveNoSteps": "Live · {duration}",
   "mobile.chat.thinking.openHint": "Zeigt jeden Gedanken dieses Durchlaufs",
   "mobile.chat.thinking.empty": "Für diesen Durchlauf gibt es keine Gedanken.",
+  "mobile.chat.thinking.notStarted": "Die Antwort hat nicht begonnen.",
   "mobile.chat.thinking.latest": "Neueste",
   "mobile.chat.thinking.showError": "Fehler anzeigen",
   "mobile.chat.thinking.hideError": "Fehler ausblenden",
@@ -665,8 +713,13 @@ export const messages = {
   "mobile.chat.queue.cancelUpload": "Hochladen aus der Warteschlange abbrechen",
   "mobile.chat.queue.waitingTitle": "Warten auf den Agenten",
   "mobile.chat.queue.repliesTitle": "Warten auf Antworten",
+  "mobile.chat.queue.repliesEnded": "Anfragen beendet",
   "mobile.chat.queue.providerRestart": "Wartet auf den Neustart von {provider}",
   "mobile.chat.queue.signIn": "Wartet auf die Anmeldung bei {provider}",
+  "mobile.chat.queue.serverBusy": "Wartet auf freien Speicher auf dem Host",
+  "mobile.chat.queue.turnLimit": "Wartet auf einen freien Thread auf dem Host",
+  "mobile.chat.queue.agentBusy": "Wartet auf andere Arbeit dieses Agenten",
+  "mobile.chat.queue.oneTurn": "Wartet auf den anderen Turn des Agenten",
   "mobile.chat.queue.usageLimit": "Nutzungslimit erreicht",
   "mobile.chat.queue.usageLimitResets": "Nutzungslimit erreicht · Wird am {time} zurückgesetzt",
   "mobile.chat.providerSignIn.title": "{provider} ist nicht angemeldet",
@@ -704,11 +757,17 @@ export const messages = {
   "mobile.chat.queue.deleteMessage": "Der Agent erhält sie nie.",
   "mobile.chat.queue.keep": "Behalten",
   "mobile.chat.queue.editedElsewhere": "Ein anderes Gerät bearbeitet diese Nachricht.",
+  "mobile.chat.queue.waitsForAgent": "Wartet auf anderen Agenten",
+  "mobile.chat.queue.waitsForRoutine": "Wartet auf eine Routine",
+  "mobile.chat.queue.waitsForRoutineReason":
+    "Gerade läuft eine Routine, daher wartet die Nachricht in der Warteschlange.",
+  "mobile.chat.queue.waitsForAgentReason":
+    "Gerade läuft eine Anfrage eines anderen Agenten, daher wartet die Nachricht in der Warteschlange.",
   "mobile.chat.queue.steerNeedsTurn": "Steuern braucht einen laufenden Durchlauf.",
   "mobile.chat.queue.sendNowNeedsTurn": "Jetzt senden braucht einen laufenden Durchlauf.",
   "mobile.chat.queue.stillHoldingTitle": "Nachricht wird noch angehalten",
   "mobile.chat.queue.stillHoldingMessage":
-    "OpenBot konnte diese Nachricht nicht freigeben, daher wartet der Agent weiter auf sie. Versuche es erneut, sobald das Telefon wieder verbunden ist.",
+    "{productName} konnte diese Nachricht nicht freigeben, daher wartet der Agent weiter auf sie. Versuche es erneut, sobald das Telefon wieder verbunden ist.",
   "mobile.chat.queue.keepEditing": "Weiter bearbeiten",
   "mobile.chat.queue.leaveAnyway": "Trotzdem verlassen",
   "mobile.chat.queue.discardTitle": "Änderungen verwerfen?",
@@ -719,7 +778,7 @@ export const messages = {
   "mobile.chat.queue.alreadyReceivedKept":
     "Der Agent hat diese Nachricht bereits erhalten, daher kann sie nicht mehr geändert werden. Wenn du diesen Bildschirm schließt, kommt dein Text ins Nachrichtenfeld.",
   "mobile.chat.queue.holding": "Die Nachricht wird für dich angehalten…",
-  "mobile.chat.queue.holdFailed": "OpenBot konnte diese Nachricht nicht zur Bearbeitung anhalten.",
+  "mobile.chat.queue.holdFailed": "{productName} konnte diese Nachricht nicht zur Bearbeitung anhalten.",
   "mobile.chat.queue.messageLabel": "Nachricht",
   "mobile.chat.queue.messagePlaceholder": "Nachrichtentext",
   "mobile.chat.queue.save": "Nachricht in der Warteschlange speichern",
@@ -750,20 +809,21 @@ export const messages = {
   "mobile.chat.threads.draftNote":
     "Deine erste Nachricht startet einen neuen Thread. Der Haupt-Chat mit {name} bleibt, wie er ist.",
   "mobile.chat.threads.draftPlaceholder": "Neuer Thread mit {name}",
+  "mobile.chat.threads.modelScope": "Nur dieser Thread",
   "mobile.chat.threads.rename": "Umbenennen",
   "mobile.chat.threads.renameTitle": "Thread umbenennen",
   "mobile.chat.threads.renameSave": "Sichern",
   "mobile.chat.threads.name": "Thread-Name",
   "mobile.chat.threads.renameUnavailable":
-    "Du kannst diesen Thread jetzt nicht umbenennen. Verbinde dich mit dem Server oder aktualisiere OpenBot auf dem Host.",
+    "Du kannst diesen Thread jetzt nicht umbenennen. Verbinde dich mit dem Server oder aktualisiere {productName} auf dem Host.",
   "mobile.chat.threads.delete.action": "Löschen",
   "mobile.chat.threads.delete.title": "Diesen Thread löschen?",
   "mobile.chat.threads.delete.body":
-    "OpenBot löscht den Thread, seine Nachrichten und seine Dateien endgültig. Der Haupt-Chat bleibt, wie er ist.",
+    "{productName} löscht den Thread, seine Nachrichten und seine Dateien endgültig. Der Haupt-Chat bleibt, wie er ist.",
   "mobile.chat.threads.filesUnsupported":
-    "Dieser Host kann keine Dateien in einem Thread annehmen. Aktualisiere OpenBot auf dem Host.",
+    "Dieser Host kann keine Dateien in einem Thread annehmen. Aktualisiere {productName} auf dem Host.",
   "mobile.chat.threads.unsupported":
-    "Dieser Host kann Threads nicht umbenennen oder löschen. Aktualisiere OpenBot auf dem Host.",
+    "Dieser Host kann Threads nicht umbenennen oder löschen. Aktualisiere {productName} auf dem Host.",
   "mobile.chat.threads.error.rename": "Der Thread konnte nicht umbenannt werden.",
   "mobile.chat.threads.error.delete": "Der Thread konnte nicht gelöscht werden.",
   "mobile.chat.channelWork.working": "Arbeitet in {channel}",
@@ -783,7 +843,7 @@ export const messages = {
   "mobile.chat.locationRequest.unavailable":
     "Dein Telefon konnte deinen Standort nicht finden. Versuche es noch einmal.",
   "mobile.chat.locationRequest.denied":
-    "Erlaube OpenBot in den Einstellungen den Standortzugriff, um deinen Standort zu teilen.",
+    "Erlaube {productName} in den Einstellungen den Standortzugriff, um deinen Standort zu teilen.",
   "mobile.chat.healthRequest.appName": "Apple Health",
   "mobile.chat.healthRequest.share": "Einmal teilen",
   "mobile.chat.healthRequest.save": "Einmal speichern",
@@ -796,10 +856,12 @@ export const messages = {
     "Dieser Agent speichert ohne Nachfrage in Apple Health, während du die App nutzt.",
   "mobile.chat.healthRequest.askEveryTime": "Jedes Mal fragen",
   "mobile.chat.healthRequest.reading": "Apple Health wird gelesen …",
+  "mobile.chat.healthRequest.loading": "Apple-Health-Anfrage wird geladen …",
+  "mobile.chat.healthRequest.notLoaded": "Die Apple-Health-Anfrage wurde nicht geladen. Versuche es noch einmal.",
   "mobile.chat.healthRequest.saving": "Wird in Apple Health gespeichert …",
   "mobile.chat.healthRequest.readPrivate":
     "Dein Telefon fasst diese Daten zusammen und sendet das Ergebnis einmal an diesen Agenten.",
-  "mobile.chat.healthRequest.writePrivate": "OpenBot speichert diese Einträge in Apple Health auf diesem Telefon.",
+  "mobile.chat.healthRequest.writePrivate": "{productName} speichert diese Einträge in Apple Health auf diesem Telefon.",
   "mobile.chat.healthRequest.shared": "Gesundheitsdaten geteilt",
   "mobile.chat.healthRequest.saved": "In Apple Health gespeichert",
   "mobile.chat.healthRequest.declined": "Nicht geteilt",
@@ -808,7 +870,7 @@ export const messages = {
   "mobile.chat.healthRequest.failed": "Apple Health hat nicht geantwortet. Versuche es noch einmal.",
   "mobile.chat.healthRequest.deniedTitle": "Zugriff auf Apple Health ist aus",
   "mobile.chat.healthRequest.denied":
-    "Einige Einträge wurden nicht gespeichert. Erlaube OpenBot in den Health-Einstellungen, um sie zu speichern.",
+    "Einige Einträge wurden nicht gespeichert. Erlaube {productName} in den Health-Einstellungen, um sie zu speichern.",
   "mobile.chat.healthRequest.openSettings": "Einstellungen öffnen",
   "mobile.chat.healthRequest.readSummary": "{types} · {range}",
   "mobile.chat.healthRequest.range": "{start} – {end}",
@@ -870,8 +932,21 @@ export const messages = {
   "mobile.chat.appSuggestion.undo": "Rückgängig",
   "mobile.chat.appSuggestion.notAllowed": "Nur der Serverbesitzer oder ein Admin kann {name} verbinden.",
   "mobile.chat.appSuggestion.unavailable": "Dieser Server kann {name} nicht verbinden.",
+  "mobile.chat.appSuggestion.needsMac": "{name} funktioniert nur auf einem Mac, auf dem {productName} läuft.",
   "mobile.chat.mcpSignIn.signInNamed": "Bei {name} anmelden",
   "mobile.chat.mcpSignIn.signedIn": "Angemeldet",
+  "mobile.chat.skillSuggestion.saveNamed": "{name} als Fähigkeit speichern",
+  "mobile.chat.skillSuggestion.save": "Speichern",
+  "mobile.chat.skillSuggestion.saved": "Gespeichert",
+  "mobile.chat.skillSuggestion.updateNamed": "Fähigkeit {name} aktualisieren",
+  "mobile.chat.skillSuggestion.update": "Aktualisieren",
+  "mobile.chat.skillSuggestion.updated": "Aktualisiert",
+  "mobile.chat.skillSuggestion.saving": "Wird gespeichert…",
+  "mobile.chat.skillSuggestion.updating": "Wird aktualisiert…",
+  "mobile.chat.skillSuggestion.saveReply": "Ja, speichere es als Fähigkeit.",
+  "mobile.chat.skillSuggestion.updateReply": "Ja, füge es der Fähigkeit hinzu.",
+  "mobile.chat.skillSuggestion.saveFailed":
+    "Die Fähigkeit konnte nicht gespeichert werden. Versuche es erneut, wenn der Agent fertig ist.",
   "mobile.chat.context.label": "Kontext zu {percent} voll",
   "mobile.chat.context.labelEstimated": "Kontext zu etwa {percent} voll",
   "mobile.chat.context.labelCompacting": "Kontext wird komprimiert",

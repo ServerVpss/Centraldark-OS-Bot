@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/liveActivity";
 
 export const messages = {
-  "mobile.liveActivity.appName": "OpenBot",
+  "mobile.liveActivity.appName": "{productName}",
   "mobile.liveActivity.badge.working": "İşte",
   "mobile.liveActivity.badge.message": "İleti",
   "mobile.liveActivity.badge.question": "Soru",
@@ -29,13 +29,11 @@ export const messages = {
   "mobile.liveActivity.button.approve": "Onay ver",
   "mobile.liveActivity.button.openDetails": "Ayrıntılara git",
   "mobile.liveActivity.stale.label": "Eskimiş",
-  "mobile.liveActivity.stale.detail": "Güncel durumu görmek için OpenBot'u açın.",
+  "mobile.liveActivity.stale.detail": "Güncel durumu görmek için {productName}'u açın.",
   "mobile.liveActivity.confirm.title": "Bu komuta izin verilsin mi?",
   "mobile.liveActivity.confirm.cancel": "Vazgeç",
   "mobile.liveActivity.confirm.approve": "Onay ver",
   "mobile.liveActivity.requestChanged": "İstek değişmiş. Gözden geçirmek için sohbete girin.",
-  "mobile.liveActivity.error.openChat": "Sohbet açılırken bir sorun çıktı",
-  "mobile.liveActivity.error.openChatFallback": "Yeniden deneyin.",
   "mobile.liveActivity.error.clearFailure": "Tamamlanamayan görev kaldırılamadı",
   "mobile.liveActivity.error.clearFailureFallback": "Sohbeti açıp tekrar deneyin.",
   "mobile.liveActivity.error.answer": "Cevap iletilemedi",
@@ -44,7 +42,7 @@ export const messages = {
   "mobile.liveActivity.error.decisionFallback": "İsteği masaüstü uygulamasında açın.",
   "mobile.liveActivity.island.taskWorking": "İsteğiniz üzerinde çalışıyor",
   "mobile.liveActivity.island.questionHeader": "Ajanınızdan bir soru",
-  "mobile.liveActivity.island.questionText": "Soruyu cevaplamak için OpenBot'u açın.",
+  "mobile.liveActivity.island.questionText": "Soruyu cevaplamak için {productName}'u açın.",
   "mobile.liveActivity.island.optionFallback": "{number}. seçenek",
   "mobile.liveActivity.island.takeoverTitle": "Tarayıcı adımı sizi bekliyor",
   "mobile.liveActivity.island.takeoverDetail": "Oturum açma, doğrulama veya onay adımını tarayıcıda tamamlayın.",

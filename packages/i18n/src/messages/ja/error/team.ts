@@ -2,15 +2,15 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/team";
 
 export const messages = {
-  "error.team.ownerNotLinked": "このホストは OpenBot のオーナーアカウントにリンクされていません。",
-  "error.team.ownerEmailRequired": "このホストを作成した OpenBot のメールアドレスでサインインしてください。",
+  "error.team.ownerNotLinked": "このホストは {productName} のオーナーアカウントにリンクされていません。",
+  "error.team.ownerEmailRequired": "このホストを作成した {productName} のメールアドレスでサインインしてください。",
   "error.team.hostNotConfigured": "チームのホストが設定されていません。",
   "error.team.alreadyConfigured": "チームのサーバーはすでに設定されています。",
-  "error.team.identityCreateFailed": "チームの ID を作成できませんでした。",
   "error.team.accountChangedDuringCreate": "このサーバーの作成中に、サインイン中のアカウントが変わりました。",
-  "error.team.notConfigured": "この OpenBot はまだ設定されていません。",
   "error.team.keyRotationMissing": "保留中のサーバーキー変更はありません。",
   "error.team.serverNotActive": "このサーバーは、サインイン中のアカウントの有効なサーバーではなくなりました。",
+  "error.team.newServerHasWallet":
+    "ここに接続されている暗号資産ウォレットは、古いサーバーでしか使えません。必要な資金を移動し、Vault で「ウォレットの接続を解除」を選んでから、もう一度お試しください。",
   "error.team.logoInvalid": "512 KB 以下の有効な PNG、JPEG、または WebP 画像を選択してください。",
   "error.team.ownerMembershipConflict": "コントロールプレーンのオーナーのメンバーシップがこのホストと競合しています。",
   "error.team.ownerIdentityMismatch": "コントロールプレーンのオーナーの ID がこのホストと一致しません。",
@@ -19,11 +19,14 @@ export const messages = {
   "error.team.activeInviteLimit": "1 つのホストで有効にできる招待は最大 {limit} 件です。",
   "error.team.inviteInvalid": "招待が無効か、期限が切れています。",
   "error.team.inviteEmailMismatch": "この招待は別のメールアドレス宛てです。",
+  "error.team.inviteEmailRateLimited": {
+    other: "{productName} は現在これ以上メールを送信できません。{count} 分待ってから、もう一度招待を送信してください。",
+  },
   "error.team.memberDisabled": "このチームメンバーは無効になっています。",
   "error.team.memberLimit": "1 つのホストのメンバーは最大 {limit} 人です。",
-  "error.team.accountNotMember": "この OpenBot アカウントはチームのメンバーではありません。",
+  "error.team.accountNotMember": "この {productName} アカウントはチームのメンバーではありません。",
   "error.team.usernameTaken": "このユーザー名はすでに使用されています。",
-  "error.team.inviteRequiresAccount": "この招待には確認済みの OpenBot アカウントが必要です。",
+  "error.team.inviteRequiresAccount": "この招待には確認済みの {productName} アカウントが必要です。",
   "error.team.loginIncorrect": "ユーザー名またはパスワードが正しくありません。",
   "error.team.currentPasswordIncorrect": "現在のパスワードが正しくありません。",
   "error.team.memberNotFound": "チームメンバーが見つかりません。",
@@ -41,32 +44,40 @@ export const messages = {
   "error.team.avatarUrlInvalid": "アカウントのアバター URL が無効です。",
   "error.team.serverNameLength": "サーバー名は {min}〜{max} 文字にしてください。",
   "error.team.serverNameHostname": "サーバー名から有効な公開ホスト名を作成できる必要があります。",
+  "error.team.serverNameControlCharacters": "サーバー名から改行と制御文字を削除してください。",
   "error.team.usernameInvalid": "ユーザー名は 3〜32 文字の英字、数字、ドット、ハイフン、アンダースコアにしてください。",
   "error.team.passwordLength": "パスワードは 12〜256 文字にしてください。",
   "error.team.bindFailed": "チーム API をバインドできませんでした。",
-  "error.team.signInRequired": "OpenBot へのサインインが必要です。",
+  "error.team.signInRequired": "{productName} へのサインインが必要です。",
   "error.team.authenticationRequired": "認証が必要です。",
   "error.team.agentNotFound": "エージェントが見つかりません。",
   "error.team.routeNotFound": "ルートが見つかりません。",
   "error.team.requestFailed": "リクエストに失敗しました。",
+  "error.team.browserPageNotOpened":
+    "サーバーのブラウザーでこのページを開けませんでした。アドレスがサーバー上で使えることを確認してください。",
+  "error.team.browserProfileProxyFailed":
+    "このブラウザープロファイルのプロキシが応答しないか、サインインを拒否したため、ページを開けませんでした。オーナーまたは管理者がプロキシを確認できます。",
   "error.team.tooManySignInAttempts": "サインインの試行回数が多すぎます。しばらくしてから再試行してください。",
   "error.team.newAddressSignInLimit":
-    "このメールアドレスにはまだ OpenBot アカウントがないため、サインインコードは数回しか送られません。しばらくしてからもう一度お試しください。",
-  "error.team.clientUpdateRequired": "このホストに接続する前に、この OpenBot クライアントを更新してください。",
-  "error.team.hostUpdateRequired": "接続する前に、ホストの OpenBot を更新してください。",
-  "error.team.serverSafeMode": "このサーバーでは OpenBot が起動しないため、セーフモードになっています。",
+    "このメールアドレスにはまだ {productName} アカウントがないため、サインインコードは数回しか送られません。しばらくしてからもう一度お試しください。",
+  "error.team.clientUpdateRequired": "このホストに接続する前に、この {productName} クライアントを更新してください。",
+  "error.team.hostUpdateRequired": "接続する前に、ホストの {productName} を更新してください。",
+  "error.team.serverSafeMode": "このサーバーでは {productName} が起動しないため、セーフモードになっています。",
   "error.team.serverSafeModeNewerDatabase":
-    "このサーバーの OpenBot {version} はデータを開けません。より新しいバージョンの OpenBot がデータを保存したためです。サーバーに新しい OpenBot リリースを入れると解決します。",
+    "このサーバーの {productName} {version} はデータを開けません。より新しいバージョンの {productName} がデータを保存したためです。サーバーに新しい {productName} リリースを入れると解決します。",
   "error.team.serverSafeModeStartFailed":
-    "このサーバーの OpenBot {version} は、起動に何度も失敗したため停止しました。サーバーに新しい OpenBot リリースを入れると解決します。",
+    "このサーバーの {productName} {version} は、起動に何度も失敗したため停止しました。サーバーに新しい {productName} リリースを入れると解決します。",
   "error.team.sidebarLayoutUnavailable": "サイドバーのレイアウトを利用できません。",
   "error.team.providersUnsupported": "この接続ではプロバイダーの設定を利用できません。",
-  "error.team.providerNotManaged": "OpenBot はこのプロバイダーの CLI を管理していません。",
+  "error.team.providerNotManaged": "{productName} はこのプロバイダーの CLI を管理していません。",
   "error.team.channelsUnsupported": "この接続ではチャンネルのチャットを利用できません。",
   "error.team.channelContextUnsupported": "この接続はチャンネルでの新しい会話と圧縮に対応していません。",
   "error.team.channelPictureUnsupported": "この接続ではチャンネル画像を使用できません。",
   "error.team.channelDeleteUnsupported": "この接続ではチャンネルを削除できません。",
   "error.team.routineCheckScriptsUnsupported": "この接続はルーティンのチェックスクリプトに対応していません。",
+  "error.team.routineEndTimesUnsupported": "この接続はルーティンの終了時刻に対応していません。",
+  "error.team.routineModelsUnsupported": "この接続はルーティンのモデル選択に対応していません。",
+  "error.team.threadModelsUnsupported": "この接続はスレッドごとのモデルに対応していません。",
   "error.team.historyDeleteUnsupported": "この接続では履歴を削除できません。",
   "error.team.channelTaskCancelUnsupported": "この接続ではチャンネルのタスクを中止できません。",
   "error.team.membersCannotDeleteChannels": "メンバーはチャンネルを削除できません。",
@@ -83,6 +94,8 @@ export const messages = {
   "error.team.chatColorsUnsupported": "この接続ではチャットの色を使用できません。",
   "error.team.routineRunPlaceUnsupported": "この接続ではルーティンの実行場所を変更できません。",
   "error.team.routinePauseReasonsUnsupported": "この接続ではルーティンが一時停止された理由を表示できません。",
+  "error.team.routineFailureHoldsUnsupported":
+    "この接続では、{productName} が頻度を下げた、または一時停止したルーティンを表示できません。",
   "error.team.activeQueuesUnsupported": "この接続では、すべてのエージェントのキューを表示できません。",
   "error.team.routinesOnceUnsupported": "この接続では 1 回のみ実行するルーティンを保存できません。",
   "error.team.routineRunCommandUnsupported": "この接続ではルーティンの実行コマンドを取得できません。",
@@ -104,11 +117,11 @@ export const messages = {
   "error.team.dashboardPagesUnsupported": "この接続ではダッシュボードのページを使用できません。",
   "error.team.workflowFoldersUnsupported": "この接続はワークフローのフォルダーに対応していません。",
   "error.team.agentNotificationLevelsUnsupported":
-    "このサーバーはエージェントごとの通知レベルを保存できません。サーバーを実行しているコンピューターで OpenBot を更新してください。",
+    "このサーバーはエージェントごとの通知レベルを保存できません。サーバーを実行しているコンピューターで {productName} を更新してください。",
   "error.team.notificationRulesUnsupported":
-    "このサーバーは通知ルールを保存できません。サーバーを実行しているコンピューターで OpenBot を更新してください。",
+    "このサーバーは通知ルールを保存できません。サーバーを実行しているコンピューターで {productName} を更新してください。",
   "error.team.sidebarPinsUnsupported":
-    "このサーバーは、ピン留めしたチャットをすべてのデバイスで共有できません。サーバーを実行しているコンピューターの OpenBot を更新してください。",
+    "このサーバーは、ピン留めしたチャットをすべてのデバイスで共有できません。サーバーを実行しているコンピューターの {productName} を更新してください。",
   "error.team.agentInstructionsUnsupported": "この接続ではエージェントの指示を編集できません。",
   "error.team.agentPublishUnsupported": "この接続ではエージェントを公開できません。",
   "error.team.agentUpdateUnsupported": "この接続ではエージェントを更新できません。",
@@ -116,18 +129,19 @@ export const messages = {
   "error.team.contextCompactUnsupported": "この接続はコンテキストの圧縮に対応していません。",
   "error.team.messageDeleteUnsupported": "この接続はメッセージの削除に対応していません。",
   "error.team.workspaceDirectoryUnsupported": "この接続ではフォルダーを表示できません。",
+  "error.team.spreadsheetCellsUnsupported": "この接続ではスプレッドシートの編集はサポートされていません。",
   "error.team.conversationFileSearchUnsupported": "この接続ではファイルを検索できません。",
   "error.team.threadMessageSearchUnsupported": "この接続ではサイドスレッドを検索できません。",
   "error.team.sideQuestionUnsupported": "この接続ではサイド質問を使えません。",
   "error.team.liveVoiceUnsupported":
-    "このサーバーは Codex ライブ音声に対応していません。サーバーを実行しているコンピューターの OpenBot を更新してください。",
+    "このサーバーは Codex ライブ音声に対応していません。サーバーを実行しているコンピューターの {productName} を更新してください。",
   "error.team.geminiLiveVoiceUnsupported":
-    "このサーバーは Gemini ライブ音声に対応していません。サーバーを実行しているコンピューターの OpenBot を更新してください。",
+    "このサーバーは Gemini ライブ音声に対応していません。サーバーを実行しているコンピューターの {productName} を更新してください。",
   "error.team.clientComputerUnsupported":
-    "このサーバーは共有コンピューターに対応していません。サーバーを実行しているコンピューターの OpenBot を更新してください。",
+    "このサーバーは共有コンピューターに対応していません。サーバーを実行しているコンピューターの {productName} を更新してください。",
   "error.team.clientComputerCommandUnknown": "エージェントは、このコンピューターでのこの操作をもう待っていません。",
   "error.team.routineFlowsUnsupported":
-    "このサーバーはルーティンフローに対応していません。サーバーを実行しているコンピューターの OpenBot を更新してください。",
+    "このサーバーはルーティンフローに対応していません。サーバーを実行しているコンピューターの {productName} を更新してください。",
   "error.team.routineCanvasTooLarge":
     "このルーティンキャンバスは大きすぎるため、このデバイスに送信できません。サーバーを実行しているコンピューターでルーティンの指示を短くしてください。",
   "error.team.conversationPageTooLarge":
@@ -149,7 +163,12 @@ export const messages = {
   "error.team.hostKeyRotationUnsupported": "この接続はサーバーキーの変更に対応していません。",
   "error.team.localServersUnsupported": "この接続はこのコンピュータ上のサーバーに対応していません。",
   "error.team.routineResultsUnsupported": "この接続はルーティンの送信先に対応していません。",
+  "error.team.agentSkillLimitUnsupported": "この接続はエージェントのスキル数の上限に対応していません。",
+  "error.team.newAgentSkillsUnsupported": "この接続は新しいエージェント用のスキルに対応していません。",
   "error.team.agentMemoryLimitUnsupported": "この接続はエージェントのメモリー上限に対応していません。",
+  "error.team.retentionUnsupported": "この接続はデータの保持の設定に対応していません。",
+  "error.team.agentMemoryArchiveUnsupported":
+    "このサーバーはメモリーをアーカイブできません。サーバーを更新してください。",
   "error.team.agentFoldersUnsupported": "この接続はエージェントのフォルダーに対応していません。",
   "error.team.channelFoldersUnsupported": "この接続はチャンネルのフォルダーに対応していません。",
   "error.team.folderUnavailable": "このフォルダーはホストのコンピューターで使用できません。",
@@ -161,6 +180,7 @@ export const messages = {
   "error.team.claudeCompactWindowUnsupported": "この接続は Claude の圧縮サイズに対応していません。",
   "error.team.contextCompactionSizesUnsupported": "この接続はこのプロバイダーの圧縮サイズに対応していません。",
   "error.team.cacheExpiryCompactionUnsupported": "この接続はキャッシュの期限切れ前の圧縮に対応していません。",
+  "error.team.appStudioUnsupported": "この接続は App Studio の設定に対応していません。",
   "error.team.backgroundCompactionUnsupported": "この接続はバックグラウンド圧縮に対応していません。",
   "error.team.promptSuggestionsUnsupported": "この接続は次のメッセージの提案に対応していません。",
   "error.team.mediaApprovalCreditsUnsupported": "この接続はクレジット確認の上限に対応していません。",
@@ -178,15 +198,15 @@ export const messages = {
   "error.team.browserSessionNotFound": "ブラウザービューのセッションが見つかりません。",
   "error.team.mcpUnsupported": "この接続では MCP サーバーを利用できません。",
   "error.team.mcpServerListNeedsUpdate":
-    "このサーバーで {limit} 個を超える MCP サーバーを使うには、このデバイスの OpenBot を更新してください。",
+    "このサーバーで {limit} 個を超える MCP サーバーを使うには、このデバイスの {productName} を更新してください。",
   "error.team.providerAccountListNeedsUpdate":
-    "このサーバーで 1 つのプロバイダーのアカウントを {limit} 個より多く使うには、このデバイスの OpenBot を更新してください。",
+    "このサーバーで 1 つのプロバイダーのアカウントを {limit} 個より多く使うには、このデバイスの {productName} を更新してください。",
   "error.team.storageUnsupported": "この接続ではストレージを利用できません。",
   "error.team.machineResourcesUnsupported": "この接続ではマシンの使用状況を利用できません。",
   "error.team.machineAlertMemberInvalid":
     "マシンのアラートを受け取れるのは、このサーバーのオーナーまたは管理者のみです。",
   "error.team.hostedSitesUnsupported": "この接続ではサイトを利用できません。",
-  "error.team.hostedSitesUnregistered": "このサーバーは OpenBot に登録されていないため、サイトがありません。",
+  "error.team.hostedSitesUnregistered": "このサーバーは {productName} に登録されていないため、サイトがありません。",
   "error.team.hostedSiteNotFound": "サイトが見つかりません。",
   "error.team.markUnreadUnsupported": "このクライアントは会話を未読にする操作に対応していません。",
   "error.team.inviteServiceUnavailable": "招待サービスを利用できません。",
@@ -211,12 +231,12 @@ export const messages = {
   "error.team.ownerRequired": "この操作ができるのはこのサーバーのオーナーだけです。",
   "error.team.requestTooLarge": "リクエストの本文が大きすぎます。",
   "error.team.signInRelayUnsupported":
-    "このサーバーはサインインを中継できません。ホストの OpenBot を更新してください。",
+    "このサーバーはサインインを中継できません。ホストの {productName} を更新してください。",
   "error.team.connectorsUnsupported":
-    "このサーバーの接続はここから管理できません。ホストの OpenBot を更新してください。",
+    "このサーバーの接続はここから管理できません。ホストの {productName} を更新してください。",
   "error.team.discordAccessUnsupported":
-    "このサーバーでは Discord のロールを設定できません。サーバーの OpenBot を更新してください。",
-  "error.team.connectorPageRefused": "サーバーが OpenBot で開かないページを送信しました。",
+    "このサーバーでは Discord のロールを設定できません。サーバーの {productName} を更新してください。",
+  "error.team.connectorPageRefused": "サーバーが {productName} で開かないページを送信しました。",
   "error.team.signInRelayUnknown": "このサインインは終了したか、存在しません。",
   "error.team.signInRelayUsed": "このサインインはすでに送信されています。",
   "error.team.signInRelayMismatch": "このアドレスはこのサインインのものではありません。",
@@ -235,11 +255,11 @@ export const messages = {
   "error.team.providerUseUnsupported": "この接続ではプロバイダーのオン・オフを切り替えられません。",
   "error.team.providerUseInvalid": "このプロバイダーにはオン・オフの切り替えがありません。",
   "error.team.mediaApprovalChoiceUnsupported":
-    "このサーバーはメディア承認でのモデル選択に対応していません。サーバーの OpenBot を更新してください。",
+    "このサーバーはメディア承認でのモデル選択に対応していません。サーバーの {productName} を更新してください。",
   "error.team.mediaApprovalChoiceInvalid": "メディア承認の選択が無効です。",
   "error.team.remoteChatContentUnsupported":
-    "この接続はリモートコンテンツの設定に対応していません。サーバーの OpenBot を更新してください。",
+    "この接続はリモートコンテンツの設定に対応していません。サーバーの {productName} を更新してください。",
   "error.team.remoteChatContentRequired": "リモートコンテンツの設定はオンかオフである必要があります。",
-  "error.team.turnRetryUnsupported": "このサーバーはターンを再試行できません。サーバーの OpenBot を更新してください。",
+  "error.team.turnRetryUnsupported": "このサーバーはターンを再試行できません。サーバーの {productName} を更新してください。",
   "error.team.retryModelInvalid": "再試行のモデルが無効です。",
 } as const satisfies PartialTranslation<typeof source>;

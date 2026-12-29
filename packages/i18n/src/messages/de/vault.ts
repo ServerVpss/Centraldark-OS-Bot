@@ -2,11 +2,19 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/vault";
 
 export const messages = {
+  "vault.cardLimit.payment": "Limit pro Zahlung (USD)",
+  "vault.cardLimit.day": "Limit pro Tag (USD)",
+  "vault.cardLimit.overDay": "Das ist mehr als das Tageslimit.",
+  "vault.cardLimit.underPayment": "Das ist weniger als diese Zahlung.",
+  "vault.cardPayment.title": "{amount} an {site} zahlen?",
+  "vault.cardPayment.noAmount": "An {site} zahlen?",
+  "vault.cardPayment.alwaysBody":
+    "Agenten verwenden {card} auf {site} und den anderen genehmigten Websites ohne Nachfrage, bis zu diesen Limits. Bei anderen Zahlungen wirst du weiterhin im Chat gefragt.",
   "vault.near.tab": "Krypto",
   "vault.near.name": "Krypto-Wallet",
   "vault.near.open": "Krypto-Wallet öffnen",
   "vault.near.connect": "Verbinden",
-  "vault.near.signedOut": "Melde dich bei OpenBot an, um die Krypto-Wallet einzurichten.",
+  "vault.near.signedOut": "Melde dich bei {productName} an, um die Krypto-Wallet einzurichten.",
   "vault.near.paused": "Pausiert",
   "vault.near.failed": "Die Krypto-Wallet konnte nicht geändert werden.",
   "vault.near.waiting": "Warte auf deine Signatur im Browser…",
@@ -14,7 +22,7 @@ export const messages = {
   "vault.near.openAgain": "Erneut öffnen",
   "vault.near.signature.label": "Signaturen im Browser",
   "vault.near.signature.register": "Passkey erstellen",
-  "vault.near.signature.registerDetail": "Nur auf deinen Geräten. OpenBot hat ihn nie.",
+  "vault.near.signature.registerDetail": "Nur auf deinen Geräten. {productName} hat ihn nie.",
   "vault.near.signature.create": "Neue Wallet genehmigen",
   "vault.near.signature.createDetail": "Alle Agenten können bis zu {amount} pro Tag zahlen. Später änderbar.",
   "vault.near.signature.count": "Signatur {step} von {count} in deinem Browser",
@@ -39,7 +47,7 @@ export const messages = {
     "Dein Browser hat uns nicht mitgeteilt, ob dieser Passkey ein Backup hat. Prüfe, ob dein Passkey-Manager ihn synchronisiert.",
   "vault.near.backup.notChecked": "Backup nicht geprüft",
   "vault.near.backup.noCopy":
-    "OpenBot speichert keine Kopie deines Passkeys. Nur du kannst für diese Wallet signieren.",
+    "{productName} speichert keine Kopie deines Passkeys. Nur du kannst für diese Wallet signieren.",
   "vault.near.backup.checked": "Geprüft am {date}",
   "vault.near.backup.check": "Backup prüfen",
   "vault.near.backup.checkAgain": "Erneut prüfen",
@@ -117,7 +125,7 @@ export const messages = {
   "vault.near.disconnect": "Trennen",
   "vault.near.disconnectTitle": "Krypto-Wallet trennen?",
   "vault.near.disconnectDescription":
-    "Agenten können nicht mehr aus dieser Wallet zahlen, und OpenBot vergisst sie. Das Guthaben bleibt in der Wallet auf NEAR Intents.",
+    "Agenten können nicht mehr aus dieser Wallet zahlen, und {productName} vergisst sie. Das Guthaben bleibt in der Wallet auf NEAR Intents.",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "Über dem Tageslimit",
   "vault.near.approve": "Genehmigen",

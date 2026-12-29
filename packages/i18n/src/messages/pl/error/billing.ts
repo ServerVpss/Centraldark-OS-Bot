@@ -24,18 +24,19 @@ export const messages = {
   "error.billing.licensePaymentFailed":
     "Płatność za dodanych użytkowników nie powiodła się. Zaktualizuj metodę płatności i spróbuj ponownie.",
   "error.billing.licenseUnavailable": "Licencje są teraz niedostępne.",
-  "error.billing.googleAppsHostRequired": "Tylko serwer OpenBot może kupić wywołania aplikacji Google.",
+  "error.billing.googleAppsHostRequired": "Tylko serwer {productName} może kupić wywołania aplikacji Google.",
   "error.billing.googleAppsRequestInvalid": "Żądanie wywołań aplikacji Google jest nieprawidłowe.",
   "error.billing.googleAppsMonthInvalid": "Wywołania aplikacji Google możesz kupić tylko na ten lub poprzedni miesiąc.",
   "error.billing.googleAppsBlockReleased":
     "Ten zakup wywołań aplikacji Google został zatrzymany. Wyślij go ponownie z nowym identyfikatorem żądania.",
   "error.billing.mediaContentRefused":
     "Kontrola bezpieczeństwa modelu odrzuciła prompt lub obrazy. Często odrzuca prawdziwe osoby, znane postacie, marki, przemoc i treści dla dorosłych. Zmień je i spróbuj ponownie. Nie użyto żadnych kredytów.",
+  "error.billing.mediaResultInvalid": "Model zwrócił plik, który nie jest obrazem ani filmem. Spróbuj innego modelu.",
   "error.billing.licenseOneUser": "Ta licencja obejmuje 1 użytkownika. Zmień ją na Team, aby dodać użytkowników.",
   "error.billing.licensePlanChange": "Tej licencji nie można zmienić na ten plan. Anuluj ją i kup nowy plan.",
   "error.billing.noLicense": "To konto nie ma licencji.",
   "error.billing.countryRequired":
-    "Podaj kraj rozliczenia przed płatnością. Zaktualizuj OpenBot, aby to zrobić, i spróbuj ponownie.",
+    "Podaj kraj rozliczenia przed płatnością. Zaktualizuj {productName}, aby to zrobić, i spróbuj ponownie.",
   "error.billing.detailsInvalid": "Sprawdź kraj i numer VAT. Numer VAT musi należeć do wybranego kraju.",
   "error.billing.vatIdInvalid": "System VAT UE nie zna tego numeru VAT. Sprawdź numer lub kontynuuj bez numeru VAT.",
   "error.billing.vatUnavailable": "Płatność jest teraz niedostępna. Spróbuj później.",

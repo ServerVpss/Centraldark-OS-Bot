@@ -3,8 +3,8 @@ import type { messages as source } from "../../en/error/import";
 
 export const messages = {
   "error.import.manifestNotJson": "{manifest} ليس JSON صالحًا.",
-  "error.import.notAgentExport": "{manifest} ليس تصديرًا لوكيل OpenBot.",
-  "error.import.newerExportSkill": "أُنشئ هذا التصدير بمهارة تصدير أحدث. حدّث OpenBot وحاول مرة أخرى.",
+  "error.import.notAgentExport": "{manifest} ليس تصديرًا لوكيل {productName}.",
+  "error.import.newerExportSkill": "أُنشئ هذا التصدير بمهارة تصدير أحدث. حدّث {productName} وحاول مرة أخرى.",
   "error.import.noAgents": "لا يحتوي التصدير على وكلاء.",
   "error.import.tooManyAgents": "يحتوي التصدير على أكثر من {limit} وكيل.",
   "error.import.tooManyChannels": "يحتوي التصدير على أكثر من {limit} قناة.",
@@ -13,8 +13,17 @@ export const messages = {
   "error.import.leadNotMember": "{name}: القائد ليس عضوًا، لذا ليس للقناة قائد.",
   "error.import.routineLimit": "{name}: تُستورد أول {limit} مهمة دورية فقط.",
   "error.import.routineInvalid": "{name}: تُتخطى المهمة الدورية «{routine}» لأن اسمها أو نصها أو جدولها غير صالح.",
-  "error.import.memoriesSkipped": "{name}: تُتخطى {skipped} من الذكريات لأنها فارغة أو أطول من {limit} حرف.",
+  "error.import.memoriesSkipped": {
+    zero: "{name}: لم تُتخطَّ أي ذكرى.",
+    one: "{name}: تُتخطى ذكرى واحدة لأنها فارغة أو أطول من {limit} حرف.",
+    two: "{name}: تُتخطى ذكريان لأنهما فارغتان أو أطول من {limit} حرف.",
+    few: "{name}: تُتخطى {count} ذكريات لأنها فارغة أو أطول من {limit} حرف.",
+    many: "{name}: تُتخطى {count} ذكرى لأنها فارغة أو أطول من {limit} حرف.",
+    other: "{name}: تُتخطى {count} من الذكريات لأنها فارغة أو أطول من {limit} حرف.",
+  },
   "error.import.memoryLimit": "{name}: تُستورد أول {limit} من الذكريات فقط.",
+  "error.import.memoryInclusionReset":
+    "{name}: تعذّر على {productName} استعادة الذكريات المستخدمة في كل محادثة، لذلك اختارها من جديد.",
   "error.import.manifestMissing": "يجب أن يحتوي التصدير على {manifest}.",
   "error.import.skillFolderMissing": "{name}: لا يحتوي مجلد المهارة {skill} على SKILL.md.",
   "error.import.avatarSkipped": "{name}: تُتخطى الصورة الرمزية لأنها ليست PNG أو JPEG أو WebP بحجم أقل من 512 KB.",
@@ -36,14 +45,59 @@ export const messages = {
   "error.import.remoteExpandedTooLarge": "يجب أن يكون حجم التصدير بعد فك الضغط أقل من 500 MB وأقل من {limit} ملف.",
   "error.import.zipInvalid": "الملف المحدد ليس ملف .zip صالحًا. إذا كان Grok Bot لا يزال يحفظه، فانتظر واختره مرة أخرى.",
   "error.import.entryDamaged": "الملف تالف في التصدير.",
-  "error.import.foldersSkipped": "تُرك {number} ملف في مجلدات .git وnode_modules. يمكن لأداة إنشاؤها مرة أخرى.",
+  "error.import.foldersSkipped": {
+    zero: "لم يُترك أي ملف في مجلدات .git وnode_modules.",
+    one: "تُرك ملف واحد في مجلدات .git وnode_modules. يمكن لأداة إنشاؤه مرة أخرى.",
+    two: "تُرك ملفان في مجلدات .git وnode_modules. يمكن لأداة إنشاؤهما مرة أخرى.",
+    few: "تُركت {count} ملفات في مجلدات .git وnode_modules. يمكن لأداة إنشاؤها مرة أخرى.",
+    many: "تُرك {count} ملفًا في مجلدات .git وnode_modules. يمكن لأداة إنشاؤها مرة أخرى.",
+    other: "تُرك {count} ملف في مجلدات .git وnode_modules. يمكن لأداة إنشاؤها مرة أخرى.",
+  },
+  "error.import.fullPathsSkipped": {
+    zero: "لم يُترك أي ملف.",
+    one: "تُرك ملف واحد لأن اسمه مسار كامل في الكمبيوتر.",
+    two: "تُرك ملفان لأن اسميهما مساران كاملان في الكمبيوتر.",
+    few: "تُركت {count} ملفات لأن أسماءها مسارات كاملة في الكمبيوتر.",
+    many: "تُرك {count} ملفًا لأن أسماءها مسارات كاملة في الكمبيوتر.",
+    other: "تُرك {count} ملف لأن أسماءها مسارات كاملة في الكمبيوتر.",
+  },
+  "error.import.fullPathSkillsSkipped": {
+    zero: "{name}: لم تُترك أي مهارة.",
+    one: "{name}: تُركت مهارة واحدة لأن اسم مجلدها مسار كامل في الكمبيوتر.",
+    two: "{name}: تُركت مهارتان لأن اسمي مجلديهما مساران كاملان في الكمبيوتر.",
+    few: "{name}: تُركت {count} مهارات لأن أسماء مجلداتها مسارات كاملة في الكمبيوتر.",
+    many: "{name}: تُركت {count} مهارة لأن أسماء مجلداتها مسارات كاملة في الكمبيوتر.",
+    other: "{name}: تُركت {count} مهارة لأن أسماء مجلداتها مسارات كاملة في الكمبيوتر.",
+  },
+  "error.import.agentsWithoutItems": {
+    zero: "لكل الوكلاء في التصدير مهارات أو مهام دورية.",
+    one: "يوجد وكيل واحد بلا مهارات ولا مهام دورية في التصدير ({names}). إذا كانت لديه من قبل، فأنشئ تصديرًا جديدًا واستورد ذلك الملف بدلًا منه. يضيف كل استيراد نسخة جديدة من الوكيل.",
+    two: "يوجد وكيلان بلا مهارات ولا مهام دورية في التصدير ({names}). إذا كانت لديهما من قبل، فأنشئ تصديرًا جديدًا واستورد ذلك الملف بدلًا منه. يضيف كل استيراد نسخة جديدة من الوكيل.",
+    few: "يوجد {count} وكلاء بلا مهارات ولا مهام دورية في التصدير ({names}). إذا كانت لديهم من قبل، فأنشئ تصديرًا جديدًا واستورد ذلك الملف بدلًا منه. يضيف كل استيراد نسخة جديدة من الوكيل.",
+    many: "يوجد {count} وكيلًا بلا مهارات ولا مهام دورية في التصدير ({names}). إذا كانت لديهم من قبل، فأنشئ تصديرًا جديدًا واستورد ذلك الملف بدلًا منه. يضيف كل استيراد نسخة جديدة من الوكيل.",
+    other:
+      "يوجد {count} وكيل بلا مهارات ولا مهام دورية في التصدير ({names}). إذا كانت لديهم من قبل، فأنشئ تصديرًا جديدًا واستورد ذلك الملف بدلًا منه. يضيف كل استيراد نسخة جديدة من الوكيل.",
+  },
+  "error.import.unlistedSkillsSkipped": {
+    zero: "لم تُترك أي مهارة.",
+    one: "تُركت مهارة واحدة لأنها غير مدرجة في التصدير (الوكلاء: {names}). للحصول عليها، أنشئ تصديرًا جديدًا واستورد ذلك الملف بدلًا منه.",
+    two: "تُركت مهارتان لأنهما غير مدرجتين في التصدير (الوكلاء: {names}). للحصول عليهما، أنشئ تصديرًا جديدًا واستورد ذلك الملف بدلًا منه.",
+    few: "تُركت {count} مهارات لأنها غير مدرجة في التصدير (الوكلاء: {names}). للحصول عليها، أنشئ تصديرًا جديدًا واستورد ذلك الملف بدلًا منه.",
+    many: "تُركت {count} مهارة لأنها غير مدرجة في التصدير (الوكلاء: {names}). للحصول عليها، أنشئ تصديرًا جديدًا واستورد ذلك الملف بدلًا منه.",
+    other:
+      "تُركت {count} مهارة لأنها غير مدرجة في التصدير (الوكلاء: {names}). للحصول عليها، أنشئ تصديرًا جديدًا واستورد ذلك الملف بدلًا منه.",
+  },
+  "error.import.onlyFullPaths":
+    "كل أسماء الملفات في التصدير مسارات كاملة في الكمبيوتر، لذا لا يمكن استيراد أي شيء. أنشئ التصدير مرة أخرى باستخدام وكيل التصدير في {productName}.",
+  "error.import.transferChannelThreadsLeftOut": "لا تُنقل سلاسل {name}. تُنقل دردشتها الرئيسية فقط.",
+  "error.import.transferFoldersLeftOut": "تُترك مجلدات مثل node_modules و.venv و.git خارج ملفات مساحة العمل.",
   "error.import.empty": "التصدير فارغ.",
   "error.import.remoteZipTooLarge": "للاستيراد إلى خادم منضم إليه، يجب أن يكون التصدير ملف .zip بحجم أقل من 100 MB.",
   "error.import.hostBusy": "يقرأ الخادم عمليات تصدير أخرى. حاول مرة أخرى بعد بضع دقائق.",
   "error.import.uploadDiskSpace":
     "يحتاج التصدير إلى {size} GB من المساحة الفارغة على قرص الخادم، والمتاح {free} GB. أفرغ مساحة على الخادم، ثم اختر التصدير مرة أخرى.",
   "error.import.remoteZipTooLargeOldHost":
-    "يقبل هذا الخادم تصديرًا حتى 100 MB. حدّث OpenBot على الخادم لاستيراد تصدير أكبر.",
+    "يقبل هذا الخادم تصديرًا حتى 100 MB. حدّث {productName} على الخادم لاستيراد تصدير أكبر.",
   "error.import.skillKept":
     "{name}: لدى الخادم المهارة «{skill}» بالفعل، لذا يستخدم الوكيل تلك المهارة. اطلب من مسؤول تحديثها.",
   "error.import.skillRenamed": "{name}: اسم المهارة «{skill}» قريب جدًا من اسم مهارة أخرى، لذا حُفظت باسم «{renamed}».",
@@ -57,11 +111,11 @@ export const messages = {
   "error.import.hermesSkillCodeAdded":
     "تحتوي على شيفرة لم تكن فيها عند قراءة ملفات التعريف. اقرأها مرة أخرى للسماح بها.",
   "error.import.hermesLinkNotSaved":
-    "{name}: تعذّر على OpenBot حفظ الوكيل الذي جاء من ملف التعريف هذا، لذا يضيفه الاستيراد التالي كوكيل جديد.",
+    "{name}: تعذّر على {productName} حفظ الوكيل الذي جاء من ملف التعريف هذا، لذا يضيفه الاستيراد التالي كوكيل جديد.",
   "error.import.transferRemoteTooLarge":
     "يجب أن يكون حجم ملف النقل لخادم منضم إليه أقل من 100 MB. أوقف ملفات مساحة العمل، أو صدّر عددًا أقل من الوكلاء.",
-  "error.import.transferNotFile": "هذا الملف ليس ملف نقل OpenBot.",
-  "error.import.transferNewer": "أنشأ إصدار أحدث من OpenBot هذا الملف. حدّث OpenBot وحاول مرة أخرى.",
+  "error.import.transferNotFile": "هذا الملف ليس ملف نقل {productName}.",
+  "error.import.transferNewer": "أنشأ إصدار أحدث من {productName} هذا الملف. حدّث {productName} وحاول مرة أخرى.",
   "error.import.transferEmpty": "لا يحتوي الملف على وكلاء ولا إعدادات.",
   "error.import.transferTooLarge":
     "يجب أن يكون ملف النقل أقل من 2 GB وأقل من 50,000 ملف. أوقف ملفات مساحة العمل، أو صدّر عددًا أقل من الوكلاء.",
@@ -69,13 +123,20 @@ export const messages = {
     "يجب أن يكون ملف النقل أقل من 64 GB وأقل من 500,000 ملف. أوقف ملفات مساحة العمل، أو صدّر عددًا أقل من الوكلاء.",
   "error.import.transferHostUpdate":
     "يقبل هذا الخادم ملفات نقل أقل من 2 GB وأقل من 50,000 ملف. حدّث الخادم لإرسال ملف أكبر.",
+  "error.import.transferMessagesHostUpdate":
+    "يعمل هذا الخادم بإصدار أقدم من {productName} لا يمكنه استيراد رسائل الدردشات والقنوات. للاحتفاظ بها، حدّث الخادم قبل استيراد هذا الملف.",
   "error.import.transferAgentInvalid": "الوكيل {number} في الملف غير صالح، لذا يُتخطى.",
   "error.import.transferSettingsInvalid": "إعدادات التطبيق في الملف غير صالحة، لذا لا تُستورد.",
   "error.import.transferModelMissing":
     "{name}: النموذج «{model}» غير متاح هنا بعد، لذا يستخدم الوكيل النموذج الافتراضي. اختر النموذج مرة أخرى عندما يصبح مزوّده جاهزًا.",
+  "error.import.transferModelWaits": "{name}: يحتفظ الوكيل بالنموذج «{model}». اربط {provider} لاستخدام الوكيل.",
   "error.import.transferSettingSkipped": "لا يُستورد {name}. {reason}",
+  "error.import.transferRoutineModelMissing":
+    "{name}: النموذج «{model}» للمهمة الدورية «{routine}» غير متاح هنا بعد، لذا تستخدم نموذج الوكيل.",
   "error.import.transferRunsSkipped": "{name}: لا يُستورد سجل تشغيل المهمة الدورية «{routine}».",
   "error.import.transferSharedSkillsSkipped": "تعذّرت قراءة المهارات المشتركة، لذا فهي ليست في الملف.",
+  "error.import.transferThreadModelMissing":
+    "{name}: النموذج «{model}» للسلسلة «{thread}» غير متاح هنا بعد، لذا تستخدم السلسلة نموذج الوكيل.",
   "error.import.transferSharedSkillsNotAdded": "تعذّرت إضافة المهارات المشتركة في الملف إلى هذا الخادم.",
   "error.import.transferMemberPreferencesSkipped": {
     zero: "تعذّر حفظ اختيارات {count} عضو.",
@@ -97,9 +158,24 @@ export const messages = {
   "error.import.transferRoutineFlowSkipped": "استبعد الاستيراد تدفق مهمة دورية. {reason}",
   "error.import.transferCustomAgentCommand":
     "{name}: لا تُستورد الوكلاء المخصصة لأنها تشغّل أمرًا. تحقّق من الأمر «{command}» وأضف الوكيل مرة أخرى في الإعدادات.",
+  "error.import.transferOlderSkillLimit": "يستورد إصدار أقدم من {productName} أول {limit} مهارة فقط من كل وكيل.",
   "error.import.transferSkillLimit":
     "{name}: يحتوي الملف على أول {limit} من مهاراته البالغة {total} فقط، لأن الوكيل يمكن أن يمتلك {limit} مهارة.",
-  "error.import.transferFilesGone": "حُذف {number} من الملفات أثناء تشغيل التصدير، لذا ليست في الملف.",
+  "error.import.transferFilesGone": {
+    zero: "لم يُحذف أي ملف أثناء تشغيل التصدير.",
+    one: "حُذف ملف واحد أثناء تشغيل التصدير، لذا ليس في الملف.",
+    two: "حُذف ملفان أثناء تشغيل التصدير، لذا ليسا في الملف.",
+    few: "حُذفت {count} ملفات أثناء تشغيل التصدير، لذا ليست في الملف.",
+    many: "حُذف {count} ملفًا أثناء تشغيل التصدير، لذا ليست في الملف.",
+    other: "حُذف {count} من الملفات أثناء تشغيل التصدير، لذا ليست في الملف.",
+  },
+  "error.import.transferFileBusy":
+    "يستخدم برنامج آخر «{item}»، لذا لا يمكن للتصدير قراءته. أغلق ذلك البرنامج، ثم حاول مرة أخرى.",
+  "error.import.transferFileNoAccess": "لا يملك {productName} إذنًا لقراءة «{item}». غيّر الأذونات، ثم حاول مرة أخرى.",
+  "error.import.transferFilePathLong":
+    "مسار «{item}» طويل جدًا، لذا لا يمكن للتصدير قراءته. انقله أو أعد تسميته لتقصير المسار، ثم حاول مرة أخرى.",
+  "error.import.transferFileUnreadable":
+    "لا يمكن للتصدير قراءة «{item}». أغلق البرامج التي تستخدمه أو انقله خارج هذا المجلد، ثم حاول مرة أخرى.",
   "error.import.transferProviderKey": "{name}: أدخل مفتاح API الخاص به مرة أخرى في الإعدادات.",
   "error.import.transferAgentEnv": "{name}: أدخل قيم {names} مرة أخرى في الإعدادات.",
   "error.import.transferMcpValues":
@@ -107,7 +183,21 @@ export const messages = {
   "error.import.transferMcpSignIn": "{name}: أُضيف التطبيق متوقفًا. اربطه مرة أخرى وشغّله في المتجر، التطبيقات.",
   "error.import.transferValuesCleared":
     "{name}: أُزيلت من وسائطه أو عنوانه القيم التي يمكن أن تحتوي على سر. أدخلها مرة أخرى في الإعدادات.",
-  "error.import.transferSharedKept": "{number} من الملفات في المجلد المشترك موجودة هنا بالفعل، لذا تبقى كما هي.",
+  "error.import.transferSharedKept": {
+    zero: "لا توجد ملفات من المجلد المشترك هنا بالفعل.",
+    one: "ملف واحد في المجلد المشترك موجود هنا بالفعل، لذا يبقى كما هو.",
+    two: "ملفان في المجلد المشترك موجودان هنا بالفعل، لذا يبقيان كما هما.",
+    few: "{count} ملفات في المجلد المشترك موجودة هنا بالفعل، لذا تبقى كما هي.",
+    many: "{count} ملفًا في المجلد المشترك موجودة هنا بالفعل، لذا تبقى كما هي.",
+    other: "{count} من الملفات في المجلد المشترك موجودة هنا بالفعل، لذا تبقى كما هي.",
+  },
   "error.import.transferPartSkipped":
     "تعذّر استيراد بعض أجزاء الملف. الأجزاء الأخرى موجودة على هذا الخادم، لذا لا تستورد الملف مرة أخرى.",
+  "error.import.transferStalled": "توقف الرفع لأن الخادم لم يستجب. تحقّق من الاتصال، ثم حاول مرة أخرى.",
+  "error.import.transferDiskFull":
+    "لا توجد مساحة خالية كافية على قرص الخادم لملف النقل. أفرغ مساحة على الخادم، ثم حاول مرة أخرى.",
+  "error.import.transferQuotaReached":
+    "وصل الخادم إلى حد التخزين، لذا لا يمكنه حفظ ملف النقل. أفرغ مساحة على الخادم، ثم حاول مرة أخرى.",
+  "error.import.transferStillPreparing":
+    "لا يزال الخادم يجهّز الملف. انتظر بضع دقائق، ثم حاول مرة أخرى بالاختيارات نفسها.",
 } as const satisfies PartialTranslation<typeof source>;

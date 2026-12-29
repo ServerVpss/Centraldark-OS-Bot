@@ -16,7 +16,6 @@ export const messages = {
   "update.provider.checking": "Идёт проверка обновлений {name}",
   "update.provider.available": "Есть обновление {name}",
   "update.provider.updating": "{name} обновляется",
-
   "update.provider.downloading": "Загрузка {name}",
   "update.provider.downloaded": "{name}: загрузка завершена",
   "update.provider.setupFailed": "Не удалось настроить {name}",
@@ -35,12 +34,18 @@ export const messages = {
   "update.scheduled.title": "Обновление {productName} запланировано: {name}",
   "update.scheduled.automaticTitle": "Установка обновления {productName}",
   "update.scheduled.whenIdle": "{productName} перезапустится, как только агенты закончат работу.",
+  "update.scheduled.whenAway": "{productName} перезапустится, когда вас не будет за компьютером, а агенты закончат работу.",
+  "update.automatic.onTitle": "Теперь {productName} устанавливает обновления, пока вас нет",
+  "update.automatic.onDescription":
+    "Он ждёт, пока агенты закончат работу и не останется ничего открытого или несохранённого. Это можно отключить.",
+  "update.automatic.offerTitle": "{productName} может устанавливать обновления, пока вас нет",
+  "update.automatic.offerDescription":
+    "Включите автоматические обновления, чтобы всегда получать последние исправления.",
   "update.scheduled.now": "{productName} перезапустится, когда обновление скачается.",
   "update.scheduled.cancel": "Не обновлять",
   "update.scheduled.cancelFailed": "Отменить обновление не удалось.",
   "update.idleRestart.relaunchTitle": "{productName} перезапустится, как только агенты освободятся",
   "update.idleRestart.updateTitle": "{productName} установит обновление, как только агенты освободятся",
-
   "update.idleRestart.description": "Регулярные задачи продолжают выполняться до этого момента.",
   "update.idleRestart.waitingFor": "Ждём: {reasons}.",
   "update.idleRestart.cancel": "Не перезапускать",
@@ -74,7 +79,6 @@ export const messages = {
     "Проверьте подключение к интернету и повторите попытку. Все изменения есть и в полном списке изменений.",
   "update.whatsNew.empty.title": "В этой версии нет новых возможностей",
   "update.whatsNew.empty.body": "Для этой версии здесь нечего показать. Все изменения есть в полном списке изменений.",
-
   "update.whatsNew.changelog": "Все изменения",
   "update.whatsNew.changelogFailed": "{productName} не удалось открыть список изменений.",
   "update.whatsNew.done": "Хорошо",

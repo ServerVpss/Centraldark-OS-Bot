@@ -2,12 +2,9 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/dialog";
 
 export const messages = {
-  "dialog.chooseSiteDirectory": "בחירת תיקייה של אתר סטטי",
   "dialog.chooseAgentFolder": "בחירת תיקייה עבור {agent}",
   "dialog.chooseChannelFolder": "בחירת תיקייה עבור {channel}",
   "dialog.chooseAgentExclusion": "בחירת תיקייה ש-{agent} אינו רשאי לשנות",
-  "dialog.chooseSkill": "בחירת תיקיית מיומנות או קובץ ZIP",
-  "dialog.filter.skillPackages": "חבילות מיומנויות",
   "dialog.filter.images": "תמונות",
   "dialog.filter.supportedFiles": "קבצים נתמכים",
   "dialog.filter.attachment": "קובץ מצורף",
@@ -21,9 +18,9 @@ export const messages = {
   "dialog.saveExportSkill": "שמירת מיומנות הייצוא",
   "dialog.saveTransfer": "שמירת קובץ ההעברה",
   "dialog.chooseTransfer": "בחירת קובץ העברה",
-  "dialog.filter.transfer": "קובצי העברה של OpenBot",
+  "dialog.filter.transfer": "קובצי העברה של {productName}",
   "dialog.saveWorkflow": "שמירת קובץ תהליך העבודה",
-  "dialog.filter.workflow": "קובצי תהליכי עבודה של OpenBot",
+  "dialog.filter.workflow": "קובצי תהליכי עבודה של {productName}",
   "dialog.chooseExternalLinkApp": "בחירת דפדפן",
   "dialog.filter.applications": "אפליקציות",
 } as const satisfies PartialTranslation<typeof source>;

@@ -1,9 +1,24 @@
-import { LOCAL_SERVER_ID, type ServerSummary } from "@openbot/contracts/ipc";
+import {
+  type ConversationSubagent,
+  GITHUB_CONNECTOR_MCP_SERVER_ID,
+  githubConnectorAccountsState,
+  isAgentMemoryAppServerId,
+  LOCAL_SERVER_ID,
+  type McpServerAccess,
+  type ServerSummary,
+  type SpreadsheetFileTarget,
+} from "@openbot/contracts/ipc";
+import { AGENT_DELETE_PROVIDER_HISTORY_CAPABILITY } from "@openbot/contracts/team-protocol/agent-delete-provider-history-v1";
+import { AGENT_MEMORY_ARCHIVE_CAPABILITY } from "@openbot/contracts/team-protocol/agent-memory-archive-v1";
 import { AGENT_MEMORY_LIMIT_CAPABILITY } from "@openbot/contracts/team-protocol/agent-memory-limit-v1";
 import { AGENT_NOTIFICATION_LEVELS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-notification-levels-v1";
 import { BROWSER_PROFILES_CAPABILITY } from "@openbot/contracts/team-protocol/browser-profiles-v1";
+import { AGENT_MEET_CAPABILITY, AGENT_MEET_RECOVERY_CAPABILITY } from "@openbot/contracts/team-protocol/current";
+import { MCP_ACCESS_CAPABILITY } from "@openbot/contracts/team-protocol/mcp-access-v1";
 import { ROUTINE_RUN_COMMAND_CAPABILITY } from "@openbot/contracts/team-protocol/routine-run-command-v1";
+import { SPREADSHEET_CELLS_CAPABILITY } from "@openbot/contracts/team-protocol/spreadsheet-cells-v1";
 import { WORKSPACE_DIRECTORY_CAPABILITY } from "@openbot/contracts/team-protocol/workspace-directory-v1";
+import type { MeetAction } from "@openbot/team-client/meet-transcript";
 import { classifyFailure } from "@openbot/telemetry";
 import { PanelResizer } from "@openbot/ui/components/PanelResizer";
 import { settingsPanelMaxWidth } from "@openbot/ui/components/SettingsPanel";
@@ -14,6 +29,7 @@ import {
 } from "@openbot/ui/features/browser/browser-page-cover";
 import { BROWSER_NEW_TAB_URL, browserDisplayUrl } from "@openbot/ui/features/browser/browser-suggestions";
 import { AgentSettingsUnavailable } from "@openbot/ui/features/conversation/AgentSettingsUnavailable";
+import { MeetTranscriptPanel } from "@openbot/ui/features/conversation/MeetTranscript";
 import {
   type PaneTabArea,
   type SidePanelBrowsers,
@@ -23,9 +39,14 @@ import {
   type SidePanelPane,
   type SidePanelPaneBadge,
   type SidePanelPaneDrag,
+  type SidePanelPaneLabels,
   SidePanelToggle,
 } from "@openbot/ui/features/conversation/SidePanel";
 import { SideQuestionPanel } from "@openbot/ui/features/conversation/SideQuestionPanel";
+import type {
+  OpenSpreadsheetCanvas,
+  SpreadsheetCellEditing,
+} from "@openbot/ui/features/conversation/SpreadsheetFilePreview";
 import { SubagentPanel } from "@openbot/ui/features/conversation/Subagents";
 import { ThreadsPane } from "@openbot/ui/features/conversation/threads/ThreadsPane";
 import { VoicePill } from "@openbot/ui/features/conversation/VoicePill";
@@ -33,6 +54,7 @@ import { McpSignInRelayDialog } from "@openbot/ui/features/settings/McpSignInPag
 import { useText } from "@openbot/ui/text";
 import { actionToast } from "../../action-toast";
 import { useChatBubbleStyle } from "../../chat-bubble-style-preference";
+import { writeClipboardText } from "../../clipboard";
 import {
   createSidePanelWidth,
   readSidePanelWidth,
@@ -42,7 +64,7 @@ import {
 } from "../../components/side-panel-width";
 import { reportNotification } from "../../error-reports";
 import { usePlatform } from "../../platform";
-import { deviceQuoteShortcut } from "../../send-shortcut-preference";
+import { deviceQuoteShortcut, deviceSendShortcut } from "../../send-shortcut-preference";
 import { serverAgentTemplatePublishCalls } from "../agent-templates/agent-templates-port";
 import { createPublishAgent } from "../agent-templates/PublishAgent";
 import { desktopBrowserProfileCalls } from "../browser/browser-profiles-port";
@@ -51,18 +73,27 @@ import type { AgentFilesOptions } from "../files/AgentFilesSettings";
 import type { ChatFilesSource } from "../files/ChatFilesPanel";
 import { canManageStorage, serverHasChannelStorage, serverHasStorage } from "../files/storage-usage";
 import { useRemoteChatContent } from "../servers/remote-chat-content";
-import { serverCanAdminister, serverCanManageMcp, serverSupportsCapability } from "../servers/server-capabilities";
+import {
+  serverCanAdminister,
+  serverCanManageMcp,
+  serverHidesWebhookRoutines,
+  serverSupportsCapability,
+} from "../servers/server-capabilities";
+import { MeetModelSetting } from "../settings/MeetModelSetting";
 import { codexLiveAccess } from "../speech/codex-live-access";
 import { speechPort } from "../speech/speech-port";
 import { cycleSpeechSpeed, speechSpeed } from "../speech/speech-speed";
 import { openedAttachmentUrl } from "./attachment-preview";
 import { ConversationSideThread } from "./ConversationSideThread";
+import { ConversationTeammateThread } from "./ConversationTeammateThread";
 import { isChatVisualAppShortcut } from "./chat-visual-shortcuts";
 import { htmlAttachmentPageUrl, htmlFilePageHtml } from "./chat-visual-url";
 import { useConversationController } from "./conversation-controller-context";
 import { type AgentNotificationLevelCalls, conversationRuntime } from "./conversation-runtime";
 import { useConversationViewScope } from "./conversation-scope";
 import { agentSkillsMode } from "./installed-skills-source";
+import { codexKnownMissing, rememberCodexMissing } from "./live-voice-fallback";
+import { ownChatColor } from "./own-chat-color";
 import { desktopChatEventRoutinesApi } from "./routine-webhooks-api";
 import type { RoutineResultsCalls } from "./routines-port";
 import { pageTabsShown, showPageTabs } from "./side-panel-page-tabs";
@@ -79,9 +110,9 @@ import {
 import { type CodexLivePort, createCodexLiveConversation } from "./stores/codex-live-conversation-store";
 import { createGeminiLiveConversation, type GeminiLivePort } from "./stores/gemini-live-conversation-store";
 import { MAX_SIDE_SPLITS } from "./stores/panels-store";
-import type { VoiceConversationKind } from "./stores/voice-session-store";
+import type { VoiceChat, VoiceConversationKind } from "./stores/voice-session-store";
 import { useVoiceTalkKey } from "./voice-talk-key";
-import { setVoiceTalkMode, useVoiceTalkMode } from "./voice-talk-mode";
+import { useVoiceControls } from "./voice-talk-mode";
 
 const loadAgentSettingsPanel = () => import("./AgentSettingsPanel");
 
@@ -112,22 +143,28 @@ import { conversationOwnerId } from "./stores/composer-store";
 function VoiceConversationPane(pill: VoicePillPresence) {
   const controller = useConversationController();
   const { props, channel } = useConversationViewScope();
-  const running = untrack(() => {
-    const ownerId = conversationOwnerId(props);
-    return ownerId ? controller.voiceSessions.running(ownerId) : null;
-  });
-  if (channel) return <VoiceConversation kind={running ?? "transcribed"} open={pill.open} onClosed={pill.onClosed} />;
+  const { chat } = untrack(() => pill);
+  const running = untrack(() => controller.voiceSessions.running(chat));
+  if (channel)
+    return <VoiceConversation chat={chat} kind={running ?? "transcribed"} open={pill.open} onClosed={pill.onClosed} />;
   const ports: LivePorts = untrack(() => ({ codex: props.runtime?.liveVoice, gemini: props.runtime?.geminiLive }));
   const server = untrack(() => props.server);
-  const codexSignedIn = untrack(() => codexLiveAccess(props.agentStatus.providers) !== "signIn");
+  const serverId = server?.id ?? LOCAL_SERVER_ID;
+  const codexReady = untrack(
+    () =>
+      codexLiveAccess(props.agentStatus.providers) !== "signIn" &&
+      !codexKnownMissing(serverId, props.agentStatus.providers),
+  );
   const [kind, setKind] = createSignal<VoiceConversationKind | null>(running);
+  const usesOwnVoice = createMemo<boolean>((was) => was === true || controller.voiceSessions.ownVoice(chat));
+  const shownKind = (): VoiceConversationKind | null => (usesOwnVoice() ? "transcribed" : kind());
   if (!running)
-    void chooseVoiceKind(server, codexSignedIn, ports).then(setKind, () =>
+    void chooseVoiceKind(server, chat, codexReady, ports).then(setKind, () =>
       setKind(ports.codex ? "codex-live" : "transcribed"),
     );
   return (
-    <Show when={kind()} keyed>
-      {(next) => <VoiceConversation kind={next} ports={ports} open={pill.open} onClosed={pill.onClosed} />}
+    <Show when={shownKind()} keyed>
+      {(next) => <VoiceConversation chat={chat} kind={next} ports={ports} open={pill.open} onClosed={pill.onClosed} />}
     </Show>
   );
 }
@@ -139,14 +176,17 @@ interface LivePorts {
 
 async function chooseVoiceKind(
   server: ServerSummary | undefined,
-  codexSignedIn: boolean,
+  chat: VoiceChat,
+  codexReady: boolean,
   ports: LivePorts,
 ): Promise<VoiceConversationKind> {
   const serverId = server?.id ?? LOCAL_SERVER_ID;
   if (ports.gemini) return "gemini-live";
   if (ports.codex) return "codex-live";
   const remote = server?.kind === "remote";
-  const codex = (!remote || serverSupportsCapability(server, "live-voice-v1")) && codexSignedIn;
+  if (remote && chat.taskId !== null && !serverSupportsCapability(server, "live-voice-threads-v1"))
+    return "transcribed";
+  const codex = (!remote || serverSupportsCapability(server, "live-voice-v1")) && codexReady;
   const gemini = !remote || serverSupportsCapability(server, "gemini-live-voice-v1");
   if (!codex && !gemini) return "transcribed";
   const settings = await speechPort().voice.getSpeechSettings();
@@ -156,32 +196,52 @@ async function chooseVoiceKind(
 }
 
 interface VoicePillPresence {
+  chat: VoiceChat;
   open: boolean;
   onClosed: () => void;
 }
 
 function VoiceConversation(paneProps: VoicePillPresence & { kind: VoiceConversationKind; ports?: LivePorts }) {
   const controller = useConversationController();
-  const { props, channel, startVoiceConversation, endVoiceConversation } = useConversationViewScope();
-  const agentId = untrack(() => conversationOwnerId(props));
-  if (!agentId) return null;
+  const { props, channel, startVoiceConversation, endVoiceConversation, keepSpokenWords } = useConversationViewScope();
+  const { chat } = untrack(() => paneProps);
+  const { agentId, taskId } = chat;
   const serverId = untrack(() => props.server?.id ?? LOCAL_SERVER_ID);
   const kind = untrack(() => paneProps.kind);
   const ports = untrack(() => paneProps.ports);
-  const conversation = controller.voiceSessions.open(agentId, kind, () => {
+  const providers = untrack(() => props.agentStatus.providers);
+  const downloadProvider = untrack(() => props.onDownloadProvider);
+  const switchToOwnVoice = (muted: boolean) => {
+    rememberCodexMissing(serverId, providers, downloadProvider);
+    controller.voiceSessions.switchToOwnVoice(chat, muted);
+  };
+  const pillAgent = () => (channel ? channel.voiceAgent() : props.agent);
+  const live = {
+    agentId,
+    taskId,
+    serverId,
+    agentName: () => pillAgent()?.name,
+    end: () => controller.voiceSessions.stop(chat),
+    keepWords: (words: string) => keepSpokenWords(chat, serverId, words),
+  };
+  const conversation = controller.voiceSessions.open(chat, kind, (startMuted) => {
     if (kind === "codex-live")
-      return createCodexLiveConversation({ agentId, serverId, ...(ports?.codex ? { port: ports.codex } : {}) });
+      return createCodexLiveConversation(
+        ports?.codex ? { ...live, port: ports.codex } : { ...live, onCodexMissing: switchToOwnVoice },
+      );
     if (kind === "gemini-live")
-      return createGeminiLiveConversation({ agentId, serverId, ...(ports?.gemini ? { port: ports.gemini } : {}) });
-    return startVoiceConversation(agentId);
+      return createGeminiLiveConversation({
+        ...live,
+        ...(ports?.gemini ? { port: ports.gemini } : {}),
+      });
+    return startVoiceConversation(chat, startMuted);
   });
-  const talkMode = useVoiceTalkMode();
-  createEffect(talkMode, (mode) => conversation.setTalkMode(mode));
+  const controls = useVoiceControls(conversation);
   const talkKey = useVoiceTalkKey(() => props.platform);
   const transcribed = kind === "transcribed";
   const replySpeed = () => (transcribed ? speechSpeed() : undefined);
   const cycleSpeed = transcribed ? cycleSpeechSpeed : undefined;
-  const pillAgent = () => (channel ? channel.voiceAgent() : props.agent);
+  const talkLost = transcribed ? conversation.stopTalking : undefined;
   const openVoiceSettings = () =>
     "settingsHelp" in conversation && conversation.settingsHelp()
       ? props.appSettingOpener?.("voice.dictation")
@@ -198,13 +258,9 @@ function VoiceConversation(paneProps: VoicePillPresence & { kind: VoiceConversat
           onOpenVoiceSettings={openVoiceSettings()}
           downloadProgress={conversation.downloadProgress()}
           onToggleMute={conversation.toggleMute}
-          talkMode={talkMode()}
-          onTalkModeChange={setVoiceTalkMode}
+          {...controls}
+          onTalkLost={talkLost}
           talkKey={talkKey()}
-          talking={conversation.talking()}
-          onTalkStart={conversation.startTalking}
-          onTalkEnd={conversation.stopTalking}
-          onTalkCancel={conversation.cancelTalking}
           onInterrupt={conversation.interrupt}
           onEnd={endVoiceConversation}
           speed={replySpeed()}
@@ -215,6 +271,12 @@ function VoiceConversation(paneProps: VoicePillPresence & { kind: VoiceConversat
       )}
     </Show>
   );
+}
+
+interface OpenSubagent {
+  cardId: string;
+  subagent: ConversationSubagent;
+  left?: true;
 }
 
 export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLButtonElement) => void) | undefined }) {
@@ -237,12 +299,14 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     closeBrowserTab,
     downloadSidebarFile,
     revealSidebarFile,
+    refreshSidebarFilePreview,
     conversationPanelElement,
     filePreviewOpen,
     openBrowserAddress,
     openExternalMessageUrl,
     openRoutineRunMessage,
     openSharedFile,
+    openFileFromThread,
     previewAttachment,
     openSidebarFileExternally,
     openWorkspaceFolder,
@@ -281,6 +345,9 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     pasteMessageLinkRelay,
     cancelMessageLinkRelay,
     activeRightPanel,
+    selectedMeet,
+    openMeetTranscript,
+    paneShown,
     sideSplits,
     paneSplit,
     moveSidePanelPane,
@@ -299,8 +366,9 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     installedSkills,
     installedSkillsLoadFailed,
     mcpServers,
-    voiceConversationOpen,
+    openVoiceChat,
     panelSubagentId,
+    panelTeammateThread,
     shownPanelThreadId,
     openPanelThread,
     closePanelThread,
@@ -309,6 +377,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     startNewThread,
     channel,
     replyJump,
+    startNewMainChat,
   } = useConversationViewScope();
   const remoteChatContent = useRemoteChatContent();
   const { t, errorMessage } = useText();
@@ -318,17 +387,21 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     const ownerId = conversationOwnerId(props);
     return ownerId ? `${props.server?.id ?? "local"}:${ownerId}` : null;
   };
-  const voiceKey = () => (voiceConversationOpen() && chatAgentKey()) || null;
-  const [voicePill, setVoicePill] = createSignal<{ key: string } | null>(null);
+  const shownVoiceChat = () => {
+    const owner = chatAgentKey();
+    const chat = openVoiceChat();
+    return owner && chat ? { owner, chat } : null;
+  };
+  const [voicePill, setVoicePill] = createSignal<{ owner: string; chat: VoiceChat } | null>(null);
   const [voicePillClosing, setVoicePillClosing] = createSignal(false);
   createEffect(
-    () => ({ key: voiceKey(), chat: chatAgentKey() }),
-    ({ key, chat }) => {
+    () => ({ open: shownVoiceChat(), owner: chatAgentKey() }),
+    ({ open, owner }) => {
       const shown = untrack(voicePill);
-      if (key) {
-        if (shown?.key !== key || untrack(voicePillClosing)) setVoicePill({ key });
+      if (open) {
+        if (shown?.owner !== open.owner || shown.chat !== open.chat || untrack(voicePillClosing)) setVoicePill(open);
         setVoicePillClosing(false);
-      } else if (shown && shown.key === chat) setVoicePillClosing(true);
+      } else if (shown && shown.owner === owner) setVoicePillClosing(true);
       else {
         setVoicePill(null);
         setVoicePillClosing(false);
@@ -360,6 +433,9 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     if (!serverCanAdminister(props.server, "agent-memory-source-v1")) return false;
     return props.runtime ? props.runtime.admin?.memorySource !== undefined : true;
   });
+  const memorySourceSelfHosted = createMemo(() =>
+    serverCanAdminister(props.server, "agent-memory-source-self-hosted-v1"),
+  );
   const folderCalls = createMemo(() => {
     if (!props.runtime && props.server?.kind === "local") return localFolderCalls;
     const serverId = folderServerId();
@@ -406,6 +482,13 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
       ? props.server.id
       : undefined;
   });
+  const routineModelsServer = createMemo(() => {
+    if (props.server?.kind !== "remote") return undefined;
+    if (!props.runtime)
+      return serverSupportsCapability(props.server, "routine-models-v1") ? { id: props.server.id } : undefined;
+    const calls = props.runtime.routineModelCalls;
+    return calls ? { id: props.server.id, calls } : undefined;
+  });
   const memoryLimitServerId = createMemo(() => {
     if (props.runtime) return props.runtime.agentMemoryLimit ? props.server?.id : undefined;
     return props.server?.kind === "remote" && serverCanAdminister(props.server, AGENT_MEMORY_LIMIT_CAPABILITY)
@@ -434,6 +517,64 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
       };
     },
   );
+  const appAccessServerId = createMemo(() =>
+    settingsOpen() && serverCanManageMcp(props.server) && serverSupportsCapability(props.server, MCP_ACCESS_CAPABILITY)
+      ? props.server.id
+      : undefined,
+  );
+  const [appAccess, setAppAccess] = createSignal<{
+    serverId: string;
+    servers: Readonly<Record<string, McpServerAccess>>;
+    githubAdded: boolean;
+  } | null>(null);
+  const readAppAccess = async (serverId: string) => {
+    const { agent, githubConnector } = conversationRuntime(props);
+    const servers = (await agent.getMcpAccess?.(serverId))?.servers;
+    if (!servers) return null;
+    if (!servers[GITHUB_CONNECTOR_MCP_SERVER_ID]) return { serverId, servers, githubAdded: false };
+    if (!githubConnector) return null;
+    const state = githubConnectorAccountsState(await githubConnector.hostStatus(serverId));
+    return { serverId, servers, githubAdded: state === "connected" || state === "expired" };
+  };
+  createEffect(
+    () => {
+      const serverId = appAccessServerId();
+      return serverId === undefined ? undefined : { serverId, apps: mcpServers() };
+    },
+    (read) => {
+      if (read === undefined) {
+        setAppAccess(null);
+        return;
+      }
+      let current = true;
+      untrack(() => readAppAccess(read.serverId)).then(
+        (access) => {
+          if (current) setAppAccess(access);
+        },
+        () => {
+          if (current) setAppAccess(null);
+        },
+      );
+      return () => {
+        current = false;
+      };
+    },
+  );
+  const agentAppsValue = (): string | undefined => {
+    const access = appAccess();
+    const agentId = props.agent?.id;
+    if (!access || !agentId || access.serverId !== appAccessServerId()) return undefined;
+    const apps = mcpServers()
+      .filter((config) => config.enabled && access.servers[config.id] && !isAgentMemoryAppServerId(config.id))
+      .map((config) => config.id);
+    if (access.githubAdded) apps.push(GITHUB_CONNECTOR_MCP_SERVER_ID);
+    if (apps.length === 0) return undefined;
+    const used = apps.filter((id) => {
+      const agents = access.servers[id]?.agents;
+      return agents === null || agents?.includes(agentId) === true;
+    }).length;
+    return t("agentSettings.links.appsCount", { count: apps.length, used });
+  };
   const agentMemoryLimit = (): number | undefined => {
     if (props.server?.kind === "local") return props.agentMemoryLimit;
     const remote = remoteMemoryLimit();
@@ -484,7 +625,9 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     Boolean(props.agent) && !channel && props.server?.kind === "local" && !props.runtime && !platform.chatWindow;
   const filesSource = (): ChatFilesSource | undefined => {
     if (channel) return { scope: "channel", channelId: channel.id };
-    const threadId = props.agent?.threadId;
+    const openThread = props.threads?.open;
+    if (openThread === null) return { scope: "draft" };
+    const threadId = openThread ? openThread.threadId : props.agent?.threadId;
     return threadId ? { scope: "conversation", conversationId: threadId } : undefined;
   };
   const filesServer = () => {
@@ -493,7 +636,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     if (channel) return serverHasChannelStorage(server) ? server : undefined;
     return serverHasStorage(server) ? server : undefined;
   };
-  const filesTitle = () => channel?.name() ?? props.agent?.name ?? "this chat";
+  const filesTitle = () => channel?.name() ?? props.threads?.open?.title ?? props.agent?.name ?? "this chat";
   const workspaceAgents = createMemo(() => {
     if (!serverSupportsCapability(props.server, WORKSPACE_DIRECTORY_CAPABILITY)) return [];
     if (!channel) return props.agent ? [props.agent] : [];
@@ -502,18 +645,20 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
   });
   const openAgentWorkspace = (agentId: string) => openWorkspaceFolder(".", agentId, "tab");
   function showFileMessage(messageId: string) {
+    const openThread = props.threads?.open;
     if (channel) void replyJump.reveal(messageId, undefined, undefined);
+    else if (openThread) void props.threads?.onOpenMessage(openThread.id, messageId);
     else void props.onOpenSearchMessage?.(messageId);
   }
   const channelBrowserPane = () => !channel || channel.browserOwner() !== null || browserTabs().length > 0;
   const sidePanelPanes = createMemo((): SidePanelPane[] => [
     ...(props.browserEnabled !== false && channelBrowserPane() ? (["browser"] as const) : []),
     ...(filesServer() && filesSource() ? (["files"] as const) : []),
-    ...(props.agent && !channel && props.threads ? (["threads"] as const) : []),
+    ...((props.agent || channel) && props.threads ? (["threads"] as const) : []),
     ...(terminalAvailable() ? (["terminal"] as const) : []),
     ...(props.agent || channel ? (["settings"] as const) : []),
   ]);
-  const panelSubagent = createMemo(() => {
+  const openSubagent = createMemo<OpenSubagent | undefined>((last) => {
     const subagentId = panelSubagentId();
     if (!subagentId) return undefined;
     const threads = props.threads;
@@ -521,12 +666,23 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
       (tab) => threads?.side.thread(tab.id)?.conversation?.messages ?? [],
     );
     const openThreadMessages = threads?.conversation?.messages ?? [];
+    let cardStays = false;
     for (const messages of [props.messages, openThreadMessages, ...sideMessages])
       for (let index = messages.length - 1; index >= 0; index -= 1) {
-        const found = messages[index]?.subagents?.find((subagent) => subagent.id === subagentId);
-        if (found) return found;
+        const card = messages[index];
+        const subagent = card?.subagents?.find((candidate) => candidate.id === subagentId);
+        if (card && subagent) return { cardId: card.id, subagent };
+        if (card?.subagents && card.id === last?.cardId) cardStays = true;
       }
-    return undefined;
+    return cardStays && last?.subagent.id === subagentId ? { ...last, left: true } : undefined;
+  });
+  const teammateThreadTitle = () => {
+    const target = panelTeammateThread();
+    return target ? props.teammateThreads?.task(target.agentId, target.taskId)?.title : undefined;
+  };
+  const paneLabels = (): SidePanelPaneLabels => ({
+    settings: channel ? t("channel.settings.title") : undefined,
+    teammate: teammateThreadTitle(),
   });
   const sidePanelMaxWidth = () => settingsPanelMaxWidth(conversationPanelElement());
   const agentFiles = (server: ServerSummary | undefined, agentId: string): AgentFilesOptions | undefined => {
@@ -542,9 +698,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
                 .storage.openLocation({ agentId })
                 .catch((error) =>
                   actionToast.error(t("conversation.panels.openWorkspaceFailed"), {
-                    ...{
-                      description: errorMessage(error, t("conversation.panels.tryAgain")),
-                    },
+                    description: errorMessage(error, t("conversation.panels.tryAgain")),
                     report: { operation: "turn", source: "action", cause_code: classifyFailure(error) },
                   }),
                 )
@@ -769,7 +923,9 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
                 conversationTitle={filesTitle()}
                 canManage={canManageStorage(server())}
                 onClose={() => closeSidePanelPane("files")}
-                onPreviewFile={(file) => void previewAttachment(file)}
+                onPreviewFile={(file) =>
+                  openFileFromThread(props.threads?.open?.id, () => void previewAttachment(file))
+                }
                 onShowMessage={showFileMessage}
                 calls={props.runtime?.storageCalls}
                 workspaceAgents={workspaceAgents()}
@@ -788,6 +944,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
         <SideQuestionPanel
           agent={agent()}
           bubbleStyle={bubbleStyle()}
+          ownChatColor={ownChatColor(props)}
           agents={props.agents}
           exchanges={sideQuestion().exchanges}
           skills={installedSkills()}
@@ -796,11 +953,13 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
           error={sideQuestion().error}
           draft={sideQuestion().draft}
           focusRequest={sideQuestion().focusRequest}
+          sendShortcut={deviceSendShortcut(props.platform)}
           onDraftChange={setSideQuestionDraft}
           onAsk={askSideQuestion}
           onClosePanel={() => closeSidePanelPane("question")}
           resizer={paneResizer(split, "side-question-panel")}
           onOpenLink={(url) => void openExternalMessageUrl(url)}
+          mailLinks
           macWindowControls={props.platform === "darwin"}
           remoteContent={remoteChatContent.enabled(props.server?.id ?? LOCAL_SERVER_ID)}
         />
@@ -821,13 +980,154 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
       />
     </Show>
   );
+  const [loadingMeetLatest, setLoadingMeetLatest] = createSignal(false);
+  const needsMeetHistory = () => {
+    if (!paneShown("transcript") || !props.hasOlder || loadingMeetLatest()) return false;
+    const call = selectedMeet();
+    if (call) return call.partial && call.phase !== "partial";
+    const selected = sidePanel().transcript?.createdAt;
+    const first = props.messages[0]?.createdAt;
+    return !!selected && !!first && selected < first;
+  };
+  createEffect(
+    () => needsMeetHistory() && !props.loadingOlder && !props.olderError,
+    (load) => {
+      if (load) props.onLoadOlder?.();
+    },
+  );
+  const canControlMeet = () => {
+    const server = props.server;
+    if (channel || !props.agent || props.discontinuous || !serverCanAdminister(server, AGENT_MEET_CAPABILITY))
+      return false;
+    return server.kind === "local" ? props.meetEnabled === true : server.state === "online";
+  };
+  const [meetPending, setMeetPending] = createSignal<{ id: string; action: MeetAction } | null>(null);
+  const [meetError, setMeetError] = createSignal<{ id: string; text: string } | null>(null);
+  async function controlMeet(action: MeetAction) {
+    const id = selectedMeet()?.id;
+    const agentId = props.agent?.id;
+    const serverId = props.server?.id;
+    if (!id || !agentId || !serverId || meetPending() || !canControlMeet()) return;
+    const selected = () =>
+      props.server?.id === serverId &&
+      props.agent?.id === agentId &&
+      selectedMeet()?.id === id &&
+      paneShown("transcript");
+    setMeetPending({ id, action });
+    setMeetError(null);
+    try {
+      const result = await props.onSendMessage(`/meet ${action}`, [], id, { agentId, serverId }, crypto.randomUUID());
+      if (!selected()) return;
+      if ("messageId" in result) {
+        if (action === "reconnect") openMeetTranscript(result.messageId, undefined);
+      } else setMeetError({ id, text: "error" in result ? result.error : t("chat.meet.controlFailed") });
+    } catch (error) {
+      if (selected()) setMeetError({ id, text: errorMessage(error, t("chat.meet.controlFailed")) });
+    } finally {
+      setMeetPending(null);
+    }
+  }
+  async function loadMeetLatest() {
+    const id = selectedMeet()?.id;
+    const load = props.onLoadLatest;
+    if (!load || !id || loadingMeetLatest()) return;
+    setLoadingMeetLatest(true);
+    setMeetError(null);
+    try {
+      await load();
+    } catch (error) {
+      if (id === selectedMeet()?.id) setMeetError({ id, text: errorMessage(error, t("chat.history.olderFailed")) });
+    } finally {
+      setLoadingMeetLatest(false);
+    }
+  }
+  const meetControl = () => (canControlMeet() ? controlMeet : undefined);
+  const pendingMeetAction = () => (meetPending()?.id === selectedMeet()?.id ? meetPending()?.action : undefined);
+  const meetControlError = () => (meetError()?.id === selectedMeet()?.id ? meetError()?.text : undefined);
+  const [openingThread, setOpeningThread] = createSignal<string>();
+  const openMeetThread = async (id: string) => {
+    const agentId = props.agent?.id;
+    const serverId = props.server?.id;
+    const selected = () =>
+      props.server?.id === serverId &&
+      props.agent?.id === agentId &&
+      selectedMeet()?.taskId === id &&
+      paneShown("transcript");
+    if (!selected() || openingThread()) return;
+    if (listedThreads().some((thread) => thread.id === id)) {
+      openListedThread(id);
+      setActiveRightPanel("none");
+      return;
+    }
+    setOpeningThread(id);
+    try {
+      if ((await props.threads?.onOpenArchived?.(id, selected)) && selected()) setActiveRightPanel("none");
+    } finally {
+      setOpeningThread(undefined);
+    }
+  };
+  const meetThreadAvailable = () => {
+    const id = selectedMeet()?.taskId;
+    const threads = props.threads;
+    if (!id || !threads) return false;
+    if (listedThreads().some((thread) => thread.id === id)) return true;
+    return (
+      !!threads.onOpenArchived &&
+      (threads.header.archived.some((thread) => thread.id === id) ||
+        (!!threads.header.olderArchived && !threads.tasks.some((thread) => thread.id === id)))
+    );
+  };
+  const transcriptPane = (split: boolean) => (
+    <MeetTranscriptPanel
+      call={selectedMeet()}
+      modelControl={
+        <Show
+          when={
+            canControlMeet() &&
+            serverCanAdminister(props.server, "agent-meet-model-v1") &&
+            (!props.runtime || props.runtime.admin?.meetModelSettings) &&
+            selectedMeet()?.phase === "live" &&
+            selectedMeet()?.id
+          }
+        >
+          {(id) => (
+            <MeetModelSetting
+              serverId={props.server?.id ?? LOCAL_SERVER_ID}
+              callId={id()}
+              modelId={selectedMeet()?.modelId}
+              request={props.runtime?.admin?.meetModelSettings}
+              disabled={!!pendingMeetAction()}
+            />
+          )}
+        </Show>
+      }
+      onLoadLatest={props.onLoadLatest && selectedMeet()?.id ? loadMeetLatest : undefined}
+      loadingLatest={loadingMeetLatest()}
+      onControl={meetControl()}
+      canRetry={canControlMeet() && serverCanAdminister(props.server, AGENT_MEET_RECOVERY_CAPABILITY)}
+      onOpenThread={meetThreadAvailable() ? openMeetThread : undefined}
+      openingThread={!!openingThread()}
+      pending={pendingMeetAction()}
+      error={meetControlError()}
+      loading={needsMeetHistory() && !props.olderError}
+      failed={needsMeetHistory() && !!props.olderError}
+      retry={() => props.onLoadOlder?.()}
+      resizer={paneResizer(split, "meet-transcript-panel")}
+    />
+  );
   const subagentPane = (split: boolean) => (
     <SubagentPanel
-      subagent={panelSubagent()}
+      subagent={openSubagent()?.subagent}
+      left={openSubagent()?.left}
       agentName={props.agent?.name ?? ""}
       onClosePanel={() => closeSidePanelPane("subagent")}
       resizer={paneResizer(split, "subagent-panel")}
     />
+  );
+  const teammatePane = (split: boolean) => (
+    <Show when={panelTeammateThread()} keyed>
+      {(target) => <ConversationTeammateThread {...target} resizer={paneResizer(split, "teammate-thread-panel")} />}
+    </Show>
   );
   const terminalPane = (split: boolean) => (
     <Show when={terminalAvailable() && props.agent?.id} keyed>
@@ -891,8 +1191,11 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
             onClose={() => closeSidePanelPane("settings")}
           >
             <AgentSettingsPanel
+              providerHistoryDeleted={serverSupportsCapability(props.server, AGENT_DELETE_PROVIDER_HISTORY_CAPABILITY)}
               remoteClient={Boolean(props.runtime)}
               localHost={props.server?.kind === "local"}
+              webhookRoutinesHidden={serverHidesWebhookRoutines(props.server)}
+              routineCards={serverSupportsCapability(props.server, "routine-cards-v1")}
               routineRunPlace={
                 props.server?.kind === "remote" && serverSupportsCapability(props.server, "routine-run-place-v1")
               }
@@ -902,13 +1205,18 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
               routineCheckScripts={
                 props.server?.kind === "remote" && serverSupportsCapability(props.server, "routine-check-scripts-v1")
               }
+              routineEndTimes={
+                props.server?.kind === "remote" && serverSupportsCapability(props.server, "routine-end-times-v1")
+              }
               routineResultsServerId={routineResultsServerId()}
+              routineModelsServer={routineModelsServer()}
               routineRunCommand={routineRunCommand()}
               folders={folderCalls()}
               instructionsFile={instructionsCalls()}
               sessionSettingsEditable={serverCanAdminister(props.server, "agent-session-settings-v1")}
               emailSendEditable={serverCanAdminister(props.server, "agent-email-send-v1")}
               memorySourceEditable={memorySourceEditable()}
+              memorySourceSelfHosted={memorySourceSelfHosted()}
               serverName={props.server?.name}
               adminCalls={props.runtime?.admin}
               skillCatalog={props.runtime?.skillCatalog}
@@ -926,6 +1234,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
                 (!props.runtime || props.runtime.admin !== undefined) &&
                 serverCanAdminister(props.server, "shared-tables-v1")
               }
+              onOpenTable={serverCanAdminister(props.server, "shared-table-rows-v1") ? props.onOpenTable : undefined}
               autoApprove={props.agentAutoApproves}
               onUpdatePermissions={props.onUpdateAgentPermissions}
               computerUseEditable={props.server?.kind === "local" || props.remoteComputerUseLoaded === true}
@@ -937,6 +1246,8 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
               busyMessageDefaultIsHost={props.server?.kind === "remote"}
               newChatEditable={props.server?.kind === "local" || props.remoteNewChatLoaded === true}
               quickAcknowledgementEditable={props.server?.kind === "local" || props.remotePlanCardLoaded === true}
+              autoContinueEditable={props.server?.kind === "local" || props.remoteAutoContinueLoaded === true}
+              compactionSizeEditable={props.server?.kind === "local" || props.remoteCompactionSizeLoaded === true}
               builtinMemoryEditable={
                 !memorySourceEditable() && (props.server?.kind === "local" || props.remoteBuiltinMemoryLoaded === true)
               }
@@ -948,13 +1259,15 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
               onFastModeChange={fastModeChange()}
               backupModelsEditable={props.server?.kind === "local" || props.remoteBackupModelsLoaded === true}
               backupModelEffortEditable={serverCanAdminister(props.server, "agent-backup-model-effort-v1")}
+              backupSwitchPercentEditable={serverCanAdminister(props.server, "agent-backup-switch-percent-v1")}
+              backupModelCalls={props.backupModelCalls}
               usageLimited={props.usageLimited}
               providerFailed={props.providerFailed}
               defaultBusyMessageMode={props.defaultBusyMessageMode}
               agentDefaults={localAgentDefaults()}
               memoryLimit={agentMemoryLimit()}
               agents={props.agents}
-              onStartNewChat={props.onClearAgentContext}
+              onStartNewChat={startNewMainChat()}
               onDeleteHistory={props.onDeleteAgentHistory}
               onDeleteAgent={props.onDeleteAgent}
               onCreateSkill={
@@ -985,6 +1298,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
               }
               onOpenUsage={panelProps.onOpenUsage}
               onOpenApps={serverCanManageMcp(props.server) ? props.onOpenMarketplace : undefined}
+              appsValue={agentAppsValue()}
               onPublish={canPublish() ? () => publishAgent.open(agent().id) : undefined}
               agent={agent()}
               runtimeSettings={{
@@ -1035,6 +1349,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
               eventRoutines={desktopChatEventRoutinesApi(props.server, props.runtime)}
               routines={props.runtime?.routines}
               memoriesApi={props.runtime?.agentMemories}
+              memoryArchive={serverSupportsCapability(props.server, AGENT_MEMORY_ARCHIVE_CAPABILITY)}
             />
           </AgentSettingsBoundary>
         )}
@@ -1045,7 +1360,9 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
     if (pane === "files") return filesPane(true);
     if (pane === "question") return questionPane(true);
     if (pane === "threads") return threadsPane(true);
+    if (pane === "transcript") return transcriptPane(true);
     if (pane === "subagent") return subagentPane(true);
+    if (pane === "teammate") return teammatePane(true);
     if (pane === "terminal") return terminalPane(true);
     if (pane === "settings") return settingsPane(true);
     return <Show when={browserSidebarOpen()}>{browserPane(true)}</Show>;
@@ -1061,7 +1378,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
             available={mainPanes()}
             badges={sidePanelBadges()}
             maximized={sidePanel().maximized}
-            settingsLabel={channel ? t("channel.settings.title") : undefined}
+            labels={paneLabels()}
             onSelect={openSidePanelPane}
             onClose={closeSidePanelPane}
             threads={{
@@ -1116,7 +1433,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
           <SidePanelLauncher
             available={mainPanes()}
             badges={sidePanelBadges()}
-            settingsLabel={channel ? t("channel.settings.title") : undefined}
+            labels={paneLabels()}
             onOpen={openSidePanelPane}
           />
         </aside>
@@ -1133,6 +1450,101 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
             const state = attachment ? attachmentDownloads.state(attachment.id) : undefined;
             return state?.phase === "downloading" ? state : undefined;
           };
+          const spreadsheetEditConfig = createMemo(
+            () => {
+              const { readSpreadsheetCell, editSpreadsheetCell } = conversationRuntime(props).agent;
+              if (!readSpreadsheetCell || !editSpreadsheetCell) return undefined;
+              const server = props.server;
+              const local = !props.runtime && server?.kind === "local";
+              if (!local && !serverSupportsCapability(server, SPREADSHEET_CELLS_CAPABILITY)) return undefined;
+              const source = file().source;
+              const serverId = server?.id ?? LOCAL_SERVER_ID;
+              if (source.kind === "shared") {
+                if (!serverCanAdminister(server)) return undefined;
+                return {
+                  readSpreadsheetCell,
+                  editSpreadsheetCell,
+                  serverId,
+                  kind: "shared" as const,
+                  agentId: "",
+                  path: source.path,
+                };
+              }
+              if (source.kind === "workspace") {
+                return {
+                  readSpreadsheetCell,
+                  editSpreadsheetCell,
+                  serverId,
+                  kind: "workspace" as const,
+                  agentId: source.agentId,
+                  path: source.path,
+                };
+              }
+              return undefined;
+            },
+            {
+              equals: (prev, next) =>
+                prev === next ||
+                (prev !== undefined &&
+                  next !== undefined &&
+                  prev.readSpreadsheetCell === next.readSpreadsheetCell &&
+                  prev.editSpreadsheetCell === next.editSpreadsheetCell &&
+                  prev.serverId === next.serverId &&
+                  prev.kind === next.kind &&
+                  prev.agentId === next.agentId &&
+                  prev.path === next.path),
+            },
+          );
+          const spreadsheetEditing = createMemo<SpreadsheetCellEditing | undefined>(() => {
+            const config = spreadsheetEditConfig();
+            if (!config) return undefined;
+            const target: SpreadsheetFileTarget =
+              config.kind === "shared"
+                ? { kind: "shared", path: config.path }
+                : { kind: "workspace", agentId: config.agentId, path: config.path };
+            return {
+              read: (cell) => config.readSpreadsheetCell({ file: target, ...cell }, config.serverId),
+              save: async (cell, input) => {
+                await config.editSpreadsheetCell({ file: target, ...cell, input }, config.serverId);
+                refreshSidebarFilePreview({ afterEdit: true });
+              },
+            };
+          });
+          const openSpreadsheetCanvas = createMemo<OpenSpreadsheetCanvas | undefined>(() => {
+            const {
+              openSpreadsheetPreview,
+              renderSpreadsheetViewport,
+              readSpreadsheetMedia,
+              readSpreadsheetPreviewCell,
+              closeSpreadsheetPreview,
+            } = conversationRuntime(props).agent;
+            if (
+              !openSpreadsheetPreview ||
+              !renderSpreadsheetViewport ||
+              !readSpreadsheetMedia ||
+              !closeSpreadsheetPreview
+            )
+              return undefined;
+            return async (bytes) => {
+              const session = await openSpreadsheetPreview(bytes);
+              let closed = false;
+              return {
+                sheetInfo: session.sheetInfo,
+                renderViewport: (sheetIndex, viewport) =>
+                  renderSpreadsheetViewport({ handleId: session.handleId, sheetIndex, viewport }),
+                readMedia: (assetId) => readSpreadsheetMedia({ handleId: session.handleId, assetId }),
+                readCell: readSpreadsheetPreviewCell
+                  ? (sheetIndex, row, column) =>
+                      readSpreadsheetPreviewCell({ handleId: session.handleId, sheetIndex, row, column })
+                  : undefined,
+                dispose: () => {
+                  if (closed) return;
+                  closed = true;
+                  void closeSpreadsheetPreview(session.handleId).catch(() => undefined);
+                },
+              };
+            };
+          });
           return (
             <Loading>
               <FilePreviewPanel
@@ -1145,7 +1557,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
                 maxWidth={sidePanelMaxWidth}
                 onWidthChange={setSidePanelWidth}
                 onOpenLink={(url) => void openExternalMessageUrl(url)}
-                onOpenSharedFile={(path) => openSharedFile(path, "here")}
+                onOpenSharedFile={(path, _asWritten, cutPath) => openSharedFile(path, "here", undefined, cutPath)}
                 onOpenWorkspaceFile={previewWorkspaceAgentId() ? openWorkspaceFolderEntry : undefined}
                 onOpenWorkspaceFolder={openWorkspaceFolder}
                 onBack={sidebarFileBack() === null ? undefined : openSidebarFileBack}
@@ -1164,12 +1576,15 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
                   if (id) setPreviewPageContext(id, text);
                 }}
                 onPageMessage={addPreviewPageText}
+                onPageCopyText={writeClipboardText}
                 isPageAppShortcut={isChatVisualAppShortcut}
                 quoteShortcut={deviceQuoteShortcut(props.platform)}
                 onOpenExternally={openSidebarFileExternally}
                 onDownload={downloadSidebarFile}
                 onReveal={props.runtime ? undefined : revealSidebarFile}
                 transfer={transfer()}
+                spreadsheetEditing={spreadsheetEditing()}
+                openSpreadsheetCanvas={openSpreadsheetCanvas()}
                 onClose={closeShownSidePanelFile}
               />
             </Loading>
@@ -1184,6 +1599,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
       <Show when={voicePill()} keyed>
         {(shown) => (
           <VoiceConversationPane
+            chat={shown.chat}
             open={!voicePillClosing()}
             onClosed={() => {
               if (voicePill() !== shown) return;
@@ -1200,7 +1616,9 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
 
       <Show when={activeRightPanel() === "threads"}>{threadsPane(false)}</Show>
 
+      <Show when={activeRightPanel() === "transcript"}>{transcriptPane(false)}</Show>
       <Show when={activeRightPanel() === "subagent"}>{subagentPane(false)}</Show>
+      <Show when={activeRightPanel() === "teammate"}>{teammatePane(false)}</Show>
 
       <Show when={activeRightPanel() === "terminal"}>{terminalPane(false)}</Show>
 
@@ -1273,7 +1691,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
                     available={sidePanelPanes()}
                     badges={sidePanelBadges()}
                     maximized={false}
-                    settingsLabel={channel ? t("channel.settings.title") : undefined}
+                    labels={paneLabels()}
                     onSelect={(pane) =>
                       group().panes.includes(pane) ? openSidePanelPane(pane) : moveSidePanelPane(pane, { group: index })
                     }

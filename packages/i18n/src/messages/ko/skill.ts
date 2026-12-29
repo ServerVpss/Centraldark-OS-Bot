@@ -7,6 +7,7 @@ export const messages = {
   "skill.detailsDescription": "{name} 상세 정보",
   "skill.assignedDescription": "{name}에 할당된 스킬",
   "skill.addFromMarketplace": "마켓플레이스에서 추가",
+  "skill.showLocal": "로컬 스킬 보기",
   "skill.limitReached":
     "이 에이전트는 스킬 {limit}개 한도에 도달했어요. 다른 스킬을 추가하려면 먼저 하나를 제거해 주세요.",
   "skill.managedOnHost": "이 에이전트의 스킬은 호스트에서 관리해요.",
@@ -14,7 +15,7 @@ export const messages = {
   "skill.loadingDetails": "상세 정보를 불러오는 중…",
   "skill.emptyEnabled": "이 에이전트에는 사용 중인 스킬이 없어요.",
   "skill.emptyAssigned": "이 에이전트에는 아직 할당된 스킬이 없어요.",
-  "skill.folderSkill": "OpenBot이 설치한 스킬이 아니에요. {location}에서 편집하거나 제거해 주세요.",
+  "skill.folderSkill": "{productName}이 설치한 스킬이 아니에요. {location}에서 편집하거나 제거해 주세요.",
   "skill.moreFor": "{name}의 더 보기",
   "skill.update": "업데이트",
   "skill.updateName": "{name} 업데이트",
@@ -37,7 +38,7 @@ export const messages = {
     "스킬을 업데이트하면 로컬 파일이 최신 스킬 패키지로 바뀌어요. 이 스킬 폴더에서 편집한 내용은 사라져요.",
   "skill.confirm.removeModifiedBody":
     "이 스킬은 에이전트 워크스페이스에 로컬 변경 사항이 있어요. 제거하면 해당 파일이 삭제돼요. 기존 채팅 메시지는 그대로 남아요.",
-  "skill.confirm.removeBody": "OpenBot이 에이전트에서 이 스킬을 제거해요. 채팅 기록은 그대로 남아요.",
+  "skill.confirm.removeBody": "{productName}이 에이전트에서 이 스킬을 제거해요. 채팅 기록은 그대로 남아요.",
   "skill.confirm.replace": "스킬 바꾸기",
   "skill.confirm.remove": "스킬 제거",
 
@@ -63,9 +64,11 @@ export const messages = {
   "skill.local.add": "스킬 추가",
   "skill.local.loading": "로컬 스킬을 불러오는 중…",
   "skill.local.empty": "아직 로컬 스킬이 없어요.",
+  "skill.local.deleteDescription":
+    "스킬 라이브러리와 이 스킬이 있는 모든 에이전트에서 로컬 변경 사항까지 스킬을 삭제해요. 되돌릴 수 없어요.",
+  "skill.local.deleteFailed": "스킬을 삭제할 수 없어요. 다시 시도해 주세요.",
 
   "skill.preview.label": "{name} 미리보기",
-  "skill.preview.creator": "만든 사람: {name}",
   "skill.preview.examplePrompt": "이 스킬을 사용할 수 있게 도와줘.",
   "skill.preview.try": "스킬 사용해 보기",
   "skill.preview.linkFailed": "링크를 열 수 없어요.",
@@ -75,5 +78,5 @@ export const messages = {
   "skill.marketplace.undone": "{name} 변경을 되돌렸어요.",
   "skill.marketplace.confirmAgents": "에이전트: {agents}.",
   "skill.marketplace.limitReason": "에이전트 하나에 스킬을 {limit}개까지 추가할 수 있어요.",
-  "skill.marketplace.cannotRemove": "OpenBot은 기본 제공 스킬과 직접 설치하지 않은 스킬을 제거할 수 없어요.",
+  "skill.marketplace.cannotRemove": "{productName}은 기본 제공 스킬과 직접 설치하지 않은 스킬을 제거할 수 없어요.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -3,31 +3,40 @@ import type { messages as source } from "../en/computerUse";
 
 export const messages = {
   "computerUse.permission.screenRecording.title": "Enregistrement de l’écran",
-  "computerUse.permission.screenRecording.description": "Permet à OpenBot de voir les fenêtres des apps.",
+  "computerUse.permission.screenRecording.description": "Permet à {productName} de voir les fenêtres des apps.",
+  "computerUse.permission.screenRecording.stillMissing":
+    "Si le bouton est déjà activé, retirez {productName} de la liste Enregistrement de l’écran et de l’audio du système avec −, puis ajoutez-le de nouveau. Redémarrez ensuite {productName}.",
   "computerUse.permission.screenRecording.pane": "Enregistrement de l’écran et de l’audio du système",
   "computerUse.permission.accessibility.title": "Accessibilité",
-  "computerUse.permission.accessibility.description": "Permet à OpenBot de cliquer et de saisir du texte.",
+  "computerUse.permission.accessibility.description": "Permet à {productName} de cliquer et de saisir du texte.",
+  "computerUse.permission.accessibility.stillMissing":
+    "Si le bouton est déjà activé, retirez {productName} d’Accessibilité avec −, puis ajoutez-le de nouveau.",
   "computerUse.permission.accessibility.pane": "Accessibilité",
-  "computerUse.error.check": "OpenBot n’a pas pu vérifier Computer Use.",
-  "computerUse.error.openSettings": "OpenBot n’a pas pu ouvrir Réglages Système.",
-  "computerUse.error.startDriver": "OpenBot n’a pas pu démarrer le pilote de Computer Use.",
+  "computerUse.permission.accessibility.newName":
+    "Sous macOS 27, « Accessibilité » s’appelle « Ignorer les protections du système et des apps ».",
+  "computerUse.error.check": "{productName} n’a pas pu vérifier Computer Use.",
+  "computerUse.error.openSettings": "{productName} n’a pas pu ouvrir Réglages Système.",
+  "computerUse.error.startDriver": "{productName} n’a pas pu démarrer le pilote de Computer Use.",
   "computerUse.checkAgain": "Revérifier",
   "computerUse.checking": "Vérification de Computer Use",
   "computerUse.unavailable.title": "Computer Use n’est pas encore disponible",
   "computerUse.permissions.title": "Autorisations du système",
   "computerUse.permissions.description": "macOS gère les autorisations.",
+  "computerUse.browserProfileAccess.title": "Utiliser les profils de navigateur connectés",
+  "computerUse.browserProfileAccess.description":
+    "Tous les agents autorisés à utiliser cet ordinateur peuvent accéder à vos comptes dans Chrome et les autres navigateurs compatibles via le débogage à distance. Toute modification relance le contrôle de l’ordinateur.",
   "computerUse.ready.title": "Computer Use est prêt",
   "computerUse.ready.description":
-    "OpenBot peut voir les apps de cet ordinateur et interagir avec elles. Ce système ne demande aucune autorisation supplémentaire.",
+    "{productName} peut voir les apps de cet ordinateur et interagir avec elles. Ce système ne demande aucune autorisation supplémentaire.",
   "computerUse.limited.title": "Computer Use est limité sur ce bureau",
   "computerUse.openSettingsFailed.title": "Impossible d’ouvrir Réglages Système",
   "computerUse.restartRequired.title": "Redémarrage nécessaire",
   "computerUse.restartRequired.description":
-    "macOS bloque toujours les clics et la saisie. Si cela revient après un redémarrage, retirez OpenBot d’Accessibilité, puis ajoutez-le de nouveau.",
-  "computerUse.restartRequired.action": "Redémarrer OpenBot",
+    "macOS bloque toujours les clics et la saisie. Si cela revient après un redémarrage, retirez {productName} d’Accessibilité, puis ajoutez-le de nouveau.",
+  "computerUse.restartRequired.action": "Redémarrer {productName}",
   "computerUse.compact.title": "Activer Computer Use",
   "computerUse.compact.description":
-    "Permettez à OpenBot de voir les apps de cet ordinateur et d’interagir avec elles.",
+    "Permettez à {productName} de voir les apps de cet ordinateur et d’interagir avec elles.",
   "computerUse.granted": "Accordée",
   "computerUse.opening": "Ouverture…",
   "computerUse.manage": "Gérer",
@@ -45,5 +54,5 @@ export const messages = {
   "computerUse.help.showInFinder": "Afficher dans le Finder",
   "computerUse.help.revealFailed": "Impossible d’afficher l’application dans le Finder.",
   "computerUse.help.dragFailed": "Impossible de faire glisser l’application.",
-  "computerUse.highlight.working": "OpenBot travaille dans {title}",
+  "computerUse.highlight.working": "{productName} travaille dans {title}",
 } as const satisfies PartialTranslation<typeof source>;

@@ -23,7 +23,7 @@ export const messages = {
   "mobile.workspace.error.leaveOwnServer": "ออกได้เฉพาะเซิร์ฟเวอร์ระยะไกลที่เข้าร่วมเท่านั้น",
   "mobile.workspace.error.removeOwnedServerOnly": "เฉพาะเจ้าของเท่านั้นที่ลบเซิร์ฟเวอร์นี้ได้",
   "mobile.workspace.error.agentNotOnHost": "เอเจนต์ไม่ได้อยู่บนโฮสต์นี้",
-  "mobile.workspace.error.filesUnsupported": "โฮสต์นี้ไม่รองรับการจัดการไฟล์ อัปเดต OpenBot บนโฮสต์",
+  "mobile.workspace.error.filesUnsupported": "โฮสต์นี้ไม่รองรับการจัดการไฟล์ อัปเดต {productName} บนโฮสต์",
   "mobile.workspace.error.agentUnavailableOnHost": "เอเจนต์ใช้งานไม่ได้บนโฮสต์นี้",
   "mobile.workspace.error.agentUnavailable": "เอเจนต์ใช้งานไม่ได้",
   "mobile.workspace.error.formUnavailable": "แบบฟอร์มนี้ไม่มีให้ใช้งานแล้ว",
@@ -40,6 +40,5 @@ export const messages = {
   "mobile.workspace.alert.serverOrderTitle": "บันทึกลำดับเซิร์ฟเวอร์ไม่สำเร็จ",
   "mobile.workspace.alert.serverOrderBody": "ยังคงใช้ลำดับเดิมไว้ โปรดลองอีกครั้ง",
   "mobile.workspace.error.connectFailed": "เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ",
-  "mobile.workspace.error.disconnectFailed": "เซิร์ฟเวอร์ยกเลิกการเชื่อมต่อไม่สมบูรณ์",
   "mobile.workspace.error.queueEditRejected": "โฮสต์ไม่ยอมรับการแก้ไขนี้",
 } as const satisfies PartialTranslation<typeof source>;

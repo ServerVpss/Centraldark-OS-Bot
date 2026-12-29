@@ -9,19 +9,25 @@ import type {
   EventRoutine,
   EventRoutineOwner,
   RoutineWebhookTrigger,
+  WebhookSecret,
 } from "@openbot/contracts/ipc-events";
+import type { AgentMessage, ChatActionMarkerModel } from "@openbot/ui/data";
+import type { ChangeMarkerActions } from "@openbot/ui/features/conversation/ChatActionMarker";
 import {
   RoutineWebhookCard,
   type RoutineWebhookCardProps,
   type RoutineWebhookCardState,
 } from "@openbot/ui/features/conversation/RoutineWebhookCard";
 import { useText } from "@openbot/ui/text";
-import { createEffect, createMemo, createStore } from "solid-js";
-import type { EventRoutinesApi } from "./routine-webhooks-api";
-import { agentRoutinesPort } from "./routines-port";
+import { createEffect, createMemo, createProjection, createStore, merge, Show } from "solid-js";
+import { remoteRoutineRecovery } from "../servers/server-capabilities";
+import { useConversationViewScope } from "./conversation-scope";
+import type { ConversationProps } from "./conversation-types";
+import { chatEventRoutinesApi, type EventRoutinesApi } from "./routine-webhooks-api";
+import { type AgentRoutinesApi, agentRoutinesPort } from "./routines-port";
 import { createWebhookStatusRetry } from "./webhook-status-retry";
 
-export type ChatWebhookRoutine = EventRoutine & { trigger: RoutineWebhookTrigger };
+type ChatWebhookRoutine = EventRoutine & { trigger: RoutineWebhookTrigger };
 
 function isWebhookRoutine(routine: EventRoutine): routine is ChatWebhookRoutine {
   return routine.trigger.kind === "webhook";
@@ -35,21 +41,31 @@ function eventsKey(events: { eventType: string | null; filters: readonly EventFi
   return JSON.stringify({ eventType: events.eventType, filters: events.filters });
 }
 
-export function createChatWebhookRoutines(source: () => { api: EventRoutinesApi; agentId: string } | undefined) {
+interface ChatWebhookRoutineSource {
+  api: EventRoutinesApi;
+  agentId: string;
+  routines: AgentRoutinesApi | undefined;
+  serverId: string | undefined;
+  recovery: boolean;
+}
+
+function createChatWebhookRoutines(source: () => ChatWebhookRoutineSource | undefined, hostAnswers: () => boolean) {
   const [state, setState] = createStore<{
     routines: ChatWebhookRoutine[];
     connected: boolean | null;
-    secrets: Record<string, string>;
+    secrets: Record<string, WebhookSecret>;
   }>({ routines: [], connected: null, secrets: {} });
   let request = 0;
-  createEffect(source, (current) => {
+  const loadSource = () => ({ current: source(), answers: hostAnswers() });
+  createEffect(loadSource, ({ current, answers }, previous) => {
     request += 1;
-    setState((draft) => {
-      draft.routines = [];
-      draft.connected = null;
-      draft.secrets = {};
-    });
-    if (!current) return;
+    if (current !== previous?.current)
+      setState((draft) => {
+        draft.routines = [];
+        draft.connected = null;
+        draft.secrets = {};
+      });
+    if (!current || !answers) return;
     const owner = { kind: "agent", id: current.agentId } as const;
     const load = () => {
       const loading = ++request;
@@ -64,7 +80,7 @@ export function createChatWebhookRoutines(source: () => { api: EventRoutinesApi;
         .catch(() => undefined);
     };
     load();
-    return agentRoutinesPort(current.agentId).subscribe(load);
+    return agentRoutinesPort(current.agentId, { api: current.routines }).subscribe(load);
   });
   createWebhookStatusRetry(
     () => {
@@ -80,7 +96,7 @@ export function createChatWebhookRoutines(source: () => { api: EventRoutinesApi;
   );
   return {
     state,
-    setSecret(routineId: string, secret: string | null): void {
+    setSecret(routineId: string, secret: WebhookSecret | null): void {
       setState((draft) => {
         const others = Object.entries(draft.secrets).filter(([id]) => id !== routineId);
         draft.secrets = Object.fromEntries(secret === null ? others : [...others, [routineId, secret]]);
@@ -89,20 +105,127 @@ export function createChatWebhookRoutines(source: () => { api: EventRoutinesApi;
   };
 }
 
-export interface RoutineWebhookChatCardProps {
+export function routineCardMarker(message: AgentMessage | undefined, marker: ChatActionMarkerModel | undefined) {
+  return message?.turnId && marker?.kind === "routine-lifecycle" ? marker : undefined;
+}
+
+export function createWebhookRoutineCards(
+  view: Pick<ConversationProps, "agent" | "routines" | "runtime" | "server">,
+  messages: () => readonly AgentMessage[],
+) {
+  const latestMessageIds = createMemo(() => {
+    const latest = new Map<string, string>();
+    for (const message of messages()) {
+      const marker = routineCardMarker(message, message.actionMarker);
+      if (marker) latest.set(marker.routineId, message.id);
+    }
+    return latest;
+  });
+  const routinesKnown = createMemo(() => view.routines !== undefined);
+  const needed = createMemo(() => {
+    if (!view.routines) return false;
+    const scheduled = new Set(view.routines.map((routine) => routine.id));
+    return messages().some((message) => {
+      const marker = routineCardMarker(message, message.actionMarker);
+      return marker !== undefined && marker.action !== "deleted" && !scheduled.has(marker.routineId);
+    });
+  });
+  const source = createMemo(
+    (previous?: ChatWebhookRoutineSource) => {
+      const agentId = view.agent?.id;
+      if (!routinesKnown())
+        return previous?.agentId === agentId && previous?.serverId === view.server?.id ? previous : undefined;
+      const api = needed() ? chatEventRoutinesApi(view.server, view.runtime) : undefined;
+      return agentId && api
+        ? {
+            api,
+            agentId,
+            routines: view.runtime?.routines,
+            serverId: view.server?.id,
+            recovery: remoteRoutineRecovery(view.server),
+          }
+        : undefined;
+    },
+    {
+      equals: (left, right) =>
+        left?.agentId === right?.agentId && left?.serverId === right?.serverId && left?.recovery === right?.recovery,
+    },
+  );
+  const { state, setSecret } = createChatWebhookRoutines(source, routinesKnown);
+  return {
+    latestMessageIds,
+    state,
+    setSecret,
+    card(message: AgentMessage | undefined, marker: ChatActionMarkerModel | undefined) {
+      const current = source();
+      const cardMarker = routineCardMarker(message, marker);
+      if (!current || !message || !cardMarker || cardMarker.action === "deleted") return undefined;
+      if (latestMessageIds().get(cardMarker.routineId) !== message.id) return undefined;
+      const routine = state.routines.find((candidate) => candidate.id === cardMarker.routineId);
+      return routine && { api: current.api, action: cardMarker.action, routine };
+    },
+  };
+}
+
+type WebhookRoutineCards = ReturnType<typeof createWebhookRoutineCards>;
+
+export function ConversationWebhookRoutineCard(props: {
+  cards: WebhookRoutineCards;
+  card: NonNullable<ReturnType<WebhookRoutineCards["card"]>>;
+}) {
+  const { props: view, openRoutineSettings } = useConversationViewScope();
+  return (
+    <RoutineWebhookChatCard
+      api={props.card.api}
+      action={props.card.action}
+      routine={props.card.routine}
+      connected={props.cards.state.connected}
+      agentName={view.agent?.name}
+      secret={props.cards.state.secrets[props.card.routine.id] ?? null}
+      onSecret={(secret) => props.cards.setSecret(props.card.routine.id, secret)}
+      onOpenRoutine={openRoutineSettings}
+    />
+  );
+}
+
+export function useThreadWebhookRoutineCard(messages: () => readonly AgentMessage[]) {
+  const { props: view, changeMarkerActions } = useConversationViewScope();
+  const cards = createWebhookRoutineCards(view, messages);
+  const shown = createProjection<Record<string, true>>(
+    () =>
+      Object.fromEntries(
+        messages().flatMap((message) => (cards.card(message, message.actionMarker) ? [[message.id, true]] : [])),
+      ),
+    {},
+  );
+  const hasRoutine: ChangeMarkerActions["hasRoutine"] = (marker) =>
+    changeMarkerActions.hasRoutine?.(marker) === true ||
+    ("routineId" in marker && cards.state.routines.some((routine) => routine.id === marker.routineId));
+  return {
+    webhookRoutineCard: (message: AgentMessage) =>
+      shown[message.id] ? (
+        <Show when={cards.card(message, message.actionMarker)}>
+          {(card) => <ConversationWebhookRoutineCard cards={cards} card={card()} />}
+        </Show>
+      ) : undefined,
+    threadMarkerActions: merge(changeMarkerActions, { hasRoutine }),
+  };
+}
+
+interface RoutineWebhookChatCardProps {
   api: EventRoutinesApi;
   action: "created" | "updated";
   routine: ChatWebhookRoutine;
   connected: boolean | null;
   agentName: string | undefined;
-  secret: string | null;
-  onSecret: (secret: string | null) => void;
+  secret: WebhookSecret | null;
+  onSecret: (secret: WebhookSecret | null) => void;
   onOpenRoutine: (routine: { routineId: string; name: string }) => void;
 }
 
 type CardSave = { status: "idle" } | { status: "saving" } | { status: "saved" } | { status: "error"; message: string };
 
-export function RoutineWebhookChatCard(props: RoutineWebhookChatCardProps) {
+function RoutineWebhookChatCard(props: RoutineWebhookChatCardProps) {
   const text = useText();
   const [card, setCard] = createStore<{
     eventType: string;
@@ -141,7 +264,10 @@ export function RoutineWebhookChatCard(props: RoutineWebhookChatCardProps) {
     return valid() ? undefined : text.t("routine.card.webhookFiltersInvalid");
   };
 
+  let edits = 0;
+
   function edit(change: (next: { eventType: string; filters: EventFilterDraft[] }) => void): void {
+    edits += 1;
     const base = card.base ?? eventsKey(routine().trigger);
     setCard((next) => {
       change(next);
@@ -153,6 +279,8 @@ export function RoutineWebhookChatCard(props: RoutineWebhookChatCardProps) {
   async function save(): Promise<void> {
     if (card.save.status === "saving" || !valid()) return;
     const current = routine();
+    const sent = draft();
+    const sentEdits = edits;
     setCard((next) => {
       next.save = { status: "saving" };
     });
@@ -164,12 +292,14 @@ export function RoutineWebhookChatCard(props: RoutineWebhookChatCardProps) {
         instruction: current.instruction,
         active: current.active,
         timezone: current.timezone,
-        trigger: { kind: "webhook", ...draft() },
+        trigger: { kind: "webhook", ...sent },
       });
       setCard((next) => {
         if (isWebhookRoutine(result.routine)) next.saved = result.routine;
-        next.base = null;
-        next.save = { status: "saved" };
+        const editedSince = edits !== sentEdits;
+        const { trigger } = result.routine;
+        next.base = editedSince ? eventsKey(trigger.kind === "webhook" ? trigger : sent) : null;
+        next.save = { status: editedSince ? "idle" : "saved" };
       });
     } catch (caught) {
       setCard((next) => {
@@ -207,11 +337,12 @@ export function RoutineWebhookChatCard(props: RoutineWebhookChatCardProps) {
       routineName={routine().name}
       url={routine().trigger.url}
       connected={props.connected}
-      secret={props.secret}
+      secret={props.secret?.secret ?? null}
+      urlToken={props.secret?.urlToken}
       onSecretDismiss={() => props.onSecret(null)}
       onRegenerateSecret={async () => {
         const result = await props.api.rotateSecret({ owner: plainOwner(routine()), id: routine().id });
-        props.onSecret(result.secret);
+        props.onSecret(result);
       }}
       onUseSenderSecret={senderSecret()}
       agentSecret={agentSecret()}

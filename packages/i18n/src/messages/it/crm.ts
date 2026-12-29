@@ -291,6 +291,10 @@ export const messages = {
   "crm.review.noMatch": "Nessun suggerimento corrisponde",
   "crm.review.reject": "Rifiuta",
   "crm.review.approve": "Approva",
+  "crm.review.approveAll": "Approva tutti",
+  "crm.review.approveAllTitle": { one: "Approvare {count} suggerimento?", other: "Approvare {count} suggerimenti?" },
+  "crm.review.approveAllBody":
+    "Il CRM li applica uno alla volta, dal più vecchio al più recente. Si ferma a un suggerimento che non può applicare, e gli altri restano nell'elenco.",
   "crm.review.suggests": "{agent} suggerisce: {change}",
   "crm.access.button": { one: "{count} agente", other: "{count} agenti" },
   "crm.access.title": "Agenti che possono leggere il CRM e suggerire modifiche",
@@ -338,7 +342,7 @@ export const messages = {
   "crm.source.keyPlaceholder": "rk_live_…",
   "crm.source.createKey": "Crea chiave in {source}",
   "crm.source.stripeKeyHelp":
-    "Stripe apre una chiave di sola lettura, pronta da creare. Creala, poi copia la chiave e incollala qui. OpenBot legge soltanto da Stripe.",
+    "Stripe apre una chiave di sola lettura, pronta da creare. Creala, poi copia la chiave e incollala qui. {productName} legge soltanto da Stripe.",
   "crm.source.connect": "Collega",
   "crm.source.account": "Account",
   "crm.source.testMode": "Modalità test",
@@ -352,19 +356,18 @@ export const messages = {
   "crm.source.errorPermission":
     "La chiave non può leggere tutto ciò che serve alla sincronizzazione. Dalle l'accesso in lettura in {source}.",
   "crm.source.errorRateLimited": "{source} ha ricevuto troppe richieste. La prossima sincronizzazione riproverà.",
-  "crm.source.errorNetwork": "OpenBot non riesce a connettersi a {source}. La prossima sincronizzazione riproverà.",
+  "crm.source.errorNetwork": "{productName} non riesce a connettersi a {source}. La prossima sincronizzazione riproverà.",
   "crm.source.errorFailed":
-    "{source} ha inviato una risposta che OpenBot non riesce a leggere. La prossima sincronizzazione riproverà.",
+    "{source} ha inviato una risposta che {productName} non riesce a leggere. La prossima sincronizzazione riproverà.",
   "crm.source.skipped": "Non importato",
   "crm.source.skippedCurrency": "Altra valuta: {rows}",
   "crm.source.skippedInterval": "Altro intervallo di fatturazione: {rows}",
   "crm.source.skippedLimit": "Oltre un limite del CRM: {rows}",
   "crm.source.syncNow": "Sincronizza ora",
   "crm.connectors.title": "Connettori",
-  "crm.connectors.search": "Cerca connettori",
   "crm.connectors.synced": "Sincronizzato {time}",
   "crm.source.disconnect": "Scollega",
   "crm.source.disconnectTitle": "Scollegare {source}?",
   "crm.source.disconnectBody":
-    "OpenBot interrompe la sincronizzazione ed elimina la chiave. Le righe importate restano e puoi modificarle.",
+    "{productName} interrompe la sincronizzazione ed elimina la chiave. Le righe importate restano e puoi modificarle.",
 } as const satisfies PartialTranslation<typeof source>;

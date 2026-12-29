@@ -2,7 +2,7 @@ import { PRODUCT_NAME } from "@openbot/contracts/product-name";
 import { createEffect, createSignal, flush, onCleanup } from "solid-js";
 import { APP_LOGO_SIZE } from "./app-logo-shape";
 
-export type AppLogoAnimation = "none" | "blink" | "look-around" | "surprised";
+export type AppLogoAnimation = "none" | "blink" | "look-around";
 export type AppLogoVariant = "production" | "dev" | "preview";
 
 export interface AppLogoProps {

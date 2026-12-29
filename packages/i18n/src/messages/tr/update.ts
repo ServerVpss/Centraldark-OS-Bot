@@ -16,7 +16,6 @@ export const messages = {
   "update.provider.checking": "{name} güncellemeleri kontrol ediliyor",
   "update.provider.available": "{name} güncellemesi var",
   "update.provider.updating": "{name} güncellemesi uygulanıyor",
-
   "update.provider.downloading": "{name} indiriliyor",
   "update.provider.downloaded": "{name} indirildi",
   "update.provider.setupFailed": "{name} kurulamadı",
@@ -35,12 +34,17 @@ export const messages = {
   "update.scheduled.title": "{name}, bir {productName} güncellemesi zamanladı",
   "update.scheduled.automaticTitle": "{productName} bir güncelleme kuruyor",
   "update.scheduled.whenIdle": "Ajanlar boşta olduğunda {productName} yeniden başlar.",
+  "update.scheduled.whenAway": "Siz uzaktayken ve ajanlar boştayken {productName} yeniden başlar.",
+  "update.automatic.onTitle": "{productName} artık güncellemeleri siz uzaktayken kuruyor",
+  "update.automatic.onDescription":
+    "Ajanlar boşta olana ve açık ya da kaydedilmemiş bir şey kalmayana kadar bekler. Bunu kapatabilirsiniz.",
+  "update.automatic.offerTitle": "{productName} güncellemeleri siz uzaktayken kurabilir",
+  "update.automatic.offerDescription": "Her zaman en son düzeltmeleri almak için otomatik güncellemeleri açın.",
   "update.scheduled.now": "Güncelleme indirildiğinde {productName} yeniden başlar.",
   "update.scheduled.cancel": "Güncellemeden vazgeç",
   "update.scheduled.cancelFailed": "Güncellemeden vazgeçilemedi.",
   "update.idleRestart.relaunchTitle": "Ajanlar boşta olduğunda {productName} yeniden başlar",
   "update.idleRestart.updateTitle": "Ajanlar boşta olduğunda {productName} güncellemeyi kurar",
-
   "update.idleRestart.description": "Rutinler o zamana kadar çalışmaya devam eder.",
   "update.idleRestart.waitingFor": "Şunlar bekleniyor: {reasons}.",
   "update.idleRestart.cancel": "Yeniden başlatmadan vazgeç",
@@ -73,7 +77,6 @@ export const messages = {
   "update.whatsNew.empty.body":
     "Bu sürümde burada gösterilecek not yok. Tam değişiklik günlüğü tüm değişiklikleri gösterir.",
   "update.whatsNew.changelog": "Tam değişiklik günlüğü",
-
   "update.whatsNew.changelogFailed": "{productName} sürüm günlüğünü açamadı.",
   "update.whatsNew.done": "Tamam",
   "update.required.title": "Güncelleme gerekli",

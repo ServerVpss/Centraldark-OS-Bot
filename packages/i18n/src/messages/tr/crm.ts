@@ -292,6 +292,10 @@ export const messages = {
   "crm.review.noMatch": "Eşleşen öneri yok",
   "crm.review.reject": "Reddet",
   "crm.review.approve": "Onayla",
+  "crm.review.approveAll": "Tümünü onayla",
+  "crm.review.approveAllTitle": { one: "{count} öneri onaylansın mı?", other: "{count} öneri onaylansın mı?" },
+  "crm.review.approveAllBody":
+    "CRM bunları en eskisinden başlayarak tek tek uygular. Uygulayamadığı bir öneride durur ve diğerleri listede kalır.",
   "crm.review.suggests": "{agent} öneriyor: {change}",
   "crm.access.button": { one: "{count} ajan", other: "{count} ajan" },
   "crm.access.title": "CRM'i okuyup değişiklik önerebilen ajanlar",
@@ -339,7 +343,7 @@ export const messages = {
   "crm.source.keyPlaceholder": "rk_live_…",
   "crm.source.createKey": "{source} içinde anahtar oluştur",
   "crm.source.stripeKeyHelp":
-    "Stripe, oluşturulmaya hazır salt okunur bir anahtar açar. Anahtarı oluşturun, kopyalayın ve buraya yapıştırın. OpenBot Stripe'tan yalnızca okur.",
+    "Stripe, oluşturulmaya hazır salt okunur bir anahtar açar. Anahtarı oluşturun, kopyalayın ve buraya yapıştırın. {productName} Stripe'tan yalnızca okur.",
   "crm.source.connect": "Bağla",
   "crm.source.account": "Hesap",
   "crm.source.testMode": "Test modu",
@@ -353,18 +357,17 @@ export const messages = {
   "crm.source.errorPermission":
     "Anahtar, senkronizasyonun ihtiyaç duyduğu her şeyi okuyamıyor. {source} içinde ona okuma erişimi verin.",
   "crm.source.errorRateLimited": "{source} çok fazla istek aldı. Sonraki senkronizasyon yeniden dener.",
-  "crm.source.errorNetwork": "OpenBot {source} ile bağlantı kuramıyor. Sonraki senkronizasyon yeniden dener.",
-  "crm.source.errorFailed": "{source} OpenBot'un okuyamadığı bir yanıt gönderdi. Sonraki senkronizasyon yeniden dener.",
+  "crm.source.errorNetwork": "{productName} {source} ile bağlantı kuramıyor. Sonraki senkronizasyon yeniden dener.",
+  "crm.source.errorFailed": "{source} {productName}'un okuyamadığı bir yanıt gönderdi. Sonraki senkronizasyon yeniden dener.",
   "crm.source.skipped": "İçe aktarılmadı",
   "crm.source.skippedCurrency": "Başka para birimi: {rows}",
   "crm.source.skippedInterval": "Başka faturalama aralığı: {rows}",
   "crm.source.skippedLimit": "CRM sınırını aşıyor: {rows}",
   "crm.source.syncNow": "Şimdi senkronize et",
   "crm.connectors.title": "Bağlayıcılar",
-  "crm.connectors.search": "Bağlayıcı ara",
   "crm.connectors.synced": "{time} eşitlendi",
   "crm.source.disconnect": "Bağlantıyı kes",
   "crm.source.disconnectTitle": "{source} bağlantısı kesilsin mi?",
   "crm.source.disconnectBody":
-    "OpenBot senkronizasyonu durdurur ve anahtarı siler. İçe aktarılan satırlar kalır ve bunları değiştirebilirsiniz.",
+    "{productName} senkronizasyonu durdurur ve anahtarı siler. İçe aktarılan satırlar kalır ve bunları değiştirebilirsiniz.",
 } as const satisfies PartialTranslation<typeof source>;

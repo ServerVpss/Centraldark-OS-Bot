@@ -16,7 +16,6 @@ export const messages = {
   "update.provider.checking": "Ricerca di aggiornamenti di {name}",
   "update.provider.available": "È disponibile un aggiornamento per {name}",
   "update.provider.updating": "{name} si sta aggiornando",
-
   "update.provider.downloading": "Download di {name}",
   "update.provider.downloaded": "{name} è stato scaricato",
   "update.provider.setupFailed": "Configurazione di {name} non riuscita",
@@ -35,12 +34,17 @@ export const messages = {
   "update.scheduled.title": "{name} ha pianificato un aggiornamento di {productName}",
   "update.scheduled.automaticTitle": "{productName} sta per installare un aggiornamento",
   "update.scheduled.whenIdle": "{productName} si riavvierà quando gli agenti non staranno lavorando.",
+  "update.scheduled.whenAway": "{productName} si riavvia quando non ci sei e gli agenti sono inattivi.",
+  "update.automatic.onTitle": "Ora {productName} installa gli aggiornamenti quando non ci sei",
+  "update.automatic.onDescription":
+    "Aspetta che gli agenti siano inattivi e che non ci sia nulla di aperto o non salvato. Puoi disattivarlo.",
+  "update.automatic.offerTitle": "{productName} può installare gli aggiornamenti quando non ci sei",
+  "update.automatic.offerDescription": "Attiva gli aggiornamenti automatici per avere sempre le ultime correzioni.",
   "update.scheduled.now": "{productName} si riavvia quando l’aggiornamento è scaricato.",
   "update.scheduled.cancel": "Interrompi l’aggiornamento",
   "update.scheduled.cancelFailed": "Impossibile annullare l’aggiornamento.",
   "update.idleRestart.relaunchTitle": "{productName} si riavvierà quando gli agenti non staranno lavorando",
   "update.idleRestart.updateTitle": "{productName} installa l’aggiornamento quando gli agenti sono inattivi",
-
   "update.idleRestart.description": "Le routine continuano a essere eseguite fino ad allora.",
   "update.idleRestart.waitingFor": "Attesa di {reasons}.",
   "update.idleRestart.cancel": "Interrompi il riavvio",
@@ -74,7 +78,6 @@ export const messages = {
   "update.whatsNew.empty.body":
     "Questa versione non ha note da mostrare qui. Per tutte le modifiche consulta il changelog completo.",
   "update.whatsNew.changelog": "Elenco completo delle modifiche",
-
   "update.whatsNew.changelogFailed": "{productName} non è riuscito ad aprire il changelog.",
   "update.whatsNew.done": "Va bene",
   "update.required.title": "Aggiornamento richiesto",

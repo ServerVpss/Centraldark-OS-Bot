@@ -2,11 +2,19 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/vault";
 
 export const messages = {
+  "vault.cardLimit.payment": "Лимит на платёж (USD)",
+  "vault.cardLimit.day": "Лимит на день (USD)",
+  "vault.cardLimit.overDay": "Это больше дневного лимита.",
+  "vault.cardLimit.underPayment": "Это меньше этого платежа.",
+  "vault.cardPayment.title": "Оплатить {amount} на {site}?",
+  "vault.cardPayment.noAmount": "Оплатить на {site}?",
+  "vault.cardPayment.alwaysBody":
+    "Агенты используют {card} на {site} и других одобренных сайтах без вопросов, в пределах этих лимитов. О других платежах вас по-прежнему спросят в чате.",
   "vault.near.tab": "Крипто",
   "vault.near.name": "Криптокошелёк",
   "vault.near.open": "Открыть криптокошелёк",
   "vault.near.connect": "Подключить",
-  "vault.near.signedOut": "Войдите в OpenBot, чтобы настроить криптокошелёк.",
+  "vault.near.signedOut": "Войдите в {productName}, чтобы настроить криптокошелёк.",
   "vault.near.paused": "Приостановлено",
   "vault.near.failed": "Не удалось изменить криптокошелёк.",
   "vault.near.waiting": "Ожидание вашей подписи в браузере…",
@@ -14,7 +22,7 @@ export const messages = {
   "vault.near.openAgain": "Открыть снова",
   "vault.near.signature.label": "Подписи в браузере",
   "vault.near.signature.register": "Создать ключ доступа",
-  "vault.near.signature.registerDetail": "Только на ваших устройствах. OpenBot никогда его не хранит.",
+  "vault.near.signature.registerDetail": "Только на ваших устройствах. {productName} никогда его не хранит.",
   "vault.near.signature.create": "Одобрить новый кошелёк",
   "vault.near.signature.createDetail": "Все агенты могут платить до {amount} в день. Это можно изменить позже.",
   "vault.near.signature.count": "Подпись {step} из {count} в браузере",
@@ -39,7 +47,7 @@ export const messages = {
     "Браузер не сообщил, есть ли у этого ключа доступа резервная копия. Проверьте, что менеджер паролей его синхронизирует.",
   "vault.near.backup.notChecked": "Копия не проверена",
   "vault.near.backup.noCopy":
-    "OpenBot не хранит копию вашего ключа доступа. Только вы можете подписывать операции этого кошелька.",
+    "{productName} не хранит копию вашего ключа доступа. Только вы можете подписывать операции этого кошелька.",
   "vault.near.backup.checked": "Проверено {date}",
   "vault.near.backup.check": "Проверить копию",
   "vault.near.backup.checkAgain": "Проверить снова",
@@ -123,7 +131,7 @@ export const messages = {
   "vault.near.disconnect": "Отключить",
   "vault.near.disconnectTitle": "Отключить криптокошелёк?",
   "vault.near.disconnectDescription":
-    "Агенты больше не смогут платить из этого кошелька, и OpenBot забудет его. Средства останутся в кошельке на NEAR Intents.",
+    "Агенты больше не смогут платить из этого кошелька, и {productName} забудет его. Средства останутся в кошельке на NEAR Intents.",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "Сверх дневного лимита",
   "vault.near.approve": "Одобрить",

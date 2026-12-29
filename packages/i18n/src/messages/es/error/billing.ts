@@ -22,7 +22,7 @@ export const messages = {
   "error.billing.licensePaymentFailed":
     "El pago de los usuarios añadidos falló. Actualiza el método de pago e inténtalo de nuevo.",
   "error.billing.licenseUnavailable": "Las licencias no están disponibles ahora.",
-  "error.billing.googleAppsHostRequired": "Solo un servidor de OpenBot puede comprar llamadas a apps de Google.",
+  "error.billing.googleAppsHostRequired": "Solo un servidor de {productName} puede comprar llamadas a apps de Google.",
   "error.billing.googleAppsRequestInvalid": "La solicitud de llamadas a apps de Google no es válida.",
   "error.billing.googleAppsMonthInvalid":
     "Solo puedes comprar llamadas a apps de Google para este mes o el mes pasado.",
@@ -30,11 +30,13 @@ export const messages = {
     "Esta compra de llamadas a apps de Google se detuvo. Envíala de nuevo con un ID de solicitud nuevo.",
   "error.billing.mediaContentRefused":
     "El control de seguridad del modelo rechazó el prompt o las imágenes. Suele rechazar personas reales, personajes famosos, marcas, violencia y contenido para adultos. Cámbialos e inténtalo de nuevo. No se usaron créditos.",
+  "error.billing.mediaResultInvalid":
+    "El modelo devolvió un archivo que no es una imagen ni un video. Prueba con otro modelo.",
   "error.billing.licenseOneUser": "Esta licencia es para 1 usuario. Cámbiala a Team para añadir usuarios.",
   "error.billing.licensePlanChange": "Esta licencia no puede cambiar a ese plan. Cancélala y compra el plan nuevo.",
   "error.billing.noLicense": "Esta cuenta no tiene licencia.",
   "error.billing.countryRequired":
-    "Indica tu país de facturación antes de pagar. Actualiza OpenBot para hacerlo y vuelve a intentarlo.",
+    "Indica tu país de facturación antes de pagar. Actualiza {productName} para hacerlo y vuelve a intentarlo.",
   "error.billing.detailsInvalid": "Revisa el país y el NIF-IVA. El NIF-IVA debe ser del país elegido.",
   "error.billing.vatIdInvalid":
     "El sistema de IVA de la UE no reconoce este NIF-IVA. Revisa el número o continúa sin NIF-IVA.",

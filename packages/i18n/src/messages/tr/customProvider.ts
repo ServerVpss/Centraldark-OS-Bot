@@ -11,7 +11,7 @@ export const messages = {
   "customProvider.registry.update": "Güncelle",
   "customProvider.registry.remove": "Çalışma zamanını kaldır",
   "customProvider.registry.searchFailed": "Kayıt defterinde arama yapılamadı. Tekrar deneyin.",
-  "customProvider.registry.statusFailed": "Yükleme ilerlemesi denetlenemedi. OpenBot tekrar deneyecek.",
+  "customProvider.registry.statusFailed": "Yükleme ilerlemesi denetlenemedi. {productName} tekrar deneyecek.",
   "customProvider.registry.installFailed": "Ajan yüklenemedi. Tekrar deneyin.",
   "customProvider.registry.updateFailed": "Ajan güncellenemedi. Tekrar deneyin.",
   "customProvider.registry.removeFailed": "Çalışma zamanı kaldırılamadı. Tekrar deneyin.",
@@ -20,7 +20,7 @@ export const messages = {
   "customProvider.error.providerIdPattern":
     "Küçük harf, rakam, tire veya alt çizgi kullanın; bir harf veya rakamla başlayın.",
   "customProvider.error.providerIdLength": "Sağlayıcı kimliği {max} karakterden kısa olmalı.",
-  "customProvider.error.providerIdBuiltIn": "OpenBot'ta {id} adlı bir sağlayıcı zaten var. Başka bir kimlik seçin.",
+  "customProvider.error.providerIdBuiltIn": "{productName}'ta {id} adlı bir sağlayıcı zaten var. Başka bir kimlik seçin.",
   "customProvider.error.providerIdSaved":
     "{id} adında bir uç nokta zaten kayıtlı. Önce onu kaldırın ya da farklı bir kimlik seçin.",
   "customProvider.error.displayNameRequired": "Görünen adı girin.",
@@ -30,11 +30,10 @@ export const messages = {
   "customProvider.error.modelsLimit": "{max} modelden fazlasını eklemeyin.",
   "customProvider.error.modelIdRequired": "Model kimliğini girin.",
   "customProvider.error.modelIdDuplicate": "Bu sağlayıcı {id} modelini zaten listeliyor.",
-  "customProvider.error.modelIdInvalid":
-    "Bu model kimliği geçersiz. Boşlukları, tırnak işaretlerini ve diğer noktalamaları silin.",
-  "customProvider.error.contextWindowInvalid": "{min} ile {max} arasında tam sayı bir token sayısı girin.",
-  "customProvider.error.maxOutputInvalid": "{min} ile {max} arasında tam sayı bir token sayısı girin.",
+  "customProvider.error.modelIdInvalid": "Bu model kimliği geçersiz. Tırnak işaretlerini ve diğer noktalamaları silin.",
+  "customProvider.error.tokenCountInvalid": "{min} ile {max} arasında tam sayı bir token sayısı girin.",
   "customProvider.error.maxOutputNeedsWindow": "En fazla çıktı için bir bağlam penceresi gerekir.",
+  "customProvider.error.maxOutputAboveWindow": "En fazla çıktı, bağlam penceresinden küçük olmalı.",
   "customProvider.error.headerNameRequired": "Bir üstbilgi adı girin.",
   "customProvider.error.headerNameInvalid": "Geçerli bir HTTP üstbilgi adı kullanın.",
   "customProvider.error.headerDuplicate": "Bu sağlayıcı {name} üstbilgisini zaten ayarlıyor.",
@@ -45,15 +44,15 @@ export const messages = {
   "customProvider.error.baseUrlInvalid": "{example} gibi eksiksiz bir URL girin.",
   "customProvider.error.baseUrlProtocol": "http:// veya https:// ile başlayan bir URL kullanın.",
   "customProvider.error.baseUrlCredential": "Kimlik bilgisini URL'ye değil, bir üstbilgiye koyun.",
-  "customProvider.saved.restarted": "Kaydedildi. Modeller OpenBot tarafından yükleniyor.",
+  "customProvider.saved.restarted": "Kaydedildi. Modeller {productName} tarafından yükleniyor.",
 
   "customProvider.saved.skippedBusy": "Kaydedildi. Sağlayıcı listeyi geçerli görev durduktan sonra okur.",
   "customProvider.saved.notRunning": "Kaydedildi. Sağlayıcı bir sonraki başlatılışında listeyi okur.",
-  "customProvider.removed.restarted": "Kaldırıldı. Modeller OpenBot tarafından yükleniyor.",
+  "customProvider.removed.restarted": "Kaldırıldı. Modeller {productName} tarafından yükleniyor.",
   "customProvider.removed.skippedBusy": "Kaldırıldı. Sağlayıcı listeyi geçerli görev durduktan sonra okur.",
   "customProvider.removed.notRunning": "Kaldırıldı. Sağlayıcı bir sonraki başlatılışında listeyi okur.",
   "customProvider.saveFailed": "Bu uç nokta kaydedilemedi.",
-  "customProvider.removeFailed": "OpenBot {name} öğesini kaldıramadı.",
+  "customProvider.removeFailed": "{productName} {name} öğesini kaldıramadı.",
   "customProvider.saveUnavailable": "Bu sürüm bir uç nokta kaydedemez.",
   "customProvider.removeUnavailable": "Bu sürüm bir uç noktayı kaldıramaz.",
   "customProvider.form.title": "Özel bir sağlayıcı ekle",
@@ -78,10 +77,9 @@ export const messages = {
   "customProvider.model.name": "{number}. modelin görünen adı",
   "customProvider.model.namePlaceholder": "Görünen ad",
   "customProvider.model.contextWindow": "Model {number} bağlam penceresi",
-  "customProvider.model.contextWindowPlaceholder": "Token'lar",
+  "customProvider.model.tokensPlaceholder": "Token'lar",
   "customProvider.model.contextWindowColumn": "Bağlam penceresi",
   "customProvider.model.maxOutput": "Model {number} en fazla çıktı",
-  "customProvider.model.maxOutputPlaceholder": "Token'lar",
   "customProvider.model.maxOutputColumn": "En fazla çıktı",
   "customProvider.model.efforts": "Model {number} eforu",
   "customProvider.model.effortsLabel": "Efor",
@@ -151,7 +149,7 @@ export const messages = {
   "customProvider.detected.titleServer": "Sunucuda bulundu",
   "customProvider.detected.scanning": "Yerel modeller ve ajanlar taranıyor.",
   "customProvider.detected.scanAgain": "Yeniden tara",
-  "customProvider.detected.empty": "OpenBot yerel model sunucusu veya ACP ajanı bulamadı.",
+  "customProvider.detected.empty": "{productName} yerel model sunucusu veya ACP ajanı bulamadı.",
   "customProvider.detected.add": "Ekle",
   "customProvider.detected.addLabel": "{name} ekle",
   "customProvider.detected.added": "Eklendi",
@@ -167,10 +165,10 @@ export const messages = {
   "customProvider.detected.showHidden": "Gizli olanları göster ({count})",
   "customProvider.detection.title": "Yerel tespit",
   "customProvider.detection.saveFailed": "Tespit ayarları kaydedilemedi.",
-  "customProvider.detection.description": "OpenBot'un yerel model sunucularını ve ACP ajanlarını nerede aradığı.",
+  "customProvider.detection.description": "{productName}'un yerel model sunucularını ve ACP ajanlarını nerede aradığı.",
   "customProvider.detection.enabled": "Yerel modelleri ve ajanları tara",
   "customProvider.detection.enabledDescription":
-    "OpenBot, Ollama ve LM Studio'nun varsayılan adreslerine bakar ve PATH'inizde bilinen ACP ajanlarını arar.",
+    "{productName}, Ollama ve LM Studio'nun varsayılan adreslerine bakar ve PATH'inizde bilinen ACP ajanlarını arar.",
 
   "customProvider.detection.enabledDescriptionServer":
     "Sunucu, Ollama ve LM Studio'nun varsayılan adreslerini kontrol eder ve kendi PATH'inde bilinen ACP ajanlarını arar.",
@@ -192,7 +190,7 @@ export const messages = {
   "customProvider.acp.agentId": "Ajan ID'si",
   "customProvider.acp.agentIdHint": "Küçük harf, rakam veya tire. Daha sonra değiştirilemez.",
   "customProvider.acp.command": "Komut",
-  "customProvider.acp.commandHint": "Başlatılacak program. OpenBot onu PATH'inizde arar.",
+  "customProvider.acp.commandHint": "Başlatılacak program. {productName} onu PATH'inizde arar.",
 
   "customProvider.acp.commandHintServer": "Başlatılacak program. Sunucu onu kendi PATH'inde arar.",
   "customProvider.acp.args": "Argümanlar",
@@ -200,7 +198,7 @@ export const messages = {
     "Bağımsız değişkenleri boşlukla ayırın. Boşluk içeren bir bağımsız değişkeni tırnak içine alın.",
   "customProvider.acp.usagePrompt": "Kullanım komutu",
   "customProvider.acp.usagePromptHint":
-    "OpenBot bunu en fazla 5 dakikada bir gönderir ve son yanıtı gösterir. Ajanın kendisinin yanıtladığı bir komut kullanın, örneğin /usage.",
+    "{productName} bunu en fazla 5 dakikada bir gönderir ve son yanıtı gösterir. Ajanın kendisinin yanıtladığı bir komut kullanın, örneğin /usage.",
   "customProvider.acp.env": "Çevre değişkenleri",
   "customProvider.acp.env.name": "{number}. değişkenin adı",
   "customProvider.acp.env.value": "{number}. değişkenin değeri",
@@ -208,7 +206,7 @@ export const messages = {
   "customProvider.acp.env.add": "Yeni değişken ekle",
   "customProvider.acp.check": "Bağlantı",
   "customProvider.acp.checkRun": "Ajanı test et",
-  "customProvider.acp.checkIdle": "OpenBot, komutun yanıt verdiğinden emin olmak için onu bir kez çalıştırır.",
+  "customProvider.acp.checkIdle": "{productName}, komutun yanıt verdiğinden emin olmak için onu bir kez çalıştırır.",
   "customProvider.acp.checking": "{command} çalıştırılıyor.",
   "customProvider.acp.checkOk": "{name} cevap verdi",
   "customProvider.acp.checkOkVersion": "{name} {version} cevap verdi",
@@ -220,10 +218,10 @@ export const messages = {
   "customProvider.acp.checkFailed": "Ajandan yanıt gelmedi",
   "customProvider.acp.trustTitle": "Bu komut sizin bilgisayarınızda çalıştırılır",
   "customProvider.acp.trustDescription":
-    "OpenBot, komutu kullanıcı hesabınızla başlatır. Ajan dosyaları okuyup değiştirebilir ve komut çalıştırabilir. Yalnızca güvendiğiniz bir ajanı ekleyin.",
+    "{productName}, komutu kullanıcı hesabınızla başlatır. Ajan dosyaları okuyup değiştirebilir ve komut çalıştırabilir. Yalnızca güvendiğiniz bir ajanı ekleyin.",
   "customProvider.acp.hostTrustTitle": "Bu komut sunucuda çalışır",
   "customProvider.acp.hostTrustDescription":
-    "OpenBot bunu sunucunun kullanıcı hesabıyla başlatır. Ajan sunucudaki dosyaları okuyabilir, değiştirebilir ve orada komutlar çalıştırabilir. Yalnızca güvendiğiniz bir ajanı ekleyin.",
+    "{productName} bunu sunucunun kullanıcı hesabıyla başlatır. Ajan sunucudaki dosyaları okuyabilir, değiştirebilir ve orada komutlar çalıştırabilir. Yalnızca güvendiğiniz bir ajanı ekleyin.",
   "customProvider.acp.submit": "Ajanı ekle",
   "customProvider.acp.editTitle": "Özel bir ACP ajanını düzenle",
   "customProvider.acp.submitEdit": "Ajanı güncelle",
@@ -239,9 +237,9 @@ export const messages = {
   "customProvider.acp.error.agentIdPattern":
     "Küçük harf, rakam veya tire kullanın; bir harf veya rakamla başlayın. En fazla 40 karakter kullanın.",
   "customProvider.agents.title": "Özel ajanlar",
-  "customProvider.agents.description": "OpenBot'un bu bilgisayarda çalıştırdığı ACP ajanları.",
+  "customProvider.agents.description": "{productName}'un bu bilgisayarda çalıştırdığı ACP ajanları.",
 
-  "customProvider.agents.hostDescription": "OpenBot'un sunucunun bilgisayarında başlattığı ACP ajanları.",
+  "customProvider.agents.hostDescription": "{productName}'un sunucunun bilgisayarında başlattığı ACP ajanları.",
   "customProvider.agents.empty": "Özel ajan henüz yok.",
   "customProvider.agents.add": "Ajanı ekle",
   "customProvider.agents.restart": "Ajanları yeniden çalıştır",
@@ -257,10 +255,10 @@ export const messages = {
   "customProvider.agents.confirmDescription":
     "Kayıtlı değişkenleri silinir ve onu kullanan her ajan varsayılan bir modele geçer.",
   "customProvider.agents.saveFailed": "Bu ajan kaydedilemedi.",
-  "customProvider.agents.saved.restarted": "Kaydedildi. Özel ajanlar OpenBot tarafından yeniden başlatıldı.",
+  "customProvider.agents.saved.restarted": "Kaydedildi. Özel ajanlar {productName} tarafından yeniden başlatıldı.",
   "customProvider.agents.saved.skippedBusy": "Kaydedildi. Özel ajanlar, geçerli görev durduktan sonra yeniden başlar.",
   "customProvider.agents.saved.notRunning": "Kaydedildi. Özel ajanlar bir sonraki başlayışlarında okur.",
-  "customProvider.agents.removed.restarted": "Kaldırıldı. Özel ajanlar OpenBot tarafından yeniden başlatıldı.",
+  "customProvider.agents.removed.restarted": "Kaldırıldı. Özel ajanlar {productName} tarafından yeniden başlatıldı.",
   "customProvider.agents.removed.skippedBusy":
     "Kaldırıldı. Özel ajanlar, geçerli görev durduktan sonra yeniden başlar.",
   "customProvider.agents.removed.notRunning": "Kaldırıldı. Özel ajanlar bir sonraki başlayışlarında okur.",
@@ -272,9 +270,25 @@ export const messages = {
   "customProvider.list.apiKeySaved": "API anahtarı kayıtlı",
 
   "customProvider.list.runsOn": "{name} üzerinde çalışır",
+  "customProvider.list.tooManyModels":
+    "Bir uç noktada en fazla {max} model olabilir. Bunu düzenleyin ve ihtiyacınız olmayan modelleri kaldırın.",
   "customProvider.list.editLabel": "{name} sağlayıcısını düzenle",
   "customProvider.list.deleteLabel": "{name} sil",
   "customProvider.list.confirmTitle": "{name} silinsin mi?",
   "customProvider.list.confirmDescription":
     "API anahtarı silinir, modelleri seçiciden kalkar ve onlardan birini kullanan her ajan varsayılan bir modele döner.",
+  "customProvider.unreadable.unnamed": "Adsız uç nokta",
+  "customProvider.unreadable.summary": "Okunamıyor: {names}",
+  "customProvider.unreadable.description":
+    "{productName} bu kayıtlı uç noktayı okuyamıyor, bu yüzden ajanlar onun modellerini kullanamıyor. Kaldırın, sonra yeniden ekleyin.",
+  "customProvider.unreadable.confirmDescription":
+    "Kayıtlı adresi, modelleri ve API anahtarı silinir. Bunu geri alamazsınız.",
+  "customProvider.unreadableList.title": "Kayıtlı uç noktalar okunamıyor",
+  "customProvider.unreadableList.description":
+    "{productName} kayıtlı uç noktalarınızın dosyasını okuyamıyor, bu yüzden ajanlar onların modellerini kullanamıyor. Yeni bir liste başlatın, sonra uç noktalarınızı yeniden ekleyin. {productName} eski dosyayı saklar.",
+  "customProvider.unreadableList.start": "Yeni liste başlat",
+  "customProvider.unreadableList.confirmTitle": "Yeni liste başlatılsın mı?",
+  "customProvider.unreadableList.confirmDescription":
+    "Yeni liste boştur, bu yüzden uç noktalarınızı ve API anahtarlarını yeniden eklemeniz gerekir. {productName} eski dosyayı saklar.",
+  "customProvider.unreadableList.failed": "Yeni liste başlatılamadı.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -331,6 +331,15 @@ export const messages = {
   "crm.review.noMatch": "Нет подходящих предложений",
   "crm.review.reject": "Отклонить",
   "crm.review.approve": "Одобрить",
+  "crm.review.approveAll": "Одобрить все",
+  "crm.review.approveAllTitle": {
+    one: "Одобрить {count} предложение?",
+    few: "Одобрить {count} предложения?",
+    many: "Одобрить {count} предложений?",
+    other: "Одобрить {count} предложения?",
+  },
+  "crm.review.approveAllBody":
+    "CRM применяет их по одному, начиная с самого старого. Он останавливается на предложении, которое не может применить, а остальные остаются в списке.",
   "crm.review.suggests": "{agent} предлагает: {change}",
   "crm.access.button": {
     one: "{count} агент",
@@ -385,7 +394,7 @@ export const messages = {
   "crm.source.keyPlaceholder": "rk_live_…",
   "crm.source.createKey": "Создать ключ в {source}",
   "crm.source.stripeKeyHelp":
-    "Stripe открывает ключ только для чтения, готовый к созданию. Создайте его, скопируйте ключ и вставьте сюда. OpenBot только читает данные из Stripe.",
+    "Stripe открывает ключ только для чтения, готовый к созданию. Создайте его, скопируйте ключ и вставьте сюда. {productName} только читает данные из Stripe.",
   "crm.source.connect": "Подключить",
   "crm.source.account": "Аккаунт",
   "crm.source.testMode": "Тестовый режим",
@@ -399,19 +408,18 @@ export const messages = {
   "crm.source.errorPermission":
     "Ключ не может прочитать всё, что нужно для синхронизации. Дайте ему доступ на чтение в {source}.",
   "crm.source.errorRateLimited": "{source} получил слишком много запросов. Следующая синхронизация повторит попытку.",
-  "crm.source.errorNetwork": "OpenBot не может подключиться к {source}. Следующая синхронизация повторит попытку.",
+  "crm.source.errorNetwork": "{productName} не может подключиться к {source}. Следующая синхронизация повторит попытку.",
   "crm.source.errorFailed":
-    "{source} прислал ответ, который OpenBot не может прочитать. Следующая синхронизация повторит попытку.",
+    "{source} прислал ответ, который {productName} не может прочитать. Следующая синхронизация повторит попытку.",
   "crm.source.skipped": "Не импортировано",
   "crm.source.skippedCurrency": "Другая валюта: {rows}",
   "crm.source.skippedInterval": "Другой период оплаты: {rows}",
   "crm.source.skippedLimit": "Сверх лимита CRM: {rows}",
   "crm.source.syncNow": "Синхронизировать",
   "crm.connectors.title": "Подключения",
-  "crm.connectors.search": "Поиск подключений",
   "crm.connectors.synced": "Синхронизировано {time}",
   "crm.source.disconnect": "Отключить",
   "crm.source.disconnectTitle": "Отключить {source}?",
   "crm.source.disconnectBody":
-    "OpenBot остановит синхронизацию и удалит ключ. Импортированные строки останутся, и вы сможете их менять.",
+    "{productName} остановит синхронизацию и удалит ключ. Импортированные строки останутся, и вы сможете их менять.",
 } as const satisfies PartialTranslation<typeof source>;

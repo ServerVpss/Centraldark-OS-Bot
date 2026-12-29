@@ -17,10 +17,12 @@ export const messages = {
   "error.voice.modelUnavailable": "Модель для голоса недоступна.",
   "error.voice.transcriptionTimedOut": "Время ожидания расшифровки голоса истекло.",
   "error.voice.prepareRequired":
-    "Локальное распознавание голоса недоступно. Запустите `bun run voice:prepare` и перезапустите OpenBot.",
-  "error.voice.transcriptionFailed": "OpenBot не удалось расшифровать эту запись.",
+    "Локальное распознавание голоса недоступно. Запустите `bun run voice:prepare` и перезапустите {productName}.",
+  "error.voice.runtimeLoadFailed":
+    "Не удалось запустить локальное распознавание голоса. Обновите {productName} или выберите облачную модель диктовки или голосовой сервер в разделе «Настройки» → «Голос».",
+  "error.voice.transcriptionFailed": "{productName} не удалось расшифровать эту запись.",
   "error.voice.notUnderstood":
-    "OpenBot не удалось разобрать эту запись. Скажите ещё раз или проверьте язык и модель распознавания речи в разделе «Настройки» → «Голос».",
+    "{productName} не удалось разобрать эту запись. Скажите ещё раз или проверьте язык и модель распознавания речи в разделе «Настройки» → «Голос».",
   "error.voice.videoModelMissing":
     "В разделе «Настройки» → «Голос» не настроена модель распознавания речи для записей.",
   "error.voice.videoModelMissingServer":
@@ -36,17 +38,18 @@ export const messages = {
   "error.voice.speech.runtimeUnavailable": "Локальный синтез речи недоступен на этой платформе.",
   "error.voice.speech.modelRequired": "Скачайте модель синтеза речи в разделе «Настройки» → «Голос».",
   "error.voice.speech.timedOut": "Время чтения ответа вслух истекло.",
-  "error.voice.speech.failed": "OpenBot не смог прочитать ответ вслух.",
+  "error.voice.speech.failed": "{productName} не смог прочитать ответ вслух.",
   "error.voice.speech.providerRefused": "{provider} отказался создать аудио: {reason}",
-  "error.voice.recordingNotKept": "OpenBot не смог сохранить голосовую запись.",
-  "error.voice.live.timedOut": "Живой голос Codex не запустился вовремя. Попробуйте ещё раз.",
+  "error.voice.recordingNotKept": "{productName} не смог сохранить голосовую запись.",
+  "error.voice.live.timedOut":
+    "Живой голос Codex не запустился вовремя. Проверьте подключение к интернету и попробуйте ещё раз или выключите живой голос в Настройках, чтобы говорить голосом.",
   "error.voice.live.failed": "Живой голос остановлен: {reason}",
   "error.voice.live.disconnected": "Живой голос отключён.",
   "error.voice.live.connectionLost": "Живой голос потерял соединение. Включите микрофон, чтобы запустить его снова.",
   "error.voice.live.startFailed":
     "Не удалось запустить живой голос. Повторите попытку позже или выключите живой голос в Настройках, чтобы говорить голосом. Причина: {reason}",
   "error.voice.live.hostFailed":
-    "Сервер не смог запустить живой голос. Если на нём старая версия OpenBot, попросите владельца обновить OpenBot на этом компьютере, затем попробуйте снова. Или выключите живой голос в Настройках, чтобы говорить голосом.",
+    "Сервер не смог запустить живой голос. Если на нём старая версия {productName}, попросите владельца обновить {productName} на этом компьютере, затем попробуйте снова. Или выключите живой голос в Настройках, чтобы говорить голосом.",
   "error.voice.live.signIn": "Войдите в Codex с аккаунтом ChatGPT, чтобы использовать живой голос.",
   "error.voice.live.chooseAccount":
     "Этот аккаунт ChatGPT не может использовать живой голос. В разделе Настройки → Голос выберите аккаунт, тариф которого включает голос.",
@@ -54,6 +57,10 @@ export const messages = {
     "OpenAI не удалось запустить живой голос. Проблема на стороне OpenAI. Повторите попытку позже.",
   "error.voice.live.refused":
     "Запуск живого голоса отклонён на стороне OpenAI. Повторите попытку позже или выключите живой голос в Настройках, чтобы говорить голосом.",
+  "error.voice.live.signInRefused":
+    "Вход в Codex не принят для живого голоса. Войдите в Codex снова и проверьте, что тариф ChatGPT включает голос, или выключите живой голос в Настройках, чтобы говорить голосом.",
+  "error.voice.live.limited":
+    "Достигнут лимит живого голоса. Повторите попытку позже или выключите живой голос в Настройках, чтобы говорить голосом.",
   "error.voice.live.off": "Живой голос Codex выключен. Включите его в Настройки → Голос.",
   "error.voice.geminiLive.off": "Живой голос Gemini выключен. Включите его в Настройки → Голос.",
   "error.voice.geminiLive.serverKeyRequired":
@@ -62,9 +69,13 @@ export const messages = {
     "Google не принял ключ Gemini API этого сервера. Владелец или администратор меняет его в разделе Настройки сервера → Настройки агентов по умолчанию.",
   "error.voice.geminiLive.unavailable": "Этот ключ Gemini API не может использовать Gemini 4 Live.",
   "error.voice.geminiLive.failed": "Не удалось запустить живой голос Gemini: {reason}",
-  "error.voice.geminiLive.badAnswer": "Google прислал ответ, который OpenBot не может прочитать. Попробуйте ещё раз.",
+  "error.voice.geminiLive.badAnswer": "Google прислал ответ, который {productName} не может прочитать. Попробуйте ещё раз.",
   "error.voice.geminiLive.connectionLost":
     "Живой голос Gemini потерял соединение. Включите микрофон, чтобы запустить его снова.",
   "error.voice.server.modelUnsupported":
     "{host} не может распознавать речь с моделью {model}. В Настройки → Голос выберите другую модель диктовки для голосового сервера.",
+  "error.voice.server.speechModelUnsupported":
+    "{host} не может озвучивать ответы с моделью {model}. В Настройки → Голос выберите другую модель озвучивания ответов для голосового сервера.",
+  "error.voice.server.noModels": "{host} не предлагает моделей для диктовки или озвучивания ответов. Проверьте адрес.",
+  "error.voice.server.httpsRequired": "iOS не разрешает подключаться к {host} по http://. Используйте адрес https://.",
 } as const satisfies PartialTranslation<typeof source>;

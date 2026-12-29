@@ -2,12 +2,17 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/agent";
 
 export const messages = {
+  "error.agent.followUpsChange": "Impossibile modificare la proattività. Verifica l’accesso e riprova.",
+  "error.agent.followUpsStale": "La proattività è cambiata su un altro dispositivo. Ricarica i dati.",
+  "error.agent.followUpsRead": "Impossibile caricare la proattività.",
   "error.agent.historyUnavailable":
     "La cronologia non è disponibile per questa richiesta. Rileggi la cronologia recente o usa channel_history per il lavoro nei canali.",
   "error.agent.historyArgumentsInvalid":
     "Argomenti della cronologia non corretti: {detail} Correggi gli argomenti e riprova. openbot.tool_describe fornisce lo schema.",
   "error.agent.toolRequestInvalid":
     "Argomenti di individuazione dello strumento non validi. Usa lo schema dichiarato e un nome di strumento qualificato originale.",
+  "error.agent.mcpTaskToolsOff":
+    "Il tool non è stato eseguito. I tool di {productName} sono disattivati in un’attività inviata da un altro server o da un’app. Funziona solo la delega, quando l’accesso del mittente la consente. Non provare altri tool di {productName} in questa attività. Dai la risposta come testo.",
   "error.agent.toolCallArgumentsNotObject":
     "Il tool non è stato eseguito. In tool_call, arguments deve essere un oggetto JSON, non testo. Invia di nuovo la chiamata con arguments come oggetto.",
   "error.agent.toolCallDiscoveryTool":
@@ -23,7 +28,7 @@ export const messages = {
   "error.agent.toolCallNullValue":
     "Il tool non è stato eseguito. {name} richiede un oggetto o una lista in {paths}, ma ognuno di questi elementi della lista è arrivato come null. Invia di nuovo la chiamata e dai ognuno di questi elementi come stringa che contiene il suo JSON.",
   "error.agent.toolDescribeUnknownNames":
-    "tool_describe non ha trovato nessuno strumento OpenBot chiamato {names}. Descrive solo gli strumenti di OpenBot e del browser elencati da openbot.tool_search, non gli strumenti MCP.",
+    "tool_describe non ha trovato nessuno strumento {productName} chiamato {names}. Descrive solo gli strumenti di {productName} e del browser elencati da openbot.tool_search, non gli strumenti MCP.",
   "error.agent.toolDescribeDiscoveryNames":
     "Chiama {names} direttamente. tool_describe non descrive gli strumenti di ricerca.",
   "error.agent.routineScheduleArgumentsInvalid":
@@ -50,10 +55,12 @@ export const messages = {
   "error.agent.instructionsTooLarge":
     "Il file delle istruzioni è troppo grande per aprirlo qui. Accorcialo in un editor di testo.",
   "error.agent.instructionsOutside":
-    "Il file delle istruzioni rimanda a una posizione fuori dallo spazio di lavoro dell'agente, quindi OpenBot non lo apre.",
+    "Il file delle istruzioni rimanda a una posizione fuori dallo spazio di lavoro dell'agente, quindi {productName} non lo apre.",
   "error.agent.instructionsReadFailed": "Impossibile leggere il file delle istruzioni.",
   "error.agent.instructionsSaveFailed": "Impossibile salvare il file delle istruzioni.",
   "error.agent.profileGenerationBusy": "Il sistema di generazione del profilo è occupato. Riprova a breve.",
+  "error.agent.routineHiddenText":
+    "Questa routine contiene parti che gli script non possono vedere, come indirizzi email o chiavi, e la modifica le cancellerebbe. Invia il testo con i valori reali o modifica la routine in {productName}.",
   "error.agent.instructionsChanged":
     "L'agente ha modificato il file delle istruzioni. L'ultima modifica non è stata salvata. Ripetila.",
   "error.agent.initialMessageRequired": "Il messaggio iniziale è obbligatorio.",
@@ -83,6 +90,13 @@ export const messages = {
     "Il modello dell'agente selezionato «{model}» non è disponibile: {provider} non lo elenca. Usa uno di questi valori che {provider} elenca per questo modello: {models}.",
   "error.agent.modelProviderMismatch": "Il modello scelto non è di quel provider.",
   "error.agent.modelNotListed": "Il modello “{model}” non è disponibile. Modelli disponibili: {models}.",
+  "error.agent.modelEndpointLoading": "Il modello “{model}” non è ancora disponibile. {reason} Poi riprova.",
+  "error.agent.endpointLoading":
+    "{runner} legge l’ultima modifica di questo endpoint quando finisce l’attività in corso.",
+  "error.agent.endpointWaitsForAgents":
+    "{runner} ha ancora lavoro in background (un comando in background o un subagente) nelle chat di {agents}. {runner} legge l’ultima modifica di questo endpoint quando quel lavoro finisce, fino a 30 minuti dopo che diventa inattivo. Un riavvio di {runner} in {settings} la legge subito e ferma quel lavoro.",
+  "error.agent.endpointWaitsForWork":
+    "{runner} ha ancora lavoro in background (un comando in background o un subagente) nelle sue chat. {runner} legge l’ultima modifica di questo endpoint quando quel lavoro finisce, fino a 30 minuti dopo che diventa inattivo. Un riavvio di {runner} in {settings} la legge subito e ferma quel lavoro.",
   "error.agent.providerNotListed":
     "Al momento non è disponibile alcun modello di {provider}. Chiama list_models per vedere i modelli disponibili.",
   "error.agent.providerNotReady": "{provider} non può funzionare ora: {reason} L’utente lo risolve in {settings}.",
@@ -93,6 +107,9 @@ export const messages = {
     "Il modello “{model}” non supporta l’impegno di ragionamento “{effort}”. Impegni supportati: {efforts}.",
   "error.agent.reasoningEffortNotConfigurable":
     "Il modello «{model}» non ha un'impostazione del livello di impegno, quindi non puoi modificarlo.",
+  "error.agent.reasoningEffortsPending":
+    "{productName} non ha ancora letto i livelli di impegno del modello «{model}». Imposta ora il modello senza livello e imposta di nuovo il livello tra qualche minuto.",
+  "error.agent.providerNotConnected": "{provider} non è connesso. Connettilo in Impostazioni server → Provider.",
   "error.agent.noStartingModelInSettings":
     "{provider} non ha modelli disponibili, e nessun altro provider con accesso eseguito ne ha. Accedi a un provider, oppure cambia il provider predefinito in Impostazioni server → Provider.",
   "error.agent.noStartingModel":
@@ -102,6 +119,8 @@ export const messages = {
     "Alcune attività di questo agente sono in corso. Attendi che finiscano, o interrompile, prima di cambiare provider.",
   "error.agent.waitBeforeClearContext":
     "Attendi che il turno attivo e la coda finiscano prima di iniziare una nuova chat.",
+  "error.agent.stopBeforeClearContext":
+    "L'agente sta lavorando o ci sono messaggi in attesa nella sua coda. Ferma l'agente e rimuovi i messaggi in attesa, oppure attendi che finisca. Poi inizia una nuova chat.",
   "error.agent.waitBeforeCompactContext":
     "Attendi la fine del turno attivo e della coda prima di compattare il contesto.",
   "error.agent.waitBeforeDeleteHistory":
@@ -116,35 +135,43 @@ export const messages = {
   "error.agent.changedWhileDuplicating": "L’agente è cambiato durante la duplicazione. Riprova.",
   "error.agent.duplicatedAgentGone": "L’agente duplicato non esiste più.",
   "error.agent.stateCorrupt":
-    "Lo stato dell’agente è danneggiato o proviene da una versione più recente di OpenBot; non viene sovrascritto.",
+    "Lo stato dell’agente è danneggiato o proviene da una versione più recente di {productName}; non viene sovrascritto.",
   "error.agent.oldRoleField":
-    "I profili agente salvati usano il vecchio campo role; aggiorna i dati prima di avviare OpenBot.",
+    "I profili agente salvati usano il vecchio campo role; aggiorna i dati prima di avviare {productName}.",
   "error.agent.duplicateIds": "Lo stato dell’agente contiene ID di agente duplicati; non viene sovrascritto.",
-  "error.agent.copyNameFailed": "OpenBot non è riuscito a creare un nome univoco per la copia dell’agente.",
+  "error.agent.copyNameFailed": "{productName} non è riuscito a creare un nome univoco per la copia dell’agente.",
   "error.agent.endpointRemoved":
     "L’endpoint usato da questo agente è stato rimosso. Scegli un altro modello per l’agente.",
   "error.agent.turnStalled":
-    "{provider} ha smesso di rispondere, quindi OpenBot ha terminato questo turno. Invia di nuovo il messaggio o scegli un altro modello.",
+    "{provider} ha smesso di rispondere, quindi {productName} ha terminato questo turno. Invia di nuovo il messaggio o scegli un altro modello.",
+  "error.agent.endpointUnreachable":
+    "Il computer che esegue questo agente non riesce a connettersi a {provider}, quindi {productName} ha terminato questo turno. Verifica che {provider} sia in esecuzione e che questo computer possa raggiungerlo, o scegli un altro modello.",
   "error.agent.stepStalled":
-    "Il passaggio «{detail}» non è andato avanti per molto tempo, quindi OpenBot ha terminato questo turno. Invia di nuovo il messaggio.",
+    "Il passaggio «{detail}» non è andato avanti per molto tempo, quindi {productName} ha terminato questo turno. Invia di nuovo il messaggio.",
   "error.agent.promptCancelled":
     "{provider} ha annullato questo messaggio prima che iniziasse. Invia di nuovo il messaggio.",
   "error.agent.toolLoopStopped":
-    "{provider} ha ripetuto molte volte un passaggio non riuscito, quindi OpenBot ha interrotto questo turno. Invia di nuovo il messaggio o scegli un altro modello.",
+    "{provider} ha ripetuto molte volte un passaggio non riuscito, quindi {productName} ha interrotto questo turno. Invia di nuovo il messaggio o scegli un altro modello.",
   "error.agent.repeatedStepStopped":
-    "{provider} ha ripetuto molte volte lo stesso passaggio, quindi OpenBot ha interrotto questo turno. Invia di nuovo il messaggio o scegli un altro modello.",
+    "{provider} ha ripetuto molte volte lo stesso passaggio, quindi {productName} ha interrotto questo turno. Invia di nuovo il messaggio o scegli un altro modello.",
+  "error.agent.repetitionStopped":
+    "{provider} ha scritto lo stesso testo più e più volte, quindi {productName} ha interrotto questo turno. Invia di nuovo il messaggio o scegli un altro modello.",
   "error.agent.answerCutOff":
     "L’agente si è fermato prima di finire la risposta, quindi la risposta non è completa. Invia di nuovo il messaggio.",
+  "error.agent.routineProviderStopped":
+    "Questa routine si è fermata perché {provider} si è fermato in modo imprevisto. Il suo lavoro potrebbe non essere completo. Chiedi all’agente di finirlo o esegui di nuovo la routine.",
+  "error.agent.routineRestarted":
+    "Questa routine si è fermata perché {productName} è stato riavviato. Il suo lavoro potrebbe non essere completo. Chiedi all’agente di finirlo o esegui di nuovo la routine.",
   "error.agent.compactionConnectionLost":
     "La connessione si è interrotta mentre l'agente compattava il contesto, quindi l’attività si è fermata. Controlla la connessione a internet, poi invia un messaggio per continuare.",
   "error.agent.compactionConnectionLostAddress":
     "La connessione si è interrotta mentre l'agente compattava il contesto, quindi l’attività si è fermata. Controlla la connessione a internet e che {variable}, in Variabili nelle impostazioni di {provider}, sia l’indirizzo API del servizio di modelli (spesso finisce in /v1). Poi invia un messaggio.",
   "error.agent.compactionLoopStopped":
-    "{provider} ha compattato il contesto più e più volte, e ogni volta è rimasto troppo pieno per continuare, quindi OpenBot ha fermato questo turno. Scegli un modello con una finestra di contesto più grande. Se tu o l'agente avete cambiato quando {provider} compatta, annulla la modifica.",
+    "{provider} ha compattato il contesto più e più volte, e ogni volta è rimasto troppo pieno per continuare, quindi {productName} ha fermato questo turno. Scegli un modello con una finestra di contesto più grande. Se tu o l'agente avete cambiato quando {provider} compatta, annulla la modifica.",
   "error.agent.compactionLoopFreshSession":
-    "{provider} ha compattato il contesto più e più volte, e ogni volta è rimasto troppo pieno per continuare, quindi OpenBot ha fermato questo turno. Il tuo prossimo messaggio avvia una nuova sessione di {provider} in questa chat. L'agente può dimenticare alcuni dettagli del lavoro precedente, quindi ripeti ciò che è importante.",
+    "{provider} ha compattato il contesto più e più volte, e ogni volta è rimasto troppo pieno per continuare, quindi {productName} ha fermato questo turno. Il tuo prossimo messaggio avvia una nuova sessione di {provider} in questa chat. L'agente può dimenticare alcuni dettagli del lavoro precedente, quindi ripeti ciò che è importante.",
   "error.agent.compactionRepeatStopped":
-    "{provider} ha dovuto accorciare questa chat più e più volte in un solo turno, perché un file o il risultato di uno strumento non entra nella finestra di contesto del modello. OpenBot ha fermato questo turno. Chiedi all'agente di leggere una parte più piccola del file, oppure scegli un modello con una finestra di contesto più grande.",
+    "{provider} ha dovuto accorciare questa chat più e più volte in un solo turno, perché un file o il risultato di uno strumento non entra nella finestra di contesto del modello. {productName} ha fermato questo turno. Chiedi all'agente di leggere una parte più piccola del file, oppure scegli un modello con una finestra di contesto più grande.",
   "error.agent.selectedGone": "L’agente selezionato non esiste più.",
   "error.agent.profileEndpointsChanged":
     "Mentre il profilo veniva generato, gli endpoint personalizzati sono cambiati. Riprova.",
@@ -159,24 +186,35 @@ export const messages = {
   "error.agent.profileNotStarted": "Il provider non ha avviato la generazione del profilo.",
   "error.agent.deletionBusy": "L’eliminazione dell’agente è già in corso.",
   "error.agent.stopBeforeDelete": "Ferma l’agente e annulla i suoi messaggi in coda prima di eliminarlo.",
+  "error.agent.setupGuideProtected": "Puoi nascondere o spostare l’agente {productName}. Non puoi eliminarlo.",
   "error.agent.deleteIncomplete":
     "Non è stato possibile rimuovere completamente i dati dell’agente. Riprova a eliminare l’agente.",
+  "error.agent.deleteDataDamaged":
+    "I dati di {productName} sul computer su cui funziona questo agente sono danneggiati, quindi non è stato possibile eliminare l’agente. Riprovare non serve. Alcuni file di questo agente potrebbero essere già stati rimossi. Conserva una copia della cartella dati di {productName} di quel computer.",
+  "error.agent.deleteRepairLater":
+    "I dati di {productName} sul computer su cui funziona questo agente sono danneggiati e {productName} non è riuscito a ripararli ora. L’agente non è stato eliminato, ma alcuni dei suoi file potrebbero essere già stati rimossi. Assicurati che il computer abbia spazio libero su disco e non sia sovraccarico, poi elimina di nuovo l’agente più tardi.",
   "error.agent.deleteFolderInUse":
-    "Il lavoro di un altro agente usa ancora la cartella di questo agente. Eliminalo di nuovo quando quel lavoro finisce, o dopo aver riavviato OpenBot.",
+    "Il lavoro di un altro agente usa ancora la cartella di questo agente. Eliminalo di nuovo quando quel lavoro finisce, o dopo aver riavviato {productName}.",
   "error.agent.deleteFolderLocked":
     "Un altro programma usa ancora la cartella di questo agente, per esempio un programma avviato dall'agente. Chiudi quel programma o riavvia il computer su cui funziona questo agente, poi elimina di nuovo l'agente.",
   "error.agent.deleteFolderNoPermission":
-    "OpenBot non ha il permesso di rimuovere alcuni file nella cartella di questo agente. Chiedi all'amministratore del computer su cui funziona questo agente di rimuoverli, poi elimina di nuovo l'agente.",
+    "{productName} non ha il permesso di rimuovere alcuni file nella cartella di questo agente. Chiedi all'amministratore del computer su cui funziona questo agente di rimuoverli, poi elimina di nuovo l'agente.",
+  "error.agent.deleteFolderPartlyRefused":
+    "{productName} non ha il permesso di rimuovere alcuni file nella cartella di questo agente. L’agente non è stato eliminato, ma alcuni dei suoi file potrebbero essere già stati rimossi. Chiedi all’amministratore del computer su cui funziona di rimuovere il resto, poi elimina di nuovo l’agente.",
+  "error.agent.deletedFolderHeld":
+    "Un altro programma usa ancora la cartella di un agente eliminato. Chiudi quel programma e {productName} rimuoverà la cartella da solo.",
+  "error.agent.deletedFolderRefused":
+    "Windows ha rifiutato di rimuovere alcuni file di un agente eliminato. Chiudi i programmi avviati dall'agente o riavvia il suo computer, e {productName} rimuoverà i file da solo. Se restano file nella cartella Agents di {productName}, chiedi all'amministratore di rimuoverli.",
   "error.agent.deleteWhenFolderFree":
-    "Il lavoro di un altro agente usa ancora la cartella di questo agente. OpenBot elimina questo agente quando quel lavoro finisce.",
+    "Un altro lavoro in {productName} usa ancora la cartella di questo agente. {productName} elimina questo agente quando quel lavoro finisce. Se {productName} si chiude o si riavvia prima, elimina di nuovo questo agente.",
   "error.agent.duplicationBusy": "Questo agente è già in corso di duplicazione.",
   "error.agent.waitBeforeDuplicate": "Attendi che l’agente finisca e svuoti la sua coda prima di duplicarlo.",
   "error.agent.saveOtherAgent": "Questo salvataggio è di un altro agente.",
   "error.agent.savedGone": "L’agente salvato non esiste più.",
   "error.agent.storedProfileUnreadable":
-    "Un profilo di agente salvato ha un valore “{field}” illeggibile; aggiorna i dati prima di avviare OpenBot.",
+    "Un profilo di agente salvato ha un valore “{field}” illeggibile; aggiorna i dati prima di avviare {productName}.",
   "error.agent.storedProfileUnreadableId":
-    "Il profilo di agente salvato {id} ha un valore “{field}” illeggibile; aggiorna i dati prima di avviare OpenBot.",
+    "Il profilo di agente salvato {id} ha un valore “{field}” illeggibile; aggiorna i dati prima di avviare {productName}.",
   "error.agent.queueEditRejected": "Modifica della coda non accettata: {reason}",
   "error.agent.computerUseLocalOnly":
     "Il Controllo del computer può essere modificato solo sul computer su cui è in esecuzione l’agente.",
@@ -190,6 +228,14 @@ export const messages = {
   "error.agent.webSearchSignIn": "La ricerca web richiede l’accesso a Codex con un account ChatGPT.",
   "error.agent.webSearchBusy": "Sono in corso troppe ricerche e domande laterali. Riprova tra poco.",
   "error.agent.webSearchFailed": "La ricerca web non è terminata. Riprova.",
+  "error.agent.webSearchAccount":
+    "Questo account {provider} non può usare la ricerca web. Controlla il suo piano, oppure accedi a {provider} con un altro account.",
+  "error.agent.webSearchRefused":
+    "{provider} ha rifiutato la ricerca web. Potrebbe bloccare questa rete: alcuni servizi bloccano VPN, proxy o alcuni paesi. Anche l’account potrebbe non essere autorizzato a cercare. Disattiva la VPN o usa un’altra rete, poi cerca di nuovo. Se non riesce ancora, controlla l’account {provider}.",
+  "error.agent.webSearchProviderBusy": "{provider} è occupato. Attendi qualche minuto, poi cerca di nuovo.",
+  "error.agent.webSearchOffline":
+    "{productName} non è riuscito a connettersi a {provider} per la ricerca web. Controlla la connessione a internet, poi cerca di nuovo.",
+  "error.agent.webSearchUnavailable": "{provider} non è riuscito a fare la ricerca web.",
   "error.agent.busyMessageModeLocalOnly":
     "Cosa fanno i messaggi mentre l’agente lavora può essere impostato solo sul computer su cui è in esecuzione l’agente.",
   "error.agent.backupModelsLocalOnly":
@@ -198,6 +244,21 @@ export const messages = {
     "Nessun modello di riserva può subentrare ora: ognuno ha raggiunto il limite di utilizzo o ha avuto un errore poco fa. I modelli di un account possono condividere un limite. Per continuare, aggiungi un modello di riserva di un altro provider o di un altro account, oppure attendi il ripristino.",
   "error.agent.backupModelsWorkspaceOnly":
     "Nessun modello di riserva può subentrare: su Windows e Linux, quelli di questo agente non funzionano con Solo workspace. Imposta Permessi su Accesso completo nelle impostazioni dell'agente, aggiungi un modello di riserva di Claude o ChatGPT, oppure attendi il ripristino.",
+  "error.agent.backupModelsProviderPaused":
+    "Nessun modello di riserva può subentrare ora: il provider di un modello di riserva non si è avviato più volte di seguito. {productName} prova ad avviarlo di nuovo. Quando si avvia, invia di nuovo il messaggio. Se non si avvia, aggiorna i provider o attendi il ripristino.",
+  "error.agent.backupNoteAtLimit":
+    "{detail}\n\nNessun modello di riserva è subentrato: ognuno è al suo limite o ha avuto un errore poco fa. Aggiungine uno di un altro provider nelle impostazioni dell'agente.",
+  "error.agent.backupNoteWorkspaceOnly":
+    "{detail}\n\nNessun modello di riserva è subentrato: un modello di riserva non funziona qui con Solo workspace. Aggiungine uno di Claude o ChatGPT nelle impostazioni dell'agente.",
+  "error.agent.backupNoteProviderPaused":
+    "{detail}\n\nNessun modello di riserva è subentrato: il provider di un modello di riserva non si è avviato più volte di seguito. {productName} prova ad avviarlo di nuovo.",
+  "error.agent.backupNoteStarting":
+    "{detail}\n\nNessun modello di riserva è subentrato: il provider di un modello di riserva si stava ancora avviando. Riprova tra un momento.",
+  "error.agent.backupNoteSignIn":
+    "{detail}\n\nNessun modello di riserva è subentrato: devi accedere al provider di un modello di riserva. Accedi, poi riprova.",
+  "error.agent.backupNoteShort": "{detail}\n\nNessun modello di riserva era pronto.",
+  "error.agent.backupNoteUnavailable":
+    "{detail}\n\nNessun modello di riserva è subentrato: al momento nessuno è disponibile. Controlla Modelli di riserva nelle impostazioni dell'agente.",
   "error.agent.taskLimitLocalOnly": "Il limite di attività si può impostare solo sul computer che esegue l'agente.",
   "error.agent.localScriptsOff": "Questo agente non consente script locali.",
   "error.agent.localScriptsRateLimited":
@@ -206,16 +267,24 @@ export const messages = {
   "error.agent.automationPayloadTooLong": "Il payload è più lungo di {limit} caratteri.",
   "error.agent.automationRateLimited":
     "Nell’ultima ora gli script locali hanno eseguito le routine di questo agente {limit} volte. Riprova più tardi.",
+  "error.agent.workspaceOnlyNeedsMac":
+    "Con questo provider, «Limitato al workspace» è disponibile solo su macOS. Scegli «Chiedi prima» o «Accesso totale» nelle impostazioni dell’agente.",
   "error.agent.workspaceOnlyMacOnly":
     "Solo workspace è disponibile per questo provider solo su macOS. Scegli Accesso completo nelle impostazioni dell’agente.",
   "error.agent.lowMemory":
     "Questo server ha poca memoria. Il tuo messaggio attende in coda e parte quando c’è memoria libera. Un piano più grande dà più memoria al server.",
   "error.agent.lowMemoryServer":
     "Questo server ha poca memoria. Il tuo messaggio resta in coda e parte quando si libera memoria.",
+  "error.agent.lowMemoryComputer":
+    "Questo computer ha poca memoria. Il tuo messaggio resta in coda e parte quando si libera memoria. Chiudi le app che non usi per liberare memoria.",
   "error.agent.workspaceOnlyToolMissing":
-    "Solo workspace richiede {tool}, che OpenBot non ha trovato. Installalo, oppure scegli Accesso completo nelle impostazioni dell’agente.",
+    "Solo workspace richiede {tool}, che {productName} non ha trovato. Installalo, oppure scegli Accesso completo nelle impostazioni dell’agente.",
   "error.agent.codexSandboxUnavailable":
     "Solo workspace richiede la sandbox di Codex, che Codex non riesce ad avviare su questo computer, quindi i comandi dell'agente non riescono. Scegli Chiedi prima o Accesso completo nelle impostazioni dell'agente.",
+  "error.agent.codexSandboxFolderRefused":
+    "«Limitato al workspace» non può usare la cartella «{folder}»: Windows non ha permesso a Codex di proteggerla. {productName} l’ha esclusa, quindi invia di nuovo il messaggio. Per far modificare i file lì all’agente, scegli «Chiedi prima» o «Accesso totale» nelle sue impostazioni.",
+  "error.agent.codexSandboxFoldersFailed":
+    "«Limitato al workspace» non è riuscito a preparare le cartelle di questo agente, quindi i suoi comandi non riescono. Nelle impostazioni dell’agente rimuovi le cartelle che non sono sul disco di questo computer, oppure scegli «Chiedi prima» o «Accesso totale».",
   "error.agent.codexSandboxLinkRefused":
     "«Solo workspace» non può usare una cartella di questo agente, perché il suo percorso passa per un collegamento che un agente con «Solo workspace» può cambiare. Rimuovi il collegamento oppure scegli «Chiedi prima» o «Accesso completo» nelle impostazioni dell’agente.",
   "error.agent.claudeSandboxUnavailable":
@@ -224,6 +293,11 @@ export const messages = {
     "Claude non può usare una sandbox su questo computer, quindi Solo workspace non funziona con Claude. Scegli Accesso completo o un altro provider nelle impostazioni dell'agente.",
   "error.agent.claudeSandboxBlocked":
     "Solo workspace richiede la sandbox di Claude, che Claude non riesce ad avviare su questo computer, quindi i comandi dell'agente non riescono. Scegli Accesso completo o un altro provider nelle impostazioni dell'agente.",
+  "error.agent.claudeSandboxConnectionBlocked":
+    "Un comando non è riuscito a connettersi a un altro computer. Con Solo workspace, la sandbox di Claude non permette ai comandi di connettersi direttamente ad altri computer, per esempio con ssh o a un database. Per permettere queste connessioni, scegli Accesso completo o un altro provider nelle impostazioni dell'agente.",
+  "error.agent.claudeModelRestricted": "La tua organizzazione non consente {requested}, quindi Claude usa {effective}.",
+  "error.agent.claudeSkillsBlocked":
+    "Le impostazioni di Claude della tua organizzazione non permettono a questo agente di usare le sue skill su questo computer. L'agente può comunque chattare e usare gli altri strumenti.",
   "error.agent.screenCaptureOff":
     "L'acquisizione dello schermo è disattivata per questo agente. L'utente può attivare il Controllo del computer nelle impostazioni dell'agente.",
   "error.agent.screenCaptureUnavailable": "L'acquisizione dello schermo non è disponibile su questo computer.",
@@ -232,9 +306,11 @@ export const messages = {
   "error.agent.screenCaptureDeclined":
     "L'utente non ha permesso questa acquisizione dello schermo. Non è stato acquisito nulla.",
   "error.agent.creditMediaDeclined": "L’utente non ha consentito questa generazione. Nessun credito è stato speso.",
-  "error.agent.creditMediaNotSaved": "Il file è stato creato, ma OpenBot non è riuscito a salvarlo nella chat.",
+  "error.agent.creditMediaNotSaved": "Il file è stato creato, ma {productName} non è riuscito a salvarlo nella chat.",
   "error.agent.mcpToolDeclined":
     "L'utente non ha permesso questa chiamata allo strumento MCP. Lo strumento non è stato eseguito.",
+  "error.agent.mcpServerNotForAgent":
+    "L'app {name} non è attiva per questo agente. L'utente può scegliere gli agenti che possono usarla in Marketplace, App, {name}, Agenti.",
   "error.agent.screenCaptureWindowMissing":
     "Quella finestra ora non è aperta. Chiama list_capture_sources per ottenere gli id attuali delle finestre.",
   "error.agent.screenCaptureDisplayMissing":
@@ -242,17 +318,22 @@ export const messages = {
   "error.agent.screenCaptureRegionOutside":
     "L'area non è dentro un solo schermo. Usa punti del desktop entro i limiti di uno schermo indicato da list_capture_sources.",
   "error.agent.screenCapturePermissionMissing":
-    "OpenBot non ha il permesso Registrazione schermo. Chiedi all'utente di aprire Impostazioni di Sistema > Privacy e sicurezza > Registrazione schermo e audio di sistema, attivare OpenBot, poi uscire e riaprire OpenBot.",
+    "{productName} non ha il permesso Registrazione schermo. Chiedi all'utente di aprire Impostazioni di Sistema > Privacy e sicurezza > Registrazione schermo e audio di sistema, attivare {productName}, poi uscire e riaprire {productName}.",
   "error.agent.screenCaptureListPermission":
-    "OpenBot non ha ancora il permesso Registrazione schermo, quindi non può elencare le finestre. Per catturare uno schermo, chiama capture_screen con target screen. L'utente approva prima la cattura, poi macOS può chiedergli il permesso.",
+    "{productName} non ha ancora il permesso Registrazione schermo, quindi non può elencare le finestre. Per catturare uno schermo, chiama capture_screen con target screen. L'utente approva prima la cattura, poi macOS può chiedergli il permesso.",
   "error.agent.screenCaptureEmptyWindows":
     "Windows ha restituito un'immagine vuota. Chiedi all'utente di sbloccare il computer e chiudere i contenuti protetti. Anche un criterio dell'organizzazione può bloccare l'acquisizione dello schermo.",
   "error.agent.screenCaptureFailed": "L'acquisizione dello schermo non è riuscita. Riprova.",
   "error.agent.screenCaptureDenied":
-    "Il tuo desktop non ha permesso a OpenBot di acquisire uno screenshot. Consenti gli screenshot per OpenBot nelle impostazioni della privacy del desktop, poi riprova.",
+    "Il tuo desktop non ha permesso a {productName} di acquisire uno screenshot. Consenti gli screenshot per {productName} nelle impostazioni della privacy del desktop, poi riprova.",
+  "error.agent.screenCaptureMonitorUnknown":
+    "{productName} non riesce a capire quale monitor ha acquisito il sistema. Allega invece uno screenshot alla chat.",
   "error.agent.terminalNoAgent": "La cartella di questo agente non è su questo computer.",
   "error.agent.terminalFailed": "Impossibile avviare il terminale.",
   "error.agent.retryUnavailable": "Questo turno non può essere ripetuto ora.",
+  "error.agent.retryAfterWork":
+    "L’agente ha già svolto parte del lavoro in questo turno. Fermalo, poi invia di nuovo il messaggio.",
+  "error.agent.retryWorksAgain": "L’agente ha ripreso a lavorare. Il messaggio non è stato inviato di nuovo.",
   "error.agent.retryModelUnavailable": "Questo modello ora non è disponibile per questo agente.",
   "error.agent.memorySourceAccount": "Prima accedi all'app di memoria per questo agente.",
 } as const satisfies PartialTranslation<typeof source>;

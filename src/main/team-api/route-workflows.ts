@@ -1,4 +1,5 @@
 import {
+  agentAccessRank,
   WORKFLOW_MEDIA_CATALOG_V1_ASPECTS,
   type WorkflowDetail,
   type WorkflowGraph,
@@ -7,6 +8,10 @@ import {
   type WorkflowRunPage,
   type WorkflowStep,
 } from "@openbot/contracts/ipc";
+import {
+  WORKFLOWS_CONCURRENCY_CAPABILITY,
+  WORKFLOWS_CONCURRENCY_ROUTES,
+} from "@openbot/contracts/team-protocol/workflows-concurrency-v1";
 import {
   WORKFLOWS_CREDIT_MEDIA_UNAVAILABLE_CAPABILITY,
   WORKFLOWS_CREDIT_MEDIA_UNAVAILABLE_ROUTES,
@@ -70,11 +75,14 @@ import {
   parseRetryWorkflowStep,
   parseRunWorkflowStep,
   parseSaveWorkflowGraph,
+  parseSetWorkflowConcurrency,
   parseSetWorkflowPaused,
   parseStartWorkflowRun,
   parseWorkflowGitHubLastEvent,
   parseWorkflowGitHubRepository,
   parseWorkflowMediaPrice,
+  parseWorkflowQueue,
+  parseWorkflowQueued,
   parseWorkflowRuns,
   parseWorkflowTrigger,
   parseWorkflowVersion,
@@ -82,7 +90,16 @@ import {
 import type { TeamApiAgents, TeamApiWorkflows } from "./dependencies";
 import { HttpError } from "./http-error";
 import type { RouteOutcome, TeamApiRequestContext } from "./request-context";
-import { readJson, requireAdmin, requireAgentLevel, stringField, WEBRTC_FRAME_BODY_BUDGET } from "./request-helpers";
+import {
+  fittedToFrame,
+  jsonBytes,
+  parsedInput,
+  readJson,
+  requireAdmin,
+  requireAgentLevel,
+  stringField,
+  WEBRTC_FRAME_BODY_BUDGET,
+} from "./request-helpers";
 import { runEventsEffect } from "./route-events";
 import {
   runWorkflowEffect as run,
@@ -103,6 +120,7 @@ const WORKFLOW_CREDIT_MEDIA_PATHS = new Set<string>(Object.values(WORKFLOWS_CRED
 const WORKFLOW_CREDIT_UNAVAILABLE_PATHS = new Set<string>(Object.values(WORKFLOWS_CREDIT_MEDIA_UNAVAILABLE_ROUTES));
 const WORKFLOW_STEP_SETTINGS_PATHS = new Set<string>(Object.values(WORKFLOWS_STEP_SETTINGS_ROUTES));
 const WORKFLOW_PAUSE_PATHS = new Set<string>(Object.values(WORKFLOWS_PAUSE_ROUTES));
+const WORKFLOW_CONCURRENCY_PATHS = new Set<string>(Object.values(WORKFLOWS_CONCURRENCY_ROUTES));
 const WORKFLOW_PORTABLE_PATHS = new Set<string>(Object.values(WORKFLOWS_PORTABLE_ROUTES));
 
 function serviceCatalog(catalog: WorkflowMediaCatalog): WorkflowMediaCatalog {
@@ -121,33 +139,24 @@ function catalogV1(catalog: WorkflowMediaCatalog): WorkflowMediaCatalog {
 }
 
 function parse<A>(decode: (value: unknown) => A, body: unknown): A {
-  try {
-    return decode(body);
-  } catch (error) {
-    throw new HttpError(400, error instanceof Error ? error.message : "Invalid workflow request.");
-  }
+  return parsedInput(decode, body, "Invalid workflow request.");
 }
 
 function clip(text: string | null): string | null {
   return text !== null && text.length > WORKFLOW_STEP_TEXT_LIMIT ? text.slice(0, WORKFLOW_STEP_TEXT_LIMIT) : text;
 }
 
-function bytesOf(value: unknown): number {
-  return Buffer.byteLength(JSON.stringify(value));
-}
-
 function fitted<A>(value: A): A {
-  if (bytesOf(value) > WEBRTC_FRAME_BODY_BUDGET) throw new HttpError(413, sourceText("error.workflow.tooLargeToSend"));
-  return value;
+  return fittedToFrame(value, sourceText("error.workflow.tooLargeToSend"));
 }
 
 function trimmed<A>(whole: A, lists: readonly WorkflowStep[][]): A {
-  let bytes = bytesOf(whole);
+  let bytes = jsonBytes(whole);
   for (const steps of lists)
     for (const [index, step] of steps.entries()) {
       if (bytes <= WEBRTC_FRAME_BODY_BUDGET) return whole;
       const blank: WorkflowStep = { ...step, output: null, error: null };
-      bytes -= bytesOf(step) - bytesOf(blank);
+      bytes -= jsonBytes(step) - jsonBytes(blank);
       steps[index] = blank;
     }
   return fitted(whole);
@@ -172,6 +181,7 @@ export async function routeWorkflows(
   const creditUnavailablePath = WORKFLOW_CREDIT_UNAVAILABLE_PATHS.has(path);
   const settingsPath = WORKFLOW_STEP_SETTINGS_PATHS.has(path);
   const pausePath = WORKFLOW_PAUSE_PATHS.has(path);
+  const concurrencyPath = WORKFLOW_CONCURRENCY_PATHS.has(path);
   const portablePath = WORKFLOW_PORTABLE_PATHS.has(path);
   if (
     method !== "POST" ||
@@ -187,6 +197,7 @@ export async function routeWorkflows(
       creditUnavailablePath ||
       settingsPath ||
       pausePath ||
+      concurrencyPath ||
       portablePath ||
       WORKFLOW_PATHS.has(path)
     )
@@ -217,6 +228,8 @@ export async function routeWorkflows(
     throw new HttpError(400, sourceText("error.workflow.serverTooOld"));
   if (pausePath && !capabilities.has(WORKFLOWS_PAUSE_CAPABILITY))
     throw new HttpError(400, sourceText("error.workflow.serverTooOld"));
+  if (concurrencyPath && !capabilities.has(WORKFLOWS_CONCURRENCY_CAPABILITY))
+    throw new HttpError(400, sourceText("error.workflow.serverTooOld"));
   const files = workflows.files;
   if (portablePath && (!files || !capabilities.has(WORKFLOWS_PORTABLE_CAPABILITY)))
     throw new HttpError(400, sourceText("error.workflow.serverTooOld"));
@@ -246,7 +259,7 @@ export async function routeWorkflows(
     const result = admin
       ? detail
       : { ...detail, triggers: detail.triggers.map((trigger) => ({ ...trigger, webhookUrl: null })) };
-    if (bytesOf(result) > WEBRTC_FRAME_BODY_BUDGET)
+    if (jsonBytes(result) > WEBRTC_FRAME_BODY_BUDGET)
       throw new HttpError(413, sourceText("error.workflow.tooLargeToSend"));
     return result;
   };
@@ -268,6 +281,8 @@ export async function routeWorkflows(
       runs: page.runs.map(memberRun),
       soloSteps: page.soloSteps.map(memberStep),
       nextBefore: page.nextBefore,
+      ...(page.queued !== undefined ? { queued: page.queued } : {}),
+      ...(page.queuedTotal !== undefined ? { queuedTotal: page.queuedTotal } : {}),
     };
     return trimmed(result, [...result.runs.map((detail) => detail.steps).reverse(), result.soloSteps]);
   };
@@ -401,6 +416,39 @@ export async function routeWorkflows(
     const input = parse(parseSetWorkflowPaused, body);
     await usableDetail(input.workflowId, "manage");
     return json(200, await run(workflows.setPaused(input)));
+  }
+  if (path === WORKFLOWS_CONCURRENCY_ROUTES.setConcurrency) {
+    const input = parse(parseSetWorkflowConcurrency, body);
+    await usableDetail(input.workflowId, "manage");
+    return json(200, await run(workflows.setConcurrency(input)));
+  }
+  if (path === WORKFLOWS_CONCURRENCY_ROUTES.queue) {
+    const input = parse(parseWorkflowQueue, body);
+    await visibleDetail(input.workflowId);
+    return json(200, fitted(await run(workflows.queue(input))));
+  }
+  if (path === WORKFLOWS_CONCURRENCY_ROUTES.runQueued) {
+    const input = parse(parseWorkflowQueued, body);
+    await usableDetail(input.workflowId, "chat");
+    return json(200, fittedRun(await run(workflows.runQueued(input))));
+  }
+  if (path === WORKFLOWS_CONCURRENCY_ROUTES.removeQueued) {
+    const input = parse(parseWorkflowQueued, body);
+    await usableDetail(input.workflowId, "chat");
+    return json(200, { removed: await run(workflows.removeQueued(input)) });
+  }
+  if (path === WORKFLOWS_CONCURRENCY_ROUTES.clearQueue) {
+    const workflowId = stringField(body, "workflowId");
+    await usableDetail(workflowId, "chat");
+    return json(200, await run(workflows.clearQueue(workflowId)));
+  }
+  if (path === WORKFLOWS_CONCURRENCY_ROUTES.stopAllRuns) {
+    const workflowId = stringField(body, "workflowId");
+    await usableDetail(workflowId, "chat");
+    const mayStop = (agentIds: readonly string[]) =>
+      visibleAgents(agentIds, listed()) &&
+      agentIds.every((agentId) => agentAccessRank(context.agentLevel(agentId)) >= agentAccessRank("chat"));
+    return json(200, await run(workflows.stopAllRuns(workflowId, mayStop)));
   }
   if (path === WORKFLOWS_PORTABLE_ROUTES.export && files) {
     const detail = await usableDetail(stringField(body, "workflowId"), "manage");

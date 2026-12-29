@@ -27,8 +27,7 @@ export const messages = {
   "webClient.notice.findingHosts": "正在寻找你的服务器",
   "webClient.notice.hostsFailed": "你的服务器加载失败",
   "webClient.notice.connectComputer": "接入服务器",
-  "webClient.connect.description":
-    "在你的电脑上运行 {productName}，即可在此浏览器中与助手对话。你也可以通过邀请加入服务器。",
+  "webClient.connect.description": "在你的电脑上运行 {productName}，即可在此浏览器中与助手对话。你也可以通过邀请加入服务器。",
   "webClient.connect.descriptionHosted":
     "创建托管服务器，即可在此浏览器中与助手对话。你也可以在自己的电脑上运行 {productName}，或通过邀请加入服务器。",
   "webClient.connect.stepInstall": "在电脑上安装并打开 {productName}。",
@@ -41,6 +40,11 @@ export const messages = {
   "webClient.otherTab.title": "{name} 已在另一个标签页中打开",
   "webClient.otherTab.description": "{productName} 一次只能在一个标签页中使用服务器。",
   "webClient.otherTab.useHere": "在此使用",
+  "webClient.identityChanged.title": "{name} 的身份已更新",
+  "webClient.identityChanged.description":
+    "此浏览器保存了 {name} 的另一个身份。所有者重新设置服务器时会出现这种情况。信任新身份前，请先询问所有者。",
+  "webClient.identityChanged.code": "新身份代码：{code}",
+  "webClient.identityChanged.trust": "信任新身份",
   "webClient.agent.modelsFailed": "服务器的模型加载失败。",
   "webClient.agent.refreshFailed": "助手已创建，但工作区无法刷新。请重新加载后再试。",
   "webClient.agent.unconfirmed": "结果尚未确认。请关闭此表单并检查服务器，然后再试。",
@@ -50,6 +54,7 @@ export const messages = {
     "此服务器尚未设置语音识别。服务器所有者或管理员可以在 服务器设置 → 助手 → 语音识别 中选择模型。",
   "webClient.voice.notUnderstood":
     "{productName} 没能听懂这段录音。请再说一次。如果反复出现，该服务器的所有者或管理员可以在 服务器设置 → 助手 → 语音识别 中选择其他模型。",
+  "webClient.voice.liveTimedOut": "Codex 实时语音未能及时启动。检查网络连接后重试。",
   "webClient.settings.preferences.title": "偏好",
   "webClient.settings.preferences.description": "选择 {productName} 在此浏览器中的语言和声音。",
   "webClient.error.checkConversation": "请先检查对话，再重新发送。",
@@ -83,8 +88,7 @@ export const messages = {
   "webClient.error.uploadCancelled": "附件上传已被取消。",
   "webClient.error.duplication": "此服务器不支持复制助手。",
   "webClient.error.connectServerFirst": "请先连接到该服务器。",
-  "webClient.error.agentInstallNotAllowed":
-    "只有所有者或管理员可以在此添加助手，且服务器必须运行较新的 {productName}。",
+  "webClient.error.agentInstallNotAllowed": "只有所有者或管理员可以在此添加助手，且服务器必须运行较新的 {productName}。",
   "webClient.error.linkDesktopOnly": "此链接只能在桌面应用中打开。",
   "webClient.error.saveEndpointOffline": "连接到你的服务器后才能保存端点。",
   "webClient.error.removeEndpointOffline": "连接到你的服务器后才能移除端点。",

@@ -67,6 +67,8 @@ export const messages = {
   "import.review.selected": "{total} içinden {selected} seçildi",
   "import.review.importItem": "{name} içe aktar",
   "import.review.importing": "Getiriliyor…",
+  "import.review.waitForResult":
+    "{productName} dosyaları, becerileri, bellekleri ve kanalları içe aktarmayı tamamlamadan önce ajanlar görünebilir. Sonucu bekleyin. İçe aktarmayı yeniden başlatmayın.",
   "import.review.channelNeedsMember": "İçe aktarmak için ajanlarından en az birini seçin.",
   "import.review.channelWithout": "{names} dahil edilmeden içe aktarılır.",
   "import.review.nameExists": "{name} adlı bir ajan zaten var. İçe aktarma bir tane daha ekler.",
@@ -84,11 +86,13 @@ export const messages = {
   "import.result.channel": "Kanal adı",
   "import.result.notImportedTitle": "Aktarılamayanlar",
   "import.result.warnings": "Bazı öğeler taşınmadı",
-  "import.source.ledeServer": "OpenBot bunları sunucuya kopyalar. Bir şey değişmeden önce her öğeyi görürsünüz.",
+  "import.source.ledeServer": "{productName} bunları sunucuya kopyalar. Bir şey değişmeden önce her öğeyi görürsünüz.",
   "import.source.hermesNoteServer":
     "Sunucudaki Hermes klasörünü okuyun ya da Hermes'ten bir .zip dosyası dışa aktarın.",
   "import.source.hermesNoteExport": "Hermes'ten bir .zip dosyası dışa aktarın.",
+  "import.hermes.waitForResult":
+    "{productName} becerileri ve bellekleri içe aktarmayı tamamlamadan önce ajanlar görünebilir. Sonucu bekleyin. İçe aktarmayı yeniden başlatmayın.",
   "import.hermes.notFoundServer": "Bu sunucuda Hermes profili yok",
   "import.hermes.notFoundServerNote":
-    "OpenBot, sunucunun Hermes klasörünü okur. Hermes'i bu bilgisayardan içe aktarmak için Hermes'ten bir .zip dosyası dışa aktarın.",
+    "{productName}, sunucunun Hermes klasörünü okur. Hermes'i bu bilgisayardan içe aktarmak için Hermes'ten bir .zip dosyası dışa aktarın.",
 } as const satisfies PartialTranslation<typeof source>;

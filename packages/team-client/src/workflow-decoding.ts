@@ -15,11 +15,14 @@ import {
   isWorkflowMediaPrice,
   isWorkflowMediaServiceAccount,
   isWorkflowMediaUnavailableModel,
+  isWorkflowQueueClearResult,
+  isWorkflowQueuePage,
   isWorkflowRunDetail,
   isWorkflowRunPage,
   isWorkflowSaveResult,
   isWorkflowStep,
   isWorkflowStepSource,
+  isWorkflowStopAllRunsResult,
   isWorkflowSummary,
   isWorkflowVersion,
   isWorkflowWebhookSecret,
@@ -49,9 +52,7 @@ import {
 import { guardedDecoder, guardedListDecoder } from "@openbot/contracts/ipc-decoding";
 import { type DynamicRecord, isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
 
-type Json = DynamicRecord;
-
-function withKnown(record: Json, key: string, choices: readonly string[], fallback: string): Json {
+function withKnown(record: DynamicRecord, key: string, choices: readonly string[], fallback: string): DynamicRecord {
   return isUnknownName(choices, record[key]) ? { ...record, [key]: fallback } : record;
 }
 
@@ -60,16 +61,16 @@ function isUnknownName(choices: readonly string[], value: unknown): boolean {
 }
 
 const onRecord =
-  (map: (record: Json) => Json) =>
+  (map: (record: DynamicRecord) => DynamicRecord) =>
   (value: unknown): unknown =>
     isDynamicRecord(value) ? map(value) : value;
 
-function mapList(record: Json, key: string, map: (item: unknown) => unknown): Json {
+function mapList(record: DynamicRecord, key: string, map: (item: unknown) => unknown): DynamicRecord {
   const items = record[key];
   return Array.isArray(items) ? { ...record, [key]: items.map(map) } : record;
 }
 
-const runStatus = (record: Json) => withKnown(record, "status", WORKFLOW_RUN_STATUSES, "stopped");
+const runStatus = (record: DynamicRecord) => withKnown(record, "status", WORKFLOW_RUN_STATUSES, "stopped");
 
 const summary = onRecord((record) =>
   isDynamicRecord(record.lastRun) ? { ...record, lastRun: runStatus(record.lastRun) } : record,
@@ -102,7 +103,13 @@ const saveResult = onRecord((record) =>
   record.ok === false ? { ...record, conflict: detail(record.conflict) } : record,
 );
 
-const runPage = onRecord((record) => mapList(mapList(record, "runs", runDetail), "soloSteps", step));
+const queuedEvent = onRecord((record) => withKnown(record, "source", WORKFLOW_RUN_SOURCES, "manual"));
+
+const runPage = onRecord((record) =>
+  mapList(mapList(mapList(record, "runs", runDetail), "soloSteps", step), "queued", queuedEvent),
+);
+
+const queuePage = onRecord((record) => mapList(record, "items", queuedEvent));
 
 function mapped<T>(map: (value: unknown) => unknown, decode: (value: unknown) => T) {
   return (value: unknown): T => decode(map(value));
@@ -130,6 +137,23 @@ export const decodeRemoteWorkflowRunDetail = mapped(
   guardedDecoder(isWorkflowRunDetail, "remote workflow run"),
 );
 export const decodeRemoteWorkflowRunPage = mapped(runPage, guardedDecoder(isWorkflowRunPage, "remote workflow runs"));
+export const decodeRemoteWorkflowQueuePage = mapped(
+  queuePage,
+  guardedDecoder(isWorkflowQueuePage, "remote workflow queue"),
+);
+export function decodeRemoteWorkflowQueueRemoved(value: unknown): boolean {
+  if (!isDynamicRecord(value) || typeof value.removed !== "boolean")
+    throw new Error("Invalid remote workflow queue removal.");
+  return value.removed;
+}
+export const decodeRemoteWorkflowQueueCleared = guardedDecoder(
+  isWorkflowQueueClearResult,
+  "remote workflow queue clear",
+);
+export const decodeRemoteWorkflowStoppedAll = guardedDecoder(
+  isWorkflowStopAllRunsResult,
+  "remote workflow stop all runs",
+);
 export const decodeRemoteWorkflowStep = mapped(step, guardedDecoder(isWorkflowStep, "remote workflow step"));
 export function decodeRemoteWorkflowStepSettings(value: unknown): WorkflowStepSettings {
   if (

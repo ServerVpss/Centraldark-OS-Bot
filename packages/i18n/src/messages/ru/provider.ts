@@ -47,7 +47,7 @@ export const messages = {
   "provider.status.checking": "Проверяется",
   "provider.status.off": "Выключен",
   "provider.gemini.hostSignIn":
-    "Чтобы подключить Gemini, откройте OpenBot на хосте и выберите «Подключить» в разделе «Настройки сервера» > «Провайдеры». Для входа через Google нужен браузер на этом хосте. Удалённый вход не поддерживается.",
+    "Чтобы подключить Gemini, откройте {productName} на хосте и выберите «Подключить» в разделе «Настройки сервера» > «Провайдеры». Для входа через Google нужен браузер на этом хосте. Удалённый вход не поддерживается.",
   "provider.key.free": "Бесплатный",
   "provider.action.connect": "Подключиться",
   "provider.action.reconnect": "Подключить снова",
@@ -82,13 +82,13 @@ export const messages = {
   "provider.aria.cancelSignIn": "Отменить вход в {name}",
   "provider.aria.apiKey": "Ключ API {name}",
   "provider.connecting.browserHint": "Завершите вход, если откроется страница в браузере.",
-  "provider.connecting.cancelFailed": "OpenBot не удалось отменить вход в {name}. Повторите попытку.",
+  "provider.connecting.cancelFailed": "{productName} не удалось отменить вход в {name}. Повторите попытку.",
   "provider.aria.install": "Установить {name}",
   "provider.aria.signIn": "Выполнить вход в {name}",
   "provider.aria.codeFallback": "Войти в {name} по коду",
   "provider.aria.addressFallback": "Вставить адрес входа для {name}",
   "provider.aria.moreActions": "Ещё действия для {name}",
-  "provider.aria.use": "Работать с {name} в OpenBot",
+  "provider.aria.use": "Работать с {name} в {productName}",
 
   "provider.use.inUseOne": "{agent} использует {name}. Смените модель этого агента, затем выключите {name}.",
   "provider.use.inUse": {
@@ -98,7 +98,7 @@ export const messages = {
     other: "{count} агента используют {name}. Смените модель этих агентов, затем отключите {name}.",
   },
   "provider.codeLogin.title": "Вход в {name} с помощью кода",
-  "provider.codeLogin.description": "Завершите вход на телефоне или в другом браузере. OpenBot подождёт здесь.",
+  "provider.codeLogin.description": "Завершите вход на телефоне или в другом браузере. {productName} подождёт здесь.",
   "provider.codeLogin.starting": "Получение кода от {name}…",
   "provider.codeLogin.qrLabel": "QR-код для страницы входа {name}",
   "provider.codeLogin.open": "Перейти",
@@ -121,15 +121,15 @@ export const messages = {
   "provider.codeLogin.pageDescription": "Эта страница открыта в браузере на {host}. Войдите здесь.",
   "provider.codeLogin.relayStarting": "Запуск входа в {name} на {host}…",
   "provider.codeLogin.pageOpening": "Открываем страницу входа {name} на {host}…",
-  "provider.codeLogin.linkStep": "Войдите в {name}. OpenBot продолжит автоматически.",
+  "provider.codeLogin.linkStep": "Войдите в {name}. {productName} продолжит автоматически.",
   "provider.codeLogin.thisComputerDescription":
-    "Откройте эту ссылку в браузере на этом компьютере. OpenBot ждёт здесь.",
+    "Откройте эту ссылку в браузере на этом компьютере. {productName} ждёт здесь.",
   "provider.codeLogin.copyLink": "Копировать ссылку",
   "provider.codeLogin.chatgptDeviceSetting":
     "В ChatGPT на компьютере откройте настройки безопасности и включите вход по коду устройства для Codex. Для рабочего аккаунта его включает администратор рабочего пространства.",
-  "provider.useApp.title": "Подключите {name} в приложении OpenBot",
+  "provider.useApp.title": "Подключите {name} в приложении {productName}",
   "provider.useApp.description":
-    "Вход в {name} возвращается на компьютер, который его начал, а вкладка браузера не может его принять. Подключите {name} в приложении OpenBot. Приложение завершит вход само.",
+    "Вход в {name} возвращается на компьютер, который его начал, а вкладка браузера не может его принять. Подключите {name} в приложении {productName}. Приложение завершит вход само.",
   "provider.useApp.download": "Загрузить приложение",
   "provider.region.title": "Где ваш аккаунт {name}?",
   "provider.region.description": "Выберите сайт, на котором вы создали аккаунт {name}.",
@@ -139,12 +139,15 @@ export const messages = {
   "provider.picker.customCounts": "{endpoints} · {agents}",
   "provider.picker.agentModel": "Модель для агента",
   "provider.picker.model": "Модель",
+  "provider.picker.threadModel": "Модель ветки",
+  "provider.picker.threadOnly": "Только эта ветка",
+  "provider.picker.sameAsAgent": "Как у агента",
   "provider.picker.title": "Выберите модель агента",
   "provider.picker.providers": "Провайдеры моделей",
   "provider.picker.downloading": "Скачивание: {percent}",
   "provider.picker.unavailable": "{name} сейчас недоступен.",
 
-  "provider.picker.updateToUse": "Обновите OpenBot, чтобы использовать {name}",
+  "provider.picker.updateToUse": "Обновите {productName}, чтобы использовать {name}",
   "provider.picker.models": "Модели от {name}",
   "provider.picker.addProvider": "Подключить провайдера",
   "provider.picker.download": "Скачивание {name}",
@@ -161,7 +164,7 @@ export const messages = {
   "provider.picker.endpointModelsInCustom": "{name} запускает ваши эндпоинты. Их модели — на вкладке «Свой».",
   "provider.picker.showCustomModels": "Показать модели",
   "provider.picker.museNoModels":
-    "Muse не прислал моделей для этой учётной записи. Возможно, Muse недоступен в стране, где работает этот агент. Выберите модель другого провайдера.",
+    "Muse Code не прислал моделей для этой учётной записи. Возможно, Muse Code недоступен в стране, где работает этот агент. Выберите модель другого провайдера.",
   "provider.picker.customEmpty":
     "Добавьте совместимый с OpenAI эндпоинт: сервер моделей на этом компьютере или любой сервис с базовым URL и ключом.",
   "provider.picker.customPending":
@@ -174,6 +177,7 @@ export const messages = {
   "provider.picker.usageLimitResets": "{limit} · Сброс: {time}",
   "provider.picker.usageLimitLabel": "{name}, лимит использования исчерпан",
   "provider.picker.usageLimitResetsLabel": "{name}, лимит использования исчерпан, сброс: {time}",
+  "provider.picker.thinking": "Размышление",
   "provider.picker.effort": "Уровень усилий",
   "provider.picker.effortLabel": "Уровень усилий агента",
   "provider.picker.effortFixed": "{effort}, задаёт {provider}",
@@ -203,8 +207,8 @@ export const messages = {
   "provider.effort.max": "Максимум",
   "provider.effort.ultra": "Ультра",
   "provider.effort.persistent": "Непрерывный",
-  "provider.museKey.title": "Ключ API Meta для Muse",
-  "provider.museKey.description": "Сохраните ключ API Meta на хосте или войдите через CLI Muse.",
+  "provider.museKey.title": "Ключ API Meta для Muse Code",
+  "provider.museKey.description": "Сохраните ключ API Meta на хосте или войдите через CLI Muse Code.",
   "provider.museKey.label": "Ключ API Meta",
   "provider.geminiKey.title": "Ключ API Gemini",
   "provider.geminiKey.description":
@@ -214,7 +218,7 @@ export const messages = {
   "provider.geminiKey.label": "Ключ API Gemini",
   "provider.claudeKey.title": "Ключ API Anthropic",
   "provider.claudeKey.description":
-    "Сохраните API-ключ Anthropic на хосте. Anthropic списывает каждый запрос с кредитов API ключа, а не с тарифа Claude. Чтобы использовать его для агента, выберите аккаунт «API-ключ» в меню моделей агента. Если в Claude не выполнен вход, все агенты используют ключ.",
+    "Сохраните API-ключ Anthropic на хосте. Anthropic списывает каждый запрос с кредитов API ключа, а не с тарифа Claude. Чтобы использовать его для агента, выберите аккаунт «API-ключ» в меню моделей агента. Если вы никогда не входили в Claude или отключили его, все агенты используют ключ. Если срок входа в Claude истечёт, агенты этого аккаунта остановятся, пока вы не войдёте снова.",
   "provider.claudeKey.label": "Ключ API Anthropic",
   "provider.codexAccountKey.description":
     "Codex сохраняет ключ на этом компьютере только для этого аккаунта. OpenAI списывает оплату за каждый запрос с ключа, а не с тарифа ChatGPT. Другие аккаунты не меняются.",
@@ -234,23 +238,28 @@ export const messages = {
   "provider.cursorKey.descriptionHost":
     "Каждый аккаунт Cursor после первого использует ключ API. Создайте ключ в панели Cursor в разделе Integrations и вставьте его сюда. Ключ сохраняется на хосте.",
   "provider.cursorKey.label": "Ключ API Cursor",
+  "provider.openCodeAccountKey.title": "Добавить аккаунт OpenCode Go",
+  "provider.openCodeAccountKey.description":
+    "Каждый аккаунт OpenCode после первого использует ключ OpenCode Go. Создайте ключ в консоли OpenCode и вставьте его сюда. Ключ сохраняется на этом компьютере.",
+  "provider.openCodeAccountKey.descriptionHost":
+    "Каждый аккаунт OpenCode после первого использует ключ OpenCode Go. Создайте ключ в консоли OpenCode и вставьте его сюда. Ключ сохраняется на хосте.",
   "provider.inceptionKey.title": "Ключ API Inception",
   "provider.inceptionKey.description":
-    "Сохраните ключ API Inception на этом компьютере, чтобы использовать модели Mercury. OpenBot запускает их в загруженном Pi CLI.",
+    "Сохраните ключ API Inception на этом компьютере, чтобы использовать модели Mercury. {productName} запускает их в загруженном Pi CLI.",
   "provider.inceptionKey.descriptionHost":
-    "Сохраните ключ API Inception на хосте, чтобы использовать модели Mercury. OpenBot запускает их в загруженном Pi CLI.",
+    "Сохраните ключ API Inception на хосте, чтобы использовать модели Mercury. {productName} запускает их в загруженном Pi CLI.",
   "provider.inceptionKey.label": "Ключ API Inception",
   "provider.deepseekKey.title": "Ключ API DeepSeek",
   "provider.deepseekKey.description":
-    "Сохраните ключ API DeepSeek на этом компьютере, чтобы использовать модели DeepSeek. OpenBot запускает их в загруженном Pi CLI.",
+    "Сохраните ключ API DeepSeek на этом компьютере, чтобы использовать модели DeepSeek. {productName} запускает их в загруженном Pi CLI.",
   "provider.deepseekKey.descriptionHost":
-    "Сохраните ключ API DeepSeek на хосте, чтобы использовать модели DeepSeek. OpenBot запускает их в загруженном Pi CLI.",
+    "Сохраните ключ API DeepSeek на хосте, чтобы использовать модели DeepSeek. {productName} запускает их в загруженном Pi CLI.",
   "provider.deepseekKey.label": "Ключ API DeepSeek",
   "provider.openrouterKey.title": "Ключ API OpenRouter",
   "provider.openrouterKey.description":
-    "Сохраните ключ API OpenRouter на этом компьютере, чтобы использовать модели OpenRouter. OpenBot запускает их в загруженном Pi CLI.",
+    "Сохраните ключ API OpenRouter на этом компьютере, чтобы использовать модели OpenRouter. {productName} запускает их в загруженном Pi CLI.",
   "provider.openrouterKey.descriptionHost":
-    "Сохраните ключ API OpenRouter на хосте, чтобы использовать модели OpenRouter. OpenBot запускает их в загруженном Pi CLI.",
+    "Сохраните ключ API OpenRouter на хосте, чтобы использовать модели OpenRouter. {productName} запускает их в загруженном Pi CLI.",
   "provider.openrouterKey.label": "API-ключ OpenRouter",
   "provider.openCodeKey.title": "Войти в OpenCode Go",
   "provider.openCodeKey.description": "Для бесплатных моделей аккаунт не нужен. Ключ открывает платные модели Go.",
@@ -285,7 +294,6 @@ export const messages = {
   "provider.account.moreActions": "Другие действия для {name}",
   "provider.account.renameLabel": "Имя: {name}",
   "provider.account.signInAgain": "Войти снова",
-  "provider.account.cancelSignIn": "Отменить вход",
   "provider.account.finishSignIn": "Завершите вход в браузере.",
   "provider.account.remove": "Удалить аккаунт",
   "provider.account.disconnect": "Отключить",
@@ -320,23 +328,32 @@ export const messages = {
   "provider.account.poolChip": "Пул",
   "provider.account.poolCount": "Пул: {accounts}",
   "provider.account.poolInUse": "{pool} · используется {name}",
+  "provider.settings.defaultModel": "Модель по умолчанию",
+  "provider.settings.defaultModelHint": "Новые агенты начинают с этой модели.",
+  "provider.settings.useRecommended": "Рекомендуемая",
   "provider.settings.accountsPooledDescription": "{count} из {max}. Агенты используют эти аккаунты вместе.",
   "provider.settings.disconnectTitle": "Отключить {name}?",
   "provider.settings.disconnectOthers": "Другие аккаунты {provider} ждут, пока вы снова не подключите {provider}.",
+  "provider.settings.disconnectBackup":
+    "{agents} будут использовать запасную модель, если она готова. Если нет, они не смогут работать, пока вы снова не войдёте.",
   "provider.settings.disconnectLocal":
-    "OpenBot выйдет из {provider} на этом компьютере. CLI {provider} в терминале тоже выйдет из аккаунта.",
-  "provider.settings.disconnectHost": "OpenBot выйдет из {provider} на сервере.",
+    "{productName} выйдет из {provider} на этом компьютере. CLI {provider} в терминале тоже выйдет из аккаунта.",
+  "provider.settings.disconnectHost": "{productName} выйдет из {provider} на сервере.",
   "provider.settings.geminiKeyReplacesAccount":
     "Вместо входа через Google используется сохранённый ключ Gemini API. Чтобы использовать тариф Google и его модели, удалите ключ.",
-  "provider.settings.museKeyInUse": "Muse использует этот ключ, а не ваш вход. Чтобы использовать вход, удалите ключ.",
+  "provider.settings.claudeKeyAlternative":
+    "Или используйте ключ API Anthropic. Он работает без тарифа Claude. Anthropic списывает оплату за каждый запрос с ключа.",
+  "provider.settings.claudePlanHint": "Для входа в Claude нужен тариф Claude, который включает Claude Code.",
+  "provider.settings.museKeyInUse":
+    "Muse Code использует этот ключ, а не ваш вход. Чтобы использовать вход, удалите ключ.",
   "provider.settings.versionInstalledByUser": "{version} · установлена вами",
-  "provider.settings.versionDownloaded": "{version} · загружена OpenBot",
+  "provider.settings.versionDownloaded": "{version} · загружена {productName}",
   "provider.settings.otherVersionInstalledByUser": "Не используется: {version} · установлена вами",
-  "provider.settings.otherVersionDownloaded": "Не используется: {version} · загружена OpenBot",
+  "provider.settings.otherVersionDownloaded": "Не используется: {version} · загружена {productName}",
   "provider.settings.installedVersionIncomplete":
-    "Некоторым моделям нужен компонент, которого нет в этой версии. Загрузите версию OpenBot, чтобы использовать их.",
+    "Некоторым моделям нужен компонент, которого нет в этой версии. Загрузите версию {productName}, чтобы использовать их.",
   "provider.settings.useInstalledVersion": "Использовать свою",
-  "provider.settings.useDownloadedVersion": "Использовать от OpenBot",
+  "provider.settings.useDownloadedVersion": "Использовать от {productName}",
   "provider.settings.cache": "Кэш",
   "provider.settings.promptCache": "Кэш промптов",
   "provider.settings.promptCacheDescription": "Как долго Claude и Pi хранят контекст агента в кэше между ходами.",
@@ -369,7 +386,7 @@ export const messages = {
   "provider.settings.compactWindowDescription":
     "Claude Code кратко излагает старые ходы чата, когда чат достигает этого размера. Меньше — ходы быстрее и дешевле. Больше — сохраняется больше деталей. Модель с меньшим окном сжимает на своём пределе.",
   "provider.settings.compactWindowOpenBotDescription":
-    "OpenBot кратко излагает старые ходы чата, когда чат достигает этого размера. Меньше — ходы быстрее и дешевле. Больше — сохраняется больше деталей. Модель с меньшим окном сжимает на своём пределе.",
+    "{productName} кратко излагает старые ходы чата, когда чат достигает этого размера. Меньше — ходы быстрее и дешевле. Больше — сохраняется больше деталей. Модель с меньшим окном сжимает на своём пределе.",
   "provider.settings.compactWindowDefault": "По умолчанию Claude Code",
   "provider.settings.compactWindowModelLimit": "Лимит модели",
   "provider.settings.compactWindowTokens": "{size} токенов",
@@ -413,11 +430,10 @@ export const messages = {
   "provider.settings.modelsLoadFailed": "Не удалось загрузить модели этого сервера.",
   "provider.settings.deleteTitle": "Удалить {name}",
   "provider.settings.deleteOn":
-    "Выключает {name} и удаляет CLI, загруженный OpenBot. Аккаунты, входы и агенты останутся.",
-  "provider.settings.deleteOff":
-    "Удаляет CLI, который OpenBot загрузил для {name} ({size}). Аккаунты, входы и агенты останутся.",
+    "Выключает {name} и удаляет CLI, загруженный {productName}. Аккаунты, входы и агенты останутся.",
+  "provider.settings.deleteOff": "Удаляет CLI, который {productName} загрузил ({size}). Аккаунты, входы и агенты останутся.",
   "provider.settings.removeDownloadFailed": "Не удалось удалить загрузку.",
   "provider.settings.disconnectLocalOnly":
-    "OpenBot выходит из {provider} на этом компьютере. {provider} CLI в терминале остаётся в своём аккаунте.",
+    "{productName} выходит из {provider} на этом компьютере. {provider} CLI в терминале остаётся в своём аккаунте.",
   "provider.settings.updateAll": "Обновить все",
 } as const satisfies PartialTranslation<typeof source>;

@@ -77,6 +77,10 @@ export const messages = {
   "browser.liveView.dialog.page": "Ta strona informuje",
   "browser.liveView.dialog.waiting": "Strona czeka na Twoją odpowiedź.",
   "browser.liveView.dialog.ok": "OK",
+  "browser.liveView.files.site": "Prześlij do {site}",
+  "browser.liveView.files.page": "Prześlij na tę stronę",
+  "browser.liveView.files.choose": "Wybierz z tego komputera…",
+  "browser.liveView.files.failed": "Nie udało się dodać plików do tej strony. Spróbuj ponownie.",
   "browser.previews.label": "Podglądy przeglądarki",
   "browser.previews.resize": "Zmień rozmiar prawego panelu",
   "browser.previews.empty": "Brak kart przeglądarki",
@@ -95,6 +99,7 @@ export const messages = {
   "browser.secret.submitOnce": "Wyślij jednorazowo do {origin}",
   "browser.secret.notAddedToChat": "Ta wartość nie jest dodawana do czatu.",
   "browser.secret.codeLength": "Kod {digits}-cyfrowy",
+  "browser.secret.codeCharacters": "Kod o długości {digits} znaków",
   "browser.secret.password": "Hasło",
   "browser.secret.signInPage": "Strona logowania",
   "browser.secret.openSignInPage": "Otwórz stronę logowania w przeglądarce",
@@ -105,17 +110,17 @@ export const messages = {
   "browser.secret.failed": "Nie udało się wykonać żądania. Sprawdź połączenie i spróbuj ponownie.",
   "browser.secret.ended": "To żądanie logowania zostało zakończone. Poproś agenta o ponowną próbę.",
   "browser.secret.vaultSkip.agentScript":
-    "OpenBot nie użył Twoich zapisanych danych logowania, ponieważ agent uruchomił skrypt w tej witrynie. Aby ich użyć, zamknij inne karty tej witryny, a potem poproś agenta o ponowne załadowanie strony i ponowną próbę.",
+    "{productName} nie użył Twoich zapisanych danych logowania, ponieważ agent uruchomił skrypt w tej witrynie. Aby ich użyć, zamknij inne karty tej witryny, a potem poproś agenta o ponowne załadowanie strony i ponowną próbę.",
   "browser.secret.vaultSkip.fieldKind":
-    "OpenBot nie użył Twoich zapisanych danych logowania, ponieważ agent wybrał niewłaściwe pole na stronie.",
+    "{productName} nie użył Twoich zapisanych danych logowania, ponieważ agent wybrał niewłaściwe pole na stronie.",
   "browser.secret.vaultSkip.loginChoice":
-    "OpenBot nie użył zapisanych danych logowania, ponieważ agent nie wybrał żadnych z danych logowania zapisanych dla tej witryny. Powiedz agentowi, którego konta ma użyć.",
+    "{productName} nie użył zapisanych danych logowania, ponieważ agent nie wybrał żadnych z danych logowania zapisanych dla tej witryny. Powiedz agentowi, którego konta ma użyć.",
   "browser.secret.vaultSkip.noPassword":
-    "OpenBot nie użył Twoich zapisanych danych logowania, ponieważ nie zawierają hasła do tej witryny.",
+    "{productName} nie użył Twoich zapisanych danych logowania, ponieważ nie zawierają hasła do tej witryny.",
   "browser.secret.vaultSkip.noAuthenticatorKey":
-    "OpenBot nie użył Twoich zapisanych danych logowania, ponieważ nie zawierają klucza aplikacji uwierzytelniającej.",
+    "{productName} nie użył Twoich zapisanych danych logowania, ponieważ nie zawierają klucza aplikacji uwierzytelniającej.",
   "browser.secret.vaultSkip.vaultUnreadable":
-    "OpenBot nie użył zapisanych danych logowania, ponieważ nie mógł odczytać Twojego menedżera haseł.",
+    "{productName} nie użył zapisanych danych logowania, ponieważ nie mógł odczytać Twojego menedżera haseł.",
   "browser.error.openAddress": "Nie udało się otworzyć adresu w tej karcie.",
   "browser.error.channelNoBrowserMember": "Żaden członek nie może otworzyć nowej karty w tym kanale.",
   "browser.error.closeTab": "Nie udało się zamknąć karty przeglądarki.",
@@ -159,6 +164,12 @@ export const messages = {
   "browser.dock.held.sending": "Poczekaj, aż ostatnia wiadomość zostanie wysłana. Potem wyślij ponownie.",
   "browser.tab.newRight": "Nowa karta po prawej",
   "browser.tab.duplicate": "Duplikuj",
+  "browser.siteData.action": "Wyczyść dane witryny",
+  "browser.siteData.title": "Wyczyścić dane witryny {site}?",
+  "browser.siteData.description":
+    "Spowoduje to wylogowanie z {site} i usunięcie jej plików cookie oraz zapisanych danych w tym profilu przeglądarki. Inne witryny pozostaną zalogowane. Otwarte strony {site} wczytają się ponownie.",
+  "browser.siteData.confirm": "Wyczyść dane",
+  "browser.siteData.failed": "{productName} nie mógł wyczyścić danych witryny.",
   "browser.tab.moveLeft": "Przenieś w lewo",
   "browser.tab.moveRight": "Przenieś w prawo",
   "browser.tab.close": "Zamknij kartę",
@@ -186,26 +197,29 @@ export const messages = {
   "browser.signIn.local": "Zaloguj się na tym komputerze",
   "browser.signIn.title": "Zaloguj się do {site}",
   "browser.signIn.description":
-    "Niektóre witryny odrzucają logowanie z serwera. Zaloguj się na tym komputerze, a OpenBot wyśle logowanie do {site} na {server}. Wszyscy agenci i członkowie na {server} mogą go potem używać w przeglądarce.",
+    "Niektóre witryny odrzucają logowanie z serwera. Zaloguj się na tym komputerze, a {productName} wyśle logowanie do {site} na {server}. Wszyscy agenci i członkowie na {server} mogą go potem używać w przeglądarce.",
   "browser.signIn.windowOpen":
     "Zaloguj się w oknie, które się otworzyło, i wykonaj wszystkie kroki, na przykład kod weryfikacyjny. Potem wybierz Gotowe.",
   "browser.signIn.windowClosed":
     "Okno logowania jest zamknięte. Wybierz Gotowe, aby wysłać logowanie, albo otwórz okno ponownie.",
   "browser.signIn.reopen": "Otwórz okno logowania",
+  "browser.signIn.restart": "Zacznij od nowa",
   "browser.signIn.sending": "Wysyłanie na {server}…",
   "browser.signIn.sent": "Wysłano logowanie do {site} na {server}",
   "browser.signIn.notFound":
-    "OpenBot nie znalazł logowania do {site}. Zaloguj się w oknie, a następnie wybierz Gotowe.",
-  "browser.signIn.failed": "OpenBot nie mógł wysłać logowania.",
+    "{productName} nie znalazł logowania do {site}. Zaloguj się w oknie, a następnie wybierz Gotowe.",
+  "browser.signIn.failed": "{productName} nie mógł wysłać logowania.",
   "browser.httpSignIn.title": "Zaloguj się do {site}",
   "browser.httpSignIn.description": "Ta strona prosi o własną nazwę użytkownika i hasło.",
+  "browser.httpSignIn.notSecure":
+    "Ta strona prosi o własną nazwę użytkownika i hasło przez niezabezpieczone połączenie. Loguj się tylko do urządzenia w swojej sieci.",
   "browser.httpSignIn.refused": "Strona nie przyjęła tej nazwy użytkownika lub tego hasła.",
   "browser.httpSignIn.username": "Nazwa użytkownika",
   "browser.httpSignIn.password": "Hasło",
   "browser.httpSignIn.submit": "Zaloguj się",
   "browser.profiles.title": "Profile przeglądarki",
   "browser.profiles.subtitle":
-    "Każdy profil przechowuje na komputerze, na którym działa OpenBot, własne logowania, pliki cookie i dane witryn.",
+    "Każdy profil przechowuje na komputerze, na którym działa {productName}, własne logowania, pliki cookie i dane witryn.",
   "browser.profiles.label": "Profile przeglądarki",
   "browser.profiles.newName": "Nazwa profilu",
   "browser.profiles.create": "Dodaj",
@@ -234,8 +248,8 @@ export const messages = {
   "browser.profiles.deleteDescription":
     "Spowoduje to usunięcie logowań, plików cookie i danych witryn profilu. Jego otwarte karty zostaną zamknięte.",
   "browser.profiles.deleteAgents": "Ci agenci przejdą na wspólny profil: {agents}.",
-  "browser.profiles.failed": "OpenBot nie mógł zmienić profili przeglądarki.",
-  "browser.profiles.loadFailed": "OpenBot nie mógł wczytać profili przeglądarki.",
+  "browser.profiles.failed": "{productName} nie mógł zmienić profili przeglądarki.",
+  "browser.profiles.loadFailed": "{productName} nie mógł wczytać profili przeglądarki.",
   "browser.profiles.tabLabel": "Profil: {name}",
   "browser.profiles.tabLabelProxy": "Profil: {name} · Proxy: {proxy}",
   "browser.profiles.agentTabLabel": "Własny profil agenta",
@@ -255,7 +269,7 @@ export const messages = {
   "browser.proxies.addTitle": "Dodaj serwer proxy",
   "browser.proxies.editTitle": "Edytuj {name}",
   "browser.proxies.dialogDescription":
-    "Użyj socks5, http lub https. Nazwa użytkownika i hasło są opcjonalne dla każdego typu. Hasło pozostaje zaszyfrowane na komputerze, na którym działa OpenBot.",
+    "Użyj socks5, http lub https. Nazwa użytkownika i hasło są opcjonalne dla każdego typu. Hasło pozostaje zaszyfrowane na komputerze, na którym działa {productName}.",
   "browser.proxies.address": "Adres",
   "browser.proxies.addressPlaceholder": "socks5://user:password@host:1080",
   "browser.proxies.deleteUsed": {
@@ -267,7 +281,7 @@ export const messages = {
   "browser.proxies.deleteUnused": "Żaden profil nie używa tego serwera proxy.",
   "browser.proxies.failing": "{name} nie odpowiada",
   "browser.proxies.signInRefused": "{name} odrzucił logowanie",
-  "browser.proxies.unsupported": "Ten serwer nie może używać serwerów proxy. Zaktualizuj na nim OpenBot.",
+  "browser.proxies.unsupported": "Ten serwer nie może używać serwerów proxy. Zaktualizuj na nim {productName}.",
   "browser.proxies.yourComputer": "Twój komputer",
   "browser.proxies.memberComputer": "Komputer użytkownika {name}",
   "browser.proxies.unknownComputer": "Komputer członka",
@@ -278,7 +292,7 @@ export const messages = {
   "browser.proxies.offlineBadge": "{name} jest offline",
   "browser.proxies.shareTitle": "Udostępnić połączenie tego komputera?",
   "browser.proxies.shareDescription":
-    "Profile, które używają Twojego komputera, otwierają publiczne witryny przez połączenie internetowe tego komputera. Działa to tylko wtedy, gdy OpenBot jest tu otwarty. Serwer nie może otwierać adresów w Twojej sieci lokalnej.",
+    "Profile, które używają Twojego komputera, otwierają publiczne witryny przez połączenie internetowe tego komputera. Działa to tylko wtedy, gdy {productName} jest tu otwarty. Serwer nie może otwierać adresów w Twojej sieci lokalnej.",
   "browser.proxies.share": "Udostępnij",
   "browser.proxies.stopSharing": "Przestań udostępniać",
   "browser.proxies.closesTabs": {
@@ -294,7 +308,12 @@ export const messages = {
   "browser.location.block": "Blokuj",
   "browser.location.allow": "Zezwól",
   "browser.location.allowAlways": "Zawsze zezwalaj",
-  "browser.location.unavailable": "Nie można pobrać lokalizacji tego urządzenia.",
+  "browser.location.retry":
+    "Nie można pobrać lokalizacji tego urządzenia. Kliknij Zezwól, aby spróbować ponownie, lub Blokuj.",
+  "browser.location.denied":
+    "To urządzenie nie udostępniło swojej lokalizacji. Włącz lokalizację dla {productName} w ustawieniach tego urządzenia lub przeglądarki, a potem ponownie kliknij Zezwól. Aby zatrzymać prośbę, kliknij Blokuj.",
+  "browser.location.deniedMac":
+    "Ten Mac nie udostępnił swojej lokalizacji. Otwórz Ustawienia systemowe > Prywatność i ochrona > Usługi lokalizacji, włącz usługi lokalizacji i {productName}, a potem ponownie kliknij Zezwól. Aby zatrzymać prośbę, kliknij Blokuj.",
   "browser.location.answerFailed": "Nie można odpowiedzieć na prośbę o lokalizację.",
   "browser.elementNotes.pick": "Komentuj elementy",
   "browser.elementNotes.list": "Notatki do elementów strony",

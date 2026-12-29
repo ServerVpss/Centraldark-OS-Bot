@@ -1,9 +1,15 @@
 import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
+import { onServerReconnect } from "../../server-reconnect";
 
 export interface DashboardPort {
   storage: Pick<
     OpenBotDesktopApi["storage"],
-    "getDashboard" | "changeDashboard" | "listDashboardPages" | "getDashboardPage" | "changeDashboardPages"
+    | "getDashboard"
+    | "changeDashboard"
+    | "refreshDashboardCard"
+    | "listDashboardPages"
+    | "getDashboardPage"
+    | "changeDashboardPages"
   >;
   onDashboardChanged: (serverId: string, listener: (cards: number | null) => void) => () => void;
   onDashboardPagesChanged: (serverId: string, listener: () => void) => () => void;
@@ -36,12 +42,7 @@ export function dashboardPort(): DashboardPort {
         )
           listener();
       });
-      let online = true;
-      const stopServers = api.servers.onEvent((servers) => {
-        const next = servers.some((server) => server.id === serverId && server.state === "online");
-        if (next && !online) listener();
-        online = next;
-      });
+      const stopServers = onServerReconnect(serverId, listener);
       return () => {
         stop();
         stopServers();

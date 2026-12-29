@@ -35,7 +35,7 @@ export const messages = {
   "provider.status.checking": "בודק",
   "provider.status.off": "כבוי",
   "provider.gemini.hostSignIn":
-    "כדי לחבר את Gemini, יש לפתוח את OpenBot במארח ולבחור חיבור בהגדרות השרת > ספקים. התחברות עם Google דורשת דפדפן במארח הזה. התחברות מרחוק אינה נתמכת.",
+    "כדי לחבר את Gemini, יש לפתוח את {productName} במארח ולבחור חיבור בהגדרות השרת > ספקים. התחברות עם Google דורשת דפדפן במארח הזה. התחברות מרחוק אינה נתמכת.",
   "provider.key.free": "חינם",
   "provider.action.connect": "חיבור",
   "provider.action.reconnect": "חיבור מחדש",
@@ -69,13 +69,13 @@ export const messages = {
   "provider.aria.cancelSignIn": "ביטול ההתחברות ל-{name}",
   "provider.aria.apiKey": "מפתח API של {name}",
   "provider.connecting.browserHint": "יש להשלים את ההתחברות אם נפתח דף בדפדפן.",
-  "provider.connecting.cancelFailed": "OpenBot לא הצליח לבטל את ההתחברות ל-{name}. יש לנסות שוב.",
+  "provider.connecting.cancelFailed": "{productName} לא הצליח לבטל את ההתחברות ל-{name}. יש לנסות שוב.",
   "provider.aria.install": "התקנת {name}",
   "provider.aria.signIn": "התחברות ל-{name}",
   "provider.aria.codeFallback": "התחברות ל-{name} עם קוד",
   "provider.aria.addressFallback": "הדבקת כתובת ההתחברות של {name}",
   "provider.aria.moreActions": "פעולות נוספות עבור {name}",
-  "provider.aria.use": "שימוש ב-{name} ב-OpenBot",
+  "provider.aria.use": "שימוש ב-{name} ב-{productName}",
   "provider.use.inUseOne": "{agent} משתמש ב-{name}. יש לשנות את המודל של הסוכן הזה ואז לכבות את {name}.",
   "provider.use.inUse": {
     one: "סוכן אחד משתמש ב-{name}. יש לשנות את המודל של הסוכן הזה ואז לכבות את {name}.",
@@ -83,7 +83,7 @@ export const messages = {
     other: "{count} סוכנים משתמשים ב-{name}. יש לשנות את המודל שלהם ואז לכבות את {name}.",
   },
   "provider.codeLogin.title": "התחברות ל-{name} עם קוד",
-  "provider.codeLogin.description": "יש להשלים בטלפון או בדפדפן אחר. OpenBot ממתין כאן.",
+  "provider.codeLogin.description": "יש להשלים בטלפון או בדפדפן אחר. {productName} ממתין כאן.",
   "provider.codeLogin.starting": "מקבל קוד מ-{name}…",
   "provider.codeLogin.qrLabel": "קוד QR לדף ההתחברות של {name}",
   "provider.codeLogin.open": "פתיחה",
@@ -105,14 +105,14 @@ export const messages = {
   "provider.codeLogin.pageDescription": "הדף הזה פתוח בדפדפן ב-{host}. יש להתחבר כאן.",
   "provider.codeLogin.relayStarting": "מתחיל את ההתחברות ל-{name} ב-{host}…",
   "provider.codeLogin.pageOpening": "פותח את דף ההתחברות של {name} ב-{host}…",
-  "provider.codeLogin.linkStep": "יש להתחבר ל-{name}. OpenBot ממשיך בעצמו.",
-  "provider.codeLogin.thisComputerDescription": "יש לפתוח את הקישור בדפדפן במחשב הזה. OpenBot ממתין כאן.",
+  "provider.codeLogin.linkStep": "יש להתחבר ל-{name}. {productName} ממשיך בעצמו.",
+  "provider.codeLogin.thisComputerDescription": "יש לפתוח את הקישור בדפדפן במחשב הזה. {productName} ממתין כאן.",
   "provider.codeLogin.copyLink": "העתקת קישור",
   "provider.codeLogin.chatgptDeviceSetting":
     "ב-ChatGPT במחשב, יש לפתוח את הגדרות האבטחה ולהפעיל התחברות עם קוד התקן עבור Codex. בחשבון עבודה, מנהל סביבת העבודה מפעיל אותה.",
-  "provider.useApp.title": "חיבור {name} באפליקציית OpenBot",
+  "provider.useApp.title": "חיבור {name} באפליקציית {productName}",
   "provider.useApp.description":
-    "ההתחברות ל-{name} חוזרת למחשב שהתחיל אותה, ולשונית דפדפן לא יכולה לקבל אותה. יש לחבר את {name} באפליקציית OpenBot. האפליקציה משלימה את ההתחברות בעצמה.",
+    "ההתחברות ל-{name} חוזרת למחשב שהתחיל אותה, ולשונית דפדפן לא יכולה לקבל אותה. יש לחבר את {name} באפליקציית {productName}. האפליקציה משלימה את ההתחברות בעצמה.",
   "provider.useApp.download": "הורדת האפליקציה",
   "provider.region.title": "איפה חשבון {name} שלך?",
   "provider.region.description": "יש לבחור את האתר שבו נוצר חשבון {name}.",
@@ -122,11 +122,14 @@ export const messages = {
   "provider.picker.customCounts": "{endpoints} · {agents}",
   "provider.picker.agentModel": "מודל הסוכן",
   "provider.picker.model": "מודל",
+  "provider.picker.threadModel": "המודל של השרשור",
+  "provider.picker.threadOnly": "רק השרשור הזה",
+  "provider.picker.sameAsAgent": "כמו הסוכן",
   "provider.picker.title": "בחירת מודל לסוכן",
   "provider.picker.providers": "ספקי מודלים",
   "provider.picker.downloading": "מוריד {percent}",
   "provider.picker.unavailable": "{name} לא זמין.",
-  "provider.picker.updateToUse": "יש לעדכן את OpenBot כדי להשתמש ב-{name}",
+  "provider.picker.updateToUse": "יש לעדכן את {productName} כדי להשתמש ב-{name}",
   "provider.picker.models": "מודלים של {name}",
   "provider.picker.addProvider": "הוספת ספק",
   "provider.picker.download": "הורדת {name}",
@@ -144,7 +147,7 @@ export const messages = {
     "{name} מפעיל את נקודות הקצה המותאמות שלך. המודלים שלהן נמצאים בכרטיסייה מותאם אישית.",
   "provider.picker.showCustomModels": "הצגת מודלים",
   "provider.picker.museNoModels":
-    "Muse לא שלח מודלים עבור החשבון הזה. ייתכן ש-Muse אינו זמין במדינה שבה הסוכן הזה פועל. בחר מודל מספק אחר.",
+    "Muse Code לא שלח מודלים עבור החשבון הזה. ייתכן ש-Muse Code אינו זמין במדינה שבה הסוכן הזה פועל. בחר מודל מספק אחר.",
   "provider.picker.customEmpty":
     "אפשר להוסיף נקודת קצה תואמת OpenAI — שרת מודלים במחשב הזה, או כל שירות עם כתובת בסיס ומפתח.",
   "provider.picker.customPending":
@@ -157,6 +160,7 @@ export const messages = {
   "provider.picker.usageLimitResets": "{limit} · מתאפס {time}",
   "provider.picker.usageLimitLabel": "{name}, הגעת למגבלת השימוש",
   "provider.picker.usageLimitResetsLabel": "{name}, הגעת למגבלת השימוש, מתאפס {time}",
+  "provider.picker.thinking": "חשיבה",
   "provider.picker.effort": "מאמץ",
   "provider.picker.effortLabel": "מאמץ החשיבה של הסוכן",
   "provider.picker.effortFixed": "{effort}, נקבע על ידי {provider}",
@@ -186,8 +190,8 @@ export const messages = {
   "provider.effort.max": "מרבי",
   "provider.effort.ultra": "אולטרה",
   "provider.effort.persistent": "מתמשך",
-  "provider.museKey.title": "מפתח Meta API עבור Muse",
-  "provider.museKey.description": "אפשר לשמור מפתח Meta API במארח, או להתחבר באמצעות ה-CLI של Muse.",
+  "provider.museKey.title": "מפתח Meta API עבור Muse Code",
+  "provider.museKey.description": "אפשר לשמור מפתח Meta API במארח, או להתחבר באמצעות ה-CLI של Muse Code.",
   "provider.museKey.label": "מפתח Meta API",
   "provider.geminiKey.title": "מפתח Gemini API",
   "provider.geminiKey.description":
@@ -197,7 +201,7 @@ export const messages = {
   "provider.geminiKey.label": "מפתח Gemini API",
   "provider.claudeKey.title": "מפתח Anthropic API",
   "provider.claudeKey.description":
-    "אפשר לשמור מפתח Anthropic API במארח. Anthropic מחייבת כל בקשה בקרדיט ה-API של המפתח, ולא במינוי Claude. כדי להשתמש בו עבור סוכן, יש לבחור את חשבון מפתח ה-API בתפריט המודל של הסוכן. כש-Claude לא מחובר, כל הסוכנים משתמשים במפתח.",
+    "אפשר לשמור מפתח Anthropic API במארח. Anthropic מחייבת כל בקשה בקרדיט ה-API של המפתח, ולא במינוי Claude. כדי להשתמש בו עבור סוכן, יש לבחור את חשבון מפתח ה-API בתפריט המודל של הסוכן. אם מעולם לא הייתה התחברות אל Claude, או לאחר ניתוק שלו, כל הסוכנים משתמשים במפתח. אם ההתחברות אל Claude פגה, הסוכנים בחשבון הזה נעצרים עד להתחברות מחדש.",
   "provider.claudeKey.label": "מפתח Anthropic API",
   "provider.codexKey.title": "התחברות עם מפתח OpenAI API",
   "provider.codexKey.description":
@@ -223,23 +227,28 @@ export const messages = {
   "provider.cursorKey.descriptionHost":
     "כל חשבון Cursor אחרי הראשון משתמש במפתח API. יש ליצור מפתח בלוח הבקרה של Cursor, תחת Integrations, ולהדביק אותו כאן. המפתח נשמר במארח.",
   "provider.cursorKey.label": "מפתח Cursor API",
+  "provider.openCodeAccountKey.title": "הוספת חשבון OpenCode Go",
+  "provider.openCodeAccountKey.description":
+    "כל חשבון OpenCode אחרי הראשון משתמש במפתח OpenCode Go. צרו מפתח במסוף OpenCode והדביקו אותו כאן. המפתח נשמר במחשב הזה.",
+  "provider.openCodeAccountKey.descriptionHost":
+    "כל חשבון OpenCode אחרי הראשון משתמש במפתח OpenCode Go. צרו מפתח במסוף OpenCode והדביקו אותו כאן. המפתח נשמר במארח.",
   "provider.inceptionKey.title": "מפתח Inception API",
   "provider.inceptionKey.description":
-    "אפשר לשמור מפתח Inception API במחשב הזה כדי להשתמש במודלים של Mercury. OpenBot מריץ אותם ב-Pi CLI שהוא מוריד.",
+    "אפשר לשמור מפתח Inception API במחשב הזה כדי להשתמש במודלים של Mercury. {productName} מריץ אותם ב-Pi CLI שהוא מוריד.",
   "provider.inceptionKey.descriptionHost":
-    "אפשר לשמור מפתח Inception API במארח כדי להשתמש במודלים של Mercury. OpenBot מריץ אותם ב-Pi CLI שהוא מוריד.",
+    "אפשר לשמור מפתח Inception API במארח כדי להשתמש במודלים של Mercury. {productName} מריץ אותם ב-Pi CLI שהוא מוריד.",
   "provider.inceptionKey.label": "מפתח Inception API",
   "provider.deepseekKey.title": "מפתח DeepSeek API",
   "provider.deepseekKey.description":
-    "אפשר לשמור מפתח DeepSeek API במחשב הזה כדי להשתמש במודלים של DeepSeek. OpenBot מריץ אותם ב-Pi CLI שהוא מוריד.",
+    "אפשר לשמור מפתח DeepSeek API במחשב הזה כדי להשתמש במודלים של DeepSeek. {productName} מריץ אותם ב-Pi CLI שהוא מוריד.",
   "provider.deepseekKey.descriptionHost":
-    "אפשר לשמור מפתח DeepSeek API במארח כדי להשתמש במודלים של DeepSeek. OpenBot מריץ אותם ב-Pi CLI שהוא מוריד.",
+    "אפשר לשמור מפתח DeepSeek API במארח כדי להשתמש במודלים של DeepSeek. {productName} מריץ אותם ב-Pi CLI שהוא מוריד.",
   "provider.deepseekKey.label": "מפתח DeepSeek API",
   "provider.openrouterKey.title": "מפתח OpenRouter API",
   "provider.openrouterKey.description":
-    "אפשר לשמור מפתח OpenRouter API במחשב הזה כדי להשתמש במודלים ש-OpenRouter מספקת. OpenBot מריץ אותם ב-Pi CLI שהוא מוריד.",
+    "אפשר לשמור מפתח OpenRouter API במחשב הזה כדי להשתמש במודלים ש-OpenRouter מספקת. {productName} מריץ אותם ב-Pi CLI שהוא מוריד.",
   "provider.openrouterKey.descriptionHost":
-    "אפשר לשמור מפתח OpenRouter API במארח כדי להשתמש במודלים ש-OpenRouter מספקת. OpenBot מריץ אותם ב-Pi CLI שהוא מוריד.",
+    "אפשר לשמור מפתח OpenRouter API במארח כדי להשתמש במודלים ש-OpenRouter מספקת. {productName} מריץ אותם ב-Pi CLI שהוא מוריד.",
   "provider.openrouterKey.label": "מפתח OpenRouter API",
   "provider.openCodeKey.title": "התחברות ל-OpenCode Go",
   "provider.openCodeKey.description": "מודלים חינמיים לא דורשים חשבון. מפתח פותח את מודלי Go בתשלום.",
@@ -268,7 +277,6 @@ export const messages = {
   "provider.account.moreActions": "פעולות נוספות עבור {name}",
   "provider.account.renameLabel": "השם של {name}",
   "provider.account.signInAgain": "התחברות מחדש",
-  "provider.account.cancelSignIn": "ביטול ההתחברות",
   "provider.account.finishSignIn": "יש להשלים את ההתחברות בדפדפן.",
   "provider.account.remove": "הסרת החשבון",
   "provider.account.disconnect": "ניתוק",
@@ -310,6 +318,9 @@ export const messages = {
   "provider.settings.noMatch": "אין ספק שתואם ל-״{query}״.",
   "provider.settings.noConnectedMatch": "אין ספק מחובר שתואם ל-״{query}״.",
   "provider.settings.defaultHint": "סוכנים חדשים מתחילים עם הספק הזה.",
+  "provider.settings.defaultModel": "מודל ברירת מחדל",
+  "provider.settings.defaultModelHint": "סוכנים חדשים מתחילים עם המודל הזה.",
+  "provider.settings.useRecommended": "שימוש במומלץ",
   "provider.settings.accountsWaiting": {
     one: "{accounts} · אחד דורש התחברות",
     two: "{accounts} · שניים דורשים התחברות",
@@ -333,12 +344,14 @@ export const messages = {
   "provider.settings.removeTitle": "להסיר את {name}?",
   "provider.settings.removeMoves": "{agents} ישתמשו ב-{name}.",
   "provider.settings.removeUnused": "אף סוכן לא משתמש בחשבון הזה.",
-  "provider.settings.removeCredentials": "OpenBot מוחק את ההתחברות של החשבון הזה מהמחשב הזה.",
+  "provider.settings.removeCredentials": "{productName} מוחק את ההתחברות של החשבון הזה מהמחשב הזה.",
   "provider.settings.disconnectTitle": "לנתק את {name}?",
   "provider.settings.disconnectOthers": "שאר החשבונות של {provider} ימתינו עד שתחבר את {provider} שוב.",
+  "provider.settings.disconnectBackup":
+    "{agents} ישתמשו במודל גיבוי אם יש אחד מוכן. אחרת הם לא יוכלו לפעול עד שתתחבר שוב.",
   "provider.settings.disconnectLocal":
-    "OpenBot מנתק את {provider} במחשב הזה. גם ה-CLI של {provider} בטרמינל שלך מתנתק.",
-  "provider.settings.disconnectHost": "OpenBot מנתק את {provider} בשרת.",
+    "{productName} מנתק את {provider} במחשב הזה. גם ה-CLI של {provider} בטרמינל שלך מתנתק.",
+  "provider.settings.disconnectHost": "{productName} מנתק את {provider} בשרת.",
   "provider.settings.usageLow": "נותרו {percent} · {window}",
   "provider.settings.usageOf": "השימוש של {name}",
   "provider.settings.signIn": "התחברות",
@@ -351,24 +364,28 @@ export const messages = {
   "provider.settings.geminiKeyReplacesAccount":
     "מפתח Gemini API שמור משמש במקום התחברות עם Google. כדי להשתמש בתוכנית Google ובמודלים שלה, הסר את המפתח.",
   "provider.settings.claudeKeyInUse":
-    "Anthropic מחייבת את קרדיט ה-API של המפתח, ולא את מינוי Claude. יש לבחור את חשבון מפתח ה-API בתפריט המודל של סוכן. כש-Claude לא מחובר, כל הסוכנים משתמשים במפתח.",
+    "Anthropic מחייבת את קרדיט ה-API של המפתח, ולא את מינוי Claude. יש לבחור את חשבון מפתח ה-API בתפריט המודל של סוכן. אם מעולם לא הייתה התחברות אל Claude, או לאחר ניתוק שלו, כל הסוכנים משתמשים במפתח. אם ההתחברות אל Claude פגה, הסוכנים בחשבון הזה נעצרים עד להתחברות מחדש.",
   "provider.settings.codexKeyInUse":
     "ChatGPT משתמש במפתח הזה, ולא בתוכנית ChatGPT שלך. OpenAI מחייבת כל בקשה במפתח. השימוש בתוכנית לא מוצג.",
   "provider.settings.codexKeyAlternative": "או להתחבר עם מפתח OpenAI API. OpenAI מחייבת כל בקשה במפתח.",
-  "provider.settings.museKeyInUse": "Muse משתמש במפתח הזה, לא בהתחברות שלך. כדי להשתמש בהתחברות, יש להסיר את המפתח.",
+  "provider.settings.claudeKeyAlternative":
+    "או להשתמש במפתח Anthropic API. הוא עובד בלי תוכנית Claude, ו-Anthropic מחייבת כל בקשה למפתח.",
+  "provider.settings.claudePlanHint": "כניסה ל-Claude דורשת תוכנית Claude שכוללת את Claude Code.",
+  "provider.settings.museKeyInUse":
+    "Muse Code משתמש במפתח הזה, לא בהתחברות שלך. כדי להשתמש בהתחברות, יש להסיר את המפתח.",
   "provider.settings.addKey": "הוספת מפתח",
   "provider.settings.changeKey": "החלפת מפתח",
   "provider.settings.runtime": "סביבת ריצה",
   "provider.settings.version": "גרסה",
   "provider.settings.versionAvailable": "{installed} · {available} זמינה",
   "provider.settings.versionInstalledByUser": "{version} · הותקנה על ידיך",
-  "provider.settings.versionDownloaded": "{version} · הורדה על ידי OpenBot",
+  "provider.settings.versionDownloaded": "{version} · הורדה על ידי {productName}",
   "provider.settings.otherVersionInstalledByUser": "לא בשימוש: {version} · הותקנה על ידיך",
-  "provider.settings.otherVersionDownloaded": "לא בשימוש: {version} · הורדה על ידי OpenBot",
+  "provider.settings.otherVersionDownloaded": "לא בשימוש: {version} · הורדה על ידי {productName}",
   "provider.settings.installedVersionIncomplete":
-    "חלק מהמודלים צריכים רכיב שחסר בגרסה הזו. הורד את הגרסה של OpenBot כדי להשתמש בהם.",
+    "חלק מהמודלים צריכים רכיב שחסר בגרסה הזו. הורד את הגרסה של {productName} כדי להשתמש בהם.",
   "provider.settings.useInstalledVersion": "השתמש בגרסה המותקנת",
-  "provider.settings.useDownloadedVersion": "השתמש בגרסה של OpenBot",
+  "provider.settings.useDownloadedVersion": "השתמש בגרסה של {productName}",
   "provider.settings.update": "עדכון",
   "provider.settings.downloadLabel": "הורדת {name}",
   "provider.settings.diagnostics": "אבחון",
@@ -404,7 +421,7 @@ export const messages = {
   "provider.settings.compactWindowDescription":
     "Claude Code מסכם את התורות הישנים של צ׳אט כשהצ׳אט מגיע לגודל הזה. נמוך יותר שומר על תורות מהירים וזולים. גבוה יותר שומר יותר פרטים. מודל עם חלון קטן יותר מכווץ במגבלה שלו.",
   "provider.settings.compactWindowOpenBotDescription":
-    "OpenBot מסכם את התורות הישנים של צ׳אט כשהצ׳אט מגיע לגודל הזה. נמוך יותר שומר על תורות מהירים וזולים. גבוה יותר שומר יותר פרטים. מודל עם חלון קטן יותר מכווץ במגבלה שלו.",
+    "{productName} מסכם את התורות הישנים של צ׳אט כשהצ׳אט מגיע לגודל הזה. נמוך יותר שומר על תורות מהירים וזולים. גבוה יותר שומר יותר פרטים. מודל עם חלון קטן יותר מכווץ במגבלה שלו.",
   "provider.settings.compactWindowDefault": "ברירת המחדל של Claude Code",
   "provider.settings.compactWindowModelLimit": "מגבלת המודל",
   "provider.settings.compactWindowTokens": "{size} טוקנים",
@@ -453,9 +470,8 @@ export const messages = {
   "provider.settings.makeDefault": "הגדרה כברירת מחדל",
   "provider.settings.useTitle": "שימוש ב-{name}",
   "provider.settings.deleteTitle": "מחיקת {name}",
-  "provider.settings.deleteOn": "מכבה את {name} ומוחק את ה-CLI ש-OpenBot הוריד. חשבונות, התחברויות וסוכנים נשארים.",
-  "provider.settings.deleteOff":
-    "מוחק את ה-CLI ש-OpenBot הוריד עבור {name} ({size}). חשבונות, התחברויות וסוכנים נשארים.",
+  "provider.settings.deleteOn": "מכבה את {name} ומוחק את ה-CLI ש-{productName} הוריד. חשבונות, התחברויות וסוכנים נשארים.",
+  "provider.settings.deleteOff": "מוחק את ה-CLI ש-{productName} הוריד ({size}). חשבונות, התחברויות וסוכנים נשארים.",
   "provider.settings.removeDownloadFailed": "לא ניתן להסיר את ההורדה.",
   "provider.settings.endpoints": "נקודות קצה",
   "provider.settings.noEndpoints": "אין נקודות קצה.",
@@ -465,6 +481,6 @@ export const messages = {
     other: "{url} · {count} מודלים",
   },
   "provider.settings.disconnectLocalOnly":
-    "OpenBot מנתק את {provider} במחשב הזה. ה-CLI של {provider} במסוף שלך נשאר מחובר.",
+    "{productName} מנתק את {provider} במחשב הזה. ה-CLI של {provider} במסוף שלך נשאר מחובר.",
   "provider.settings.updateAll": "עדכון הכול",
 } as const satisfies PartialTranslation<typeof source>;

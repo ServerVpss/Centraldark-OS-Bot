@@ -13,6 +13,10 @@ export const messages = {
   "status.provider.retryUnreachableAgain": "{provider} sunucusuna bağlanamıyor ve yeniden deniyor.",
   "status.provider.retryServerErrorAgain":
     "{provider} sunucusu meşgul veya bir hata verdi. {provider} yeniden deniyor.",
+  "status.provider.retryNow": "{provider} yeniden deneniyor…",
+  "status.provider.retryEmptyAnswer":
+    "Model {provider} için boş bir yanıt gönderdi. Yeniden deneme {attempt}/{maxAttempts}.",
+  "status.provider.retryEmptyAnswerAgain": "Model {provider} için boş bir yanıt gönderdi. {provider} yeniden deniyor.",
   "status.provider.modelRetryUnreachable":
     "{provider} model sağlayıcısına bağlanamıyor. Yeniden deniyor: deneme {attempt}.",
   "status.provider.modelRetryServerError":
@@ -22,13 +26,13 @@ export const messages = {
   "status.provider.modelRetryRateLimited":
     "Model sağlayıcısı istek sayısını sınırlıyor. {provider} yeniden deniyor: deneme {attempt}.",
   "status.provider.endpointRetryNotFound":
-    'OpenBot, "{provider}" adresi olan {host} adresini bulamıyor. Yeniden deniyor: deneme {attempt}.',
+    '{productName}, "{provider}" adresi olan {host} adresini bulamıyor. Yeniden deniyor: deneme {attempt}.',
   "status.provider.endpointRetryRefused":
-    '{host} adresindeki "{provider}" bağlantıyı kabul etmiyor. OpenBot yeniden deniyor: deneme {attempt}.',
+    '{host} adresindeki "{provider}" bağlantıyı kabul etmiyor. {productName} yeniden deniyor: deneme {attempt}.',
   "status.provider.endpointRetryCertificate":
-    '{host} adresindeki "{provider}" güvenlik sertifikasına güvenilmiyor. OpenBot yeniden deniyor: deneme {attempt}.',
+    '{host} adresindeki "{provider}" güvenlik sertifikasına güvenilmiyor. {productName} yeniden deniyor: deneme {attempt}.',
   "status.provider.endpointRetryUnreachable":
-    'OpenBot, {host} adresindeki "{provider}" ile bağlantı kuramıyor. Yeniden deniyor: deneme {attempt}.',
+    '{productName}, {host} adresindeki "{provider}" ile bağlantı kuramıyor. Yeniden deniyor: deneme {attempt}.',
   "status.provider.modelRetryRecovered": "Model sağlayıcısı yeniden yanıt veriyor.",
   "status.provider.modelAttemptRetried": "Model bitirmeden durdu. {provider} yeniden denedi.",
   "status.provider.retryRecovered": "{provider} sunucusundan yeniden yanıt alıyor.",
@@ -44,7 +48,17 @@ export const messages = {
   "status.provider.claudeFastModeUnavailable":
     "Claude standart hızda yanıt verdi. Claude Code bu turda hızlı modu kullanamadı.",
   "status.provider.claudeOwnApiKey":
-    "Claude Code bir Anthropic API anahtarı kullanacak şekilde ayarlı. Anthropic her isteği Claude planınızdan değil, anahtarın API kredisinden ücretlendirir. Planınızı kullanmak için anahtarı Claude Code ayarlarından veya ortam değişkenlerinden kaldırın, ardından OpenBot'u yeniden başlatın.",
+    "Claude Code bir Anthropic API anahtarı kullanacak şekilde ayarlı. Anthropic her isteği Claude planınızdan değil, anahtarın API kredisinden ücretlendirir. Planınızı kullanmak için anahtarı Claude Code ayarlarından veya ortam değişkenlerinden kaldırın, ardından {productName}'u yeniden başlatın.",
+  "status.provider.claudeCustomApiHost":
+    "Claude Code bu hesabın isteklerini Anthropic'e değil, {host} adresine gönderiyor. Bu adresi Claude Code ayarları veya ortam değişkenleri belirliyor.",
+  "status.provider.codexAccountShared":
+    "Bu {provider} hesabı başka bir satırda da bağlı ({account}), bu yüzden iki satır da aynı plan sınırlarını kullanır. Burada başka bir hesap kullanmak için Bağlantıyı kes'i seçin, tarayıcınızda chatgpt.com oturumunu kapatın, ardından Tekrar oturum aç'ı seçin.",
   "status.provider.accountRemovesAfterTurn":
-    "OpenBot, süren turlar bitince bu hesabı kaldırır. Ajanları sonra başka hesapları kullanır.",
+    "{productName}, süren turlar bitince bu hesabı kaldırır. Ajanları sonra başka hesapları kullanır.",
+  "status.provider.usageNoConnection":
+    "{provider} bağlantısı yok. {productName}'u çalıştıran bilgisayarın internet bağlantısını ve VPN'ini kontrol edin.",
+  "status.provider.usageRateLimited":
+    "{provider}, kullanımın ne sıklıkta okunabileceğini sınırlıyor. {productName} daha sonra tekrar dener.",
+  "status.provider.usageRefused":
+    "{provider}, kullanım bilginizi göndermeyi reddetti. {productName} daha sonra tekrar dener.",
 } as const satisfies PartialTranslation<typeof source>;

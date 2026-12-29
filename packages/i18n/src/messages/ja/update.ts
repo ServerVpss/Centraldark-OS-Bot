@@ -11,7 +11,6 @@ export const messages = {
   "update.action.retryDownload": "ダウンロードを再試行",
   "update.managedByHost": "ホストが管理しています",
   "update.upToDate": "最新です",
-
   "update.provider.update": "アップデート",
   "update.provider.upToDate": "{name} は最新です",
   "update.provider.checking": "{name} のアップデートを確認しています",
@@ -35,12 +34,17 @@ export const messages = {
   "update.scheduled.title": "{name} が {productName} のアップデートを予定しました",
   "update.scheduled.automaticTitle": "{productName} がアップデートをインストールします",
   "update.scheduled.whenIdle": "エージェントがアイドル状態になると {productName} が再起動します。",
+  "update.scheduled.whenAway": "離席中でエージェントがアイドル状態のときに {productName} が再起動します。",
+  "update.automatic.onTitle": "{productName} は離席中にアップデートをインストールするようになりました",
+  "update.automatic.onDescription":
+    "エージェントがアイドル状態になり、開いているものや未保存のものがなくなるまで待ちます。この機能はオフにできます。",
+  "update.automatic.offerTitle": "{productName} は離席中にアップデートをインストールできます",
+  "update.automatic.offerDescription": "自動アップデートをオンにすると、常に最新の修正を利用できます。",
   "update.scheduled.now": "アップデートのダウンロードが終わると {productName} が再起動します。",
   "update.scheduled.cancel": "アップデートをキャンセル",
   "update.scheduled.cancelFailed": "アップデートをキャンセルできませんでした。",
   "update.idleRestart.relaunchTitle": "エージェントがアイドル状態になると {productName} が再起動します",
-  "update.idleRestart.updateTitle":
-    "エージェントがアイドル状態になると {productName} がアップデートをインストールします",
+  "update.idleRestart.updateTitle": "エージェントがアイドル状態になると {productName} がアップデートをインストールします",
   "update.idleRestart.description": "ルーティンはそれまで通常どおり実行されます。",
   "update.idleRestart.waitingFor": "{reasons} を待っています。",
   "update.idleRestart.cancel": "再起動をキャンセル",

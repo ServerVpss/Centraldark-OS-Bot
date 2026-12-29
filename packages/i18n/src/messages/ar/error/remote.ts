@@ -9,6 +9,9 @@ export const messages = {
   "error.remote.controlSessionNotFound": "جلسة التحكم عن بُعد غير موجودة.",
   "error.remote.controlNotAllowed": "لا يسمح مالك هذا الحاسوب لدورك بالتحكم فيه.",
   "error.remote.controlDeclined": "لم يسمح الشخص الموجود عند هذا الحاسوب بالتحكم عن بُعد.",
+  "error.remote.controlAskUnavailable":
+    "لا يحتوي هذا الخادم على نافذة للسؤال فيها، لذلك لا يمكنه السؤال قبل التحكم عن بُعد.",
+  "error.remote.controlAskLocalOnly": "لا يمكن إيقاف هذا السؤال إلا من قبل الشخص الموجود عند هذا الحاسوب.",
   "error.remote.testRuntimeUpdate": "حدّث بيئة تشغيل سطح المكتب البعيد على macOS لإجراء هذا الاختبار.",
   "error.remote.testOtherSessions": "أنهِ جلسات سطح المكتب البعيد الأخرى قبل بدء الاختبار.",
   "error.remote.testPermissions": "تحقق من الأذونات ومن جلسة الواجهة الرسومية على المضيف قبل بدء الاختبار.",
@@ -19,14 +22,14 @@ export const messages = {
   "error.remote.macosUpdateRequired":
     "يحتاج سطح المكتب البعيد إلى macOS {version} أو أحدث على المضيف. حدّث macOS على المضيف، ثم حاول مرة أخرى.",
   "error.remote.runtimeMissing":
-    "بيئة تشغيل Sunshine وMoonlight Web مفقودة أو غير مدعومة على هذا المضيف. ثبّت إصدار OpenBot الكامل على Mac أو مضيف Windows x64 أو مضيف Linux x64، ثم أعد تشغيل OpenBot.",
+    "بيئة تشغيل Sunshine وMoonlight Web مفقودة أو غير مدعومة على هذا المضيف. ثبّت إصدار {productName} الكامل على Mac أو مضيف Windows x64 أو مضيف Linux x64، ثم أعد تشغيل {productName}.",
   "error.remote.testActive": "يوجد اختبار نشط لسطح المكتب البعيد. أعد المحاولة عند انتهائه.",
   "error.remote.screenRecordingDenied":
-    "لم يسمح المضيف لـ OpenBot بتسجيل شاشته. امنح إذن تسجيل الشاشة على المضيف، ثم أعد المحاولة.",
+    "لم يسمح المضيف لـ {productName} بتسجيل شاشته. امنح إذن تسجيل الشاشة على المضيف، ثم أعد المحاولة.",
   "error.remote.windowsSessionDisconnected":
     "جلسة Windows على المضيف غير متصلة، لذلك لا توجد شاشة لمشاركتها. سجّل الدخول إلى Windows على شاشة المضيف، ثم أعد المحاولة.",
   "error.remote.windowsCaptureDenied":
-    "لا يسمح Windows على المضيف لـ OpenBot بتسجيل شاشته. افتح قفل Windows على شاشة المضيف وأغلق أي طلب إذن من المسؤول، ثم أعد المحاولة. إذا استمرت المشكلة، فأعد تشغيل المضيف.",
+    "لا يسمح Windows على المضيف لـ {productName} بتسجيل شاشته. افتح قفل Windows على شاشة المضيف وأغلق أي طلب إذن من المسؤول، ثم أعد المحاولة. إذا استمرت المشكلة، فأعد تشغيل المضيف.",
   "error.remote.macScreenLocked":
     "جهاز Mac مقفل، لذلك لا يمكنه مشاركة شاشته. افتح قفل جهاز Mac من شاشته، ثم أعد المحاولة.",
   "error.remote.streamTooSlowLowerQuality":
@@ -46,7 +49,7 @@ export const messages = {
   "error.remote.moonlightStartFailed":
     "لم يبدأ Moonlight Web على المضيف. راجع سجلات سطح المكتب البعيد على المضيف، ثم أعد المحاولة.",
   "error.remote.pairingFailed":
-    "تعذّر على Moonlight الاقتران مع Sunshine على المضيف. أعد المحاولة. إذا استمرت المشكلة، فأعد تشغيل OpenBot على المضيف.",
+    "تعذّر على Moonlight الاقتران مع Sunshine على المضيف. أعد المحاولة. إذا استمرت المشكلة، فأعد تشغيل {productName} على المضيف.",
   "error.remote.runtimeStartFailed":
     "لم تبدأ بيئة تشغيل سطح المكتب البعيد على المضيف. راجع سجلات سطح المكتب البعيد على المضيف، ثم أعد المحاولة.",
   "error.remote.hostUnreachable": "يتعذّر الوصول إلى المضيف.",
@@ -54,7 +57,7 @@ export const messages = {
   "error.remote.invalidData": "أعاد المضيف بيانات غير صالحة.",
   "error.remote.unsafeData": "أعاد المضيف بيانات لا يمكن لهذا التطبيق استخدامها بأمان.",
   "error.remote.requestFailedStatus": "فشل طلب الخادم البعيد ({status}).",
-  "error.remote.appUpdateRequired": "حدّث تطبيق OpenBot هذا قبل الاتصال بالمضيف.",
+  "error.remote.appUpdateRequired": "حدّث تطبيق {productName} هذا قبل الاتصال بالمضيف.",
   "error.remote.identityNotVerified": "تعذّر التحقق من هوية الخادم.",
   "error.remote.webRtcUnavailable": "نقل WebRTC غير متاح.",
   "error.remote.invalidCompatibility": "أعاد المضيف معلومات توافق غير صالحة.",
@@ -72,8 +75,10 @@ export const messages = {
   "error.remote.inviteAcceptedOtherHost": "قبلت خدمة الحسابات مضيفًا مختلفًا.",
   "error.remote.inviteIdentityChanged": "تغيّرت هوية مضيف الدعوة أثناء قبولها.",
   "error.remote.localServerRemove": "لا يمكن إزالة الخادم المحلي.",
-  "error.remote.desktopSetupHostUpdate": "حدّث OpenBot على المضيف للتحقق من إعداد سطح المكتب البعيد.",
-  "error.remote.desktopTestHostUpdate": "حدّث OpenBot على المضيف لاختبار إعداد سطح المكتب البعيد.",
+  "error.remote.localServerTrashFailed":
+    "لا يمكن لـ {productName} نقل ملفات هذا الخادم إلى سلة المهملات. أغلق البرامج التي تستخدم هذه الملفات، أو أعد تشغيل الكمبيوتر، ثم حاول مرة أخرى.",
+  "error.remote.desktopSetupHostUpdate": "حدّث {productName} على المضيف للتحقق من إعداد سطح المكتب البعيد.",
+  "error.remote.desktopTestHostUpdate": "حدّث {productName} على المضيف لاختبار إعداد سطح المكتب البعيد.",
   "error.remote.viewerProxyUnavailable": "وكيل العارض البعيد المحلي غير متاح.",
   "error.remote.viewerTransportInvalid": "نقل العارض البعيد غير صالح.",
   "error.remote.viewerProxyNoPort": "لم يحصل وكيل العارض البعيد المحلي على منفذ.",
@@ -91,14 +96,14 @@ export const messages = {
   "error.remote.requestTimeout": "انتهت مهلة الطلب البعيد.",
   "error.remote.requestFailed": "فشل الطلب البعيد.",
   "error.remote.hostKeyMissing":
-    "لا يمكن لـ OpenBot التحقق من هذا الخادم لأن مفتاح الأمان الخاص به مفقود أو تغيّر. اطلب من مالك الخادم فحص الخادم.",
+    "لا يمكن لـ {productName} التحقق من هذا الخادم لأن مفتاح الأمان الخاص به مفقود أو تغيّر. اطلب من مالك الخادم فحص الخادم.",
   "error.remote.connectionNotStarted":
-    "تعذّر على OpenBot بدء الاتصال بهذا الخادم. إذا استمرت المشكلة، فأغلق OpenBot ثم افتحه مرة أخرى.",
+    "تعذّر على {productName} بدء الاتصال بهذا الخادم. إذا استمرت المشكلة، فأغلق {productName} ثم افتحه مرة أخرى.",
   "error.remote.connectionServiceUnreachable":
-    "لا يستطيع هذا الكمبيوتر الوصول إلى خدمة اتصال OpenBot. تحقّق من اتصاله بالإنترنت. يعيد OpenBot الاتصال تلقائيًا.",
+    "لا يستطيع هذا الكمبيوتر الوصول إلى خدمة اتصال {productName}. تحقّق من اتصاله بالإنترنت. يعيد {productName} الاتصال تلقائيًا.",
   "error.remote.deviceConnectionServiceUnreachable":
-    "لا يستطيع هذا الجهاز الوصول إلى خدمة اتصال OpenBot. تحقّق من اتصاله بالإنترنت ومن VPN. يعيد OpenBot الاتصال تلقائيًا.",
-  "error.remote.serverAnswerTimeout": "لم يستجب الخادم في الوقت المحدد. يعيد OpenBot الاتصال تلقائيًا.",
+    "لا يستطيع هذا الجهاز الوصول إلى خدمة اتصال {productName}. تحقّق من اتصاله بالإنترنت ومن VPN. يعيد {productName} الاتصال تلقائيًا.",
+  "error.remote.serverAnswerTimeout": "لم يستجب الخادم في الوقت المحدد. يعيد {productName} الاتصال تلقائيًا.",
   "error.remote.signInConnectionClosed":
     "أُغلق الاتصال بالخادم أثناء تسجيل الدخول. إذا تكرر ذلك، فتأكد من صحة التاريخ والوقت على الخادم وعلى هذا الجهاز.",
   "error.remote.connectionCancelled": "أُلغي الاتصال البعيد.",
@@ -151,11 +156,11 @@ export const messages = {
   "error.remote.permanentInviteNoEmail": "لا يمكن إرسال الدعوات الدائمة بالبريد الإلكتروني.",
   "error.remote.selfHostedInviteNoEmail":
     "لا يمكن إرسال دعوة من خدمة حسابات مستضافة ذاتيًا بالبريد الإلكتروني. انسخ الرابط.",
-  "error.remote.inviteOtherService": "تنتمي هذه الدعوة إلى خدمة OpenBot أخرى.",
+  "error.remote.inviteOtherService": "تنتمي هذه الدعوة إلى خدمة {productName} أخرى.",
   "error.remote.inviteFingerprintMismatch": "هوية مضيف الدعوة لا تطابق بصمتها.",
   "error.remote.inviteHostKeyMissing": "مفتاح مضيف الدعوة مفقود.",
   "error.remote.inviteKeyConflict": "تتعارض الدعوة مع مفتاح المضيف الموثوق.",
-  "error.remote.serviceRequestFailed": "فشل طلب خدمة OpenBot.",
+  "error.remote.serviceRequestFailed": "فشل طلب خدمة {productName}.",
   "error.remote.downloadTimeout": "انتهت مهلة تنزيل المرفق. أعد المحاولة.",
   "error.remote.attachmentConnectionClosed": "أُغلق اتصال المرفقات.",
   "error.remote.tooManyDownloads": "عدد كبير جدًا من تنزيلات المرفقات.",
@@ -170,18 +175,21 @@ export const messages = {
   "error.remote.attachmentBusy": "انتظر حتى يكتمل المرفق الحالي.",
   "error.remote.attachmentChanged": "تغيّر الملف أو أنه غير متاح. حدده مرة أخرى.",
   "error.remote.uploadTimeout": "انتهت مهلة رفع المرفق.",
+  "error.remote.uploadStopped": "توقف الرفع. تحقّق من الاتصال، ثم حاول مرة أخرى.",
   "error.remote.hostSessionActive": "لدى المضيف بالفعل جلسة بعيدة نشطة.",
   "error.remote.tooManyConnections": "عدد كبير جدًا من الاتصالات البعيدة النشطة.",
   "error.remote.serverRequestFailed": "فشل طلب الخادم.",
   "error.remote.sessionNotActive": "الجلسة البعيدة غير نشطة.",
   "error.remote.accountSessionEnded": "انتهت جلسة الحساب.",
   "error.remote.hostOffline": "المضيف غير متصل.",
+  "error.remote.ownerSignedOutHere":
+    "هذا الخادم موجود على هذا الكمبيوتر. يعمل فقط عندما يكون حساب مالكه مسجّلًا الدخول إلى {productName} هنا. سجّل الدخول بحساب المالك لفتحه.",
   "error.remote.sessionEnded": "انتهت الجلسة البعيدة.",
   "error.remote.ticketInvalidOrExpired": "تذكرة الاتصال البعيد غير صالحة أو منتهية الصلاحية.",
   "error.remote.signalInvalidMessage": "أعاد Signal رسالة غير صالحة.",
   "error.remote.sessionInvalid": "الجلسة البعيدة غير صالحة.",
   "error.remote.ticketInvalid": "تذكرة الاتصال غير صالحة.",
-  "error.remote.mobileUpdateRequired": "حدّث OpenBot Mobile أو تطبيق الحاسوب المكتبي قبل الاتصال.",
+  "error.remote.mobileUpdateRequired": "حدّث {productName} Mobile أو تطبيق الحاسوب المكتبي قبل الاتصال.",
   "error.remote.connectionStepFailed": "تعذّر إكمال خطوة الاتصال هذه.",
   "error.remote.signalNotConnected": "Signal غير متصل.",
   "error.remote.signalFrameUnreadable": "أرسل Signal إطارًا لا يستطيع هذا النظير قراءته.",
@@ -189,48 +197,51 @@ export const messages = {
   "error.remote.dataChannelFailed": "فشلت قناة {kind}.",
   "error.remote.hostBusy": "المضيف مشغول باتصال آخر. أعد المحاولة بعد لحظة.",
   "error.remote.signalPermissionDenied": "لا يملك حسابك وصولًا إلى هذا المضيف. اطلب الوصول من المالك.",
-  "error.remote.signalRateLimited": "محاولات اتصال كثيرة جدًا. سيعيد OpenBot المحاولة بعد {seconds} ثانية.",
-  "error.remote.signalProtocolError": "لا يتفق Signal وهذا التطبيق على بروتوكول الاتصال. حدّث OpenBot، ثم أعد المحاولة.",
+  "error.remote.signalRateLimited": "محاولات اتصال كثيرة جدًا. سيعيد {productName} المحاولة بعد {seconds} ثانية.",
+  "error.remote.signalProtocolError": "لا يتفق Signal وهذا التطبيق على بروتوكول الاتصال. حدّث {productName}، ثم أعد المحاولة.",
   "error.remote.signalRefused": "رفض Signal الاتصال.",
   "error.remote.signalClosed": "أُغلق الاتصال بـ Signal قبل أن يرد المضيف.",
   "error.remote.relayUnavailable": "لم يرسل Signal أي خوادم ترحيل لهذا الاتصال. أعد المحاولة لاحقًا.",
   "error.remote.iceFailed": "تعذّر إنشاء اتصال مباشر بالمضيف. قد يحظره جدار حماية أو VPN أو وكيل.",
   "error.remote.hostPrivateNetwork":
-    "عرض المضيف عناوين شبكة خاصة فقط (Tailscale أو شبكة Wi-Fi نفسها)، ولا يستطيع هذا الجهاز الوصول إليها. اتصل بهذه الشبكة من هذا الجهاز. إذا كان المضيف يستخدم شبكة خاصة، فاضبط على المضيف Mobile Connect > كيف تتصل الأجهزة على عبر OpenBot.",
+    "عرض المضيف عناوين شبكة خاصة فقط (Tailscale أو شبكة Wi-Fi نفسها)، ولا يستطيع هذا الجهاز الوصول إليها. اتصل بهذه الشبكة من هذا الجهاز. إذا كان المضيف يستخدم شبكة خاصة، فاضبط على المضيف Mobile Connect > كيف تتصل الأجهزة على عبر {productName}.",
   "error.remote.iceDisconnected": "فُقد الاتصال المباشر بالمضيف.",
   "error.remote.webrtcBlocked":
-    "هذا الجهاز يحظر الاتصال الذي يحتاجه OpenBot. إذا كان نمط المنع قيد التشغيل، فأوقفه لـ OpenBot في الإعدادات > الخصوصية والأمن > نمط المنع.",
-  "error.remote.directoryUnreachable": "تعذّر على OpenBot الوصول إلى خدمة OpenBot. تحقق من اتصالك.",
-  "error.remote.directoryTimeout": "لم ترد خدمة OpenBot في الوقت المحدد. أعد المحاولة.",
+    "هذا الجهاز يحظر الاتصال الذي يحتاجه {productName}. إذا كان نمط المنع قيد التشغيل، فأوقفه لـ {productName} في الإعدادات > الخصوصية والأمن > نمط المنع.",
+  "error.remote.directoryUnreachable": "تعذّر على {productName} الوصول إلى خدمة {productName}. تحقق من اتصالك.",
+  "error.remote.directoryTimeout": "لم ترد خدمة {productName} في الوقت المحدد. أعد المحاولة.",
   "error.remote.inviteAlreadyUsed": "استُخدمت هذه الدعوة بالفعل. اطلب دعوة جديدة.",
   "error.remote.inviteNotFound": "هذه الدعوة غير موجودة أو انتهت صلاحيتها. اطلب دعوة جديدة.",
   "error.remote.licenseUsersFull":
     "لا يتوفر مستخدم شاغر في ترخيص مالك الخادم. اطلب من المالك إضافة مستخدم إلى الترخيص.",
   "error.remote.memberLimitReached": "وصل هذا المضيف إلى الحد الأقصى للأعضاء. اطلب من المالك إتاحة مكان.",
-  "error.remote.hostNotRegistered": "لم يعد هذا المضيف مسجّلًا في خدمة OpenBot.",
+  "error.remote.hostNotRegistered": "لم يعد هذا المضيف مسجّلًا في خدمة {productName}.",
   "error.remote.membershipEnded": "لم تعد عضوًا في هذا المضيف. اطلب دعوة جديدة من المالك.",
   "error.remote.membershipChanged": "غيّر شخص آخر هذا العضو في الوقت نفسه. حمّل الأعضاء مجددًا ثم حاول مرة أخرى.",
   "error.remote.accountSessionInactive": "لم يعد تسجيل دخولك نشطًا. سجّل الدخول مرة أخرى.",
   "error.remote.hostOtherAccount": "ينتمي هذا المضيف إلى حساب آخر.",
-  "error.remote.remoteNotConfigured": "الاتصالات البعيدة غير مُعدّة في خدمة OpenBot هذه.",
+  "error.remote.remoteNotConfigured": "الاتصالات البعيدة غير مُعدّة في خدمة {productName} هذه.",
   "error.remote.hostRefused": "رفض المضيف الطلب ({status}).",
   "error.remote.formUnavailable": "هذا النموذج لم يعد متاحًا.",
   "error.remote.hostedServerRemoval": "استخدم «الفوترة» لحذف خادم مستضاف.",
+  "error.remote.hostInUseElsewhere":
+    "تستخدم نسخة أخرى من {productName} هذا الخادم الآن. أغلق {productName} على الكمبيوتر الآخر، أو حاول مرة أخرى بعد 10 دقائق.",
   "error.remote.hostRemoved": "أزال المالك هذا الخادم من الحساب.",
   "error.remote.ownerTransferSelf": "أنت بالفعل مالك هذا الخادم. أدخل البريد الإلكتروني للمالك الجديد.",
-  "error.remote.ownerTransferHosted": "لا يمكن تغيير مالك خادم تستضيفه OpenBot.",
+  "error.remote.ownerTransferHosted": "لا يمكن تغيير مالك خادم تستضيفه {productName}.",
   "error.remote.ownerTransferInvalid": "طلب نقل الملكية هذا لم يعد متاحًا. اطلب من المالك إرساله مرة أخرى.",
   "error.remote.channelsUnsupported": "حدّث خادم الحاسوب المكتبي هذا لاستخدام القنوات.",
-  "error.remote.channelDeleteUnsupported": "حدّث خادم الحاسوب المكتبي هذا لحذف القنوات.",
   "error.remote.historyRefreshFailed": "أُرسلت الرسالة، لكن تعذّر تحديث سجل الدردشة.",
   "error.remote.taskHistoryRefreshFailed": "تغيّرت المهمة، لكن تعذّر تحديث سجل الدردشة.",
-  "error.remote.serverNotLoaded": "تعذّر على OpenBot تحميل الخادم. حاول مرة أخرى.",
+  "error.remote.serverNotLoaded": "تعذّر على {productName} تحميل الخادم. حاول مرة أخرى.",
   "error.remote.localServerNotStarted":
-    "لم يبدأ الخادم على هذا الحاسوب. حاول مرة أخرى. إذا لم يبدأ، فأعد تشغيل OpenBot على هذا الحاسوب.",
-  "error.remote.restoreConflict": "بعض ملفات الخادم مفقودة أو تغيّرت. لا يمكن لـ OpenBot استعادة الخادم بأمان.",
-  "error.remote.localServerShared": "يستخدم حساب آخر مساحة العمل المحلية هذه. لا يمكن لـ OpenBot حذفها من هذا الحساب.",
+    "لم يبدأ الخادم على هذا الحاسوب. حاول مرة أخرى. إذا لم يبدأ، فأعد تشغيل {productName} على هذا الحاسوب.",
+  "error.remote.localServerDatabaseDamaged":
+    "بيانات هذا الخادم تالفة، لذلك لا يمكن تشغيل الخادم. لم يغيّر {productName} البيانات ولم يحذفها. لا تزال خوادمك الأخرى تعمل. اختر المساعدة > الإبلاغ عن مشكلة للحصول على المساعدة.",
+  "error.remote.restoreConflict": "بعض ملفات الخادم مفقودة أو تغيّرت. لا يمكن لـ {productName} استعادة الخادم بأمان.",
+  "error.remote.localServerShared": "يستخدم حساب آخر مساحة العمل المحلية هذه. لا يمكن لـ {productName} حذفها من هذا الحساب.",
   "error.remote.localServerCleanupPending":
-    "تعذّر على OpenBot نقل جميع ملفات الخادم. سيعيد المحاولة عند التشغيل التالي.",
+    "تعذّر على {productName} نقل جميع ملفات الخادم. سيعيد المحاولة عند التشغيل التالي.",
   "error.remote.localServerBusy":
     "انتظر حتى تنتهي مهام الوكلاء وسير العمل ونقل الملفات على هذا الكمبيوتر. ثم حاول مرة أخرى.",
   "error.remote.localServerNotFound": "هذا الخادم ليس على هذا الحاسوب.",
@@ -238,5 +249,5 @@ export const messages = {
     "حُذف الخادم على حاسوبه، لكن الحساب لا يزال يُدرجه. احذفه مرة أخرى لإزالته من الحساب.",
   "error.remote.localServerLimit": "يمكنك امتلاك {limit} خادم كحد أقصى على هذا الحاسوب. احذف واحدًا لإنشاء آخر.",
   "error.remote.localServersReadOnly":
-    "لا يستطيع هذا الإصدار من OpenBot قراءة قائمة الخوادم على هذا الحاسوب. حدّث OpenBot.",
+    "لا يستطيع هذا الإصدار من {productName} قراءة قائمة الخوادم على هذا الحاسوب. حدّث {productName}.",
 } as const satisfies PartialTranslation<typeof source>;

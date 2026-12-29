@@ -7,6 +7,7 @@ export const messages = {
   "skill.detailsDescription": "Details zu {name}",
   "skill.assignedDescription": "Zugewiesene Fähigkeiten für {name}",
   "skill.addFromMarketplace": "Aus dem Marketplace hinzufügen",
+  "skill.showLocal": "Lokale Fähigkeiten zeigen",
   "skill.limitReached":
     "Dieser Agent hat die Grenze von {limit} Fähigkeiten erreicht. Entferne eine Fähigkeit, bevor du eine weitere hinzufügst.",
   "skill.managedOnHost": "Die Fähigkeiten dieses Agenten werden auf dem Host verwaltet.",
@@ -14,7 +15,7 @@ export const messages = {
   "skill.loadingDetails": "Details werden geladen…",
   "skill.emptyEnabled": "Dieser Agent hat keine aktivierten Fähigkeiten.",
   "skill.emptyAssigned": "Diesem Agenten sind noch keine Fähigkeiten zugewiesen.",
-  "skill.folderSkill": "OpenBot hat diese Fähigkeit nicht installiert. Bearbeite oder entferne sie in {location}.",
+  "skill.folderSkill": "{productName} hat diese Fähigkeit nicht installiert. Bearbeite oder entferne sie in {location}.",
   "skill.moreFor": "Mehr für {name}",
   "skill.update": "Aktualisieren",
   "skill.updateName": "{name} aktualisieren",
@@ -35,7 +36,7 @@ export const messages = {
     "Beim Aktualisieren dieser Fähigkeit werden die lokalen Dateien durch das neueste Fähigkeitspaket ersetzt. Deine Änderungen in diesem Fähigkeitsordner gehen verloren.",
   "skill.confirm.removeModifiedBody":
     "Diese Fähigkeit enthält lokale Änderungen im Arbeitsbereich des Agenten. Entfernen löscht diese Dateien. Die ursprünglichen Chatnachrichten bleiben erhalten.",
-  "skill.confirm.removeBody": "OpenBot entfernt diese Fähigkeit vom Agenten. Der Chatverlauf bleibt erhalten.",
+  "skill.confirm.removeBody": "{productName} entfernt diese Fähigkeit vom Agenten. Der Chatverlauf bleibt erhalten.",
   "skill.confirm.replace": "Fähigkeit ersetzen",
   "skill.confirm.remove": "Fähigkeit entfernen",
   "skill.unavailable.readOnly": "Remote-Fähigkeiten sind schreibgeschützt.",
@@ -58,8 +59,10 @@ export const messages = {
   "skill.local.add": "Fähigkeit hinzufügen",
   "skill.local.loading": "Lokale Fähigkeiten werden geladen…",
   "skill.local.empty": "Noch keine lokalen Fähigkeiten.",
+  "skill.local.deleteDescription":
+    "Die Fähigkeit wird aus der Fähigkeiten-Bibliothek und von jedem Agenten gelöscht, der sie hat, mit ihren lokalen Änderungen. Das lässt sich nicht rückgängig machen.",
+  "skill.local.deleteFailed": "Die Fähigkeit konnte nicht gelöscht werden. Versuche es noch einmal.",
   "skill.preview.label": "Vorschau von {name}",
-  "skill.preview.creator": "Von {name}",
   "skill.preview.examplePrompt": "Hilf mir, diese Fähigkeit zu nutzen.",
   "skill.preview.try": "Fähigkeit ausprobieren",
   "skill.preview.linkFailed": "Der Link konnte nicht geöffnet werden.",
@@ -76,5 +79,5 @@ export const messages = {
   "skill.marketplace.confirmAgents": "Agenten: {agents}.",
   "skill.marketplace.limitReason": "Ein Agent kann bis zu {limit} Fähigkeiten haben.",
   "skill.marketplace.cannotRemove":
-    "OpenBot kann keine integrierte Fähigkeit entfernen und keine, die es nicht installiert hat.",
+    "{productName} kann keine integrierte Fähigkeit entfernen und keine, die es nicht installiert hat.",
 } as const satisfies PartialTranslation<typeof source>;

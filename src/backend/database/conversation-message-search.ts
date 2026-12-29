@@ -8,13 +8,16 @@ import {
   DASHBOARD_PAGE_EVENT_ITEM_TYPE_PREFIX,
   HOSTED_SITE_EVENT_ITEM_TYPE_PREFIX,
   MARKETPLACE_SUGGESTION_ITEM_TYPE_PREFIX,
+  PLAN_CONTINUATION_ITEM_TYPE,
   ROUTINE_EVENT_ITEM_TYPE_PREFIX,
   ROUTINE_QUIET_ANSWER_ITEM_TYPE,
   ROUTINE_RUN_EVENT_ITEM_TYPE_PREFIX,
   SETTING_LINK_ITEM_TYPE_PREFIX,
   SKILL_EVENT_ITEM_TYPE_PREFIX,
+  USAGE_READING_ITEM_TYPE,
 } from "@openbot/contracts/ipc";
 import { isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
+import { sourceText } from "@openbot/i18n/source-english";
 import {
   databaseRows,
   decodeConversationMessageJson,
@@ -22,7 +25,7 @@ import {
   requiredNumberColumn,
   requiredStringColumn,
 } from "./database-rows";
-import { COLLAPSE_WHITESPACE_FUNCTION } from "./text-functions";
+import { COLLAPSE_WHITESPACE_FUNCTION, LOWERCASE_FUNCTION } from "./text-functions";
 
 export interface MessageSearchPlan {
   readonly normalized: string;
@@ -41,6 +44,20 @@ export function emptySearchPage(): ConversationSearchPage {
 export const SEARCH_LIVE_FUNCTION = "openbot_search_live";
 
 const SEARCH_LIVE_CHECK_EVERY_ROWS = 256;
+
+const INDEXED_OR_PENDING_CANDIDATES = `
+  SELECT indexed_message.rowid FROM thread_message_search
+  JOIN thread_message_search_map fts_map ON fts_map.search_rowid = thread_message_search.rowid
+  JOIN projection_thread_messages indexed_message
+    ON indexed_message.thread_id = fts_map.thread_id AND indexed_message.message_id = fts_map.message_id
+  WHERE thread_message_search.text MATCH ?
+  UNION
+  SELECT queued_message.rowid FROM thread_message_search_pending pending
+  CROSS JOIN projection_thread_messages queued_message
+    ON queued_message.thread_id = pending.thread_id AND queued_message.message_id = pending.message_id
+  WHERE queued_message.status IS NOT 'streaming'`;
+
+const NEXT_STEP_NOTICE = sourceText("status.agent.nextStepContinues", { current: "*", limit: "*" });
 
 const CHANNEL_THREAD_EXCLUSION = "AND message.thread_id NOT IN (SELECT thread_id FROM projection_channel_contexts)";
 export const SIDE_THREAD_EXCLUSION = `${CHANNEL_THREAD_EXCLUSION}
@@ -68,20 +85,14 @@ export function runMessageSearch(
   const { normalized, limit, offset } = plan;
   const pattern = `%${escapeLike(normalized)}%`;
   const storedText = "json_extract(message.message_json, '$.text')";
-  const textMatch = `LOWER(${storedText}) LIKE ? ESCAPE '\\'`;
+  const textMatch = `${LOWERCASE_FUNCTION}(${storedText}) LIKE ? ESCAPE '\\'`;
   const terms = normalized.split(" ");
   const longestTerm = longestSearchTerm(normalized);
   const ftsPhrase = plan.useIndex ? `"${longestTerm.replaceAll('"', '""')}"` : null;
-  const ftsJoin = plan.useIndex
-    ? `JOIN thread_message_search_map fts_map
-           ON fts_map.thread_id = message.thread_id AND fts_map.message_id = message.message_id
-         JOIN thread_message_search
-           ON thread_message_search.rowid = fts_map.search_rowid`
-    : "";
-  const ftsFilter = plan.useIndex ? "thread_message_search.text MATCH ? AND " : "";
+  const ftsFilter = plan.useIndex ? `message.rowid IN (${INDEXED_OR_PENDING_CANDIDATES}) AND ` : "";
   const textFilter =
     terms.length > 1
-      ? `${ftsFilter}${textMatch} AND LOWER(${COLLAPSE_WHITESPACE_FUNCTION}(${storedText})) LIKE ? ESCAPE '\\'`
+      ? `${ftsFilter}${textMatch} AND ${LOWERCASE_FUNCTION}(${COLLAPSE_WHITESPACE_FUNCTION}(${storedText})) LIKE ? ESCAPE '\\'`
       : `${ftsFilter}${textMatch}`;
   const textParameters = [
     ...(ftsPhrase === null ? [] : [ftsPhrase]),
@@ -92,18 +103,26 @@ export function runMessageSearch(
   const liveCheck = options.checkLive
     ? `(message.rowid % ${SEARCH_LIVE_CHECK_EVERY_ROWS} != 0 OR ${SEARCH_LIVE_FUNCTION}(message.rowid)) AND `
     : "";
-  const parameters = [...textParameters, ...(plan.agentId ? [plan.agentId] : []), ...exclusion.parameters];
+  const parameters = [
+    ...textParameters,
+    NEXT_STEP_NOTICE,
+    ...(plan.agentId ? [plan.agentId] : []),
+    ...exclusion.parameters,
+  ];
   const rows = databaseRows(
     db
       .prepare(
         `WITH matches AS MATERIALIZED (
              SELECT message.rowid AS message_rowid, thread.agent_id, message.created_at, message.ordinal, message.message_id
              FROM projection_thread_messages message
-             ${ftsJoin}
              JOIN projection_threads thread ON thread.thread_id = message.thread_id
              WHERE ${liveCheck}${textFilter}
                AND COALESCE(json_extract(message.message_json, '$.delivery.status'), '') NOT IN ('queued', 'cancelled')
-               AND COALESCE(message.item_type, '') NOT IN ('commentary', '${ROUTINE_QUIET_ANSWER_ITEM_TYPE}', '${AGENT_WELCOME_ITEM_TYPE}', '${CHANNEL_RESUME_ITEM_TYPE}')
+               AND NOT (message.item_type IS '${PLAN_CONTINUATION_ITEM_TYPE}'
+                 AND message.author = 'system' AND message.status = 'completed'
+                 AND json_extract(message.message_json, '$.source') IS 'system'
+                 AND ${storedText} GLOB ?)
+               AND COALESCE(message.item_type, '') NOT IN ('commentary', '${ROUTINE_QUIET_ANSWER_ITEM_TYPE}', '${AGENT_WELCOME_ITEM_TYPE}', '${CHANNEL_RESUME_ITEM_TYPE}', '${USAGE_READING_ITEM_TYPE}')
                AND COALESCE(message.item_type, '') NOT LIKE '${SKILL_EVENT_ITEM_TYPE_PREFIX}%' AND COALESCE(message.item_type, '') NOT LIKE '${ROUTINE_EVENT_ITEM_TYPE_PREFIX}%'
                AND COALESCE(message.item_type, '') NOT LIKE '${ROUTINE_RUN_EVENT_ITEM_TYPE_PREFIX}%'
                AND COALESCE(message.item_type, '') NOT LIKE '${HOSTED_SITE_EVENT_ITEM_TYPE_PREFIX}%'
@@ -133,17 +152,18 @@ export function runMessageSearch(
   const total = rows[0] ? requiredNumberColumn(rows[0], "count") : 0;
   const results = rows.flatMap((row) => {
     const messageJson = optionalStringColumn(row, "message_json");
-    if (messageJson === null) return [];
+    const [message] = messageJson === null ? [] : decodeConversationMessageJson(messageJson);
+    if (!message) return [];
     const taskId = optionalStringColumn(row, "task_id");
     return [
       {
         agentId: requiredStringColumn(row, "agent_id"),
-        message: decodeConversationMessageJson(messageJson),
+        message,
         ...(taskId === null ? {} : { taskId }),
       },
     ];
   });
-  const nextOffset = offset + results.length;
+  const nextOffset = offset + rows.filter((row) => row.message_json !== null).length;
   return {
     results,
     total,

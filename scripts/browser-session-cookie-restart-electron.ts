@@ -1,23 +1,26 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import type { AgentBrowserProfile } from "@openbot/contracts/ipc";
 import { redactText } from "@openbot/logging";
-import { app, BrowserWindow, type Cookie, session, type WebContents, webContents } from "electron";
+import { app, BrowserWindow, type Cookie, session } from "electron";
 import { z } from "zod";
 import { BrowserHost } from "../src/backend/browser-host";
 import { SESSION_COOKIE_LIFETIME_SECONDS } from "../src/backend/browser-session-cookies";
 import { agentBrowserSessionKey } from "../src/backend/browser-state";
 import { runCauseEffect } from "../src/backend/effect-boundary";
+import {
+  argument,
+  fixturePaths,
+  hiddenFixtureWindow,
+  launchFixture,
+  listenOnLoopback,
+  loadedContents,
+  writeFixtureReport,
+} from "./browser-electron-fixture";
 
-const argument = (name: string) => {
-  const value = process.argv.find((item) => item.startsWith(`--${name}=`))?.slice(name.length + 3);
-  if (!value) throw new Error(`Missing ${name}.`);
-  return value;
-};
-const fixtureRoot = argument("fixture-root");
-const reportPath = argument("report-path");
+const { fixtureRoot, reportPath } = fixturePaths();
 const runId = argument("run-id");
 const stage = z.enum(["sign-in", "after-restart"]).parse(argument("stage"));
 
@@ -59,27 +62,16 @@ type ReportDetails =
 const cases: string[] = [];
 let browser: BrowserHost | undefined;
 
-void main().catch((error) => {
-  process.stderr.write(`${redactText(String(error))}\n`);
-  app.exit(1);
-});
+void launchFixture(fixtureRoot, main);
 
 async function main(): Promise<void> {
-  app.setPath("userData", join(fixtureRoot, "profile"));
-  app.setPath("sessionData", join(fixtureRoot, "session"));
-  if (process.platform === "darwin") app.setActivationPolicy("accessory");
   try {
     if (stage === "after-restart")
       cases.push(...reportSchema.parse(JSON.parse(await readFile(reportPath, "utf8"))).cases);
-    await new Promise<void>((resolve, reject) => {
-      server.once("error", reject);
-      server.listen(0, "127.0.0.1", resolve);
-    });
-    const address = server.address();
-    assert(address && typeof address === "object", "Fixture server address missing.");
-    const page = (name: string) => `http://127.0.0.1:${address.port}/${name}`;
+    const fixturePort = await listenOnLoopback(server);
+    const page = (name: string) => `http://127.0.0.1:${fixturePort}/${name}`;
     await app.whenReady();
-    browser = new BrowserHost(newWindow(), join(fixtureRoot, "downloads"), statePath, hostOptions);
+    browser = new BrowserHost(hiddenFixtureWindow(), join(fixtureRoot, "downloads"), statePath, hostOptions);
     const host = browser;
     const openLoaded = async (url: string, open: () => Promise<{ id: string }>) => {
       const loaded = loadedContents(host, url);
@@ -199,33 +191,8 @@ async function cookieNamed(partition: string, name: string): Promise<Cookie> {
   return cookie;
 }
 
-function newWindow(): BrowserWindow {
-  return new BrowserWindow({
-    show: false,
-    width: 1024,
-    height: 768,
-    focusable: false,
-    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
-  });
-}
-
-function loadedContents(host: BrowserHost, url: string): Promise<WebContents> {
-  return new Promise((resolve) => {
-    const check = () => {
-      const contents = webContents.getAllWebContents().find((item) => item.getURL() === url && !item.isLoading());
-      if (!contents) return false;
-      unsubscribe();
-      resolve(contents);
-      return true;
-    };
-    const unsubscribe = host.onChanged(() => void check());
-    check();
-  });
-}
-
 async function writeReport(status: string, extra: ReportDetails = {}): Promise<void> {
-  await mkdir(dirname(reportPath), { recursive: true });
-  await writeFile(reportPath, `${JSON.stringify({ status, runId, cases, ...extra }, null, 2)}\n`);
+  await writeFixtureReport(reportPath, { status, runId, cases, ...extra });
 }
 
 function recordCase(name: string): void {

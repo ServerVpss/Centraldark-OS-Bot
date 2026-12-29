@@ -2,26 +2,34 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/link";
 
 export const messages = {
-  "mobile.link.connectFailed": "OpenBot לא הצליח להתחבר. יש לנסות שוב.",
+  "mobile.link.connectFailed": "{productName} לא הצליח להתחבר. יש לנסות שוב.",
   "mobile.link.invite.signInTitle": "התחברות להצטרפות לשרת הזה",
-  "mobile.link.invite.signInDescription": "יש לסרוק את קוד ה-QR ב-OpenBot במחשב. לאחר מכן אפשר לעיין בהזמנה.",
+  "mobile.link.invite.signInDescription": "יש לסרוק את קוד ה-QR ב-{productName} במחשב. לאחר מכן אפשר לעיין בהזמנה.",
   "mobile.link.invite.cancel": "ביטול ההזמנה",
   "mobile.link.pairing.title": "חיבור הטלפון הזה",
   "mobile.link.pairing.alreadySignedIn": "כבר התחברת. יש להתנתק בהגדרות לפני חיבור חשבון אחר.",
   "mobile.link.pairing.description": "יש להמשיך רק אם ביקשת את קישור Mobile Connect הזה מהמחשב.",
   "mobile.link.pairing.accountService":
-    "הקישור הזה מתחבר לשירות החשבונות בכתובת {origin}, ולא לשירות החשבונות של OpenBot.",
+    "הקישור הזה מתחבר לשירות החשבונות בכתובת {origin}, ולא לשירות החשבונות של {productName}.",
   "mobile.link.pairing.connect": "חיבור",
   "mobile.link.plugin.title": "פתיחת דף התוסף",
-  "mobile.link.plugin.description": "הצגת התוסף הזה באתר של OpenBot.",
+  "mobile.link.plugin.description": "הצגת התוסף הזה באתר של {productName}.",
   "mobile.link.plugin.openFailed": "לא ניתן לפתוח את דף התוסף.",
   "mobile.link.plugin.view": "הצגת התוסף",
+  "mobile.link.email.title": "פתיחת ההודעה במחשב",
+  "mobile.link.email.description": "{productName} לא יכול לפתוח את ההודעה בטלפון הזה כרגע. אפשר לפתוח אותה בדפדפן.",
+  "mobile.link.email.browser": "פתיחה בדפדפן",
+  "mobile.link.email.openFailed": "לא ניתן לפתוח את ההודעה בדפדפן.",
+  "mobile.link.chat.signInTitle": "התחברות לפתיחת הצ׳אט הזה",
+  "mobile.link.chat.signInDescription": "יש לסרוק את קוד ה-QR ב-{productName} במחשב. לאחר מכן הצ׳אט ייפתח.",
+  "mobile.link.chat.noServer": "אינך חבר בשרת {productName} של הצ׳אט הזה.",
+  "mobile.link.chat.localOnly": "הקישור הזה פועל רק במחשב שבו הוא הועתק.",
   "mobile.link.unavailable.title": "הקישור אינו זמין",
   "mobile.link.unavailable.description": "הקישור הזה אינו תקין, אינו זמין עוד או אינו נתמך בנייד.",
   "mobile.link.unavailable.home": "מעבר לדף הבית",
   "mobile.link.template.signInTitle": "התחברות להוספת הסוכן הזה",
   "mobile.link.template.signInDescription":
-    "יש לסרוק את קוד ה-QR ב-OpenBot במחשב. לאחר מכן אפשר לעיין בסוכן לפני שמוסיפים אותו.",
+    "יש לסרוק את קוד ה-QR ב-{productName} במחשב. לאחר מכן אפשר לעיין בסוכן לפני שמוסיפים אותו.",
   "mobile.link.template.loading": "טוען סוכן…",
   "mobile.link.template.creator": "מאת {name}",
   "mobile.link.template.section.instructions": "הוראות",
@@ -33,7 +41,7 @@ export const messages = {
   "mobile.link.template.skill.marketplace": "מיומנות מהחנות, גרסה {version}",
   "mobile.link.template.server.title": "הוספה לשרת",
   "mobile.link.template.server.footer": "מוצגים רק שרתים שבהם יש לך תפקיד של בעלים או מנהל.",
-  "mobile.link.template.server.updateRequired": "יש לעדכן את OpenBot בשרת הזה כדי להוסיף סוכנים משותפים.",
+  "mobile.link.template.server.updateRequired": "יש לעדכן את {productName} בשרת הזה כדי להוסיף סוכנים משותפים.",
   "mobile.link.template.server.none": "כדי להוסיף סוכן משותף צריך להיות בעלים או מנהל של שרת.",
   "mobile.link.template.install.action": "הוספת סוכן",
   "mobile.link.template.install.pending": "מוסיף…",
@@ -43,5 +51,25 @@ export const messages = {
   "mobile.link.template.error.title": "לא ניתן לטעון את הסוכן",
   "mobile.link.template.error.loadFailed": "לא ניתן לקרוא את הסוכן המשותף. יש לנסות שוב.",
   "mobile.link.template.error.unsupported":
-    "השרת הזה לא יכול להוסיף סוכנים משותפים. יש לעדכן את OpenBot במחשב שמריץ את השרת.",
+    "השרת הזה לא יכול להוסיף סוכנים משותפים. יש לעדכן את {productName} במחשב שמריץ את השרת.",
+  "mobile.link.mcpInstall.signInTitle": "התחבר כדי להוסיף את שרת ה-MCP הזה",
+  "mobile.link.mcpInstall.signInDescription":
+    "סרוק את קוד ה-QR ב-{productName} במחשב. אחר כך תוכל לבדוק את שרת ה-MCP לפני שתוסיף אותו.",
+  "mobile.link.mcpInstall.description": "קישור חיצוני מבקש להוסיף את שרת ה-MCP ‏{name} בכתובת {url}.",
+  "mobile.link.mcpInstall.notSaved":
+    "{productName} לא שומר דבר עד שתבדוק את הפרטים ותקיש על הוספה בעמוד הבא. המשך רק אם אתה סומך על הקישור הזה.",
+  "mobile.link.mcpInstall.server.title": "הוספה לשרת",
+  "mobile.link.mcpInstall.server.footer": "מוצגים רק שרתים שבהם אתה יכול לנהל שרתי MCP.",
+  "mobile.link.mcpInstall.server.none":
+    "אינך יכול להוסיף שרתי MCP בשרתים שלך. בקש מבעלים או ממנהל, או עדכן את {productName} בשרת.",
+  "mobile.link.mcpInstall.refused.title": "לא ניתן להוסיף את שרת ה-MCP הזה",
+  "mobile.link.mcpInstall.refused.config": "הקישור הזה פגום או בתבנית ש-{productName} לא יכול לקרוא.",
+  "mobile.link.mcpInstall.refused.name": "בקישור הזה אין שם שרת תקין.",
+  "mobile.link.mcpInstall.refused.stdio":
+    "הקישור הזה מבקש להריץ פקודה. קישורים יכולים להוסיף רק שרתי MCP מרוחקים (HTTP). כדי להוסיף פקודה, הוסף את השרת ידנית בהגדרות השרת.",
+  "mobile.link.mcpInstall.refused.transport":
+    "הקישור הזה משתמש בתעבורת SSE. קישורים יכולים להוסיף רק שרתי MCP שמשתמשים ב-Streamable HTTP.",
+  "mobile.link.mcpInstall.refused.credentials":
+    "הקישור הזה מכיל כותרות או ערכי סביבה, למשל מפתחות. {productName} לא לוקח אותם מקישור. הוסף את השרת ידנית.",
+  "mobile.link.mcpInstall.refused.url": "בקישור הזה אין כתובת שרת http או https תקינה.",
 } as const satisfies PartialTranslation<typeof source>;

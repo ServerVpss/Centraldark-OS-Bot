@@ -1,7 +1,8 @@
-import { AGENT_INSTRUCTION_FILE_NAMES } from "@openbot/contracts/ipc";
+import { AGENT_INSTRUCTION_FILE_NAMES, isAgentMemoryApp } from "@openbot/contracts/ipc";
 import { isDynamicRecord, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
 import {
   agentContextUpdate,
+  externalMemoryUpdate,
   type InstructionsFileText,
   instructionsFileUpdate,
   MEMORY_OFF_UPDATE,
@@ -11,7 +12,7 @@ import {
   savedLoginsUpdate,
   sectionTeammatesUpdate,
 } from "./developer-instructions";
-import { COMPACTION_LANGUAGE_REMINDER, NATURAL_TURN_REMINDER } from "./openbot-personality";
+import { compactionLanguageReminder, NATURAL_TURN_REMINDER } from "./openbot-personality";
 
 export class TurnContext {
   readonly #memories = new Map<string, { current: MemoryContext; delivered: MemoryContext | null }>();
@@ -26,11 +27,12 @@ export class TurnContext {
   readonly #savedLogins = new Map<string, { current: boolean; delivered: boolean | undefined }>();
   readonly #agentContexts = new Map<string, { current: string; delivered: string | undefined }>();
   readonly #styleReminders = new Set<string>();
-  readonly #memoryOff = new Set<string>();
+  readonly #memoryMoved = new Map<string, string>();
   readonly #stopNotes = new Map<string, string>();
   readonly #compacted = new Set<string>();
   readonly #reminded = new Set<string>();
   readonly #restored = new Map<string, InstructionsFileText | null>();
+  readonly #userLanguageSamples = new Map<string, string>();
 
   set(threadId: string, params: unknown, resume: boolean): void {
     if (isDynamicRecord(params) && params.turnStyleReminder === true) this.#styleReminders.add(threadId);
@@ -40,10 +42,10 @@ export class TurnContext {
       const memory = this.#memories.get(threadId);
       if (memory) memory.current = current;
       else this.#memories.set(threadId, { current, delivered: null });
-      this.#memoryOff.delete(threadId);
+      this.#memoryMoved.delete(threadId);
     } else {
       if (this.#memories.get(threadId)?.delivered || (resume && carriesTurnContext(params)))
-        this.#memoryOff.add(threadId);
+        this.#memoryMoved.set(threadId, memoryMovedUpdate(params));
       this.#memories.delete(threadId);
     }
     if (isDynamicRecord(params) && typeof params.savedLogins === "boolean") {
@@ -72,6 +74,13 @@ export class TurnContext {
   take(threadId: string, params: unknown, command = false): string[] {
     if (isDynamicRecord(params) && isString(params.openBotStopNote))
       this.#stopNotes.set(threadId, params.openBotStopNote);
+    if (
+      !command &&
+      isDynamicRecord(params) &&
+      isString(params.userLanguageSample) &&
+      params.userLanguageSample.length > 0
+    )
+      this.#userLanguageSamples.set(threadId, params.userLanguageSample);
     const stopNote = command ? undefined : this.#stopNotes.get(threadId);
     if (stopNote !== undefined) this.#stopNotes.delete(threadId);
     this.#restored.delete(threadId);
@@ -86,17 +95,18 @@ export class TurnContext {
           stopNote ?? null,
           context ? agentContextUpdate(context.delivered, context.current) : null,
           memory ? memoryContextUpdate(memory.delivered, memory.current) : null,
-          this.#memoryOff.has(threadId) ? MEMORY_OFF_UPDATE : null,
+          this.#memoryMoved.get(threadId) ?? null,
           teammates ? sectionTeammatesUpdate(teammates.delivered, teammates.current) : null,
           file ? instructionsFileUpdate(file.delivered, file.current) : null,
           logins ? savedLoginsUpdate(logins.delivered, logins.current) : null,
           this.#styleReminders.has(threadId) ? NATURAL_TURN_REMINDER : null,
-          this.#compacted.has(threadId) ? COMPACTION_LANGUAGE_REMINDER : null,
+          this.#compacted.has(threadId) ? compactionLanguageReminder(this.#userLanguageSamples.get(threadId)) : null,
           isDynamicRecord(params) && isString(params.openBotApiReference) ? params.openBotApiReference : null,
+          isDynamicRecord(params) && isString(params.openBotLocalTime) ? params.openBotLocalTime : null,
         ].filter((block): block is string => block !== null);
     if (memory) memory.delivered = command ? null : memory.current;
     if (!command) {
-      this.#memoryOff.delete(threadId);
+      this.#memoryMoved.delete(threadId);
       if (this.#compacted.delete(threadId)) this.#reminded.add(threadId);
       else this.#reminded.delete(threadId);
     }
@@ -141,7 +151,15 @@ export class TurnContext {
     if (file) file.delivered = sent;
     if (this.#compacted.delete(threadId)) this.#reminded.add(threadId);
     else this.#restored.set(threadId, sent);
-    return [sent ? instructionsFileUpdate(undefined, sent) : null, COMPACTION_LANGUAGE_REMINDER]
+    return this.contextAfterCompaction(threadId);
+  }
+
+  contextAfterCompaction(threadId: string): string {
+    const sent = this.#instructionsFiles.get(threadId)?.current ?? null;
+    return [
+      sent ? instructionsFileUpdate(undefined, sent) : null,
+      compactionLanguageReminder(this.#userLanguageSamples.get(threadId)),
+    ]
       .filter((block): block is string => block !== null)
       .join("\n\n");
   }
@@ -153,16 +171,22 @@ export class TurnContext {
     this.#savedLogins.delete(threadId);
     this.#agentContexts.delete(threadId);
     this.#styleReminders.delete(threadId);
-    this.#memoryOff.delete(threadId);
+    this.#memoryMoved.delete(threadId);
     this.#stopNotes.delete(threadId);
     this.#compacted.delete(threadId);
     this.#reminded.delete(threadId);
     this.#restored.delete(threadId);
+    this.#userLanguageSamples.delete(threadId);
   }
 }
 
 function carriesTurnContext(params: unknown): boolean {
   return isDynamicRecord(params) && "sectionTeammates" in params;
+}
+
+function memoryMovedUpdate(params: unknown): string {
+  const app = isDynamicRecord(params) ? params.memoryApp : undefined;
+  return isAgentMemoryApp(app) ? externalMemoryUpdate(app) : MEMORY_OFF_UPDATE;
 }
 
 function readMemoryContext(params: unknown): MemoryContext | null {

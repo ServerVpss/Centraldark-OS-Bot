@@ -2,11 +2,19 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/vault";
 
 export const messages = {
+  "vault.cardLimit.payment": "Límite por pago (USD)",
+  "vault.cardLimit.day": "Límite por día (USD)",
+  "vault.cardLimit.overDay": "Es más que el límite diario.",
+  "vault.cardLimit.underPayment": "Es menos que este pago.",
+  "vault.cardPayment.title": "¿Pagar {amount} a {site}?",
+  "vault.cardPayment.noAmount": "¿Pagar a {site}?",
+  "vault.cardPayment.alwaysBody":
+    "Los agentes usan {card} en {site} y en los demás sitios aprobados sin preguntar, hasta estos límites. Para los demás pagos, te seguirán preguntando en el chat.",
   "vault.near.tab": "Cripto",
   "vault.near.name": "Cartera cripto",
   "vault.near.open": "Abrir cartera cripto",
   "vault.near.connect": "Conectar",
-  "vault.near.signedOut": "Inicia sesión en OpenBot para configurar la cartera cripto.",
+  "vault.near.signedOut": "Inicia sesión en {productName} para configurar la cartera cripto.",
   "vault.near.paused": "En pausa",
   "vault.near.failed": "No se pudo cambiar la cartera cripto.",
   "vault.near.waiting": "Esperando tu firma en el navegador…",
@@ -14,7 +22,7 @@ export const messages = {
   "vault.near.openAgain": "Abrir de nuevo",
   "vault.near.signature.label": "Firmas en el navegador",
   "vault.near.signature.register": "Crear tu llave de acceso",
-  "vault.near.signature.registerDetail": "Solo en tus dispositivos. OpenBot nunca la tiene.",
+  "vault.near.signature.registerDetail": "Solo en tus dispositivos. {productName} nunca la tiene.",
   "vault.near.signature.create": "Aprobar la nueva cartera",
   "vault.near.signature.createDetail":
     "Todos los agentes pueden pagar hasta {amount} al día. Puedes cambiarlo más tarde.",
@@ -40,7 +48,7 @@ export const messages = {
     "Tu navegador no nos indicó si esta llave de acceso tiene copia de seguridad. Comprueba que tu gestor de llaves de acceso la sincroniza.",
   "vault.near.backup.notChecked": "Copia de seguridad sin comprobar",
   "vault.near.backup.noCopy":
-    "OpenBot no guarda ninguna copia de tu llave de acceso. Solo tú puedes firmar para esta cartera.",
+    "{productName} no guarda ninguna copia de tu llave de acceso. Solo tú puedes firmar para esta cartera.",
   "vault.near.backup.checked": "Comprobada el {date}",
   "vault.near.backup.check": "Comprobar copia",
   "vault.near.backup.checkAgain": "Comprobar de nuevo",
@@ -109,7 +117,7 @@ export const messages = {
   "vault.near.disconnect": "Desconectar",
   "vault.near.disconnectTitle": "¿Desconectar la cartera cripto?",
   "vault.near.disconnectDescription":
-    "Los agentes ya no podrán pagar desde esta cartera y OpenBot la olvidará. Los fondos se quedan en la cartera en NEAR Intents.",
+    "Los agentes ya no podrán pagar desde esta cartera y {productName} la olvidará. Los fondos se quedan en la cartera en NEAR Intents.",
   "vault.near.payment": "{amount} {symbol}",
   "vault.near.overLimit": "Supera el límite diario",
   "vault.near.approve": "Aprobar",

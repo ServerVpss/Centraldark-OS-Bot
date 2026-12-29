@@ -4,10 +4,12 @@ import {
   type DashboardCard,
   DashboardRefusal,
   type DashboardSnapshot,
+  withRefreshedDashboardCard,
 } from "@openbot/contracts/ipc";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useCallback } from "react";
+import { Alert } from "react-native";
 import { showFailureAlert } from "@/features/analytics/failure-reports";
 import { useQueryScope } from "@/features/auth/context/mobile-session-context";
 import { appendComposerDraft } from "@/features/chat/model/composer-drafts";
@@ -67,15 +69,16 @@ export function beforeCardId(ids: readonly string[], id: string): string | null 
 }
 
 function dashboardUpdatePrompt(card: DashboardCard): string {
-  return currentText().t("mobile.server.dashboard.askUpdatePrompt", { title: card.title, id: card.id });
+  return currentText().t("dashboard.askUpdate.prompt", { title: card.title, id: card.id });
 }
 
 export function useDashboard(serverId: string) {
   const queryScope = useQueryScope();
   const queryClient = useQueryClient();
-  const { loadDashboard, changeDashboard } = useMobileWorkspaceActions();
+  const { loadDashboard, changeDashboard, refreshDashboardCard } = useMobileWorkspaceActions();
   const server = useMobileWorkspaceSelector((workspace) => workspace.servers.find((item) => item.id === serverId));
   const supported = useMobileWorkspaceSelector((workspace) => workspace.canUseDashboard(serverId));
+  const canRefresh = useMobileWorkspaceSelector((workspace) => workspace.canRefreshDashboardCard(serverId));
   const online = showsOnline(server);
   const queryKey = queryKeys.serverDashboard(queryScope, serverId);
   const query = useQuery({
@@ -106,8 +109,8 @@ export function useDashboard(serverId: string) {
         showFailureAlert(
           error,
           "other",
-          t("mobile.server.dashboard.changeFailed"),
-          errorMessage(error, t("mobile.server.dashboard.tryAgain")),
+          t("dashboard.error.change"),
+          errorMessage(error, t("dashboard.error.tryAgain")),
         );
       }
     },
@@ -129,5 +132,25 @@ export function useDashboard(serverId: string) {
     [serverId],
   );
 
-  return { server, online, supported, query, remove, move, askUpdate };
+  const refreshCard = useCallback(
+    async (card: DashboardCard) => {
+      const { t, errorMessage } = currentText();
+      try {
+        const { ok, card: saved } = await refreshDashboardCard(card.id, serverId);
+        if (saved) {
+          queryClient.setQueryData<DashboardSnapshot>(queryKeys.serverDashboard(queryScope, serverId), (snapshot) =>
+            snapshot ? withRefreshedDashboardCard(snapshot, card, saved) : undefined,
+          );
+        }
+        if (!ok) Alert.alert(t("common.refreshFailed"), card.title);
+        return ok;
+      } catch (error) {
+        showFailureAlert(error, "other", t("common.refreshFailed"), errorMessage(error, t("dashboard.error.tryAgain")));
+        return false;
+      }
+    },
+    [serverId, refreshDashboardCard, queryClient, queryScope],
+  );
+
+  return { server, online, supported, query, remove, move, askUpdate, canRefresh, refreshCard };
 }

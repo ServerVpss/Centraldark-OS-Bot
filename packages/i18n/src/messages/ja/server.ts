@@ -2,6 +2,11 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/server";
 
 export const messages = {
+  "server.mcp.place": "アプリの実行場所",
+  "server.mcp.placeLocal": "このサーバーのコンピューター",
+  "server.mcp.placeLocalHint": "ローカルアドレスを使用します。ほかのコンピューターからは接続できません。",
+  "server.mcp.placeRemote": "別のコンピューターまたはクラウド",
+  "server.mcp.relayHint": "リクエストと返信は {productName} を経由します。{productName} はそれらを保存しません。",
   "server.connection.planEnded": "{name} のプランが終了しました",
   "server.connection.wakeFailed": "{name} を起動できませんでした",
   "server.connection.startTimeout": "{name} が時間内に起動しませんでした",
@@ -10,14 +15,14 @@ export const messages = {
   "server.connection.moving": "{name} を {plan} に移行中",
   "server.connection.startProgress": "{step} · {time}",
   "server.connection.providerLimit":
-    "クラウドプロバイダーが現在新しい起動を制限しています。OpenBot はまもなく再試行します。",
+    "クラウドプロバイダーが現在新しい起動を制限しています。{productName} はまもなく再試行します。",
   "server.connection.updating": "{name} を更新しています",
   "server.connection.loading": "{name} を読み込んでいます",
   "server.connection.connecting": "{name} に接続しています",
   "server.connection.reconnecting": "{name} に再接続しています",
   "server.connection.unreachable": "{name} に接続できません",
   "server.connection.unreachableHint":
-    "そのコンピューターの電源が入っていて OpenBot が開いていることを確認してください。問題がなければ、別のネットワークを試してください。",
+    "そのコンピューターの電源が入っていて {productName} が開いていることを確認してください。問題がなければ、別のネットワークを試してください。",
   "server.connection.blocked": "{name} で対応が必要です",
   "server.connection.nextRetry": "{seconds} 秒後に再試行します。",
   "server.connection.wakeHint": "このワークスペースを使用するか、「再試行」を選択してサーバーを起動してください。",
@@ -25,23 +30,32 @@ export const messages = {
   "server.connection.loadingHint": "このサーバーの読み込み中に、別のサーバーを選択できます。",
   "server.connection.cachedHint":
     "読み込み済みのコンテンツと下書きは保持されます。再接続後にサーバーの操作が再開されます。",
+  "server.connection.waitingMessages": { other: "{name} が復帰したら {count} 件のメッセージを送信します。" },
+  "server.connection.editWaiting": "下書きに移動",
+  "server.connection.offlineReason":
+    "コンピュータがスリープ中か電源オフ、または {productName} が閉じている可能性があります。復帰すると {productName} が自動的に再接続します。",
+  "server.connection.offlineOwnerStep":
+    "Mac または Windows の場合は、そのコンピュータの {productName} の設定で「{setting}」をオンにしてください。「{publish}」がオンになっていることも確認してください。",
+  "server.connection.offlineMemberStep": "オフラインのままの場合は、所有者に起動を依頼してください。",
+  "server.connection.lastOnline": "最終オンライン: {time}",
   "server.connection.computerOffline":
-    "{name} はオフラインです。そのコンピューターの電源が入っていて OpenBot が開いていること、また「サーバーの設定」>「メンバー」で「このサーバーを公開」がオンになっていることを確認してください。",
+    "{name} はオフラインです。そのコンピューターの電源が入っていて {productName} が開いていること、また「サーバーの設定」>「メンバー」で「このサーバーを公開」がオンになっていることを確認してください。",
   "server.connection.conversationFailed": "会話を読み込めませんでした。もう一度お試しください。",
   "server.connection.panelsFailed": "一部のワークスペースパネルを読み込めませんでした。もう一度お試しください。",
   "server.connection.retry": "再試行",
   "server.connection.manage": "設定を開く",
+  "server.connection.switchAccount": "アカウントを切替",
   "server.connection.restored": "{name} への接続が回復しました",
   "server.connection.details": "詳細",
 
   "server.status.steps": "接続の手順",
-  "server.status.updateCause": "{name} は OpenBot {version} をインストールするために再起動しています。",
-  "server.status.updateCauseNoVersion": "{name} は OpenBot のアップデートをインストールするために再起動しています。",
-  "server.status.wakeCause": "{name} は停止していました。OpenBot がもう一度起動します。",
+  "server.status.updateCause": "{name} は {productName} {version} をインストールするために再起動しています。",
+  "server.status.updateCauseNoVersion": "{name} は {productName} のアップデートをインストールするために再起動しています。",
+  "server.status.wakeCause": "{name} は停止していました。{productName} がもう一度起動します。",
   "server.status.connectCause": "このアプリは {name} に接続しています。",
   "server.status.connectionCause": "このアプリは {name} との接続を失いました。自動的に再接続します。",
   "server.status.stepUpdate": "アップデートをインストール",
-  "server.status.stepUpdateDetail": "OpenBot が停止し、アップデートをインストールして、もう一度起動します。",
+  "server.status.stepUpdateDetail": "{productName} が停止し、アップデートをインストールして、もう一度起動します。",
   "server.status.stepWake": "サーバーを起動",
   "server.status.stepWakeDetail": "数分かかることがあります。",
   "server.status.stepConnect": "接続",
@@ -49,8 +63,8 @@ export const messages = {
   "server.status.stepLoad": "ワークスペースを読み込む",
   "server.status.stepLoadDetail": "エージェントとチャットをサーバーから読み込みます。",
   "server.status.elapsed": "経過時間: {time}",
-  "server.compatibility.updateClientTitle": "この OpenBot アプリを更新してください",
-  "server.compatibility.updateHostTitle": "{name} の OpenBot を更新してください",
+  "server.compatibility.updateClientTitle": "この {productName} アプリを更新してください",
+  "server.compatibility.updateHostTitle": "{name} の {productName} を更新してください",
   "server.compatibility.unsafeDataTitle": "ホストが安全でないデータを返しました",
   "server.compatibility.cannotConnectTitle": "{name} に接続できません",
   "server.compatibility.safeModeTitle": "{name} が起動しません",
@@ -59,7 +73,7 @@ export const messages = {
   "server.compatibility.updateHostDescription":
     "ホストはこのアプリより古いプロトコルにのみ対応しています。ホストを更新してから、もう一度お試しください。",
   "server.compatibility.unsafeDataDescription":
-    "既知のペイロードが無効だったため、OpenBot はこの接続を停止しました。現在のワークスペースのデータは変更されていません。",
+    "既知のペイロードが無効だったため、{productName} はこの接続を停止しました。現在のワークスペースのデータは変更されていません。",
   "server.compatibility.clientVersion": "クライアントのバージョン",
   "server.compatibility.hostVersion": "ホストのバージョン",
   "server.compatibility.negotiatedProtocol": "ネゴシエートされたプロトコル",
@@ -86,9 +100,9 @@ export const messages = {
   "server.join.account": "アカウント",
   "server.join.emailBound": "この招待は、宛先のメールアドレスの受信者だけが使用できます。",
   "server.join.unknownDate": "不明",
-  "server.add.title": "外部サーバーで OpenBot を 24 時間 365 日実行",
+  "server.add.title": "外部サーバーで {productName} を 24 時間 365 日実行",
   "server.add.description":
-    "OpenBot サーバーは、コンピューターの電源が切れていてもエージェントとルーティンを動かし続けます。インフラと保守は私たちが担当するため、技術的な設定なしでサーバーをすぐに使えます。",
+    "{productName} サーバーは、コンピューターの電源が切れていてもエージェントとルーティンを動かし続けます。インフラと保守は私たちが担当するため、技術的な設定なしでサーバーをすぐに使えます。",
   "server.add.billing.label": "請求期間",
   "server.add.currency.label": "通貨",
   "server.add.billing.monthly": "月払い",
@@ -120,14 +134,14 @@ export const messages = {
   "server.local.creating": "サーバーを作成中…",
   "server.local.createFailed": "サーバーを作成できませんでした。",
   "server.local.createFailedRetry":
-    "問題が発生しました。もう一度お試しください。再び失敗する場合は、OpenBot を再起動してください。",
+    "問題が発生しました。もう一度お試しください。再び失敗する場合は、{productName} を再起動してください。",
   "server.local.limitReached":
     "このコンピューターに作成できるサーバーは最大 {limit} 台です。新しく作成するには、1 台を削除してください。",
   "server.local.deleteConfirmTitle": "{name} を削除しますか？",
   "server.local.deleteConfirmDescription":
-    "OpenBot はサーバーを停止し、エージェント、チャット、ファイルをゴミ箱に移動します。",
+    "{productName} はサーバーを停止し、エージェント、チャット、ファイルをゴミ箱に移動します。",
   "server.local.deleteDefaultDescription":
-    "OpenBot は再起動します。データベース、チャット、エージェントのフォルダは 30 日間保管した後、システムのゴミ箱に移動します。共有ファイル、ダウンロード、他のサーバーはそのまま残ります。",
+    "{productName} は再起動します。データベース、チャット、エージェントのフォルダは 30 日間保管した後、システムのゴミ箱に移動します。共有ファイル、ダウンロード、他のサーバーはそのまま残ります。",
   "server.local.pairingHost": "Mobile Connect は {name} を使用します。",
   "server.local.pairingUnavailable":
     "自分が所有するサーバーを選択してスマートフォンをペアリングするか、スマートフォンでサインインしてください。",
@@ -135,17 +149,17 @@ export const messages = {
   "server.local.retention": "削除後 30 日間はこのサーバーを復元できます。",
   "server.local.restore": "サーバーを復元",
   "server.local.restoreDescription":
-    "OpenBot はローカルファイルを復元して再起動します。メンバーの再招待が必要な場合があります。",
+    "{productName} はローカルファイルを復元して再起動します。メンバーの再招待が必要な場合があります。",
   "server.local.discard": "ゴミ箱に移動",
   "server.local.discardDescription":
-    "ファイルを今すぐシステムのゴミ箱に移動します。以後、OpenBot でこのサーバーを復元できなくなります。",
+    "ファイルを今すぐシステムのゴミ箱に移動します。以後、{productName} でこのサーバーを復元できなくなります。",
   "server.local.deleting": "サーバーを削除中…",
   "server.local.deletedTitle": "{name} を削除しました",
   "server.install.title": "別のコンピューター上の新しいサーバー",
   "server.install.description":
-    "このコマンドを、自分が所有する Linux コンピューターまたは VPS で実行してください。OpenBot をインストールし、サーバーをこのアカウントに追加します。",
+    "このコマンドを、自分が所有する Linux コンピューターまたは VPS で実行してください。{productName} をインストールし、サーバーをこのアカウントに追加します。",
   "server.install.making": "このアカウント用のコマンドを作成しています…",
-  "server.install.failed": "OpenBot はコマンドを作成できませんでした。インターネット接続を確認してください。",
+  "server.install.failed": "{productName} はコマンドを作成できませんでした。インターネット接続を確認してください。",
   "server.install.copyForAgent": "AI エージェント用にコピー",
   "server.install.expiresIn": "1 回だけ使えます。{time} 後に期限切れになります。",
   "server.install.newCommand": "新しいコマンド",
@@ -155,10 +169,10 @@ export const messages = {
   "server.install.offline": "{name} はオフラインです。",
   "server.install.expired": "このコマンドは期限切れです。新しいコマンドを作成してください。",
   "server.install.agentPrompt":
-    'この Linux サーバーに OpenBot をインストールし、私の OpenBot アカウントにサインインさせてください。\nこのコマンドを root で実行してください。質問はなく、数分かかります:\n\n{command}\n\n最後に "OpenBot is connected to your account." という行が出力され、終了コード 0 で終わります。\nこのコマンドは 15 分間、1 回だけ使えます。どこにも保存しないでください。',
+    'この Linux サーバーに {productName} をインストールし、私の {productName} アカウントにサインインさせてください。\nこのコマンドを root で実行してください。質問はなく、数分かかります:\n\n{command}\n\n最後に "{productName} is connected to your account." という行が出力され、終了コード 0 で終わります。\nこのコマンドは 15 分間、1 回だけ使えます。どこにも保存しないでください。',
   "server.install.setUpWithAgent": "エージェントで設定",
   "server.install.sshAgentPrompt":
-    "SSH で私の Linux サーバーに接続し、OpenBot をサーバーとしてインストールしてください。\n\nSSH アドレス (user@host):",
+    "SSH で私の Linux サーバーに接続し、{productName} をサーバーとしてインストールしてください。\n\nSSH アドレス (user@host):",
   "server.add.limit.title": "このアカウントのサーバー数が上限に達しています",
   "server.add.limit.description": {
     other:
@@ -178,17 +192,17 @@ export const messages = {
   "server.hosted.defaultName": "クラウドサーバー",
   "server.hosted.defaultNameNumbered": "クラウドサーバー {number}",
   "server.hosted.step.create": "マシンを作成",
-  "server.hosted.step.start": "OpenBot を起動",
+  "server.hosted.step.start": "{productName} を起動",
   "server.hosted.step.connect": "アカウントに接続",
   "server.hosted.detail.create.reserve": "専用のマシンを確保しています",
-  "server.hosted.detail.create.copy": "OpenBot をマシンにコピーしています",
+  "server.hosted.detail.create.copy": "{productName} をマシンにコピーしています",
   "server.hosted.detail.create.key": "一度だけ使えるサインインキーを追加しています",
   "server.hosted.detail.start.boot": "マシンの電源を入れています",
   "server.hosted.detail.start.restore": "データを復元中",
   "server.hosted.detail.start.moveSave": "データを保存中",
   "server.hosted.detail.start.moveCopy": "新しいマシンにデータをコピー中",
-  "server.hosted.detail.start.app": "OpenBot を起動しています",
-  "server.hosted.detail.start.wait": "OpenBot の応答を待っています",
+  "server.hosted.detail.start.app": "{productName} を起動しています",
+  "server.hosted.detail.start.wait": "{productName} の応答を待っています",
   "server.hosted.detail.connect.signIn": "あなたのアカウントでサインインしています",
   "server.hosted.detail.connect.publish": "サーバーをアカウントに追加しています",
   "server.hosted.detail.connect.check": "接続を確認しています",
@@ -254,7 +268,7 @@ export const messages = {
   "server.plan.deletedOn": "{date}に削除",
   "server.plan.dialogTitle": "エージェントを失わないで",
   "server.plan.dialogDescription":
-    "{name}はプランが終了したため停止しました。{date}に、OpenBotはエージェントとそのすべてのチャットとファイルを削除します。",
+    "{name}はプランが終了したため停止しました。{date}に、{productName}はエージェントとそのすべてのチャットとファイルを削除します。",
   "server.plan.dialogDaysLeft": {
     other: "残り{count}日",
   },
@@ -288,13 +302,13 @@ export const messages = {
   "server.settings.identityLocalOnly":
     "このサーバーの名前とロゴは、サーバーを実行しているコンピューターでのみ変更できます。",
   "server.settings.publicationLocalOnly": "公開設定はローカルサーバーでのみ変更できます。",
-  "server.compatibility.versionMismatchTitle": "{name} の OpenBot のバージョンが異なります",
+  "server.compatibility.versionMismatchTitle": "{name} の {productName} のバージョンが異なります",
   "server.compatibility.versionMismatchDescription":
     "この接続はプロトコル {protocol} を使用しています。一部の新しい機能は使用できない場合があります。クライアント {clientVersion}、ホスト {hostVersion}。",
   "server.compatibility.versionMismatchUpdateHostDescription":
-    "すべての機能を使うには、{name} の OpenBot を更新してください。この接続はプロトコル {protocol} を使用しています。クライアント {clientVersion}、ホスト {hostVersion}。",
+    "すべての機能を使うには、{name} の {productName} を更新してください。この接続はプロトコル {protocol} を使用しています。クライアント {clientVersion}、ホスト {hostVersion}。",
   "server.compatibility.versionMismatchUpdateClientDescription":
-    "すべての機能を使うには、この OpenBot アプリを更新してください。この接続はプロトコル {protocol} を使用しています。クライアント {clientVersion}、ホスト {hostVersion}。",
+    "すべての機能を使うには、この {productName} アプリを更新してください。この接続はプロトコル {protocol} を使用しています。クライアント {clientVersion}、ホスト {hostVersion}。",
   "server.connection.failedTitle": "接続に失敗しました",
   "server.connection.failedDescription":
     "このサーバーに接続できませんでした。ホストがオンラインであることを確認して、もう一度お試しください。",
@@ -313,7 +327,7 @@ export const messages = {
   "server.settings.desktopDescription": "このサーバーのデスクトップを設定、または接続します。",
   "server.settings.storageTitle": "ストレージ",
   "server.settings.storageDescription":
-    "OpenBot がこのサーバーのディスクに保存しているものを確認し、空き容量を増やします。",
+    "{productName} がこのサーバーのディスクに保存しているものを確認し、空き容量を増やします。",
   "server.settings.hostedSitesTitle": "サイト",
   "server.settings.hostedSitesDescription": "このサーバーのエージェントが openbot.site に公開した静的サイト。",
   "server.settings.importTitle": "インポート",
@@ -350,9 +364,9 @@ export const messages = {
   "server.settings.nameTooLong": "{limit} 文字以内で入力してください。",
   "server.settings.actionFailedTitle": "サーバーの操作に失敗しました",
   "server.settings.actionFailed": "サーバーの操作に失敗しました。",
-  "server.settings.imageReadFailed": "OpenBot はこの画像を読み込めませんでした。",
+  "server.settings.imageReadFailed": "{productName} はこの画像を読み込めませんでした。",
   "server.settings.copyFailedTitle": "コピーに失敗しました",
-  "server.settings.copyFailed": "OpenBot はこの値をコピーできませんでした。",
+  "server.settings.copyFailed": "{productName} はこの値をコピーできませんでした。",
   "server.settings.unavailableTitle": "サーバーの設定を利用できません",
   "server.settings.reset": "リセット",
   "server.settings.unsavedChanges": "未保存の変更",
@@ -366,6 +380,10 @@ export const messages = {
   "server.settings.experimentalCrm": "CRM",
   "server.settings.experimentalCrmDescription":
     "オーナーと管理者に CRM ページを表示し、エージェントが CRM を読めるようにして、Stripe と同期します。オフにしてもデータは残ります。",
+  "server.settings.appStudio": "App Studio",
+  "server.settings.appStudioDescription":
+    "このサーバーのすべてのメンバーに App Studio を表示します。チャットでアプリを作れます。オフにしてもアプリは残ります。ほかのコンピューターのメンバーには、次に接続したときに反映されます。",
+  "server.settings.appStudioLoadFailed": "このサーバーの App Studio の設定を読み込めませんでした。",
   "server.settings.backgroundCompaction": "バックグラウンド圧縮",
   "server.settings.backgroundCompactionDescription":
     "Claude と Pi のエージェントは作業中に圧縮を準備するため、長いチャットが圧縮を待ちません。準備した圧縮ごとにモデル呼び出しが 1 回増えます。",
@@ -404,7 +422,7 @@ export const messages = {
   "server.settings.appearanceColorOption": "サーバーの色: {color}",
   "server.settings.appearanceReset": "形と色をリセット",
   "server.settings.access": "アクセス",
-  "server.companySignIn.desktopOnly": "シングルサインオンは OpenBot デスクトップアプリで設定します。",
+  "server.companySignIn.desktopOnly": "シングルサインオンは {productName} デスクトップアプリで設定します。",
   "server.settings.publish": "このサーバーを公開",
   "server.settings.published": "サーバーは公開されています",
   "server.settings.setUpDesktopTitle": "リモートデスクトップを設定",
@@ -462,7 +480,7 @@ export const messages = {
   },
   "server.settings.agentLimitDefault": "デフォルト ({count})",
   "server.settings.agentLimitOldApps":
-    "このサーバーのエージェントが {count} 個を超えると、最新ではない OpenBot アプリは更新するまでこのサーバーに接続できません。",
+    "このサーバーのエージェントが {count} 個を超えると、最新ではない {productName} アプリは更新するまでこのサーバーに接続できません。",
   "server.settings.agentLimitLoadFailed": "このサーバーのエージェント上限を読み込めませんでした。",
   "server.settings.mediaApprovalCredits": "次の値を超えたら確認",
   "server.settings.mediaApprovalCreditsUnit": "クレジット",
@@ -478,6 +496,9 @@ export const messages = {
   "server.settings.memoryReviewOff": "オフ",
   "server.settings.memoryReviewTurns": { other: "{count} ターンごと" },
   "server.settings.memoryReviewLoadFailed": "メモリーの見直しの設定を読み込めませんでした。",
+  "server.settings.skillLimit": "エージェントごとのスキル数",
+  "server.settings.skillLimitDescription": "このサーバーの各エージェントが持てるスキルの数です。",
+  "server.settings.skillLimitLoadFailed": "このサーバーのスキル数の上限を読み込めませんでした。",
   "server.settings.skillLearning": "スキル学習",
   "server.settings.skillLearningDescription": "このサーバーのエージェントが学んだことをスキルとして保存するかどうか。",
   "server.settings.skillLearningAutomatic": "自動",
@@ -493,6 +514,8 @@ export const messages = {
     "メンバーが使えるエージェントを選びます。メンバーには、全員と自分のロールのうち最も高いアクセス権が適用されます。オーナーと管理者はすべてのエージェントを使えます。",
   "server.settings.remoteOnline": "ホストはオンラインです。公開設定はオーナーが管理しています。",
   "server.settings.remoteOffline": "ホストはオフラインです。公開設定はオーナーが管理しています。",
+  "server.settings.thisComputerPublication":
+    "サインインしている間、{productName} はこのコンピューター上のサーバーを公開します。",
   "server.settings.reachable": "オンラインでアクセスできます。招待されたユーザーのみがサインインできます。",
   "server.settings.notReachable": "オンラインでアクセスできません。既存のメンバーと招待はそのまま残ります。",
   "server.settings.notPublished": "オンラインでアクセスできません。",
@@ -509,14 +532,24 @@ export const messages = {
   "server.settings.hostKeyChanged": "最終変更",
   "server.settings.hostKeyChangedDescription": "{date}。以前のキーと新しいキーの両方がこの変更に署名しました。",
   "server.settings.hostKeyOwnerOnly": "サーバーキーを変更できるのはオーナーだけです。",
+  "server.settings.newServerTitle": "新しいサーバーにする",
+  "server.settings.newServerDescription":
+    "このコンピューターが移行アシスタントなどで別のコンピューターからコピーされ、2 台のコンピューターが互いのサーバーを表示しない場合に使います。",
+  "server.settings.newServerAction": "新しいサーバーにする",
+  "server.settings.newServerConfirmTitle": "このコンピューターを新しいサーバーにしますか？",
+  "server.settings.newServerConfirmDescription":
+    "このコンピューターに新しいサーバー ID が作成されます。エージェント、チャット、ファイルはこのコンピューターに残ります。古いサーバーは、メンバー、招待、クレジット、公開済みのサイト、Webhook リンク、他のサーバーとのリンク、Slack・Discord・Telegram との接続とともにもう一方のコンピューターに残ります。新しいサーバーでは、メンバーの招待、サイトの公開、サーバーとチャットアプリの接続をもう一度行ってください。",
+  "server.settings.newServerDone": "このコンピューターは新しいサーバーになりました",
   "server.settings.removeTitle": "サーバーを削除",
   "server.settings.removeDescription":
     "すべてのメンバーについて、このサーバーをアカウントサービスから削除します。サーバーのコンピューターが使えなくなったときに使います。",
   "server.settings.removeConfirmTitle": "{name} を削除しますか？",
   "server.settings.removeConfirmDescription":
-    "すべてのメンバーについてサーバーをアカウントサービスから削除し、リモートアクセスを終了します。そのコンピューター上のファイルとチャットはそのまま残ります。再び使うには、そのコンピューターから登録してください。",
+    "サーバーがあなたのアカウントから削除され、すべてのデバイスとすべてのメンバーで使えなくなり、リモートアクセスも終了します。そのコンピューター上のファイルとチャットはそのまま残ります。再び使うには、そのコンピューターの {productName} アプリの「サーバーの設定」>「メンバー」で「このサーバーを公開」をオンにしてください。そのコンピューターに {productName} のウィンドウがない場合は、そこで openbot mobile-connect を実行してください。ほかのメンバーには新しい招待が必要です。",
   "server.settings.removing": "削除中…",
   "server.settings.removedTitle": "{name} を削除しました",
+  "server.settings.removedDescription":
+    "再び使うには、そのコンピューターの {productName} アプリの「サーバーの設定」>「メンバー」で「このサーバーを公開」をオンにしてください。そのコンピューターに {productName} のウィンドウがない場合は、そこで openbot mobile-connect を実行してください。",
   "server.settings.leaveTitle": "サーバーから退出",
   "server.settings.leaveDescription":
     "サーバーリストからこのサーバーを削除します。サーバーと他のメンバーはそのまま残ります。",
@@ -531,7 +564,7 @@ export const messages = {
   "server.settings.restartTitle": "再起動",
   "server.settings.restarting": "再起動中…",
   "server.settings.restartedTitle": "{name} を再起動しています",
-  "server.settings.restartHiddenDescription": "サーバーが戻ると、OpenBot は自動で再接続します。",
+  "server.settings.restartHiddenDescription": "サーバーが戻ると、{productName} は自動で再接続します。",
   "server.settings.restartHide": "隠す",
   "server.settings.restartProgressTitle": "{name} を再起動しています",
   "server.settings.restartProgressDescription": "{time} · 通常は約 1 分です。このウィンドウは隠せます。",
@@ -620,8 +653,18 @@ export const messages = {
   "server.invite.full": {
     other: "このサーバーのメンバーは上限の {count} 人です。新しい人を招待するには、メンバーを削除してください。",
   },
+  "server.invite.planFull": {
+    other:
+      "このサーバーのプランのメンバー数は、オーナーを含めて {count} 人までです。さらに招待するには、「お支払い」でプランを変更してください。",
+  },
+  "server.invite.planFullAskOwner": {
+    other:
+      "このサーバーのプランのメンバー数は、オーナーを含めて {count} 人までです。さらに招待するには、オーナーにプランの変更を依頼してください。",
+  },
+  "server.invite.planFullLicense":
+    "ライセンスのユーザーに空きがないため、新しい人を招待するとライセンスにもユーザーが 1 人追加されます。",
   "server.invite.qrLabel": "招待の QR コード",
-  "server.invite.qrDescription": "OpenBot Mobile でこのコードをスキャンすると、このサーバーに参加できます。",
+  "server.invite.qrDescription": "{productName} Mobile でこのコードをスキャンすると、このサーバーに参加できます。",
   "server.invite.accepted": "招待が承諾されました",
   "server.invite.expired": "招待の期限が切れました",
   "server.invite.sent": "招待を送信しました",
@@ -629,7 +672,7 @@ export const messages = {
   "server.invite.acceptedDescription":
     "メンバーがこのサーバーに参加しました。別のユーザーを招待するには、新しいリンクを作成してください。",
   "server.invite.expiredDescription": "ユーザーを招待するには、新しいリンクを作成してください。",
-  "server.invite.linkReadyDescription": "リンクを共有するか、OpenBot Mobile で QR コードをスキャンしてください。",
+  "server.invite.linkReadyDescription": "リンクを共有するか、{productName} Mobile で QR コードをスキャンしてください。",
   "server.invite.pendingTitle": "保留中の招待",
   "server.invite.pendingCount": "保留中 {total} 件",
   "server.invite.noPending": "保留中の招待はありません。",
@@ -654,7 +697,7 @@ export const messages = {
   "server.desktop.connectionUnavailable": "接続を利用できません",
   "server.desktop.hostOffline": "ホストはオフラインです",
   "server.desktop.hostOfflineDescription": "デスクトップを開く前に、ホストに再接続してください。",
-  "server.desktop.hostUpdateDescription": "リモート操作を使用するには、ホストの OpenBot を更新してください。",
+  "server.desktop.hostUpdateDescription": "リモート操作を使用するには、ホストの {productName} を更新してください。",
   "server.desktop.serviceAvailable": "サービスを利用できます",
   "server.desktop.serviceNotReady": "サービスの準備ができていません",
   "server.desktop.serviceNotReadyDescription":
@@ -668,7 +711,7 @@ export const messages = {
   "server.desktop.accessMembers": "すべてのメンバー",
   "server.desktop.askLabel": "このコンピューターで確認する",
   "server.desktop.askDescription":
-    "各セッションは、このコンピューターの前にいるユーザーが許可するまで待機します。30 秒以内に応答がない場合、OpenBot は拒否します。",
+    "各セッションは、このコンピューターの前にいるユーザーが許可するまで待機します。30 秒以内に応答がない場合、{productName} は拒否します。",
   "server.desktop.activeTitle": "アクティブなリモートデスクトップセッション: {active}",
   "server.desktop.activeDescription": "すべてのセッションをすぐに終了します。メンバーは再度リクエストできます。",
   "server.desktop.stopAll": "すべてのリモート操作を停止",
@@ -680,9 +723,9 @@ export const messages = {
   "server.settings.providersSwitchNote": "AI プロバイダーを管理するには {name} に切り替えてください。",
   "server.settings.providersSwitch": "このサーバーに切り替える",
   "server.settings.updatesTitle": "アップデート",
-  "server.settings.updatesDescription": "このサーバーを実行しているコンピューターの OpenBot をアップデートします。",
-  "server.update.hostTitle": "{name} の OpenBot",
-  "server.update.version": "OpenBot {version}",
+  "server.settings.updatesDescription": "このサーバーを実行しているコンピューターの {productName} をアップデートします。",
+  "server.update.hostTitle": "{name} の {productName}",
+  "server.update.version": "{productName} {version}",
   "server.update.status.idle": "アップデートを確認して最新のリリースを見つけます。",
   "server.update.status.checking": "アップデートを確認しています…",
   "server.update.status.available": "{version} を利用できます。",
@@ -690,29 +733,29 @@ export const messages = {
   "server.update.status.downloadingUnknown": "{version} をダウンロードしています…",
   "server.update.status.ready": "{version} をダウンロードしました。",
   "server.update.status.installing": "{name} はアップデートをインストールするため再起動しています。",
-  "server.update.status.upToDate": "{name} の OpenBot は最新です。",
+  "server.update.status.upToDate": "{name} の {productName} は最新です。",
   "server.update.status.checkFailed": "{name} はアップデートを確認できませんでした。もう一度お試しください。",
   "server.update.status.downloadFailed":
     "{name} はアップデートをダウンロードできませんでした。もう一度お試しください。",
   "server.update.status.installFailed":
-    "{name} はアップデートをインストールできませんでした。そのコンピューターで他のユーザーが OpenBot を実行していないことを確認してから、もう一度お試しください。",
+    "{name} はアップデートをインストールできませんでした。そのコンピューターで他のユーザーが {productName} を実行していないことを確認してから、もう一度お試しください。",
   "server.update.releaseCheckFailed":
     "{name} はリリースフィードを読み取れませんでした。ホストのネットワーク接続を確認してから、もう一度お試しください。",
   "server.update.releaseUnavailable":
     "このビルドではリリースを確認できません。互換性のあるリリースを確認するよう、ホストの管理者に依頼してください。",
   "server.update.externalTitle": "インストールはホストが管理します",
   "server.update.path.hostManager":
-    "OpenBot Host Manager は、すべてのユーザーがアイドル状態のときにアップデートをインストールします。アップデートが始まらない場合は、Host Manager の状態を確認するようホストの管理者に依頼してください。",
+    "{productName} Host Manager は、すべてのユーザーがアイドル状態のときにアップデートをインストールします。アップデートが始まらない場合は、Host Manager の状態を確認するようホストの管理者に依頼してください。",
   "server.update.path.hosted":
     "ホスティングサービスはバックグラウンドでアップデートをダウンロードします。ダウンロードしたアップデートは、次にサーバーが起動したときに適用されます。サーバーを停止して再開する前に、実行中の作業が終わるのを待ってください。古いバージョンのままの場合は、ホストの管理者に連絡してください。",
   "server.update.path.system":
-    "ホストで sudo openbot update を実行して、最新のリリースをインストールしてください。このコマンドは OpenBot を停止します。先に実行中の作業が終わるのを待ってください。自動ダウンロードされたアップデートは次回の起動時にインストールされます。",
+    "ホストで sudo openbot update を実行して、最新のリリースをインストールしてください。このコマンドは {productName} を停止します。先に実行中の作業が終わるのを待ってください。自動ダウンロードされたアップデートは次回の起動時にインストールされます。",
   "server.update.path.container":
-    "Docker ホストで新しい OpenBot イメージを pull し、同じデータボリュームでコンテナーを再作成してください。先に実行中の作業が終わるのを待ってください。データを保持するため、既存のボリュームはそのまま残してください。",
+    "Docker ホストで新しい {productName} イメージを pull し、同じデータボリュームでコンテナーを再作成してください。先に実行中の作業が終わるのを待ってください。データを保持するため、既存のボリュームはそのまま残してください。",
   "server.update.path.manual":
-    "このインストールは自分自身を置き換えられません。github.com/openbot-hub/openbot/releases から互換性のあるリリースをインストールするよう、ホストの管理者に依頼してください。既存の OpenBot のデータは残してください。",
+    "このインストールは自分自身を置き換えられません。github.com/openbot-hub/openbot/releases から互換性のあるリリースをインストールするよう、ホストの管理者に依頼してください。既存の {productName} のデータは残してください。",
   "server.update.path.unavailable":
-    "これは開発ビルドです。アップデートを確認するには、インストール済みの OpenBot リリースを使用してください。",
+    "これは開発ビルドです。アップデートを確認するには、インストール済みの {productName} リリースを使用してください。",
   "server.update.check": "アップデートを確認",
   "server.update.start": "アイドル時にアップデート",
   "server.update.restartNow": "今すぐ再起動",
@@ -722,7 +765,7 @@ export const messages = {
   "server.update.requestedBy": "{member} がこのアップデートを依頼しました。",
   "server.update.automatic": "{name} はアップデートを自動的にインストールします。",
   "server.update.autoDownloadTitle": "アップデートを自動的にダウンロードする",
-  "server.update.autoDownloadDescription": "{name} は OpenBot の新しいバージョンが公開されるたびにダウンロードします。",
+  "server.update.autoDownloadDescription": "{name} は {productName} の新しいバージョンが公開されるたびにダウンロードします。",
   "server.update.autoInstallTitle": "アップデートを自動的にインストールする",
   "server.update.autoInstallDescription":
     "{name} は、エージェントがアイドル状態になると、ダウンロードしたアップデートを適用して再起動します。メンバーの接続は短時間切れ、自動的に再接続されます。",
@@ -733,44 +776,46 @@ export const messages = {
   "server.update.waitingFor": "{reasons} を待っています。",
   "server.update.disabledTitle": "リモートアップデートはオフです",
   "server.update.disabledDescription":
-    "{name} のユーザーが、サーバーメンバーからのアップデートをオフにしました。OpenBot をアップデートするか、そのコンピューターで「設定」>「アップデート」を開いて「サーバーのメンバーからのアップデートを許可する」をオンにするよう依頼してください。",
+    "{name} のユーザーが、サーバーメンバーからのアップデートをオフにしました。{productName} をアップデートするか、そのコンピューターで「設定」>「アップデート」を開いて「サーバーのメンバーからのアップデートを許可する」をオンにするよう依頼してください。",
   "server.update.managedTitle": "アップデートは Host Manager が管理しています",
   "server.update.managedDescription":
-    "OpenBot Host Manager が {name} をアップデートします。ホストの管理者に連絡してください。",
+    "{productName} Host Manager が {name} をアップデートします。ホストの管理者に連絡してください。",
   "server.update.unsupportedTitle": "{name} は自身をアップデートできません",
   "server.update.unsupportedDescription":
-    "この OpenBot ビルドにはアップデーターがありません。{name} に新しいバージョンをインストールしてください。",
+    "この {productName} ビルドにはアップデーターがありません。{name} に新しいバージョンをインストールしてください。",
   "server.update.restarting": "再起動中…",
   "server.update.loadFailed": "{name} のアップデート状態を読み込めませんでした。",
   "server.update.hostAction": "ホストをアップデート",
-  "server.update.dialog.offerTitle": "{name} を OpenBot {version} にアップデート",
+  "server.update.dialog.offerTitle": "{name} を {productName} {version} にアップデート",
   "server.update.dialog.offerDescription":
-    "{name} は OpenBot {current} を使用しています。まずアップデートをダウンロードしてから再起動します。",
+    "{name} は {productName} {current} を使用しています。まずアップデートをダウンロードしてから再起動します。",
   "server.update.dialog.offerReadyDescription":
-    "{name} は OpenBot {current} を使用しています。アップデートはダウンロード済みです。{name} はインストールのため再起動します。",
+    "{name} は {productName} {current} を使用しています。アップデートはダウンロード済みです。{name} はインストールのため再起動します。",
   "server.update.dialog.progressTitle": "{name} をアップデートしています",
   "server.update.dialog.progressDescription": "{time} · このウィンドウは非表示にできます。",
-  "server.update.dialog.doneTitle": "{name} は OpenBot {version} になりました",
+  "server.update.dialog.doneTitle": "{name} は {productName} {version} になりました",
   "server.update.dialog.doneDescription": "アップデートには {time} かかりました。",
   "server.update.dialog.failedTitle": "{name} をアップデートできませんでした",
   "server.update.dialog.restartFailed":
     "{name} がオンラインに戻りません。ホストを確認してから、もう一度お試しください。",
   "server.update.dialog.notInstalled":
-    "{name} は OpenBot {current} のまま再起動しました。もう一度アップデートをお試しください。",
+    "{name} は {productName} {current} のまま再起動しました。もう一度アップデートをお試しください。",
   "server.update.dialog.steps": "アップデートの手順",
-  "server.update.dialog.downloadStep": "OpenBot {version} をダウンロード",
+  "server.update.dialog.downloadStep": "{productName} {version} をダウンロード",
   "server.update.dialog.downloadPending": "ダウンロード中もエージェントは作業を続けます。",
   "server.update.dialog.downloadPreparing": "ダウンロードを準備しています…",
   "server.update.dialog.downloadRunning": "{progress} · エージェントは作業を続けています。",
   "server.update.dialog.downloadDone": "ダウンロードしました。",
+  "server.update.dialog.downloadFailed":
+    "前回のダウンロードは失敗しました。もう一度失敗した場合は、ホストの管理者に連絡してください。",
   "server.update.dialog.restartStep": "{name} を再起動",
   "server.update.dialog.restartPending": "メンバーの接続が約 1 分間切れます。",
   "server.update.dialog.restartWaiting": "{reasons} の完了を待っています。",
   "server.update.dialog.restartSoon": "まもなく再起動が始まります。",
-  "server.update.dialog.restartRunning": "OpenBot {version} を起動しています…",
+  "server.update.dialog.restartRunning": "{productName} {version} を起動しています…",
   "server.update.dialog.onlineStep": "オンラインに復帰",
   "server.update.dialog.onlinePending": "メンバーは自動的に再接続します。",
-  "server.update.dialog.onlineDone": "{time} 後に OpenBot {version} になりました。",
+  "server.update.dialog.onlineDone": "{time} 後に {productName} {version} になりました。",
   "server.update.dialog.waitIdle": "エージェントがアイドル状態になるまで待つ",
   "server.update.dialog.waitIdleDescription":
     "再起動は、エージェントのターンとルーティンの実行が終わるまで待機します。",
@@ -796,15 +841,25 @@ export const messages = {
   "server.update.reason.fileTransfer": "ファイル転送",
   "server.update.reason.browserControl": "エージェントによるブラウザー操作",
   "server.update.reason.updateOperation": "別のアップデート手順",
-  "server.update.reason.initialization": "OpenBot の起動",
+  "server.update.reason.temporarySpace": "サーバーの一時ファイル用の空き容量",
+  "server.update.reason.initialization": "{productName} の起動",
   "server.update.reason.openQuestion": "エージェントの質問への回答",
+  "server.update.reason.computerInUse": "あなたの離席",
+  "server.update.reason.unsavedWork": "未保存のテキストまたはファイル",
+  "server.update.reason.openWindow": "開いている {productName} ウインドウ",
+  "server.update.reason.openTerminal": "開いているターミナル",
+  "server.update.reason.voiceCall": "音声通話または録音",
+  "server.update.reason.battery": "電源アダプタの接続",
+  "server.update.reason.routineDue": "まもなく始まるルーティン",
+  "server.update.reason.releaseCheck": "リリースの確認",
+  "server.update.reason.clientUse": "このサーバーを使用中の人",
   "server.update.reason.other": "その他の作業",
   "server.restartNotice.waitingTitle": "{name} はアップデートをインストールするため再起動します",
-  "server.restartNotice.waitingVersionTitle": "{name} は OpenBot {version} をインストールするため再起動します",
+  "server.restartNotice.waitingVersionTitle": "{name} は {productName} {version} をインストールするため再起動します",
   "server.restartNotice.waitingDescription":
-    "再起動は、エージェントがアイドル状態になるまで待ちます。接続は短時間切れ、その後 OpenBot が自動的に再接続します。",
+    "再起動は、エージェントがアイドル状態になるまで待ちます。接続は短時間切れ、その後 {productName} が自動的に再接続します。",
   "server.restartNotice.restartingTitle": "{name} はアップデートをインストールするため再起動しています",
-  "server.restartNotice.restartingDescription": "{name} が復帰すると、OpenBot が自動的に再接続します。",
+  "server.restartNotice.restartingDescription": "{name} が復帰すると、{productName} が自動的に再接続します。",
   "server.restartNotice.backTitle": "{name} がオンラインに戻りました",
   "server.settings.personalityTitle": "パーソナリティ",
   "server.settings.personalityDescription": "このサーバーのエージェントの話し方を選びます。",
@@ -851,7 +906,7 @@ export const messages = {
   "server.ownerTransfer.incomingStays":
     "サーバー上のプロバイダーのサインイン、保存したキー、Vault のログイン、ブラウザーのサインイン、接続したアプリはそのまま残り、あなたが使えます。",
   "server.ownerTransfer.incomingMachine":
-    "サーバーを動かしているコンピューターにまだサインインできる人は、あなたの OpenBot アカウントを使えます。そのコンピューターのパスワードと SSH キーを変更してください。",
+    "サーバーを動かしているコンピューターにまだサインインできる人は、あなたの {productName} アカウントを使えます。そのコンピューターのパスワードと SSH キーを変更してください。",
   "server.ownerTransfer.later": "後で",
   "server.ownerTransfer.decline": "拒否",
   "server.ownerTransfer.accept": "承認",
@@ -865,14 +920,14 @@ export const messages = {
   "server.settings.computerAccessTitle": "このコンピューター",
   "server.settings.computerAccess": "このコンピューターをエージェントと共有",
   "server.settings.computerAccessDescription":
-    "このサーバーのエージェントが、依頼に応じてこのコンピューターでコマンドの実行、ファイルの読み書き、ページを開く操作、スクリーンショットの撮影を行えるようになります。使えるのはあなた自身のメッセージだけで、このコンピューターで OpenBot が開いている間だけです。",
+    "このサーバーのエージェントが、依頼に応じてこのコンピューターでコマンドの実行、ファイルの読み書き、ページを開く操作、スクリーンショットの撮影を行えるようになります。使えるのはあなた自身のメッセージだけで、このコンピューターで {productName} が開いている間だけです。",
   "server.settings.computerAccessComputerUseDescription":
-    "このサーバーのエージェントは、あなたが頼んだときに、このコンピューターでコマンドの実行、ファイルの読み書き、ページを開く、スクリーンショットの撮影、そして Computer Use でマウスとキーボードによるアプリ操作ができます。使えるのはあなた自身のメッセージだけで、OpenBot がここで開いている間だけです。",
+    "このサーバーのエージェントは、あなたが頼んだときに、このコンピューターでコマンドの実行、ファイルの読み書き、ページを開く、スクリーンショットの撮影、そして Computer Use でマウスとキーボードによるアプリ操作ができます。使えるのはあなた自身のメッセージだけで、{productName} がここで開いている間だけです。",
   "server.settings.computerAccessMode": "承認",
   "server.settings.computerAccessAsk": "毎回確認",
   "server.settings.computerAccessFull": "フルアクセス",
   "server.settings.computerAccessAskDescription":
-    "OpenBot は操作のたびに確認します。共有をオフにするか OpenBot を終了するまで、エージェントを常に許可することもできます。",
+    "{productName} は操作のたびに確認します。共有をオフにするか {productName} を終了するまで、エージェントを常に許可することもできます。",
   "server.settings.computerAccessFullDescription":
     "エージェントは確認なしで操作を行います。信頼できるサーバーでのみ使ってください。そのサーバーを管理する人が、このコンピューターも操作できるようになります。",
   "server.settings.computerAccessLoadFailed": "コンピューター共有の設定を読み込めませんでした。",

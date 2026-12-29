@@ -7,6 +7,7 @@ import {
   type BillingSubscriptionStatus,
   isOpenBillingStatus,
 } from "@openbot/contracts/billing";
+import type { CancelFeedback } from "@openbot/contracts/cancel-feedback";
 import {
   LICENSE_INCLUDED_USERS,
   LICENSE_LOOKUP_KEYS,
@@ -28,16 +29,10 @@ import {
   licensePlanFromPrice,
   ORDER_METADATA,
 } from "@openbot/contracts/license";
-import { isOneOf } from "@openbot/contracts/runtime-values";
+import { type DynamicRecord, isOneOf } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { Context, Effect, Layer } from "effect";
-import {
-  type AccountAnalytics,
-  type BillingAction,
-  NO_ACCOUNT_ANALYTICS,
-  type PlanChangeDirection,
-  type PlanEndReason,
-} from "./account-analytics";
+import type { AccountAnalytics, BillingAction, PlanChangeDirection, PlanEndReason } from "./account-analytics";
 import { accountHasServerPlan, licenseEntitled } from "./billing-entitlement";
 import {
   BillingError,
@@ -48,11 +43,20 @@ import {
   stripeRequest,
 } from "./billing-errors";
 import { isBillingHistoryLifecycleAction } from "./billing-history";
-import { type BillingPurchase, purchaseEvent, reportPurchase, subscriptionEnd } from "./billing-purchase";
+import {
+  type BillingPurchase,
+  hasLateCancelReason,
+  type PurchaseEvent,
+  purchaseEvent,
+  reportPurchase,
+  subscriptionEnd,
+} from "./billing-purchase";
 import type { BillingSales } from "./billing-sales";
 import type { CheckoutTax } from "./billing-tax";
 import type { LicenseEmailInput } from "./email-templates";
+import { d1Wrote, replicaD1 } from "./observed-d1";
 import type { RemoteFailure } from "./remote-control-plane";
+import { lockedCurrencyKey, purgeLockedCurrency, type ServerWalletCache } from "./server-wallet-cache";
 import type { SmtpLicenseMessage } from "./smtp-email-delivery";
 import {
   isBillingCurrency,
@@ -63,7 +67,9 @@ import {
   StripeRequestError,
   type StripeSubscription,
   type StripeTransportError,
+  subscriptionCancelFeedback,
   subscriptionCustomerId,
+  subscriptionFailedRenewal,
   subscriptionLatestCycleInvoiceStatus,
   subscriptionLatestInvoiceId,
   subscriptionLicenseItem,
@@ -101,11 +107,13 @@ export interface LicenseSync {
   kind: "license";
   userId: string;
   latestInvoiceId: string | null;
+  failedRenewalInvoiceId: string | null;
   plan: LicensePlan;
   users: number;
   interval: BillingInterval;
   currency: BillingCurrency;
   status: BillingSubscriptionStatus;
+  readAt: number;
 }
 
 interface StoredLicense {
@@ -143,17 +151,19 @@ interface LicenseUserRow {
 
 export interface LicenseServiceOptions {
   database: D1Database;
-  hosts?: D1Database;
+  hosts: D1Database;
+  serverWallets: ServerWalletCache | null;
   stripe: StripeClient;
   secretKey: string;
-  trialEnd?: number | null;
+  trialEnd: number | null;
+  defaultInterval: (userId: string) => BillingInterval;
   checkoutTax: (customerId: string) => Effect.Effect<CheckoutTax | null, BillingError | BillingOperationError>;
   now: () => number;
   ensureCustomer: (user: { id: string; email: string }) => Effect.Effect<string, BillingError | BillingOperationError>;
-  referralCoupon?: (userId: string) => Effect.Effect<string | null, BillingError | BillingOperationError>;
-  keptReferralCoupon?: (subscriptionId: string) => Effect.Effect<string | null, BillingError | BillingOperationError>;
-  analytics?: AccountAnalytics;
-  sales?: BillingSales | null;
+  referralCoupon: (userId: string) => Effect.Effect<string | null, BillingError | BillingOperationError>;
+  keptReferralCoupon: (subscriptionId: string) => Effect.Effect<string | null, BillingError | BillingOperationError>;
+  analytics: AccountAnalytics;
+  sales: BillingSales | null;
   onLicenseChanged?: (userId: string) => Effect.Effect<void, RemoteFailure>;
   onLicenseEmail?: (message: SmtpLicenseMessage) => void;
   onPurchase?: (purchase: BillingPurchase) => void;
@@ -168,33 +178,37 @@ export class LicenseService {
   readonly #layer: Layer.Layer<LicenseDependencies>;
   readonly #secretKey: string;
   readonly #ensureCustomer: LicenseServiceOptions["ensureCustomer"];
-  readonly #referralCoupon: NonNullable<LicenseServiceOptions["referralCoupon"]> | null;
-  readonly #keptReferralCoupon: NonNullable<LicenseServiceOptions["keptReferralCoupon"]> | null;
+  readonly #referralCoupon: LicenseServiceOptions["referralCoupon"];
+  readonly #keptReferralCoupon: LicenseServiceOptions["keptReferralCoupon"];
   readonly #analytics: AccountAnalytics;
   readonly #sales: BillingSales | null;
   readonly #trialEnd: number | null;
+  readonly #defaultInterval: LicenseServiceOptions["defaultInterval"];
   readonly #checkoutTax: LicenseServiceOptions["checkoutTax"];
   readonly #now: () => number;
   readonly #onLicenseChanged: LicenseServiceOptions["onLicenseChanged"] | null;
   readonly #onLicenseEmail: LicenseServiceOptions["onLicenseEmail"] | null;
   readonly #onPurchase: ((purchase: BillingPurchase) => void) | null;
+  readonly #serverWallets: ServerWalletCache | null;
 
   constructor(options: LicenseServiceOptions) {
     this.#secretKey = options.secretKey;
-    this.#trialEnd = options.trialEnd ?? null;
+    this.#trialEnd = options.trialEnd;
+    this.#defaultInterval = options.defaultInterval;
     this.#checkoutTax = options.checkoutTax;
     this.#now = options.now;
     this.#ensureCustomer = options.ensureCustomer;
-    this.#referralCoupon = options.referralCoupon ?? null;
-    this.#keptReferralCoupon = options.keptReferralCoupon ?? null;
-    this.#analytics = options.analytics ?? NO_ACCOUNT_ANALYTICS;
-    this.#sales = options.sales ?? null;
+    this.#referralCoupon = options.referralCoupon;
+    this.#keptReferralCoupon = options.keptReferralCoupon;
+    this.#analytics = options.analytics;
+    this.#sales = options.sales;
     this.#onLicenseChanged = options.onLicenseChanged ?? null;
     this.#onLicenseEmail = options.onLicenseEmail ?? null;
     this.#onPurchase = options.onPurchase ?? null;
+    this.#serverWallets = options.serverWallets;
     this.#layer = Layer.succeed(LicenseDependencies, {
       database: options.database,
-      hosts: options.hosts ?? options.database,
+      hosts: options.hosts,
       stripe: options.stripe,
       now: options.now,
     });
@@ -208,12 +222,22 @@ export class LicenseService {
     function* (
       this: LicenseService,
       userId: string,
+      currencyReads: "request" | "replica" = "request",
     ): Effect.fn.Return<LicenseState, BillingError | BillingOperationError, LicenseDependencies> {
       const dependencies = yield* LicenseDependencies;
+      const now = dependencies.now();
       const [license, currency, userRows, coveredBy, bundle] = yield* Effect.all(
         [
           this.#latestLicense(userId),
-          this.#lockedCurrency(userId),
+          currencyReads === "replica"
+            ? this.#replicaLockedCurrency(userId, now)
+            : this.#lockedCurrency(userId).pipe(
+                Effect.tap((locked) =>
+                  this.#serverWallets
+                    ? this.#serverWallets.replace(lockedCurrencyKey(userId), { currency: locked }, now)
+                    : Effect.void,
+                ),
+              ),
           licenseUserRows(dependencies, userId),
           licenseCoverageRows(dependencies, userId),
           this.#bundle(userId),
@@ -233,7 +257,31 @@ export class LicenseService {
         ),
         bundle,
         ...(trialEnd === null ? {} : { trialEnd }),
+        defaultInterval: this.#defaultInterval(userId),
       };
+    },
+    (operation) => operation.pipe(Effect.provide(this.#layer)),
+  ).bind(this);
+
+  readonly claimReminder = Effect.fn("LicenseService.claimReminder")(
+    function* (
+      this: LicenseService,
+      userId: string,
+      body: DynamicRecord,
+    ): Effect.fn.Return<{ claimed: boolean }, BillingError | BillingOperationError, LicenseDependencies> {
+      if (body.accountId !== userId || Object.keys(body).length !== 1)
+        return yield* new BillingError(400, "invalid_billing_request", sourceText("error.billing.invalidRequest"));
+      const { database } = yield* LicenseDependencies;
+      const row = yield* billingCall(() =>
+        database
+          .prepare(
+            `UPDATE users SET license_reminder_claimed = 1
+             WHERE id = ? AND deleted_at IS NULL AND license_reminder_claimed = 0 RETURNING id`,
+          )
+          .bind(userId)
+          .first<{ id: string }>(),
+      );
+      return { claimed: row !== null };
     },
     (operation) => operation.pipe(Effect.provide(this.#layer)),
   ).bind(this);
@@ -264,7 +312,7 @@ export class LicenseService {
         return yield* new BillingError(409, "license_currency", sourceText("error.billing.licenseCurrency"));
       const customerId = yield* this.#ensureCustomer(user);
       const tax = yield* this.#checkoutTax(customerId);
-      const referralCouponId = this.#referralCoupon ? yield* this.#referralCoupon(user.id) : null;
+      const referralCouponId = yield* this.#referralCoupon(user.id);
       const returnUrl = licenseReturnUrl(origin, target);
       const trialEnd = this.trialEnd();
       const session = yield* this.#stripeCall(() =>
@@ -280,7 +328,7 @@ export class LicenseService {
           ...(promotionCode ? { promotionCode } : {}),
           ...(referralCouponId ? { referralCouponId } : {}),
           successUrl: returnUrl,
-          cancelUrl: `${returnUrl}${returnUrl.includes("?") ? "&" : "?"}cancelled=1`,
+          cancelUrl: `${returnUrl}&cancelled=1`,
           nowSeconds: Math.floor(dependencies.now() / 1_000),
         }),
       );
@@ -417,7 +465,7 @@ export class LicenseService {
       if (!item) return yield* noLicense();
       const from = licensePlanFromPrice(item.price);
       const to: LicensePlan = { tier: "team", interval: request.interval, bundle: yield* this.#bundle(userId) };
-      if (!isUpgrade(from, to)) return yield* licensePlanChange();
+      if (!isUpgrade(from, to.interval)) return yield* licensePlanChange();
       const price = yield* this.#price(to);
       if (!price) return yield* licenseUnavailable();
       const readAt = dependencies.now();
@@ -530,9 +578,7 @@ export class LicenseService {
         (candidate) => candidate.metadata[LICENSE_METADATA.orderSubscription] === subscription.id,
       );
       const keptCouponId =
-        made || (subscription.discounts ?? []).length === 0 || !this.#keptReferralCoupon
-          ? null
-          : yield* this.#keptReferralCoupon(subscription.id);
+        made || (subscription.discounts ?? []).length === 0 ? null : yield* this.#keptReferralCoupon(subscription.id);
       const license =
         made ??
         (yield* this.#stripeCall(() =>
@@ -665,13 +711,14 @@ export class LicenseService {
       this: LicenseService,
       userId: string,
       cancel: boolean,
+      feedback?: CancelFeedback,
     ): Effect.fn.Return<LicenseState, BillingError | BillingOperationError, LicenseDependencies> {
       const dependencies = yield* LicenseDependencies;
       const license = yield* this.#openLicense(userId);
       if (!license) return yield* noLicense();
       const readAt = dependencies.now();
       const updated = yield* this.#stripeCall(() =>
-        dependencies.stripe.setRenewal(license.stripe_subscription_id, cancel),
+        dependencies.stripe.setRenewal(license.stripe_subscription_id, cancel, feedback),
       );
       yield* this.sync(updated, userId, readAt);
       return yield* this.getState(userId);
@@ -750,15 +797,12 @@ export class LicenseService {
         ]),
       );
       const previous = before?.results[0] ?? null;
+      if (d1Wrote(written)) yield* purgeLockedCurrency(this.#serverWallets, [ownerId], dependencies.now());
       const change =
         written?.meta.changes === 1
           ? licenseChange(previous, { users, status, cancelAtPeriodEnd, plan, currency })
           : null;
-      const unpaidTrial =
-        previous !== null &&
-        UNPAID_STATUSES.has(previous.status) &&
-        inFirstPeriodAfterTrial(subscription, plan.interval, periodEnd);
-      const neverPaid = previous === null || BEFORE_FIRST_PAYMENT_STATUSES.has(previous.status) || unpaidTrial;
+      const neverPaid = isBeforeFirstPayment(previous?.status ?? null, subscription, plan.interval, periodEnd);
       if (written?.meta.changes === 1 && status === "active" && neverPaid) {
         yield* this.#sendEmail(ownerId, subscription.id, {
           kind: "welcome",
@@ -812,7 +856,8 @@ export class LicenseService {
           amount: licensePeriodAmount(plan, users, currency),
           ...(change.direction ? { direction: change.direction } : {}),
           ...(reactivated === undefined ? {} : { reactivated }),
-          ...(change.endReason ? { endReason: change.endReason } : {}),
+          ...(change.endReason ? { endReason: change.endReason, beforeFirstPayment: neverPaid } : {}),
+          ...(change.action === "cancel_scheduled" ? { cancelFeedback: subscriptionCancelFeedback(subscription) } : {}),
         });
         if (this.#sales && isBillingHistoryLifecycleAction(change.action))
           yield* this.#sales
@@ -830,32 +875,48 @@ export class LicenseService {
               cancelAtPeriodEnd,
               direction: change.direction ?? null,
               ...(reactivated === undefined ? {} : { reactivated }),
-              ...(change.endReason ? { endReason: change.endReason } : {}),
+              ...(change.endReason ? { endReason: change.endReason, beforeFirstPayment: neverPaid } : {}),
               changedAt: readAt,
             })
             .pipe(Effect.catch(() => Effect.sync(() => console.warn("billing: billing history change was not saved"))));
-        const event = purchaseEvent(change.action);
-        if (event) {
-          yield* reportPurchase(
-            { database: dependencies.database, now: dependencies.now, send: this.#onPurchase },
-            subscription.id,
-            ownerId,
-            {
-              event,
-              periodEnd: subscriptionEnd(subscription),
-              cancelRequest: subscription.canceled_at ?? null,
-              ...(change.endReason ? { endReason: change.endReason } : {}),
-              product: "license",
-              tier: plan.tier,
-              users,
-              bundle: plan.bundle,
-              interval: plan.interval,
-              currency,
-              amount: licensePeriodAmount(plan, users, currency),
-              trial: status === "trialing",
-            },
-          );
-        }
+      }
+      const cancelFeedback = subscriptionCancelFeedback(subscription);
+      let event: PurchaseEvent | null = change ? purchaseEvent(change.action) : null;
+      if (!event && written?.meta.changes === 1 && hasLateCancelReason(subscription, dependencies.now()))
+        event = "cancel_reason_given";
+      if (event) {
+        const amount = licensePeriodAmount(plan, users, currency);
+        const reported = yield* reportPurchase(
+          { database: dependencies.database, now: dependencies.now, send: this.#onPurchase },
+          subscription.id,
+          ownerId,
+          {
+            event,
+            periodEnd: subscriptionEnd(subscription),
+            cancelRequest: subscription.canceled_at ?? null,
+            ...(event === "cancel_scheduled" || event === "cancel_reason_given" ? { cancelFeedback } : {}),
+            ...(change?.endReason ? { endReason: change.endReason } : {}),
+            product: "license",
+            tier: plan.tier,
+            users,
+            bundle: plan.bundle,
+            interval: plan.interval,
+            currency,
+            amount,
+            trial: status === "trialing",
+          },
+        );
+        if (event === "cancel_reason_given" && reported === event)
+          this.#analytics.track(ownerId, {
+            name: "billing_action",
+            action: event,
+            product: "license",
+            users,
+            interval: plan.interval,
+            currency,
+            amount,
+            cancelFeedback,
+          });
       }
       if (
         this.#onLicenseChanged &&
@@ -875,11 +936,13 @@ export class LicenseService {
         kind: "license",
         userId: ownerId,
         latestInvoiceId: subscriptionLatestInvoiceId(subscription),
+        failedRenewalInvoiceId: subscriptionFailedRenewal(subscription)?.invoiceId ?? null,
         plan,
         users,
         interval: plan.interval,
         currency,
         status,
+        readAt,
       };
     },
     (operation) => operation.pipe(Effect.provide(this.#layer)),
@@ -987,6 +1050,7 @@ export class LicenseService {
   ): Effect.fn.Return<void, never, LicenseDependencies> {
     const dependencies = yield* LicenseDependencies;
     const amount = licensePeriodAmount(plan, users, currency);
+    const defaultInterval = this.#defaultInterval(userId);
     if (!this.#sales) {
       this.#analytics.track(userId, {
         name: "billing_action",
@@ -994,6 +1058,7 @@ export class LicenseService {
         product: "license",
         users,
         interval: plan.interval,
+        defaultInterval,
         currency,
         amount,
       });
@@ -1005,6 +1070,7 @@ export class LicenseService {
         userId,
         users,
         interval: plan.interval,
+        defaultInterval,
         currency,
         amount,
         createdAt: dependencies.now(),
@@ -1050,8 +1116,32 @@ export class LicenseService {
     userId: string,
   ): Effect.fn.Return<BillingCurrency | null, BillingError | BillingOperationError, LicenseDependencies> {
     const dependencies = yield* LicenseDependencies;
+    return yield* this.#readLockedCurrency(dependencies.database, userId);
+  });
+
+  readonly #replicaLockedCurrency = Effect.fn("LicenseService.replicaLockedCurrency")(function* (
+    this: LicenseService,
+    userId: string,
+    now: number,
+  ): Effect.fn.Return<BillingCurrency | null, BillingError | BillingOperationError, LicenseDependencies> {
+    const dependencies = yield* LicenseDependencies;
+    const cache = this.#serverWallets;
+    const cached = cache
+      ? yield* cache.lookup<{ readonly currency: BillingCurrency | null }>(lockedCurrencyKey(userId), now)
+      : null;
+    if (cached) return cached.currency;
+    const currency = yield* this.#readLockedCurrency(replicaD1(dependencies.database), userId);
+    if (cache) yield* cache.store(lockedCurrencyKey(userId), { currency }, now);
+    return currency;
+  });
+
+  readonly #readLockedCurrency = Effect.fn("LicenseService.readLockedCurrency")(function* (
+    this: LicenseService,
+    database: D1Database,
+    userId: string,
+  ): Effect.fn.Return<BillingCurrency | null, BillingError | BillingOperationError> {
     const row = yield* billingCall(() =>
-      dependencies.database
+      database
         .prepare(
           `SELECT currency FROM billing_subscriptions WHERE user_id = ?1 AND status IN ${OPEN_STATUSES_SQL}
            UNION ALL
@@ -1198,10 +1288,9 @@ function licenseMetadata(plan: LicensePlan): Record<string, string> {
   };
 }
 
-function isUpgrade(from: LicensePlan, to: LicensePlan): boolean {
-  if (to.tier !== "team") return false;
-  if (from.tier !== "team") return from.interval === "month" || to.interval === "year";
-  return from.interval === "month" && to.interval === "year";
+function isUpgrade(from: LicensePlan, interval: LicensePlan["interval"]): boolean {
+  if (from.tier !== "team") return from.interval === "month" || interval === "year";
+  return from.interval === "month" && interval === "year";
 }
 
 function licenseFromRow(row: LicenseRow): License | null {
@@ -1326,6 +1415,16 @@ function licensePlanChange(): BillingError {
 
 function noLicense(): BillingError {
   return new BillingError(404, "no_license", sourceText("error.billing.noLicense"));
+}
+
+export function isBeforeFirstPayment(
+  previousStatus: string | null,
+  subscription: StripeSubscription,
+  interval: BillingInterval,
+  periodEnd: number | null,
+): boolean {
+  if (previousStatus === null || BEFORE_FIRST_PAYMENT_STATUSES.has(previousStatus)) return true;
+  return UNPAID_STATUSES.has(previousStatus) && inFirstPeriodAfterTrial(subscription, interval, periodEnd);
 }
 
 function inFirstPeriodAfterTrial(

@@ -2,9 +2,9 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/computerUse";
 
 export const messages = {
-  "error.computerUse.noAppToDrag": "この OpenBot ビルドにはドラッグするアプリケーションがありません。",
+  "error.computerUse.noAppToDrag": "この {productName} ビルドにはドラッグするアプリケーションがありません。",
   "error.computerUse.helpWindowChanged": "ドラッグを開始する前に、権限のヘルプウィンドウが変わりました。",
-  "error.computerUse.noAppToShow": "この OpenBot ビルドには表示するアプリケーションがありません。",
+  "error.computerUse.noAppToShow": "この {productName} ビルドには表示するアプリケーションがありません。",
   "error.computerUse.noDriver": "このコンピューターには Computer Use ドライバーがありません。",
   "error.computerUse.socketPathTooLong":
     "Computer Use のソケットパスは {length} 文字ですが、このシステムでは {limit} 文字までです。",
@@ -17,4 +17,6 @@ export const messages = {
   "error.computerUse.socketNotReady": "{seconds} 秒以内に接続を受け付けませんでした。{reason}",
   "error.computerUse.stoppedByUser":
     "ユーザーがこのエージェントの Computer Use を停止しました。このターンでは Computer Use を再び使わないでください。",
+  "error.computerUse.pressUnconfirmed":
+    "{detail}。アプリはこの押下を確認しなかったため、すでに実行された可能性があります。もう一度押す前に、ウィンドウを読み取り、印刷キューなどの結果を確認してください。",
 } as const satisfies PartialTranslation<typeof source>;

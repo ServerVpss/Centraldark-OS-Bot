@@ -13,6 +13,9 @@ export const messages = {
     "Сервер {provider} перегружен или вернул ошибку. Повтор {attempt} из {maxAttempts}.",
   "status.provider.retryUnreachableAgain": "{provider} не может подключиться к своему серверу и пробует снова.",
   "status.provider.retryServerErrorAgain": "Сервер {provider} перегружен или вернул ошибку. {provider} пробует снова.",
+  "status.provider.retryNow": "Повторная попытка с {provider}…",
+  "status.provider.retryEmptyAnswer": "Модель отправила {provider} пустой ответ. Повтор {attempt} из {maxAttempts}.",
+  "status.provider.retryEmptyAnswerAgain": "Модель отправила {provider} пустой ответ. {provider} пробует снова.",
   "status.provider.modelRetryUnreachable":
     "{provider} не может подключиться к поставщику модели. Новая попытка: {attempt}.",
   "status.provider.modelRetryServerError":
@@ -22,13 +25,13 @@ export const messages = {
   "status.provider.modelRetryRateLimited":
     "Поставщик модели ограничивает число запросов. {provider} пробует снова: попытка {attempt}.",
   "status.provider.endpointRetryNotFound":
-    "OpenBot не может найти {host} — адрес «{provider}». Новая попытка: {attempt}.",
+    "{productName} не может найти {host} — адрес «{provider}». Новая попытка: {attempt}.",
   "status.provider.endpointRetryRefused":
-    "«{provider}» по адресу {host} не принимает подключение. OpenBot пробует снова: попытка {attempt}.",
+    "«{provider}» по адресу {host} не принимает подключение. {productName} пробует снова: попытка {attempt}.",
   "status.provider.endpointRetryCertificate":
-    "Сертификат безопасности «{provider}» по адресу {host} не считается доверенным. OpenBot пробует снова: попытка {attempt}.",
+    "Сертификат безопасности «{provider}» по адресу {host} не считается доверенным. {productName} пробует снова: попытка {attempt}.",
   "status.provider.endpointRetryUnreachable":
-    "OpenBot не может подключиться к «{provider}» по адресу {host}. Новая попытка: {attempt}.",
+    "{productName} не может подключиться к «{provider}» по адресу {host}. Новая попытка: {attempt}.",
   "status.provider.modelRetryRecovered": "Поставщик модели снова отвечает.",
   "status.provider.modelAttemptRetried": "Модель остановилась, не закончив ответ. {provider} попробовал снова.",
   "status.provider.retryRecovered": "{provider} снова получает ответы от своего сервера.",
@@ -45,7 +48,17 @@ export const messages = {
   "status.provider.claudeFastModeUnavailable":
     "Claude ответил на стандартной скорости. Claude Code не смог использовать быстрый режим в этом ходе.",
   "status.provider.claudeOwnApiKey":
-    "Claude Code настроен на использование ключа API Anthropic. Anthropic списывает каждый запрос с кредита API этого ключа, а не с вашего плана Claude. Чтобы использовать план, удалите ключ из настроек Claude Code или из переменных среды, затем перезапустите OpenBot.",
+    "Claude Code настроен на использование ключа API Anthropic. Anthropic списывает каждый запрос с кредита API этого ключа, а не с вашего плана Claude. Чтобы использовать план, удалите ключ из настроек Claude Code или из переменных среды, затем перезапустите {productName}.",
+  "status.provider.claudeCustomApiHost":
+    "Claude Code отправляет запросы этого аккаунта на {host}, а не в Anthropic. Этот адрес задан в настройках Claude Code или в переменных окружения.",
+  "status.provider.codexAccountShared":
+    "Этот аккаунт {provider} подключён и в другой строке ({account}), поэтому обе строки используют одни и те же лимиты тарифа. Чтобы использовать здесь другой аккаунт, выберите «Отключить», выйдите из chatgpt.com в браузере, затем выберите «Войти снова».",
   "status.provider.accountRemovesAfterTurn":
-    "OpenBot удалит этот аккаунт, когда закончатся текущие ходы. Затем его агенты будут использовать другие аккаунты.",
+    "{productName} удалит этот аккаунт, когда закончатся текущие ходы. Затем его агенты будут использовать другие аккаунты.",
+  "status.provider.usageNoConnection":
+    "Нет подключения к {provider}. Проверьте подключение к интернету и VPN на компьютере, где работает {productName}.",
+  "status.provider.usageRateLimited":
+    "{provider} ограничивает частоту чтения данных об использовании. {productName} повторит попытку позже.",
+  "status.provider.usageRefused":
+    "{provider} не разрешает получить данные об использовании. {productName} повторит попытку позже.",
 } as const satisfies PartialTranslation<typeof source>;

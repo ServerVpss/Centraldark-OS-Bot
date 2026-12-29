@@ -5,7 +5,7 @@ export const messages = {
   "error.site.absolutePath": "Indica il percorso assoluto della directory del sito.",
   "error.site.rootSymlink": "I link simbolici non sono ammessi nei siti ospitati.",
   "error.site.notDirectory": "L’origine del sito deve essere una cartella.",
-  "error.site.outsideWorkspace": "Il sito deve stare nel workspace di questo agente oppure in OpenBot Shared.",
+  "error.site.outsideWorkspace": "Il sito deve stare nel workspace di questo agente oppure in {productName} Shared.",
   "error.site.packageJsonInvalid": "Il file package.json del sito non è valido.",
   "error.site.astroServerOutput": "Astro deve usare l’output statico.",
   "error.site.astroAdapter": "Gli adapter server di Astro e l’integrazione React non sono ammessi.",
@@ -15,7 +15,7 @@ export const messages = {
   "error.site.astroDistNotDirectory": "La dist/ di Astro deve essere una cartella reale.",
   "error.site.astroDistOutside": "La cartella dist/ di Astro deve restare dentro la cartella del progetto.",
   "error.site.directoryOutsideRoot": "Le cartelle del sito devono restare dentro la radice dei sorgenti.",
-  "error.site.siteTooLarge": "Le dimensioni del sito superano il limite di 2 MB.",
+  "error.site.siteTooLarge": "Le dimensioni del sito superano il limite di 25 MB.",
   "error.site.missingIndex": "Nella radice del sito deve esserci index.html.",
   "error.site.symlink": "I link simbolici non sono ammessi: {name}",
   "error.site.unsupportedEntry": "Voce del sito non gestita: {name}",
@@ -25,7 +25,15 @@ export const messages = {
   "error.site.secretFile": "Credenziali, chiavi private e codice sorgente del server non sono ammessi: {path}",
   "error.site.fileType": "Questo tipo di file non è ammesso: {path}",
   "error.site.fileOutsideRoot": "I file del sito devono restare dentro la radice dei sorgenti: {path}",
-  "error.site.fileTooLarge": "Un file è più grande del limite di 1 MB: {path}",
+  "error.site.fileTooLarge": "Un file è più grande del limite di 25 MB: {path}",
+  "error.site.uploadReleased":
+    "{productName} ha liberato lo spazio per il sito. La prossima pubblicazione avvierà un nuovo caricamento. {reason}",
+  "error.site.uploadUnconfirmed":
+    "Controlla l’elenco dei siti. Se il sito non compare, prova a riprendere la stessa pubblicazione da dove l’hai avviata, senza riavviare {productName}. Un caricamento incompleto può occupare uno spazio per un massimo di {minutes} min. Un’altra pubblicazione potrebbe riutilizzarlo prima. {reason}",
+  "error.site.hiddenUploadLimit":
+    "Un caricamento incompleto occupa uno spazio per un massimo di {minutes} min e non compare nell’elenco dei siti. Per completarlo, pubblica di nuovo gli stessi file. {reason}",
+  "error.site.notListedHere":
+    "Questo server non trova questo sito. Può appartenere a un altro server o a un altro account {productName}, oppure è scaduto o è stato eliminato. Chiedi a un agente sul server che lo ha pubblicato, o pubblica un nuovo sito a un nuovo indirizzo.",
   "error.site.serverLimit": {
     one: "Questo server ha raggiunto il limite di {count} sito attivo. Per pubblicare un altro sito, elimina un sito o usa un server cloud con un piano che ha più siti.",
     other:

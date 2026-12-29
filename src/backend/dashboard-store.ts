@@ -13,6 +13,7 @@ import {
   EMPTY_DASHBOARD,
 } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
+import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect, Semaphore } from "effect";
 import { writeFileAtomically } from "./atomic-json-file";
 import { StoredStateFailure, storedIO, storedSync } from "./stored-state-effects";
@@ -20,14 +21,17 @@ import { readVersionedJsonFile, type VersionedJsonFormat } from "./versioned-jso
 
 export const DASHBOARD_FILE = "openbot-dashboard-v1.json";
 
-const STORED_VERSION = 2;
+const logger = createOpenBotLogger("dashboard-store");
+
+const STORED_VERSION = 3;
+const NUMBER_FORMS_VERSION = 2;
 const PLAIN_NUMBERS_VERSION = 1;
 
 const REFRESH_WRITE_DELAY_MS = 60_000;
 
 const DASHBOARD_FORMAT: VersionedJsonFormat<DashboardSnapshot> = {
   current: STORED_VERSION,
-  releases: { 1: decodeDashboardSnapshot, 2: decodeDashboardSnapshot },
+  releases: { 1: decodeDashboardSnapshot, 2: decodeDashboardSnapshot, 3: decodeDashboardSnapshot },
 };
 
 export class DashboardChangeRefused extends Error {
@@ -125,7 +129,13 @@ export class DashboardStore {
         this.#unsaved = true;
         this.#saveTimer ??= setTimeout(() => {
           this.#saveTimer = null;
-          Effect.runFork(this.flush().pipe(Effect.ignore));
+          Effect.runFork(
+            this.flush().pipe(
+              Effect.catch(({ cause }) =>
+                Effect.sync(() => logger.warn("Could not save the dashboard.", { error: toLogValue(cause) })),
+              ),
+            ),
+          );
         }, REFRESH_WRITE_DELAY_MS);
         this.#saveTimer.unref?.();
         this.#notify();
@@ -166,10 +176,14 @@ export class DashboardStore {
   }
 
   #write = Effect.fn("Dashboard.write")(function* (this: DashboardStore, next: DashboardSnapshot) {
-    yield* writeFileAtomically(
-      this.#writePath,
-      `${JSON.stringify({ version: dashboardSnapshotUsesNumberForms(next) ? STORED_VERSION : PLAIN_NUMBERS_VERSION, ...next })}\n`,
-    ).pipe(Effect.mapError(({ cause }) => new StoredStateFailure({ cause })));
+    const version = next.cards.some(({ body }) => body.kind === "stat" && body.sparkline)
+      ? STORED_VERSION
+      : dashboardSnapshotUsesNumberForms(next)
+        ? NUMBER_FORMS_VERSION
+        : PLAIN_NUMBERS_VERSION;
+    yield* writeFileAtomically(this.#writePath, `${JSON.stringify({ version, ...next })}\n`).pipe(
+      Effect.mapError(({ cause }) => new StoredStateFailure({ cause })),
+    );
     this.#unsaved = false;
     if (this.#saveTimer) clearTimeout(this.#saveTimer);
     this.#saveTimer = null;
@@ -185,7 +199,9 @@ export class DashboardStore {
     for (const listener of this.#listeners) {
       try {
         listener();
-      } catch {}
+      } catch (error) {
+        logger.warn("A dashboard change listener failed.", { error: toLogValue(error) });
+      }
     }
   }
 }

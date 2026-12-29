@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/auth";
 
 export const messages = {
-  "mobile.auth.logo.animate": "Animeer OpenBot-logo",
+  "mobile.auth.logo.animate": "Animeer {productName}-logo",
   "mobile.auth.logo.animateHint": "Laat het logo knipogen",
   "mobile.auth.scanQrCode": "Scan QR-code",
   "mobile.auth.closeScanner": "Sluit scanner",
@@ -13,23 +13,23 @@ export const messages = {
   "mobile.auth.scanner.readingInvitation": "Uitnodiging lezen…",
   "mobile.auth.scanner.scanDesktop": "Scan de code op je computer",
   "mobile.auth.scanner.scanInvitation": "Scan de uitnodigingscode",
-  "mobile.auth.scanner.verifying": "Eenmalige code controleren.",
   "mobile.auth.scanner.checkingServer": "Identiteit van de server controleren.",
   "mobile.auth.scanner.keepCentered": "Houd de QR-code in het midden van het kader.",
-  "mobile.auth.scanner.connectFallback": "OpenBot kan deze telefoon niet verbinden.",
+  "mobile.auth.scanner.connectFallback": "{productName} kan deze telefoon niet verbinden.",
   "mobile.auth.scanner.cameraFailed": "Kan de camera niet starten. Probeer opnieuw.",
   "mobile.auth.camera.pairingReason":
-    "OpenBot gebruikt de camera alleen om de eenmalige QR-code uit de desktop-app te scannen.",
+    "{productName} gebruikt de camera alleen om de eenmalige QR-code uit de desktop-app te scannen.",
   "mobile.auth.camera.invitationReason":
-    "OpenBot gebruikt de camera alleen om de QR-code van de uitnodiging te scannen.",
+    "{productName} gebruikt de camera alleen om de QR-code van de uitnodiging te scannen.",
+  "mobile.auth.camera.qrCodeReason": "{productName} gebruikt de camera alleen om de QR-code te scannen.",
   "mobile.auth.signIn.title": "Je agents, overal.",
-  "mobile.auth.signIn.subtitle": "Maak verbinding met OpenBot op je computer.",
+  "mobile.auth.signIn.subtitle": "Maak verbinding met {productName} op je computer.",
   "mobile.auth.signIn.helpTitle": "Waar is de QR-code?",
-  "mobile.auth.signIn.helpStep1": "1. Open OpenBot op je computer.",
+  "mobile.auth.signIn.helpStep1": "1. Open {productName} op je computer.",
   "mobile.auth.signIn.helpStep2": "2. Ga naar Instellingen → Mobile Connect.",
   "mobile.auth.signIn.helpStep3": "3. Kies Voeg telefoon toe → Ja, log in en scan de code hier.",
   "mobile.auth.signIn.helpEmail":
-    "Gebruik je OpenBot in een browser of op een server? Tik dan op Ga door met e-mail. Gebruik het e-mailadres van je OpenBot-account.",
+    "Gebruik je {productName} in een browser of op een server? Tik dan op Ga door met e-mail. Gebruik het e-mailadres van je {productName}-account.",
   "mobile.auth.signIn.emailButton": "Ga door met e-mail",
   "mobile.auth.done.title": "Verbonden",
   "mobile.auth.done.body": "Je bent ingelogd.",
@@ -76,25 +76,25 @@ export const messages = {
     "E-mail naar dit adres kwam niet aan. Controleer het adres of gebruik een ander e-mailadres.",
   "mobile.auth.email.error.wait": "Wacht even voordat je een nieuwe code aanvraagt.",
   "mobile.auth.email.error.deliveryUnconfirmed":
-    "OpenBot kan niet bevestigen dat de code is verstuurd. Controleer de bezorging voordat je een nieuwe code stuurt.",
-  "mobile.auth.email.error.sendFailed": "OpenBot kan de code niet versturen. Probeer opnieuw.",
+    "{productName} kan niet bevestigen dat de code is verstuurd. Controleer de bezorging voordat je een nieuwe code stuurt.",
+  "mobile.auth.email.error.sendFailed": "{productName} kan de code niet versturen. Probeer opnieuw.",
   "mobile.auth.email.error.codeIncorrect": "Die code is onjuist. Probeer opnieuw.",
   "mobile.auth.email.error.codeExpired": "Deze code is verlopen. Stuur een nieuwe code.",
   "mobile.auth.email.error.tooManyAttempts": "Te veel onjuiste codes. Stuur een nieuwe code.",
-  "mobile.auth.email.error.verifyFailed": "OpenBot kan de code niet controleren. Probeer opnieuw.",
+  "mobile.auth.email.error.verifyFailed": "{productName} kan de code niet controleren. Probeer opnieuw.",
   "mobile.auth.error.sessionEnded": "Je sessie is beëindigd. Log opnieuw in.",
   "mobile.auth.error.connectionInProgress": "Er loopt al een andere verbinding. Wacht tot die klaar is.",
-  "mobile.auth.error.invalidCode": "Dit is geen geldige OpenBot Mobile Connect-code.",
+  "mobile.auth.error.invalidCode": "Dit is geen geldige {productName} Mobile Connect-code.",
   "mobile.auth.error.codeOutdated": "Maak een nieuwe Mobile Connect-code in een bijgewerkte desktop-app.",
   "mobile.auth.error.alreadySignedIn": "Je bent al ingelogd. Log uit voordat je een ander account verbindt.",
   "mobile.auth.error.desktopUnreachable":
-    "OpenBot kan je computer niet bereiken. Houd beide apparaten op hetzelfde wifinetwerk en sta toegang tot het lokale netwerk toe.",
+    "{productName} kan je computer niet bereiken. Houd beide apparaten op hetzelfde wifinetwerk en sta toegang tot het lokale netwerk toe.",
   "mobile.auth.error.accountServiceUnreachable":
-    "OpenBot kan de accountservice niet bereiken. Controleer je verbinding en probeer opnieuw.",
+    "{productName} kan de accountservice niet bereiken. Controleer je verbinding en probeer opnieuw.",
   "mobile.auth.error.codeExpired": "Deze Mobile Connect-code is ongeldig of verlopen.",
   "mobile.auth.error.revokePreviousFailed":
     "Kan de vorige mobiele sessie niet intrekken. Controleer je verbinding en scan opnieuw.",
-  "mobile.auth.error.verifyFailed": "OpenBot kan deze mobiele sessie niet controleren.",
+  "mobile.auth.error.verifyFailed": "{productName} kan deze mobiele sessie niet controleren.",
   "mobile.auth.error.sessionsLoadFailed": "Kan de accountsessies niet laden. Probeer opnieuw.",
   "mobile.auth.error.useSignOut": "Gebruik Uitloggen om dit apparaat los te koppelen.",
   "mobile.auth.error.desktopSession": "Desktopsessies kun je niet loskoppelen vanaf je telefoon.",
@@ -123,9 +123,9 @@ export const messages = {
   "mobile.auth.extensionSignIn.snoozeOff": "Tot ik ze weer aanzet",
   "mobile.auth.extensionSignIn.snoozedTitle": "Inlogverzoeken gepauzeerd",
   "mobile.auth.extensionSignIn.snoozedBody":
-    "OpenBot heeft dit verzoek geweigerd. Nieuwe inlogverzoeken van de extensie blijven verborgen tot {time}.",
+    "{productName} heeft dit verzoek geweigerd. Nieuwe inlogverzoeken van de extensie blijven verborgen tot {time}.",
   "mobile.auth.extensionSignIn.snoozedBodyOff":
-    "OpenBot heeft dit verzoek geweigerd. Nieuwe inlogverzoeken van de extensie blijven verborgen tot je ze weer aanzet in Instellingen > Profiel.",
+    "{productName} heeft dit verzoek geweigerd. Nieuwe inlogverzoeken van de extensie blijven verborgen tot je ze weer aanzet in Instellingen > Profiel.",
   "mobile.auth.extensionSignIn.undo": "Ongedaan maken",
   "mobile.auth.extensionSignIn.approvedTitle": "Extensie ingelogd",
   "mobile.auth.extensionSignIn.approvedBody": "De extensie gebruikt nu {email}.",
@@ -133,7 +133,7 @@ export const messages = {
   "mobile.auth.extensionSignIn.blockedBody":
     "Het nummer klopte niet, dus niemand is ingelogd. Als je hier niet om hebt gevraagd, kun je het negeren.",
   "mobile.auth.extensionSignIn.failedTitle": "Kan niet antwoorden",
-  "mobile.auth.extensionSignIn.failedBody": "OpenBot kan de accountdienst niet bereiken. De extensie wacht nog.",
+  "mobile.auth.extensionSignIn.failedBody": "{productName} kan de accountdienst niet bereiken. De extensie wacht nog.",
   "mobile.auth.extensionSignIn.expiredTitle": "Verzoek verlopen",
   "mobile.auth.extensionSignIn.expiredBody": "De extensie wacht niet meer. Begin opnieuw in de extensie.",
 } as const satisfies PartialTranslation<typeof source>;

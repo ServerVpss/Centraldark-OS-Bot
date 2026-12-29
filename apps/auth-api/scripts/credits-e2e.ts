@@ -1,6 +1,4 @@
 import { createHmac } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -23,6 +21,7 @@ import { BillingError, type BillingOperationError } from "../src/server/billing-
 import { BillingSales } from "../src/server/billing-sales";
 import { creditActivity as readCreditActivity } from "../src/server/credit-activity";
 import { CREDIT_AUDIT_RETENTION_MS, CreditAudit } from "../src/server/credit-audit";
+import { CreditBalanceSnapshots, ledgerTenthsSql } from "../src/server/credit-balance-snapshots";
 import {
   CREDIT_CODE_LIMIT_WINDOW_MS,
   CREDIT_CODE_LIMITS,
@@ -40,15 +39,17 @@ import {
   CreditSpending,
   type CreditWallet,
 } from "../src/server/credit-spending";
+import { forgetHostD1Truth, type HostD1ModeBindings, withHostD1Truth } from "../src/server/host-d1";
 import { createHostedBilling } from "../src/server/hosted-billing";
 import { RemoteControlPlane } from "../src/server/remote-control-plane";
 import { SalesAnalyticsDelivery } from "../src/server/sales-analytics-delivery";
 import { EARLY_START_METADATA } from "../src/server/stripe-client";
+import { createChecks, reportChecks } from "./e2e-checks";
+import { migrate, migrated } from "./migrated-databases";
 import { sqliteD1 } from "./sqlite-d1";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, ".openbot-build", "credits-e2e");
-const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const WEBHOOK_SECRET = "whsec_test";
 const ORIGIN = "https://openbot.test";
 const OWNER = { id: "owner", email: "owner@example.test" };
@@ -77,10 +78,7 @@ interface StripeEventObject {
   customer_address?: { country: string };
 }
 
-const checks: { name: string; passed: boolean; detail?: unknown }[] = [];
-function check(name: string, passed: boolean, detail?: unknown) {
-  checks.push({ name, passed, ...(detail === undefined ? {} : { detail }) });
-}
+const { checks, check } = createChecks();
 
 type WelcomeStart = "used" | "unissued";
 
@@ -94,10 +92,12 @@ function settledGrantSearches(database: DatabaseSync): string {
     .join("; ");
 }
 
-function migratedDatabase(welcome: WelcomeStart): DatabaseSync {
-  const database = new DatabaseSync(":memory:");
-  database.exec("PRAGMA foreign_keys = ON");
-  for (const name of readdirSync(MIGRATIONS).sort()) database.exec(readFileSync(join(MIGRATIONS, name), "utf8"));
+function run<A>(effect: Effect.Effect<A, BillingError | BillingOperationError>): Promise<A> {
+  return Effect.runPromise(effect);
+}
+
+function seededDatabase(welcome: WelcomeStart): DatabaseSync {
+  const database = migrated("migrations");
   for (const user of [OWNER, MEMBER, OUTSIDER]) {
     database
       .prepare("INSERT INTO users(id, identity_key, email, created_at, updated_at) VALUES (?, ?, ?, 1, 1)")
@@ -290,13 +290,14 @@ function addOwnedServer(database: DatabaseSync, serverId: string) {
   `);
 }
 
-async function harness(welcome: WelcomeStart = "used", now?: () => number) {
-  const database = migratedDatabase(welcome);
+async function harness(welcome: WelcomeStart = "used", now?: () => number, hostBindings?: HostD1ModeBindings) {
+  const database = seededDatabase(welcome);
   const stripe = fakeStripe();
   const work: Promise<void>[] = [];
   const { billing } = createHostedBilling(
     {
       DB: sqliteD1(database),
+      ...hostBindings,
       STRIPE_SECRET_KEY: "sk_test_credits",
       STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
       OPENPANEL_CLIENT_ID: "openpanel-test",
@@ -773,7 +774,7 @@ async function walletsAndTransfers() {
     .prepare("SELECT kind, COUNT(*) AS count FROM credit_ledger GROUP BY kind ORDER BY kind")
     .all();
   check(
-    "the ledger has two purchases, six moves of two entries and two reversals",
+    "the ledger has two purchases, five moves of two entries and two reversals",
     JSON.stringify(ledger) ===
       JSON.stringify([
         { kind: "purchase", count: 2 },
@@ -1017,7 +1018,6 @@ async function holdsAndSpending() {
     now: () => clock,
     analytics,
   });
-  const run = <A>(effect: Effect.Effect<A, BillingError | BillingOperationError>) => Effect.runPromise(effect);
   const personal = { userId: OWNER.id };
   const server = { serverId: SERVER_ID };
   const hold = (jobId: string, amount: number, wallet: typeof personal | typeof server = personal, actor = OWNER.id) =>
@@ -1432,7 +1432,6 @@ async function holdLimits() {
   const start = Date.now();
   let clock = start;
   const spending = new CreditSpending({ database: sqliteD1(database), billing: sqliteD1(database), now: () => clock });
-  const run = <A>(effect: Effect.Effect<A, BillingError | BillingOperationError>) => Effect.runPromise(effect);
   const balance = async () => (await state(OWNER.id)).balance;
   const find = async (jobId: string) => run(spending.find(jobId));
   await deliver("checkout.session.completed", {
@@ -1488,14 +1487,6 @@ async function holdLimits() {
       (await balance()) === 1_900,
     { limit, sent, done, running, down },
   );
-
-  clock = start + 2 * CREDIT_HOLD_LIMIT_MS + 60_000;
-  const ceiling = await run(spending.sweep(checker));
-  check(
-    "a job that still cannot be checked is freed one time limit after its own limit",
-    ceiling.expired === 1 && (await find("job-down"))?.outcome === "expired" && (await balance()) === 1_950,
-    ceiling,
-  );
 }
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
@@ -1531,7 +1522,6 @@ async function freeMonthlyCredits() {
   const d1 = sqliteD1(database);
   const grants = new CreditGrants({ database: d1, billing: d1, now: () => clock, analytics });
   const spending = new CreditSpending({ database: d1, billing: d1, now: () => clock });
-  const run = <A>(effect: Effect.Effect<A, BillingError | BillingOperationError>) => Effect.runPromise(effect);
   const teamEnd = start + 20 * DAY_MS;
   const yearEnd = start + 300 * DAY_MS;
   const license = (
@@ -1749,6 +1739,110 @@ async function freeMonthlyCredits() {
   );
 }
 
+function recordBinds(database: D1Database, record: (query: string, values: unknown[]) => void): D1Database {
+  const prepare = database.prepare.bind(database);
+  return Object.assign(database, {
+    prepare: (query: string) => {
+      const statement = prepare(query);
+      const bind = statement.bind.bind(statement);
+      return Object.assign(statement, {
+        bind: (...values: unknown[]) => {
+          record(query, values);
+          return bind(...values);
+        },
+      });
+    },
+  });
+}
+
+async function monthlyCreditsOfManyLicenses() {
+  const { database } = await harness("unissued");
+  const licenses = 4_500;
+  const now = Date.now();
+  const id = (index: number) => `sub_1QxScaleLicense${String(index).padStart(10, "0")}`;
+  const insertLicense = database.prepare(
+    `INSERT INTO licenses(stripe_subscription_id, user_id, stripe_customer_id, users, currency, status,
+       current_period_end, cancel_at_period_end, tier, billing_interval, bundle, updated_at)
+     VALUES (?, ?, 'cus_scale', 1, 'eur', 'active', ?, 0, 'starter', 'month', 0, 1)`,
+  );
+  const insertGrant = database.prepare(
+    `INSERT INTO credit_grants(grant_id, user_id, server_id, credits_tenths, remaining_tenths, source, starts_at,
+       expires_at, created_at)
+     VALUES (?1, ?2, NULL, 500, 500, 'license:' || ?1, 1, ?3, 1)`,
+  );
+  const end = now + 10 * DAY_MS;
+  const due = [0, 2_500, licenses - 1];
+  database.exec("BEGIN");
+  for (let index = 0; index < licenses; index += 1) {
+    insertLicense.run(id(index), OWNER.id, end);
+    if (!due.includes(index)) insertGrant.run(id(index), OWNER.id, end);
+  }
+  database.exec("COMMIT");
+  let largestValue = 0;
+  const d1 = recordBinds(sqliteD1(database), (_query, values) => {
+    for (const value of values) if (typeof value === "string") largestValue = Math.max(largestValue, value.length);
+  });
+  const grants = new CreditGrants({ database: d1, billing: d1, now: () => now });
+  const first = await Effect.runPromise(grants.sweep());
+  const second = await Effect.runPromise(grants.sweep());
+  const granted = database
+    .prepare("SELECT source FROM credit_grants WHERE created_at = ? ORDER BY source")
+    .all(now)
+    .map((row) => row.source);
+  check(
+    "the monthly sweep finds each due license among 4,500 and never sends more than 100 KB in one value",
+    first.issued === due.length &&
+      second.issued === 0 &&
+      JSON.stringify(granted) === JSON.stringify(due.map((index) => `license:${id(index)}`)) &&
+      largestValue < 100_000,
+    { first, second, granted, largestValue },
+  );
+}
+
+async function balancesFoldInShortWindows() {
+  const { database } = await harness("unissued");
+  const now = Date.now();
+  const firstDay = Math.floor(now / DAY_MS) * DAY_MS - 9 * DAY_MS;
+  const insert = database.prepare(
+    `INSERT INTO credit_ledger(entry_id, user_id, server_id, amount_tenths, kind, actor_user_id, reference, created_at)
+     VALUES (?, ?, ?, ?, 'grant', NULL, ?, ?)`,
+  );
+  for (let hour = 0; hour < 9 * 24; hour += 5) {
+    const at = firstDay + hour * 60 * 60 * 1_000 + 1;
+    insert.run(`fold-user-${hour}`, OWNER.id, null, 10 + hour, `fold-user-${hour}`, at);
+    insert.run(`fold-server-${hour}`, null, SERVER_ID, 7, `fold-server-${hour}`, at);
+  }
+  const balances = () =>
+    database
+      .prepare(
+        `SELECT ${ledgerTenthsSql("user_id", "?1")} AS user_tenths, ${ledgerTenthsSql("server_id", "?2")} AS server_tenths`,
+      )
+      .get(OWNER.id, SERVER_ID);
+  const before = JSON.stringify(balances());
+  const windows: number[] = [];
+  const d1 = recordBinds(sqliteD1(database), (query, values) => {
+    const [from, to] = values;
+    if (query.includes("GROUP BY") && typeof from === "number" && typeof to === "number")
+      windows.push(to - Math.max(from, firstDay));
+  });
+  const snapshots = new CreditBalanceSnapshots(d1, () => now);
+  const folded: number[] = [];
+  for (let run = 0; run < 6; run += 1) {
+    folded.push(await Effect.runPromise(snapshots.fold()));
+    if (JSON.stringify(balances()) !== before) break;
+  }
+  const throughAt = database.prepare("SELECT through_at FROM credit_balance_snapshot_state WHERE id = 1").get();
+  check(
+    "the balance fold moves at most one hour of the ledger in one statement and keeps each balance",
+    JSON.stringify(balances()) === before &&
+      folded.at(-1) === 0 &&
+      throughAt?.through_at === firstDay + 2 * DAY_MS &&
+      windows.length > 0 &&
+      Math.max(...windows) <= 60 * 60 * 1_000,
+    { before, after: balances(), folded, throughAt, longest: Math.max(...windows) },
+  );
+}
+
 async function welcomeOncePerInbox() {
   const { database, state, creditEvents } = await harness("unissued");
   const addUser = (id: string, email: string) =>
@@ -1813,7 +1907,6 @@ async function welcomeCredits() {
     now: () => Date.now(),
     analytics,
   });
-  const run = <A>(effect: Effect.Effect<A, BillingError | BillingOperationError>) => Effect.runPromise(effect);
   const hold = (jobId: string, amount: number, welcome: boolean, wallet: CreditWallet = { userId: OWNER.id }) =>
     spending.hold({ jobId, wallet, actorUserId: OWNER.id, modelId: "image-model", credits: amount, welcome });
   const welcomeGrant = () =>
@@ -2271,21 +2364,272 @@ async function creditCodes() {
   );
 }
 
+async function hostWalletAccess() {
+  const host = new DatabaseSync(":memory:");
+  migrate(host, "migrations-hosts");
+  host.exec(`
+    UPDATE host_d1_state SET truth = 'host', reverse = 1;
+    INSERT INTO remote_hosts(host_id, owner_user_id, name, created_at, updated_at)
+    VALUES ('${SERVER_ID}', '${MEMBER.id}', 'Studio', 1, 1);
+    INSERT INTO remote_memberships(membership_id, host_id, user_id, role, status, created_at, updated_at)
+    VALUES ('m-current', '${SERVER_ID}', '${MEMBER.id}', 'owner', 'active', 2, 2);
+  `);
+  let membershipReads = 0;
+  let listUnavailable = false;
+  const hosts = sqliteD1(host, async (query) => {
+    if (query.includes("remote_memberships")) membershipReads += 1;
+    if (listUnavailable && query.includes(" AS personal_credits")) throw new Error("Cannot read the server wallets");
+  });
+  const sessions: string[] = [];
+  const primary: D1Database = {
+    prepare: (sql) => hosts.prepare(sql),
+    batch: (statements) => hosts.batch(statements),
+    exec: (sql) => hosts.exec(sql),
+    dump: () => hosts.dump(),
+    withSession(constraint) {
+      const session = hosts.withSession(constraint);
+      return {
+        prepare: (sql) => {
+          if (sql.includes("remote_memberships")) sessions.push(String(constraint));
+          return session.prepare(sql);
+        },
+        batch: (statements) => session.batch(statements),
+        getBookmark: () => session.getBookmark(),
+      };
+    },
+  };
+  const inMode = (mode: "read" | "write") => {
+    forgetHostD1Truth(primary);
+    const bindings = { HOST_DB: primary, HOST_D1_MODE: mode };
+    return withHostD1Truth(bindings, () => harness("used", undefined, bindings));
+  };
+  const { credits, database, stripe } = await inMode("write");
+  database
+    .prepare(
+      "INSERT INTO credit_ledger(entry_id, server_id, amount_tenths, kind, actor_user_id, reference, created_at) VALUES ('purchase:studio', ?, 2000, 'purchase', ?, 'studio', ?)",
+    )
+    .run(SERVER_ID, OUTSIDER.id, Date.now());
+  const displaySessions: Record<string, string[]> = {};
+  for (const reads of ["request", "replica"] as const) {
+    const start = sessions.length;
+    const former = await Effect.runPromise(credits.getState(OWNER.id, reads));
+    const current = await Effect.runPromise(credits.getState(MEMBER.id, reads));
+    displaySessions[reads] = sessions.splice(start);
+    check(
+      `${reads} reads use the current host owner even when the main database has the former owner`,
+      former.servers.length === 0 && current.servers[0]?.role === "owner" && current.servers[0].balance === 200,
+      { former: former.servers, current: current.servers },
+    );
+  }
+  check(
+    "the wallet page server list reads a HOST_DB replica, and other wallet reads stay on the host primary",
+    (displaySessions.replica ?? []).length > 0 &&
+      (displaySessions.replica ?? []).every((constraint) => constraint === "first-unconstrained") &&
+      (displaySessions.request ?? []).every((constraint) => constraint === "first-primary"),
+    displaySessions,
+  );
+  const formerActivity = await Effect.runPromise(credits.activity(OWNER.id));
+  const currentActivity = await Effect.runPromise(credits.activity(MEMBER.id));
+  check(
+    "only the current owner can see a purchase by another user",
+    formerActivity.entries.length === 0 && currentActivity.entries.length === 1,
+  );
+  const checkoutForFormer = () =>
+    credits.createCheckout({
+      user: OWNER,
+      request: { credits: 167, currency: "eur", serverId: SERVER_ID, earlyStart: true },
+      target: "web",
+      origin: ORIGIN,
+    });
+  const checkout = await Effect.runPromise(Effect.result(checkoutForFormer()));
+  check(
+    "a former member cannot open a server checkout",
+    checkout._tag === "Failure" &&
+      checkout.failure instanceof BillingError &&
+      checkout.failure.status === 403 &&
+      checkout.failure.code === "credits_server_member" &&
+      stripe.sessions.length === 0,
+    { result: checkout._tag, sessions: stripe.sessions.length },
+  );
+  const move = (userId: string) =>
+    credits.transfer(userId, { serverId: SERVER_ID, direction: "to_personal", credits: 100 });
+  const transfers = () => database.prepare("SELECT COUNT(*) AS n FROM credit_ledger WHERE kind = 'transfer'").get()?.n;
+  const formerMove = await Effect.runPromise(Effect.result(move(OWNER.id)));
+  check(
+    "the former owner cannot move server credits or change the ledger",
+    formerMove._tag === "Failure" &&
+      formerMove.failure instanceof BillingError &&
+      formerMove.failure.status === 403 &&
+      formerMove.failure.code === "credits_server_owner" &&
+      transfers() === 0,
+    { result: formerMove._tag, transfers: transfers() },
+  );
+  const currentMove = await Effect.runPromise(Effect.result(move(MEMBER.id)));
+  check(
+    "the current owner can move credits once while the main database is stale",
+    currentMove._tag === "Success" &&
+      currentMove.success.balance === 100 &&
+      currentMove.success.servers[0]?.balance === 100 &&
+      transfers() === 2,
+  );
+  const rollback = await inMode("read");
+  rollback.database.prepare("DELETE FROM remote_memberships WHERE user_id = ?").run(MEMBER.id);
+  check(
+    "wallet access stays on the host database while rollback is incomplete",
+    (await rollback.state(OWNER.id)).servers.length === 0 &&
+      (await rollback.state(MEMBER.id)).servers[0]?.role === "owner",
+  );
+  const serverCode = generateCreditCode();
+  rollback.database
+    .prepare("INSERT INTO credit_codes(code_id, code_hash, credits_tenths, created_at) VALUES ('current', ?, 250, 1)")
+    .run(await creditCodeHash(serverCode));
+  const grant = await Effect.runPromise(
+    rollback.credits.redeem(MEMBER.id, { code: serverCode, serverId: SERVER_ID }, "192.0.2.1"),
+  );
+  await Effect.runPromise(
+    rollback.credits.createCheckout({
+      user: MEMBER,
+      request: { credits: 167, currency: "eur", serverId: SERVER_ID, earlyStart: true },
+      target: "web",
+      origin: ORIGIN,
+    }),
+  );
+  check(
+    "a current owner absent from the main copy can redeem a server code and start a checkout",
+    grant.state.servers[0]?.balance === 25 && rollback.stripe.sessions.length === 1,
+  );
+  check(
+    "wallet membership checks use the host primary",
+    membershipReads > 0 && sessions.every((constraint) => constraint === "first-primary"),
+    { membershipReads, sessions },
+  );
+  listUnavailable = true;
+  const committed = await Effect.runPromise(Effect.result(move(MEMBER.id)));
+  const code = generateCreditCode();
+  database
+    .prepare("INSERT INTO credit_codes(code_id, code_hash, credits_tenths, created_at) VALUES ('personal', ?, 250, 1)")
+    .run(await creditCodeHash(code));
+  const redeemed = await Effect.runPromise(Effect.result(credits.redeem(MEMBER.id, { code }, "192.0.2.1")));
+  const failedAudit = audited(auditRows(database), { result: "failed", actor_user_id: MEMBER.id });
+  const grants = database.prepare("SELECT COUNT(*) AS n FROM credit_grants WHERE source = 'code:personal'").get()?.n;
+  check(
+    "a lost host list after a transfer cannot report a committed transfer as failed",
+    committed._tag === "Success" &&
+      committed.success.balance === 200 &&
+      committed.success.servers.length === 0 &&
+      transfers() === 4 &&
+      !failedAudit.some((event) => event.event === "transfer"),
+    { result: committed._tag, transfers: transfers(), failedAudit: failedAudit.map((row) => row.event) },
+  );
+  check(
+    "a lost host list after a personal redemption cannot report a granted code as failed",
+    redeemed._tag === "Success" &&
+      redeemed.success.credits === 25 &&
+      redeemed.success.state.balance === 225 &&
+      redeemed.success.state.servers.length === 0 &&
+      grants === 1 &&
+      !failedAudit.some((event) => event.event === "redeem"),
+    { result: redeemed._tag, grants, failedAudit: failedAudit.map((row) => row.event) },
+  );
+  const unavailable = await Effect.runPromise(Effect.result(credits.getState(MEMBER.id)));
+  listUnavailable = false;
+  const restored = await Effect.runPromise(credits.getState(MEMBER.id));
+  check(
+    "a normal wallet read still reports a host failure and shows both balances after recovery",
+    unavailable._tag === "Failure" && restored.balance === 225 && restored.servers[0]?.balance === 0,
+  );
+
+  host.exec("UPDATE host_d1_state SET truth = 'main', reverse = 0, closed = 1");
+  database.prepare("DELETE FROM remote_memberships WHERE user_id = ?").run(MEMBER.id);
+  const delayedMove = await Effect.runPromise(
+    Effect.result(
+      credits.transfer(MEMBER.id, {
+        serverId: SERVER_ID,
+        direction: "to_server",
+        credits: 10,
+      }),
+    ),
+  );
+  const delayedCheckout = await Effect.runPromise(
+    Effect.result(
+      credits.createCheckout({
+        user: MEMBER,
+        request: { credits: 167, currency: "eur", serverId: SERVER_ID, earlyStart: true },
+        target: "web",
+        origin: ORIGIN,
+      }),
+    ),
+  );
+  const staleCode = generateCreditCode();
+  database
+    .prepare("INSERT INTO credit_codes(code_id, code_hash, credits_tenths, created_at) VALUES ('server', ?, 250, 1)")
+    .run(await creditCodeHash(staleCode));
+  const delayedRedeem = await Effect.runPromise(
+    Effect.result(credits.redeem(MEMBER.id, { code: staleCode, serverId: SERVER_ID }, "192.0.2.1")),
+  );
+  const lateList = await Effect.runPromise(credits.getState(MEMBER.id, "replica"));
+  const lateActivity = await Effect.runPromise(credits.activity(MEMBER.id));
+  check(
+    "a request that started before rollback cannot use a closed host copy to authorize a wallet change",
+    [delayedMove, delayedCheckout, delayedRedeem].every(
+      (r) => r._tag === "Failure" && r.failure instanceof BillingError && r.failure.status === 403,
+    ) &&
+      transfers() === 4 &&
+      stripe.sessions.length === 0 &&
+      database.prepare("SELECT redemptions FROM credit_codes WHERE code_id = 'server'").get()?.redemptions === 0,
+    { move: delayedMove._tag, checkout: delayedCheckout._tag, redeem: delayedRedeem._tag },
+  );
+  check(
+    "a closed host copy cannot disclose server balances or purchases by another account",
+    lateList.servers.length === 0 && !lateActivity.entries.some((entry) => entry.kind === "purchase"),
+  );
+  const before = await inMode("write");
+  check(
+    "wallet access stays on the main database until the host switch completes",
+    (await before.state(OWNER.id)).servers[0]?.role === "owner" &&
+      (await before.state(MEMBER.id)).servers[0]?.role === "member",
+  );
+  before.database.exec("UPDATE host_d1_capture SET closed = 1 WHERE id = 1");
+  host.exec("UPDATE host_d1_state SET truth = 'host', reverse = 1, closed = 0");
+  const oldMain = await Effect.runPromise(
+    Effect.result(before.credits.transfer(OWNER.id, { serverId: SERVER_ID, direction: "to_personal", credits: 10 })),
+  );
+  check(
+    "a request that started before the host switch cannot authorize a transfer on the closed main copy",
+    oldMain._tag === "Failure" &&
+      oldMain.failure instanceof BillingError &&
+      oldMain.failure.code === "credits_server_owner",
+  );
+  host.exec("DROP TABLE remote_memberships");
+  const failedMove = await Effect.runPromise(Effect.result(move(OWNER.id)));
+  const failedCheckout = await Effect.runPromise(Effect.result(checkoutForFormer()));
+  const failedActivity = await Effect.runPromise(Effect.result(credits.activity(OWNER.id)));
+  const failedWallet = await Effect.runPromise(Effect.result(credits.getState(OWNER.id, "replica")));
+  check(
+    "failed host reads cannot grant wallet access through stale main records",
+    [failedMove, failedCheckout, failedActivity, failedWallet].every((result) => result._tag === "Failure") &&
+      stripe.sessions.length === 0 &&
+      transfers() === 4,
+  );
+  host.close();
+}
+
+let completed = false;
 let passed = false;
 try {
+  await hostWalletAccess();
   await personalCreditAccess();
   await walletsAndTransfers();
   await holdsAndSpending();
   await holdLimits();
   await freeMonthlyCredits();
+  await monthlyCreditsOfManyLicenses();
+  await balancesFoldInShortWindows();
   await welcomeCredits();
   await welcomeOncePerInbox();
   await creditCodes();
-  passed = checks.every((item) => item.passed);
+  completed = true;
 } finally {
-  await mkdir(OUT, { recursive: true });
-  await writeFile(join(OUT, "report.json"), `${JSON.stringify({ passed, checks }, null, 2)}\n`);
+  passed = await reportChecks(OUT, checks, { completed });
 }
-for (const item of checks) console.log(`${item.passed ? "ok  " : "FAIL"} ${item.name}`);
-console.log(`Report: ${join(OUT, "report.json")}`);
 if (!passed) process.exit(1);

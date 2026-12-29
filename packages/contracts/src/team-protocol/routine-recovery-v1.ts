@@ -2,6 +2,7 @@ import {
   type AdminDecoder,
   adminRoute,
   boolean,
+  count,
   fields,
   identifier,
   list,
@@ -10,7 +11,8 @@ import {
   oneOf,
   string,
 } from "./admin-wire";
-import { routineOwner, routineTrigger, routineTriggerInput } from "./events-v1";
+import { routineOwner, routineTrigger, routineTriggerInput, webhookUrlToken } from "./events-v1";
+import { ROUTINE_FLOW_STEP_TEXT_LIMIT } from "./routine-flows-v1";
 
 export const ROUTINE_RECOVERY_CAPABILITY = "routine-recovery-v1";
 
@@ -51,6 +53,11 @@ const routine = fields(
   },
   { limitPolicy, missedPolicy },
 );
+const linkedAgent = {
+  agentId: identifier,
+  agentName: string(256),
+  error: nullable(string(ROUTINE_FLOW_STEP_TEXT_LIMIT)),
+};
 const run = fields(
   {
     id: identifier,
@@ -68,6 +75,9 @@ const run = fields(
   {
     source: oneOf("test", "script", "webhook"),
     missed: fields({ count: missedCount, until: nullable(timestamp) }),
+    quiet: boolean,
+    linkedFailure: fields(linkedAgent),
+    linkedSkip: fields({ ...linkedAgent, more: count }),
     deliveryId: nullable(identifier),
     requestMessageId: nullable(identifier),
   },
@@ -89,7 +99,7 @@ export const ROUTINE_RECOVERY_CODECS: ReadonlyMap<string, OptionalRouteCodec> = 
         },
         { id: identifier, limitPolicy, missedPolicy },
       ),
-      fields({ routine, secret: nullable(string(1_024)) }),
+      fields({ routine, secret: nullable(string(1_024)) }, { urlToken: webhookUrlToken }),
     ),
   ],
   [

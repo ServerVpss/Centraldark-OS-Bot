@@ -16,10 +16,12 @@ export const messages = {
   "error.voice.modelUnavailable": "Il modello vocale non è raggiungibile.",
   "error.voice.transcriptionTimedOut": "Tempo scaduto per la trascrizione vocale.",
   "error.voice.prepareRequired":
-    "La trascrizione vocale in locale non è disponibile. Lancia `bun run voice:prepare` e riavvia OpenBot.",
+    "La trascrizione vocale in locale non è disponibile. Lancia `bun run voice:prepare` e riavvia {productName}.",
+  "error.voice.runtimeLoadFailed":
+    "Non è stato possibile avviare la trascrizione vocale in locale. Aggiorna {productName}, oppure scegli un modello di dettatura cloud o un server vocale in Impostazioni → Voce.",
   "error.voice.transcriptionFailed": "La trascrizione di questa registrazione non è riuscita.",
   "error.voice.notUnderstood":
-    "OpenBot non ha capito questa registrazione. Parla di nuovo oppure controlla la lingua e il modello di riconoscimento vocale in Impostazioni → Voce.",
+    "{productName} non ha capito questa registrazione. Parla di nuovo oppure controlla la lingua e il modello di riconoscimento vocale in Impostazioni → Voce.",
   "error.voice.videoModelMissing":
     "Nessun modello di riconoscimento vocale per le registrazioni è configurato in Impostazioni → Voce.",
   "error.voice.videoModelMissingServer":
@@ -36,10 +38,11 @@ export const messages = {
   "error.voice.speech.runtimeUnavailable": "La sintesi vocale locale non è disponibile su questa piattaforma.",
   "error.voice.speech.modelRequired": "Scarica il modello di sintesi vocale in Impostazioni → Voce.",
   "error.voice.speech.timedOut": "La lettura ad alta voce della risposta è scaduta.",
-  "error.voice.speech.failed": "OpenBot non è riuscito a leggere la risposta ad alta voce.",
+  "error.voice.speech.failed": "{productName} non è riuscito a leggere la risposta ad alta voce.",
   "error.voice.speech.providerRefused": "{provider} ha rifiutato di creare l’audio: {reason}",
-  "error.voice.recordingNotKept": "OpenBot non è riuscito a conservare la registrazione vocale.",
-  "error.voice.live.timedOut": "La voce dal vivo di Codex non si è avviata in tempo. Riprova.",
+  "error.voice.recordingNotKept": "{productName} non è riuscito a conservare la registrazione vocale.",
+  "error.voice.live.timedOut":
+    "La voce dal vivo di Codex non si è avviata in tempo. Controlla la connessione a internet e riprova, oppure disattiva la voce dal vivo in Impostazioni per parlare a voce.",
   "error.voice.live.failed": "La voce dal vivo si è interrotta: {reason}",
   "error.voice.live.disconnected": "La voce dal vivo si è disconnessa.",
   "error.voice.live.connectionLost":
@@ -47,7 +50,7 @@ export const messages = {
   "error.voice.live.startFailed":
     "Non è stato possibile avviare la voce dal vivo. Riprova più tardi, oppure disattiva la voce dal vivo in Impostazioni per parlare a voce. Motivo: {reason}",
   "error.voice.live.hostFailed":
-    "Il server non è riuscito ad avviare la voce dal vivo. Se usa una versione precedente di OpenBot, chiedi al proprietario di aggiornare OpenBot su quel computer, poi riprova. Oppure disattiva la voce dal vivo in Impostazioni per parlare a voce.",
+    "Il server non è riuscito ad avviare la voce dal vivo. Se usa una versione precedente di {productName}, chiedi al proprietario di aggiornare {productName} su quel computer, poi riprova. Oppure disattiva la voce dal vivo in Impostazioni per parlare a voce.",
   "error.voice.live.signIn": "Accedi a Codex con il tuo account ChatGPT per usare la voce dal vivo.",
   "error.voice.live.chooseAccount":
     "Questo account ChatGPT non può usare la voce dal vivo. In Impostazioni → Voce, scegli un account il cui piano include la voce.",
@@ -55,6 +58,10 @@ export const messages = {
     "OpenAI non è riuscita ad avviare la voce dal vivo. Il problema è di OpenAI. Riprova più tardi.",
   "error.voice.live.refused":
     "OpenAI ha rifiutato di avviare la voce dal vivo. Riprova più tardi, oppure disattiva la voce dal vivo in Impostazioni per parlare a voce.",
+  "error.voice.live.signInRefused":
+    "La voce dal vivo non ha accettato l'accesso a Codex. Accedi di nuovo a Codex e controlla che il piano ChatGPT includa la voce, oppure disattiva la voce dal vivo in Impostazioni per parlare a voce.",
+  "error.voice.live.limited":
+    "La voce dal vivo ha raggiunto un limite. Riprova più tardi, oppure disattiva la voce dal vivo in Impostazioni per parlare a voce.",
   "error.voice.live.off": "La voce dal vivo di Codex è disattivata. Attivala in Impostazioni → Voce.",
   "error.voice.geminiLive.off": "La voce dal vivo di Gemini è disattivata. Attivala in Impostazioni → Voce.",
   "error.voice.geminiLive.serverKeyRequired":
@@ -63,9 +70,13 @@ export const messages = {
     "Google non ha accettato la chiave API di Gemini di questo server. Il proprietario o un amministratore la cambia in Impostazioni server → Predefiniti degli agenti.",
   "error.voice.geminiLive.unavailable": "Questa chiave API di Gemini non può usare Gemini 4 Live.",
   "error.voice.geminiLive.failed": "Non è stato possibile avviare la voce dal vivo di Gemini: {reason}",
-  "error.voice.geminiLive.badAnswer": "Google ha inviato una risposta che OpenBot non riesce a leggere. Riprova.",
+  "error.voice.geminiLive.badAnswer": "Google ha inviato una risposta che {productName} non riesce a leggere. Riprova.",
   "error.voice.geminiLive.connectionLost":
     "La voce dal vivo di Gemini ha perso la connessione. Riattiva il microfono per avviarla di nuovo.",
   "error.voice.server.modelUnsupported":
     "{host} non può trascrivere con {model}. In Impostazioni → Voce, scegli un altro modello di dettatura per il server vocale.",
+  "error.voice.server.speechModelUnsupported":
+    "{host} non può leggere ad alta voce le risposte con {model}. In Impostazioni → Voce, scegli un altro modello per le risposte vocali del server vocale.",
+  "error.voice.server.noModels": "{host} non ha modelli per la dettatura o le risposte vocali. Controlla l’indirizzo.",
+  "error.voice.server.httpsRequired": "iOS non consente connessioni http:// a {host}. Usa un indirizzo https://.",
 } as const satisfies PartialTranslation<typeof source>;

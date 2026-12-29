@@ -62,6 +62,7 @@ function RailContextMenu(props: {
 
 function RailButton(props: {
   label: string;
+  suppressTooltip?: boolean;
   card?: () => JSX.Element;
   current?: boolean;
   class?: string;
@@ -118,7 +119,7 @@ function RailButton(props: {
     <Show
       when={props.card}
       fallback={
-        <MotionTooltip content={props.label} suppressed={menuOpen()}>
+        <MotionTooltip content={props.label} suppressed={menuOpen() || props.suppressTooltip === true}>
           {button()}
         </MotionTooltip>
       }
@@ -261,6 +262,7 @@ export type PageRailPage =
   | "schedule"
   | "usage"
   | "library"
+  | "game-studio"
   | "providers"
   | "crm"
   | "email"
@@ -275,6 +277,7 @@ export const PAGE_RAIL_PINNABLE_PAGES = [
   "schedule",
   "usage",
   "library",
+  "game-studio",
   "providers",
   "crm",
   "email",
@@ -291,7 +294,7 @@ export interface PageRailProps {
   pinned: readonly PageRailPinnablePage[];
   onPinChange: (page: PageRailPinnablePage, pinned: boolean) => void;
   usageRows: readonly AccountUsageProviderRow[];
-  onRefreshUsage?: (() => Promise<void>) | undefined;
+  onRefreshUsage?: ((provider: AccountUsageProviderRow["provider"]) => Promise<void>) | undefined;
   usagePace?: AccountUsagePaceChoice | undefined;
   customAgentUsage?: readonly CustomAgentUsageRailRow[] | undefined;
   mediaCredits?: readonly MediaCreditsRailRow[] | undefined;
@@ -304,12 +307,16 @@ export interface PageRailProps {
   onTasks?: ((button: HTMLElement) => void) | undefined;
   onSchedule?: ((button: HTMLElement) => void) | undefined;
   onUsage: (button: HTMLElement) => void;
+  onPreloadUsage?: (() => void) | undefined;
   onLibrary?: ((button: HTMLElement) => void) | undefined;
+  onPreloadLibrary?: (() => void) | undefined;
+  onGameStudio?: ((button: HTMLElement) => void) | undefined;
   onProviders?: ((button: HTMLElement) => void) | undefined;
   onCrm?: ((button: HTMLElement) => void) | undefined;
   onCrmConnectors?: ((button: HTMLElement) => void) | undefined;
   onEmail?: ((button: HTMLElement) => void) | undefined;
   onEmailWindow?: (() => void) | undefined;
+  emailNotice?: boolean | undefined;
   onMarketplace?: (() => void) | undefined;
   onCredits?: (() => void) | undefined;
   creditWallet?: CreditsRailMenu | null | undefined;
@@ -333,12 +340,15 @@ export interface PageRailProps {
 interface RailPage {
   id: PageRailPinnablePage;
   label: string;
+  notice?: string | undefined;
   open: (button: HTMLElement) => void;
   preload?: (() => void) | undefined;
   menu?: readonly RailMenuItem[] | undefined;
 }
 
 function RailMoreMenu(props: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   pages: readonly RailPage[];
   current: PageRailPage | null;
   pinned: readonly PageRailPinnablePage[];
@@ -346,15 +356,17 @@ function RailMoreMenu(props: {
   onPinChange: (page: PageRailPinnablePage, pinned: boolean) => void;
 }) {
   const { t } = useText();
-  const [open, setOpen] = createSignal(false);
   let trigger: HTMLElement | undefined;
   let anchor: DOMRect | undefined;
   const changeOpen = (next: boolean) => {
     anchor = next ? trigger?.getBoundingClientRect() : undefined;
-    setOpen(next);
+    props.onOpenChange(next);
   };
   const pinned = (page: PageRailPinnablePage) => props.pinned.includes(page);
   const currentInMenu = () => props.pages.some((page) => page.id === props.current && !props.shown.includes(page.id));
+  const hiddenNotice = () =>
+    props.pages.find((page) => pinned(page.id) && !props.shown.includes(page.id) && page.notice);
+  const label = () => [t("app.rail.more"), hiddenNotice()?.notice].filter(Boolean).join(" · ");
   return (
     <DropdownMenu.Root
       placement="right-start"
@@ -362,16 +374,19 @@ function RailMoreMenu(props: {
       onOpenChange={changeOpen}
       getAnchorRect={(element?: HTMLElement) => anchor ?? element?.getBoundingClientRect()}
     >
-      <MotionTooltip content={t("app.rail.more")} suppressed={open()}>
+      <MotionTooltip content={label()} suppressed={props.open}>
         <DropdownMenu.Trigger
           ref={(element: HTMLElement) => {
             trigger = element;
           }}
           class="window-rail-button"
-          aria-label={t("app.rail.more")}
+          aria-label={label()}
           aria-current={currentInMenu() ? "page" : undefined}
         >
           <RailIcon name="more" />
+          <Show when={hiddenNotice()}>
+            <span class="window-rail-notice" aria-hidden="true" />
+          </Show>
         </DropdownMenu.Trigger>
       </MotionTooltip>
       <DropdownMenu.Portal>
@@ -385,7 +400,7 @@ function RailMoreMenu(props: {
                   onSelectAfterClose={() => trigger && page().open(trigger)}
                 >
                   <RailIcon name={page().id} class="agent-context-icon size-4" />
-                  <span>{page().label}</span>
+                  <span>{page().notice ?? page().label}</span>
                 </DropdownMenu.Item>
                 <DropdownMenu.CheckboxItem
                   class="window-rail-more-pin"
@@ -486,6 +501,7 @@ function RailLogo(props: { variant: AppLogoVariant; href: string | undefined }) 
 
 export function PageRail(props: PageRailProps) {
   const { t } = useText();
+  const [moreOpen, setMoreOpen] = createSignal(false);
   const [ringSlots, setRingSlots] = createSignal(START_RING_PLACES);
   const [pageSlots, setPageSlots] = createSignal(Number.POSITIVE_INFINITY);
   const ringLayout = createMemo(() => usageRingLayout(props.usageRows, ringSlots()));
@@ -559,10 +575,14 @@ export function PageRail(props: PageRailProps) {
         open: onSchedule,
       });
     }
-    list.push({ id: "usage", label: t("app.rail.usage"), open: props.onUsage });
+    list.push({ id: "usage", label: t("app.rail.usage"), open: props.onUsage, preload: props.onPreloadUsage });
     const onLibrary = props.onLibrary;
     if (onLibrary) {
-      list.push({ id: "library", label: t("app.rail.library"), open: onLibrary });
+      list.push({ id: "library", label: t("app.rail.library"), open: onLibrary, preload: props.onPreloadLibrary });
+    }
+    const onGameStudio = props.onGameStudio;
+    if (onGameStudio) {
+      list.push({ id: "game-studio", label: t("app.rail.gameStudio"), open: onGameStudio });
     }
     const onProviders = props.onProviders;
     if (onProviders) {
@@ -584,6 +604,7 @@ export function PageRail(props: PageRailProps) {
       list.push({
         id: "email",
         label: t("app.rail.email"),
+        notice: props.emailNotice ? t("app.rail.emailNotice") : undefined,
         open: onEmail,
         menu: onEmailWindow && [{ label: t("email.page.openWindow"), icon: AppWindow, open: () => onEmailWindow() }],
       });
@@ -621,14 +642,20 @@ export function PageRail(props: PageRailProps) {
             pageGroup = element;
           }}
         >
-          <RailButton label={t("app.rail.agents")} current={props.current === "agents"} onClick={props.onAgents}>
+          <RailButton
+            label={t("app.rail.agents")}
+            current={props.current === "agents"}
+            suppressTooltip={moreOpen()}
+            onClick={props.onAgents}
+          >
             <RailIcon name="agents" />
           </RailButton>
           <For each={shownPinnedPages()} keyed={(page) => page.id}>
             {(page) => (
               <RailButton
-                label={page().label}
+                label={page().notice ?? page().label}
                 current={props.current === page().id}
+                suppressTooltip={moreOpen()}
                 menu={[
                   ...(page().menu ?? []),
                   { label: t("sidebar.unpin"), icon: PinOff, open: () => props.onPinChange(page().id, false) },
@@ -637,10 +664,15 @@ export function PageRail(props: PageRailProps) {
                 onPreload={page().preload}
               >
                 <RailIcon name={page().id} />
+                <Show when={page().notice}>
+                  <span class="window-rail-notice" aria-hidden="true" />
+                </Show>
               </RailButton>
             )}
           </For>
           <RailMoreMenu
+            open={moreOpen()}
+            onOpenChange={setMoreOpen}
             pages={pages()}
             current={props.current}
             pinned={props.pinned}

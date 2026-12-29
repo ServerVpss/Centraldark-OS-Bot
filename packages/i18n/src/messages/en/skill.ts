@@ -6,6 +6,7 @@ export const messages = defineMessages("skill", {
   "skill.detailsDescription": "{name} details",
   "skill.assignedDescription": "Assigned skills for {name}",
   "skill.addFromMarketplace": "Add from marketplace",
+  "skill.showLocal": "Show local skills",
   "skill.limitReached":
     "This agent has reached the limit of {limit} skills. Remove a skill before you add another one.",
   "skill.managedOnHost": "Skills for this agent are managed on the host.",
@@ -13,7 +14,7 @@ export const messages = defineMessages("skill", {
   "skill.loadingDetails": "Loading details…",
   "skill.emptyEnabled": "This agent has no enabled skills.",
   "skill.emptyAssigned": "This agent has no assigned skills yet.",
-  "skill.folderSkill": "OpenBot did not install this skill. Edit or remove it in {location}.",
+  "skill.folderSkill": "{productName} did not install this skill. Edit or remove it in {location}.",
   "skill.moreFor": "More for {name}",
   "skill.update": "Update",
   "skill.updateName": "Update {name}",
@@ -36,7 +37,7 @@ export const messages = defineMessages("skill", {
     "Updating this skill replaces the local files with the latest skill package. Your edits in this skill folder will be lost.",
   "skill.confirm.removeModifiedBody":
     "This skill has local changes in the agent workspace. Remove deletes those files. Original chat messages stay.",
-  "skill.confirm.removeBody": "OpenBot will remove this skill from the agent. Chat history stays.",
+  "skill.confirm.removeBody": "{productName} will remove this skill from the agent. Chat history stays.",
   "skill.confirm.replace": "Replace skill",
   "skill.confirm.remove": "Remove skill",
 
@@ -62,9 +63,11 @@ export const messages = defineMessages("skill", {
   "skill.local.add": "Add skill",
   "skill.local.loading": "Loading local skills…",
   "skill.local.empty": "No local skills yet.",
+  "skill.local.deleteDescription":
+    "This deletes the skill from the skill library and from each agent that has it, with its local changes. You can't undo this.",
+  "skill.local.deleteFailed": "Could not delete the skill. Try again.",
 
   "skill.preview.label": "{name} preview",
-  "skill.preview.creator": "By {name}",
   "skill.preview.examplePrompt": "Help me use this skill.",
   "skill.preview.try": "Try skill",
   "skill.preview.linkFailed": "Could not open the link.",
@@ -74,5 +77,5 @@ export const messages = defineMessages("skill", {
   "skill.marketplace.undone": "The change to {name} is undone.",
   "skill.marketplace.confirmAgents": "Agents: {agents}.",
   "skill.marketplace.limitReason": "An agent can have up to {limit} skills.",
-  "skill.marketplace.cannotRemove": "OpenBot cannot remove a built-in skill or a skill that it did not install.",
+  "skill.marketplace.cannotRemove": "{productName} cannot remove a built-in skill or a skill that it did not install.",
 });

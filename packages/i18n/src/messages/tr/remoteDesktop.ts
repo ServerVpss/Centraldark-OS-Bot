@@ -9,7 +9,7 @@ export const messages = {
   "remoteDesktop.workspaceLabel": "Uzaktan denetim",
   "remoteDesktop.displayLabel": "Uzaktaki ekran",
   "remoteDesktop.selectDisplay": "Ekran seç",
-  "remoteDesktop.backToOpenBot": "OpenBot'a dön",
+  "remoteDesktop.backToOpenBot": "{productName}'a dön",
   "remoteDesktop.disconnect": "Bağlantıyı kopar",
   "remoteDesktop.viewerTitle": "Sunshine ile uzak masaüstü",
   "remoteDesktop.viewerLoadFailed": "Moonlight görüntüleyici açılamadı.",
@@ -19,7 +19,7 @@ export const messages = {
   "remoteDesktop.openFailed": "Masaüstü açılamıyor",
   "remoteDesktop.notSharingTitle": "{name} ekranı paylaşmıyor",
   "remoteDesktop.notSharingDescription":
-    "Sunucu, OpenBot'un ekranını kaydetmesini engelliyor. O sunucuda Sistem Ayarları → Gizlilik ve Güvenlik → Ekran Kaydı bölümünü açın, OpenBot'u etkinleştirin, sonra burada tekrar deneyin.",
+    "Sunucu, {productName}'un ekranını kaydetmesini engelliyor. O sunucuda Sistem Ayarları → Gizlilik ve Güvenlik → Ekran Kaydı bölümünü açın, {productName}'u etkinleştirin, sonra burada tekrar deneyin.",
   "remoteDesktop.setup.check.screenRecording": "Ekran kaydı izni",
   "remoteDesktop.setup.check.accessibility": "Erişilebilirlik izni",
   "remoteDesktop.setup.check.service": "Sunshine servisi",
@@ -39,7 +39,7 @@ export const messages = {
   "remoteDesktop.setup.startFailed": "Uzak masaüstü denemesi başlatılamadı.",
   "remoteDesktop.setup.connectionLost": "Test bağlantısı koptu.",
   "remoteDesktop.setup.hostUpdateRequired":
-    "İzinleri denetlemek ve uzak masaüstünü test etmek için sunucudaki OpenBot'u güncelleyin.",
+    "İzinleri denetlemek ve uzak masaüstünü test etmek için sunucudaki {productName}'u güncelleyin.",
   "remoteDesktop.setup.permissions": "Gerekli izinler",
   "remoteDesktop.setup.checked": "Bakıldı",
   "remoteDesktop.setup.checkAgain": "Yeniden denetle",
@@ -74,12 +74,15 @@ export const messages = {
   "remoteDesktop.setup.finishTest": "Denemeyi bitir",
   "remoteDesktop.host.questionTitle": "{name} bu bilgisayarı kontrol etmek istiyor",
   "remoteDesktop.host.questionDetail":
-    "{name} ekranınızı görecek ve farenizi ve klavyenizi kullanabilecek. 30 saniye içinde yanıt vermezseniz OpenBot isteği reddeder.",
+    "{name} ekranınızı görecek ve farenizi ve klavyenizi kullanabilecek. 30 saniye içinde yanıt vermezseniz {productName} isteği reddeder.",
   "remoteDesktop.host.allow": "İzin ver",
   "remoteDesktop.host.deny": "Reddet",
   "remoteDesktop.host.startedTitle": "Uzaktan kontrol başladı",
   "remoteDesktop.host.startedBody": "{name} şu anda bu bilgisayarı kontrol ediyor.",
-  "remoteDesktop.host.trayTooltip": "OpenBot: uzaktan kontrol açık",
+  "remoteDesktop.host.publishedForPhoneTitle": "Telefonunuz bu bilgisayarı kullanabilir",
+  "remoteDesktop.host.publishedForPhoneBody":
+    "{productName} bu bilgisayarı hesabınızdaki telefon için yayımladı. Durdurmak için Sunucu ayarları > Üyeler bölümünde Bu sunucuyu yayımla seçeneğini kapatın.",
+  "remoteDesktop.host.trayTooltip": "{productName}: uzaktan kontrol açık",
   "remoteDesktop.host.trayControlledBy": "{name} bu bilgisayarı kontrol ediyor",
   "remoteDesktop.host.stopAll": "Tüm uzaktan kontrolü durdur",
 } as const satisfies PartialTranslation<typeof source>;

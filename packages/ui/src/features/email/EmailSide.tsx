@@ -28,8 +28,9 @@ import { PanelResizer } from "@openbot/ui/components/PanelResizer";
 import { useText } from "@openbot/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, Show, untrack } from "solid-js";
+import { MenuMark } from "../../components/MenuMark";
 import { EmailAccountPicker } from "./EmailAccountPicker";
-import { FolderMark, MenuMark, MoreMenu, SideMenu, SideRow, TagMark } from "./EmailParts";
+import { FolderMark, MoreMenu, SideMenu, SideRow, TagMark } from "./EmailParts";
 import { EmailRulesDialog, emailRuleCount } from "./EmailRules";
 import {
   EMAIL_KEYS,
@@ -661,15 +662,15 @@ export function EmailSide(props: {
             )}
           </For>
         </ul>
-        <Show when={view.scopeAccount()} keyed>
+        <For each={view.scopeAccounts()} keyed={(account) => account.id}>
           {(account) => (
             <FolderSection
               view={view}
-              account={account}
-              title={view.accounts().length > 1 ? senderName(account) : t("email.folders.title")}
+              account={account()}
+              title={view.accounts().length > 1 ? senderName(account()) : t("email.folders.title")}
             />
           )}
-        </Show>
+        </For>
         <TagSection view={view} />
         <span class="sr-only" aria-live="polite">
           <Show when={view.state.orderNote} keyed>

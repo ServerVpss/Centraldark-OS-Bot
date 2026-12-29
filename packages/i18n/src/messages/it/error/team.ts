@@ -2,16 +2,16 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/team";
 
 export const messages = {
-  "error.team.ownerNotLinked": "Questo host non è collegato a un account proprietario OpenBot.",
-  "error.team.ownerEmailRequired": "Accedi con l’email di OpenBot che ha creato questo host.",
+  "error.team.ownerNotLinked": "Questo host non è collegato a un account proprietario {productName}.",
+  "error.team.ownerEmailRequired": "Accedi con l’email di {productName} che ha creato questo host.",
   "error.team.hostNotConfigured": "L’host del team non è configurato.",
   "error.team.alreadyConfigured": "Il server del team risulta già configurato.",
-  "error.team.identityCreateFailed": "Non è stato possibile creare l’identità del team.",
   "error.team.accountChangedDuringCreate":
     "L'account con cui hai effettuato l'accesso è cambiato mentre il server veniva creato.",
-  "error.team.notConfigured": "Questa installazione di OpenBot non è stata configurata.",
   "error.team.keyRotationMissing": "Nessun cambio della chiave del server è in attesa.",
   "error.team.serverNotActive": "Questo server non è più quello attivo per l’account con cui hai effettuato l’accesso.",
+  "error.team.newServerHasWallet":
+    "Solo il vecchio server può usare il wallet crypto collegato qui. Sposta i fondi che ti servono, seleziona Disconnetti wallet nel Vault e riprova.",
   "error.team.logoInvalid": "Scegli un'immagine PNG, JPEG o WebP valida fino a 512 KB.",
   "error.team.ownerMembershipConflict":
     "L'appartenenza del proprietario nel control plane è in conflitto con questo host.",
@@ -21,11 +21,16 @@ export const messages = {
   "error.team.activeInviteLimit": "Un host può avere al massimo {limit} inviti attivi.",
   "error.team.inviteInvalid": "L’invito non è valido o è scaduto.",
   "error.team.inviteEmailMismatch": "Questo invito è associato a un altro indirizzo email.",
+  "error.team.inviteEmailRateLimited": {
+    one: "{productName} non può inviare altre email in questo momento. Attendi {count} minuto, poi invia di nuovo l’invito.",
+    other:
+      "{productName} non può inviare altre email in questo momento. Attendi {count} minuti, poi invia di nuovo l’invito.",
+  },
   "error.team.memberDisabled": "Questo membro del team è stato disattivato.",
   "error.team.memberLimit": "Un host può avere al massimo {limit} membri.",
-  "error.team.accountNotMember": "Questo account OpenBot non fa parte del team.",
+  "error.team.accountNotMember": "Questo account {productName} non fa parte del team.",
   "error.team.usernameTaken": "Nome utente già occupato.",
-  "error.team.inviteRequiresAccount": "Per questo invito serve un account OpenBot verificato.",
+  "error.team.inviteRequiresAccount": "Per questo invito serve un account {productName} verificato.",
   "error.team.loginIncorrect": "Il nome utente o la password non sono corretti.",
   "error.team.currentPasswordIncorrect": "La password in uso non è corretta.",
   "error.team.memberNotFound": "Nessun membro del team trovato.",
@@ -44,34 +49,43 @@ export const messages = {
   "error.team.avatarUrlInvalid": "L’URL dell’avatar dell’account non è valido.",
   "error.team.serverNameLength": "Il nome del server deve avere tra {min} e {max} caratteri.",
   "error.team.serverNameHostname": "Il nome del server deve produrre un hostname pubblico valido.",
+  "error.team.serverNameControlCharacters":
+    "Rimuovi le interruzioni di riga e i caratteri di controllo dal nome del server.",
   "error.team.usernameInvalid":
     "Il nome utente deve contenere da 3 a 32 lettere, numeri, punti, trattini o trattini bassi.",
   "error.team.passwordLength": "La password deve avere tra 12 e 256 caratteri.",
   "error.team.bindFailed": "Impossibile mettere in ascolto l'API del team.",
-  "error.team.signInRequired": "È richiesto l'accesso a OpenBot.",
+  "error.team.signInRequired": "È richiesto l'accesso a {productName}.",
   "error.team.authenticationRequired": "È necessaria l’autenticazione.",
   "error.team.agentNotFound": "Nessun agente trovato.",
   "error.team.routeNotFound": "Route non trovata.",
   "error.team.requestFailed": "La richiesta è fallita.",
+  "error.team.browserPageNotOpened":
+    "Il browser sul server non è riuscito ad aprire questa pagina. Controlla che l’indirizzo funzioni sul server.",
+  "error.team.browserProfileProxyFailed":
+    "La pagina non si è aperta perché il proxy di questo profilo del browser non risponde o ha rifiutato l’accesso. Un proprietario o un amministratore può controllare il proxy.",
   "error.team.tooManySignInAttempts": "Hai fatto troppi tentativi di accesso. Riprova più tardi.",
   "error.team.newAddressSignInLimit":
-    "Questo indirizzo email non ha ancora un account OpenBot, quindi riceve solo pochi codici di accesso. Riprova più tardi.",
-  "error.team.clientUpdateRequired": "Per connetterti a questo host devi prima aggiornare questo client OpenBot.",
-  "error.team.hostUpdateRequired": "Aggiorna OpenBot sull’host prima di connetterti.",
-  "error.team.serverSafeMode": "Questo server è in modalità provvisoria perché OpenBot non si avvia.",
+    "Questo indirizzo email non ha ancora un account {productName}, quindi riceve solo pochi codici di accesso. Riprova più tardi.",
+  "error.team.clientUpdateRequired": "Per connetterti a questo host devi prima aggiornare questo client {productName}.",
+  "error.team.hostUpdateRequired": "Aggiorna {productName} sull’host prima di connetterti.",
+  "error.team.serverSafeMode": "Questo server è in modalità provvisoria perché {productName} non si avvia.",
   "error.team.serverSafeModeNewerDatabase":
-    "OpenBot {version} su questo server non può aprire i suoi dati perché una versione più recente di OpenBot li ha salvati. Una versione più recente di OpenBot sul server risolve il problema.",
+    "{productName} {version} su questo server non può aprire i suoi dati perché una versione più recente di {productName} li ha salvati. Una versione più recente di {productName} sul server risolve il problema.",
   "error.team.serverSafeModeStartFailed":
-    "OpenBot {version} su questo server si è fermato dopo molti avvii non riusciti. Una versione più recente di OpenBot sul server risolve il problema.",
+    "{productName} {version} su questo server si è fermato dopo molti avvii non riusciti. Una versione più recente di {productName} sul server risolve il problema.",
   "error.team.sidebarLayoutUnavailable": "La disposizione della barra laterale non è disponibile.",
   "error.team.providersUnsupported": "Questa connessione non gestisce le impostazioni dei provider.",
-  "error.team.providerNotManaged": "La CLI di questo provider non è gestita da OpenBot.",
+  "error.team.providerNotManaged": "La CLI di questo provider non è gestita da {productName}.",
   "error.team.channelsUnsupported": "Questa connessione non gestisce le chat dei canali.",
   "error.team.channelContextUnsupported":
     "Questa connessione non supporta una nuova conversazione né la compattazione in un canale.",
   "error.team.channelPictureUnsupported": "Le immagini dei canali non sono supportate da questa connessione.",
   "error.team.channelDeleteUnsupported": "L’eliminazione dei canali non è supportata da questa connessione.",
   "error.team.routineCheckScriptsUnsupported": "Questa connessione non supporta gli script di controllo delle routine.",
+  "error.team.routineEndTimesUnsupported": "Questa connessione non supporta l’orario di fine delle routine.",
+  "error.team.routineModelsUnsupported": "Questa connessione non supporta i modelli delle routine.",
+  "error.team.threadModelsUnsupported": "Questa connessione non supporta i modelli per i thread.",
   "error.team.historyDeleteUnsupported": "L'eliminazione della cronologia non è supportata da questa connessione.",
   "error.team.channelTaskCancelUnsupported":
     "L'annullamento delle attività dei canali non è supportato da questa connessione.",
@@ -89,6 +103,8 @@ export const messages = {
   "error.team.chatColorsUnsupported": "I colori della chat non sono supportati da questa connessione.",
   "error.team.routineRunPlaceUnsupported": "Questa connessione non può cambiare dove viene eseguita una routine.",
   "error.team.routinePauseReasonsUnsupported": "Questa connessione non può mostrare perché una routine è in pausa.",
+  "error.team.routineFailureHoldsUnsupported":
+    "Questa connessione non può mostrare quali routine {productName} ha rallentato o messo in pausa.",
   "error.team.activeQueuesUnsupported": "Questa connessione non può mostrare le code di tutti gli agenti.",
   "error.team.routinesOnceUnsupported": "Questa connessione non può salvare routine che vengono eseguite una volta.",
   "error.team.routineRunCommandUnsupported":
@@ -117,11 +133,11 @@ export const messages = {
   "error.team.dashboardPagesUnsupported": "Le pagine della Dashboard non sono supportate da questa connessione.",
   "error.team.workflowFoldersUnsupported": "Questa connessione non supporta le cartelle di workflow.",
   "error.team.agentNotificationLevelsUnsupported":
-    "Questo server non può salvare il tuo livello di notifiche per ogni agente. Aggiorna OpenBot sul computer che lo esegue.",
+    "Questo server non può salvare il tuo livello di notifiche per ogni agente. Aggiorna {productName} sul computer che lo esegue.",
   "error.team.notificationRulesUnsupported":
-    "Questo server non può salvare le tue regole di notifica. Aggiorna OpenBot sul computer che lo esegue.",
+    "Questo server non può salvare le tue regole di notifica. Aggiorna {productName} sul computer che lo esegue.",
   "error.team.sidebarPinsUnsupported":
-    "Questo server non può salvare le chat fissate per tutti i tuoi dispositivi. Aggiorna OpenBot sul computer che lo esegue.",
+    "Questo server non può salvare le chat fissate per tutti i tuoi dispositivi. Aggiorna {productName} sul computer che lo esegue.",
   "error.team.agentInstructionsUnsupported":
     "La modifica delle istruzioni degli agenti non è supportata da questa connessione.",
   "error.team.agentPublishUnsupported": "La pubblicazione degli agenti non è supportata da questa connessione.",
@@ -130,18 +146,19 @@ export const messages = {
   "error.team.contextCompactUnsupported": "Questa connessione non supporta la compattazione del contesto.",
   "error.team.messageDeleteUnsupported": "Questa connessione non supporta l’eliminazione dei messaggi.",
   "error.team.workspaceDirectoryUnsupported": "Mostrare le cartelle non è supportato da questa connessione.",
+  "error.team.spreadsheetCellsUnsupported": "Questa connessione non supporta la modifica dei fogli di calcolo.",
   "error.team.conversationFileSearchUnsupported": "La ricerca dei file non è supportata da questa connessione.",
   "error.team.threadMessageSearchUnsupported": "Questa connessione non supporta la ricerca nei thread secondari.",
   "error.team.sideQuestionUnsupported": "Questa connessione non supporta le domande a parte.",
   "error.team.liveVoiceUnsupported":
-    "Questo server non supporta la voce dal vivo di Codex. Aggiorna OpenBot sul computer che lo esegue.",
+    "Questo server non supporta la voce dal vivo di Codex. Aggiorna {productName} sul computer che lo esegue.",
   "error.team.geminiLiveVoiceUnsupported":
-    "Questo server non supporta la voce dal vivo di Gemini. Aggiorna OpenBot sul computer che lo esegue.",
+    "Questo server non supporta la voce dal vivo di Gemini. Aggiorna {productName} sul computer che lo esegue.",
   "error.team.clientComputerUnsupported":
-    "Questo server non supporta i computer condivisi. Aggiorna OpenBot sul computer che lo esegue.",
+    "Questo server non supporta i computer condivisi. Aggiorna {productName} sul computer che lo esegue.",
   "error.team.clientComputerCommandUnknown": "L’agente non attende più questa azione sul tuo computer.",
   "error.team.routineFlowsUnsupported":
-    "Questo server non supporta i flussi delle routine. Aggiorna OpenBot sul computer che lo esegue.",
+    "Questo server non supporta i flussi delle routine. Aggiorna {productName} sul computer che lo esegue.",
   "error.team.routineCanvasTooLarge":
     "Questo canvas della routine è troppo grande per essere inviato a questo dispositivo. Accorcia le istruzioni della routine sul computer che esegue il server.",
   "error.team.conversationPageTooLarge":
@@ -165,7 +182,11 @@ export const messages = {
   "error.team.hostKeyRotationUnsupported": "Questa connessione non supporta il cambio della chiave del server.",
   "error.team.localServersUnsupported": "Questa connessione non supporta i server su questo computer.",
   "error.team.routineResultsUnsupported": "Questa connessione non supporta le destinazioni delle routine.",
+  "error.team.agentSkillLimitUnsupported": "Questa connessione non supporta il limite di skill degli agenti.",
+  "error.team.newAgentSkillsUnsupported": "Questa connessione non supporta le skill per i nuovi agenti.",
   "error.team.agentMemoryLimitUnsupported": "Questa connessione non supporta il limite di memorie degli agenti.",
+  "error.team.retentionUnsupported": "Questa connessione non supporta le impostazioni di conservazione dei dati.",
+  "error.team.agentMemoryArchiveUnsupported": "Questo server non può archiviare le memorie. Aggiorna il server.",
   "error.team.agentFoldersUnsupported": "Questa connessione non supporta le cartelle degli agenti.",
   "error.team.channelFoldersUnsupported": "Questa connessione non supporta le cartelle dei canali.",
   "error.team.folderUnavailable": "Questa cartella non è disponibile sul computer host.",
@@ -181,6 +202,7 @@ export const messages = {
     "Questa connessione non supporta la dimensione di compattazione per questo provider.",
   "error.team.cacheExpiryCompactionUnsupported":
     "Questa connessione non supporta la compattazione prima della scadenza della cache.",
+  "error.team.appStudioUnsupported": "Questa connessione non supporta l'impostazione App Studio.",
   "error.team.backgroundCompactionUnsupported": "Questa connessione non supporta la compattazione in background.",
   "error.team.promptSuggestionsUnsupported": "Questa connessione non supporta i suggerimenti del messaggio successivo.",
   "error.team.mediaApprovalCreditsUnsupported":
@@ -200,15 +222,15 @@ export const messages = {
   "error.team.browserSessionNotFound": "Nessuna sessione della vista browser trovata.",
   "error.team.mcpUnsupported": "Questa connessione non gestisce i server MCP.",
   "error.team.mcpServerListNeedsUpdate":
-    "Aggiorna OpenBot su questo dispositivo per usare più di {limit} server MCP su questo server.",
+    "Aggiorna {productName} su questo dispositivo per usare più di {limit} server MCP su questo server.",
   "error.team.providerAccountListNeedsUpdate":
-    "Aggiorna OpenBot su questo dispositivo per usare più di {limit} account di un provider su questo server.",
+    "Aggiorna {productName} su questo dispositivo per usare più di {limit} account di un provider su questo server.",
   "error.team.storageUnsupported": "L’archiviazione non è supportata da questa connessione.",
   "error.team.machineResourcesUnsupported": "L'uso della macchina non è supportato da questa connessione.",
   "error.team.machineAlertMemberInvalid":
     "Solo un proprietario o un amministratore di questo server può ricevere gli avvisi della macchina.",
   "error.team.hostedSitesUnsupported": "Questa connessione non gestisce i siti.",
-  "error.team.hostedSitesUnregistered": "Questo server non è registrato in OpenBot, quindi non ha siti.",
+  "error.team.hostedSitesUnregistered": "Questo server non è registrato in {productName}, quindi non ha siti.",
   "error.team.hostedSiteNotFound": "Nessun sito trovato.",
   "error.team.markUnreadUnsupported": "Questo client non supporta il segnare le conversazioni come non lette.",
   "error.team.inviteServiceUnavailable": "Il servizio degli inviti non è raggiungibile.",
@@ -233,12 +255,12 @@ export const messages = {
     "Solo la persona che ha aggiunto questo server MCP, o un amministratore, può modificarlo.",
   "error.team.ownerRequired": "Solo il proprietario di questo server può farlo.",
   "error.team.requestTooLarge": "Il corpo della richiesta ha dimensioni eccessive.",
-  "error.team.signInRelayUnsupported": "Questo server non può inoltrare gli accessi. Aggiorna OpenBot sull’host.",
+  "error.team.signInRelayUnsupported": "Questo server non può inoltrare gli accessi. Aggiorna {productName} sull’host.",
   "error.team.connectorsUnsupported":
-    "Questo server non può gestire da qui le sue connessioni. Aggiorna OpenBot sull'host.",
+    "Questo server non può gestire da qui le sue connessioni. Aggiorna {productName} sull'host.",
   "error.team.discordAccessUnsupported":
-    "Questo server non può impostare i ruoli di Discord. Aggiorna OpenBot sul server.",
-  "error.team.connectorPageRefused": "OpenBot non apre la pagina inviata dal server.",
+    "Questo server non può impostare i ruoli di Discord. Aggiorna {productName} sul server.",
+  "error.team.connectorPageRefused": "{productName} non apre la pagina inviata dal server.",
   "error.team.signInRelayUnknown": "Questo accesso si è concluso oppure non c’è.",
   "error.team.signInRelayUsed": "Questo accesso è già stato trasmesso.",
   "error.team.signInRelayMismatch": "Questo indirizzo non proviene da questo accesso.",
@@ -260,11 +282,11 @@ export const messages = {
     "Questa connessione non supporta l’attivazione e la disattivazione dei provider.",
   "error.team.providerUseInvalid": "Questo provider non ha un interruttore di attivazione.",
   "error.team.mediaApprovalChoiceUnsupported":
-    "Questo server non supporta la scelta del modello nelle approvazioni dei contenuti multimediali. Aggiorna OpenBot sul server.",
+    "Questo server non supporta la scelta del modello nelle approvazioni dei contenuti multimediali. Aggiorna {productName} sul server.",
   "error.team.mediaApprovalChoiceInvalid": "La scelta dell'approvazione multimediale non è valida.",
   "error.team.remoteChatContentUnsupported":
-    "Questa connessione non supporta l'impostazione dei contenuti remoti. Aggiorna OpenBot sul server.",
+    "Questa connessione non supporta l'impostazione dei contenuti remoti. Aggiorna {productName} sul server.",
   "error.team.remoteChatContentRequired": "L'impostazione dei contenuti remoti deve essere attiva o disattiva.",
-  "error.team.turnRetryUnsupported": "Questo server non può ripetere un turno. Aggiorna OpenBot sul server.",
+  "error.team.turnRetryUnsupported": "Questo server non può ripetere un turno. Aggiorna {productName} sul server.",
   "error.team.retryModelInvalid": "Il modello per il nuovo tentativo non è valido.",
 } as const satisfies PartialTranslation<typeof source>;
